@@ -26,7 +26,7 @@ export default {
       },
       {
         heading: "Why we use it",
-        paragraphs: ["We use your data to run your account and show your listings, to put buyers and sellers in touch, to run auctions and handle payments and orders, to send you the emails you need (confirming your email address, resetting your password, order updates and the alerts you ask for), to keep the marketplace safe from scams and abuse, and to meet our legal obligations.", "We don't sell your data, show ads, or use tracking or analytics services."],
+        paragraphs: ["We use your data to run your account and show your listings, to put buyers and sellers in touch, to run auctions and handle payments and orders, to send you the emails you need (confirming your email address, resetting your password, order updates and the alerts you ask for), to keep the marketplace safe from scams and abuse, and to meet our legal obligations.", "We also count listing views, searches, saved listings, inquiries and sales to work out market statistics, such as how many people are looking for a species and what it sells for. These statistics only ever show totals, never who searched, viewed or bought, and we keep no record of which visitor viewed which listing.", "We don't sell your data, show ads, or use outside tracking or analytics services."],
       },
       {
         heading: "Who can see it",

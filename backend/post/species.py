@@ -18,6 +18,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from alerts.services import listing_path, notify
+from market import services as market
 
 from .models import Species, SpeciesAlias, SpeciesRequest
 
@@ -93,6 +94,7 @@ def approve(species_request, species, staff_user):
     species_request.save()
     listings = list(species_request.listings.select_related('account'))
     species_request.listings.update(species=species, species_request=None)
+    market.species_resolved([listing.pk for listing in listings], species)
     transaction.on_commit(lambda: _alert_approved(listings, species_request.name, species.name))
     return len(listings)
 

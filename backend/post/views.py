@@ -15,6 +15,7 @@ from authentication.permissions import HasVerifiedEmail
 from common.money import format_money
 from account.models import Account
 from alerts.services import listing_path, notify
+from market import services as market
 from .serializer import (
     InquirySerializer, SavedSearchSerializer,
     LiveAnimalPostSerializer, EquipmentPostSerializer, SpeciesSerializer,
@@ -253,6 +254,26 @@ class ListingPhotosMixin:
                 default_storage.delete(url[len(media_prefix):])
 
 
+class MarketStatsMixin:
+    """
+    Feeds market statistics (the `market` app): opening a listing counts a view, and page 1 of a
+    marketplace search notes what was searched for. Both are best effort and never fail the request.
+    """
+    market_listing_type = None  # set by subclass to 'live_animal' or 'equipment'
+
+    def retrieve(self, request, *args, **kwargs):
+        instance = self.get_object()
+        response = Response(self.get_serializer(instance).data)
+        market.record_view(request, instance)
+        return response
+
+    def list(self, request, *args, **kwargs):
+        response = super().list(request, *args, **kwargs)
+        if response.status_code == 200 and isinstance(response.data, dict):
+            market.record_search(request, self.market_listing_type, response.data.get('count'))
+        return response
+
+
 class HideSoldListingsMixin:
     """The marketplace list leaves sold listings out unless `?status=` asks for them."""
 
@@ -321,7 +342,7 @@ class SpeciesViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [permissions.AllowAny]
 
 
-class LiveAnimalViewSet(HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
+class LiveAnimalViewSet(MarketStatsMixin, HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
     queryset = LiveAnimalPost.objects.select_related('account', 'species', 'species_request').all()
     serializer_class = LiveAnimalPostSerializer
     published = LiveAnimalPost.PUBLISHED
@@ -332,6 +353,7 @@ class LiveAnimalViewSet(HiddenListingsMixin, HideSoldListingsMixin, FavoritesMix
     ordering_fields = ['price', 'created_at', 'age_years', 'weight_grams', 'size_cm', 'id']
     ordering = ['-created_at', '-id']
     contact_request_field = 'live_animal_post'
+    market_listing_type = 'live_animal'
     favorite_field = 'live_animal_post'
     report_request_field = 'live_animal_post'
     
@@ -339,7 +361,7 @@ class LiveAnimalViewSet(HiddenListingsMixin, HideSoldListingsMixin, FavoritesMix
         serializer.save(account=self.request.user)
 
 
-class EquipmentViewSet(HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
+class EquipmentViewSet(MarketStatsMixin, HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
     queryset = EquipmentPost.objects.select_related('account').all()
     serializer_class = EquipmentPostSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly, HasVerifiedEmail, IsPostOwnerOrReadOnly]
@@ -349,6 +371,7 @@ class EquipmentViewSet(HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixi
     ordering_fields = ['price', 'created_at', 'id']
     ordering = ['-created_at', '-id']
     contact_request_field = 'equipment_post'
+    market_listing_type = 'equipment'
     favorite_field = 'equipment_post'
     report_request_field = 'equipment_post'
     

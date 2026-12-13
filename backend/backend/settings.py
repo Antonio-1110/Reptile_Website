@@ -99,6 +99,7 @@ INSTALLED_APPS = [
     'auction',
     'features',
     'alerts',
+    'market',
 ]
 
 MIDDLEWARE = [
@@ -308,6 +309,9 @@ PRICE_DROP_EMAIL_HOURS = env_int('PRICE_DROP_EMAIL_HOURS', 24)
 ALERT_DIGEST_MIN_UNREAD = env_int('ALERT_DIGEST_MIN_UNREAD', 5)
 ALERT_DIGEST_MIN_DAYS = env_int('ALERT_DIGEST_MIN_DAYS', 3)
 ALERT_RETENTION_DAYS = env_int('ALERT_RETENTION_DAYS', 90)
+# Market statistics (the `market` app) tag listings by these accounts as the site's own stock, so trends
+# can be read with or without them. Comma-separated usernames.
+MARKET_HOUSE_USERNAMES = set(env_list('MARKET_HOUSE_USERNAMES'))
 
 
 # Static files (CSS, JavaScript, Images)
