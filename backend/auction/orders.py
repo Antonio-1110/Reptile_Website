@@ -20,6 +20,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from features.switches import is_enabled
+from market import services as market
 
 from . import notifications
 from .errors import AuctionError
@@ -347,6 +348,7 @@ def _complete(order):
     post = order.auction.post
     post.status = post.Status.SOLD
     post.save(update_fields=['status', 'updated_at'])
+    market.record_sale_price(post, order.auction.sold_price)
     transaction.on_commit(lambda: notifications.order_completed(order))
 
 

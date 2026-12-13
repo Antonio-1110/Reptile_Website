@@ -201,7 +201,8 @@ jobs:
     # halves of the site, so a change to either runs them.
     needs: changes
     if: ${{ !cancelled() && (needs.changes.outputs.backend != 'false' || needs.changes.outputs.frontend != 'false') }}
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, which Playwright's browser install doesn't support yet.
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: Frontend
