@@ -95,7 +95,6 @@ describe('BasicDetailsSection required fields', () => {
     render(<Editor />);
     const fields = [
       screen.getByRole('textbox', { name: 'Listing Title' }),
-      screen.getByRole('textbox', { name: 'Description' }),
       screen.getByRole('spinbutton', { name: 'Price' }),
       input(),
     ];
@@ -103,5 +102,10 @@ describe('BasicDetailsSection required fields', () => {
       expect(field).toBeRequired();
       expect(document.querySelector(`label[for="${field.id}"]`).textContent).toMatch(/\*$/);
     }
+  });
+
+  it('leaves the description optional, as the API does', () => {
+    render(<Editor />);
+    expect(screen.getByRole('textbox', { name: 'Description' })).not.toBeRequired();
   });
 });

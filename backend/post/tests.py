@@ -42,6 +42,26 @@ class PostLimitTests(APITestCase):
 		payload.update(overrides)
 		return payload
 
+	def test_a_quick_listing_needs_no_description(self):
+		# The photo-first flow posts with only photos, species, price and place.
+		payload = self.post_payload()
+		del payload['description']
+		response = self.client.post(reverse('live-animal-list'), payload, format='json')
+
+		self.assertEqual(response.status_code, 201, response.data)
+		self.assertEqual(LiveAnimalPost.objects.get().description, '')
+
+	def test_an_empty_description_is_accepted(self):
+		response = self.client.post(reverse('live-animal-list'), self.post_payload(description=''), format='json')
+
+		self.assertEqual(response.status_code, 201, response.data)
+
+	def test_a_title_is_still_required(self):
+		response = self.client.post(reverse('live-animal-list'), self.post_payload(title=''), format='json')
+
+		self.assertEqual(response.status_code, 400)
+		self.assertIn('title', response.data)
+
 	def test_hobbyist_cannot_create_a_sixth_post(self):
 		for index in range(self.account.max_post_count):
 			LiveAnimalPost.objects.create(

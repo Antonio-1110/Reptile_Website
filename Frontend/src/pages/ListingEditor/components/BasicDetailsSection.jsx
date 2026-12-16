@@ -76,8 +76,8 @@ export default function BasicDetailsSection({ formData, onChange, onSpeciesChang
         <input id="listing-title" type="text" name="title" value={formData.title} onChange={onChange} maxLength={LISTING_LIMITS.titleLength} className="listing-form-input listing-form-input--fixed" placeholder={t("createListing.basic.titlePlaceholder")} required />
       </div>
       <div>
-        <label htmlFor="listing-description" className="listing-form-label">{t("createListing.basic.description")}<RequiredMark /></label>
-        <textarea id="listing-description" name="description" value={formData.description} onChange={onChange} maxLength={LISTING_LIMITS.descriptionLength} className="listing-form-input listing-form-input--fixed basic-details-description" placeholder={t("createListing.basic.descriptionPlaceholder")} required />
+        <label htmlFor="listing-description" className="listing-form-label">{t("createListing.basic.description")}</label>
+        <textarea id="listing-description" name="description" value={formData.description} onChange={onChange} maxLength={LISTING_LIMITS.descriptionLength} className="listing-form-input listing-form-input--fixed basic-details-description" placeholder={t("createListing.basic.descriptionPlaceholder")} />
       </div>
       <div className="listing-form-grid listing-form-grid--2">
         <div>

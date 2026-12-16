@@ -43,7 +43,8 @@ class BasePost(models.Model):
     # Hidden by moderation (a staff action, or enough reports): only the owner and staff can see it.
     is_hidden = models.BooleanField(default=False, help_text='Hidden from everyone but the owner and staff')
     title = models.CharField(max_length=200)
-    description = models.TextField()
+    # Optional so the quick, photo-first listing flow can post with just photos, species, price and place.
+    description = models.TextField(blank=True)
     price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     location = models.CharField(max_length=5, choices=Locations.choices, default=Locations.OTH)
     contact_info = models.CharField(max_length=200)

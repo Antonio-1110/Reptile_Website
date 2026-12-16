@@ -1,0 +1,131 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const api = vi.hoisted(() => ({
+  createListing: vi.fn(),
+  saveListingPhotos: vi.fn(),
+  getSpecies: vi.fn(),
+  getCurrentProfile: vi.fn(),
+}));
+vi.mock('../../api/listingsApi', () => ({
+  ...api,
+  listingPagePath: (id) => `/posts/${id}`,
+}));
+
+import QuickListingPage from './QuickListingPage';
+
+const SPECIES = [
+  { id: 1, name: 'Leopard Geckos', aliases: ['豹紋守宮'] },
+  { id: 2, name: 'Ball Pythons', aliases: [] },
+];
+
+function photo(name = 'gecko.jpg') {
+  return new File(['x'.repeat(100)], name, { type: 'image/jpeg' });
+}
+
+async function renderPage() {
+  render(<MemoryRouter><QuickListingPage /></MemoryRouter>);
+  await screen.findByRole('button', { name: 'Leopard Geckos' });
+}
+
+function addPhotos(...files) {
+  fireEvent.change(screen.getByLabelText(/Take or choose photos|Add more/), { target: { files } });
+}
+
+describe('QuickListingPage', () => {
+  beforeEach(() => {
+    Object.values(api).forEach((fn) => fn.mockReset());
+    api.getSpecies.mockResolvedValue(SPECIES);
+    api.getCurrentProfile.mockResolvedValue({ remaining_post_count: 3, max_post_count: 5, max_images_per_post: 3 });
+    api.createListing.mockResolvedValue({ id: 42, title: 'Leopard Geckos · Female', species_review: null });
+    api.saveListingPhotos.mockResolvedValue({});
+    URL.createObjectURL = vi.fn(() => 'blob:preview');
+    URL.revokeObjectURL = vi.fn();
+    window.scrollTo = vi.fn();
+  });
+
+  it('keeps the details locked until a photo is added', async () => {
+    await renderPage();
+
+    expect(screen.getByText('Add at least one photo to continue.')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Species' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Post listing' })).toBeDisabled();
+  });
+
+  it('posts a listing from photos and a few taps, with a title made from the choices', async () => {
+    await renderPage();
+    addPhotos(photo('a.jpg'), photo('b.jpg'));
+    await screen.findByAltText('Photo 2');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Leopard Geckos' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Female' }));
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Price (NT$)' }), { target: { value: '1800' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Location' }), { target: { value: 'taipei' } });
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: 'Post listing' }));
+
+    expect(await screen.findByText('Your listing is live')).toBeInTheDocument();
+    const form = api.createListing.mock.calls[0][0];
+    expect(form).toMatchObject({
+      category: 'live_animal', speciesId: 1, species: 'Leopard Geckos', sex: 'female', price: '1800',
+      location: 'taipei', title: 'Leopard Geckos · Female', description: '', shippingMethods: ['localPickup'],
+    });
+    expect(api.saveListingPhotos).toHaveBeenCalledWith(42, 'live_animal', [expect.objectContaining({ file: expect.any(File) }), expect.anything()]);
+    expect(screen.getByRole('link', { name: 'Add more details' })).toHaveAttribute('href', '/postinput?edit=42&category=live_animal');
+  });
+
+  it('remembers the place and delivery for the next listing', async () => {
+    await renderPage();
+    addPhotos(photo());
+    await screen.findByAltText('Photo 1');
+    fireEvent.click(screen.getByRole('button', { name: 'Leopard Geckos' }));
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Price (NT$)' }), { target: { value: '900' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Location' }), { target: { value: 'tainan' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Shipping' }));
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: 'Post listing' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'List another animal' }));
+
+    expect(screen.getByRole('combobox', { name: 'Location' })).toHaveValue('tainan');
+    expect(screen.getByRole('button', { name: 'Shipping' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('lets the seller pick which photo is the cover', async () => {
+    await renderPage();
+    addPhotos(photo('a.jpg'), photo('b.jpg'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Make cover' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Leopard Geckos' }));
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Price (NT$)' }), { target: { value: '900' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Location' }), { target: { value: 'taipei' } });
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: 'Post listing' }));
+
+    await screen.findByText('Your listing is live');
+    const [items] = api.saveListingPhotos.mock.calls[0].slice(2);
+    expect(items.map((item) => item.file.name)).toEqual(['b.jpg', 'a.jpg']);
+  });
+
+  it('shows the server error and keeps the form', async () => {
+    api.createListing.mockRejectedValue(Object.assign(new Error('bad'), { fields: { price: 'Ensure this value is less than or equal to 1000000.' } }));
+    await renderPage();
+    addPhotos(photo());
+    await screen.findByAltText('Photo 1');
+    fireEvent.click(screen.getByRole('button', { name: 'Leopard Geckos' }));
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Price (NT$)' }), { target: { value: '5' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Location' }), { target: { value: 'taipei' } });
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: 'Post listing' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('less than or equal');
+    expect(api.saveListingPhotos).not.toHaveBeenCalled();
+  });
+
+  it('refuses photos beyond the plan limit', async () => {
+    await renderPage();
+    addPhotos(photo('1.jpg'), photo('2.jpg'), photo('3.jpg'), photo('4.jpg'));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('3');
+    await waitFor(() => expect(screen.getAllByRole('img')).toHaveLength(3));
+  });
+});
