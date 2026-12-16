@@ -149,18 +149,19 @@ class ProfileAccountSerializer(AccountSerializer):
     # Bidding needs a verified phone (account/phone.py); unpaid wins reported by sellers count as strikes.
     phone_verified = serializers.BooleanField(read_only=True)
     bidding_strikes = serializers.SerializerMethodField()
+    bidding_strike_limit = serializers.SerializerMethodField()
 
     class Meta(AccountSerializer.Meta):
         fields = AccountSerializer.Meta.fields + [
             'first_name', 'last_name', 'phone_number', 'line_id', 'contact_email', 'instagram', 'facebook',
             'post_count', 'remaining_post_count', 'auction_fee_rate', 'launch_offer_ends_at',
             'has_password', 'username_change_days', 'username_change_available_at', 'line_linked',
-            'line_chat_enabled', 'phone_verified', 'bidding_strikes',
+            'line_chat_enabled', 'phone_verified', 'bidding_strikes', 'bidding_strike_limit',
         ]
         read_only_fields = AccountSerializer.Meta.read_only_fields + [
             'post_count', 'remaining_post_count', 'auction_fee_rate', 'launch_offer_ends_at',
             'has_password', 'username_change_days', 'username_change_available_at', 'line_linked',
-            'phone_verified', 'bidding_strikes',
+            'phone_verified', 'bidding_strikes', 'bidding_strike_limit',
         ]
 
     def validate_username(self, value):
@@ -238,6 +239,9 @@ class ProfileAccountSerializer(AccountSerializer):
         from auction.models import BiddingStrike
 
         return BiddingStrike.active_count(account)
+
+    def get_bidding_strike_limit(self, account):
+        return settings.BIDDING_STRIKE_LIMIT
 
     def get_has_password(self, account):
         return account.has_usable_password()

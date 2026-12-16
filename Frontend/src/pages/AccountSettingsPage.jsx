@@ -8,6 +8,7 @@ import { formatDate } from "../utils/auctionFormat";
 import { errorText, toErrorState } from "../utils/errorState";
 import { Link } from "react-router";
 import LineSignInButton from "./SignIn/LineSignInButton";
+import PhoneVerificationSection from "./AccountSettings/PhoneVerificationSection";
 import { lineLoginEnabled } from "../utils/lineLogin";
 
 // Form field → the profile API field whose validation errors belong under it.
@@ -58,6 +59,12 @@ function AccountSettingsPage() {
   };
 
   useEffect(loadProfile, []);
+
+  // Links like /settings#phone (from an auction's bid checklist) land on that section once it's rendered.
+  const loaded = Boolean(form);
+  useEffect(() => {
+    if (loaded && window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView?.();
+  }, [loaded]);
 
   const updateField = (field, value) => {
     setForm((current) => ({ ...current, [field]: value }));
@@ -277,6 +284,15 @@ function AccountSettingsPage() {
             )}
           </section>
         )}
+
+        <PhoneVerificationSection
+          profile={profile}
+          onVerified={(updated) => {
+            // Only the phone changed: keep any other edits the user hasn't saved yet.
+            setProfile(updated);
+            setForm((current) => ({ ...current, phoneNumber: updated.phone_number || "" }));
+          }}
+        />
 
         {isCommercial && (
           <section className="account-settings-section">

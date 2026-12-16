@@ -58,6 +58,7 @@
 }
 
 .seller-badge--verified { color: #052e16; background: #4ade80; }
+.seller-badge--warning { color: #431407; background: #fdba74; }
 .seller-since { margin: 12px 0 0; color: var(--color-text-muted); font-size: 0.9rem; }
 .seller-bio { margin: 12px 0 0; line-height: 1.6; white-space: pre-line; }
 

@@ -40,6 +40,8 @@ function normalizeAuction(item) {
     currency: item.currency,
     startingPrice: item.starting_price,
     minIncrement: item.min_increment,
+    // "direct": no deposit, the winner pays the seller; "platform": deposits, everything paid through us.
+    paymentMode: item.payment_mode || "platform",
     depositAmount: item.deposit_amount,
     startsAt: new Date(item.starts_at),
     endsAt: new Date(item.ends_at),
@@ -130,6 +132,9 @@ function normalizeOrder(item) {
     listing: item.listing, // { id, title, category }
     createdAt: toDate(item.created_at),
     role: item.role, // "buyer" or "seller": which side the viewer is on
+    paymentMode: item.payment_mode || "platform",
+    // Seller only: unpaid auction wins reported against the buyer (null for the buyer).
+    buyerStrikes: item.buyer_strikes ?? null,
     source: item.source, // "bid", "buy_now" or "runner_up"
     status: item.status,
     price: item.price,
@@ -176,6 +181,30 @@ export const confirmReceived = orderAction("confirm");
 export const reportProblem = (id, text) => orderAction("report-problem")(id, { text });
 export const decideRunnerUp = (id, offer) => orderAction("runner-up")(id, { offer });
 export const declineOffer = orderAction("decline");
+// Direct auctions (the buyer pays the seller): the runner-up accepts with one tap; the seller settles it.
+export const acceptOffer = orderAction("accept");
+export const confirmPaymentReceived = orderAction("payment-received");
+export const reportNonPayment = orderAction("report-non-payment");
+
+// What the signed-in user still needs before bidding in a direct auction, and their new-bidder limits.
+export async function getBiddingStatus() {
+  const status = await get("/auctions/bidding-status/");
+  return {
+    lineLinked: Boolean(status.line_linked),
+    phoneVerified: Boolean(status.phone_verified),
+    strikes: status.strikes,
+    strikeLimit: status.strike_limit,
+    blocked: Boolean(status.blocked),
+    completedPayments: status.completed_payments,
+    paymentsRequired: status.payments_required,
+    newBidder: Boolean(status.new_bidder),
+    maxBid: status.max_bid,
+    maxActiveAuctions: status.max_active_auctions,
+    activeAuctions: status.active_auctions,
+    paymentHours: status.payment_hours,
+    currency: status.currency,
+  };
+}
 
 // --- Selling at auction -------------------------------------------------------------------------
 
@@ -190,6 +219,8 @@ export async function getAuctionRules() {
     minDeposit: Number(rules.min_deposit),
     bondRequired: Boolean(rules.bond_required),
     bondAmount: rules.bond_amount,
+    paymentMode: rules.payment_mode || "platform",
+    paymentHours: rules.payment_hours,
   };
 }
 

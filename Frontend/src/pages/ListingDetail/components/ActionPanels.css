@@ -196,3 +196,7 @@
   opacity: 0.6;
   cursor: default;
 }
+
+.action-panel-card .action-panel-warning {
+  color: #fb923c;
+}

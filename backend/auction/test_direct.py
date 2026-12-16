@@ -16,7 +16,7 @@ from account.models import Account
 from features.switches import set_enabled
 from post.models import LiveAnimalPost, Species
 from . import services
-from .models import Auction, BiddingStrike, Deposit, Incident, Order
+from .models import Auction, Bid, BiddingStrike, Deposit, Incident, Order
 
 POLICY = {
     'AUCTION_DEPOSITS_REQUIRED': False, 'BIDDING_STRIKE_LIMIT': 2, 'NEW_BIDDER_PAYMENTS_REQUIRED': 3,
@@ -176,6 +176,13 @@ class DirectBiddingTests(DirectAuctionTestCase):
         self.assertEqual(self.bid(auctions[2], self.buyer, '1000.00').status_code, 400)
         # Raising a bid in an auction they're already in is fine.
         self.assertEqual(self.bid(auctions[0], self.buyer, '1200.00').status_code, 201)
+
+    def test_deposit_auctions_do_not_count_toward_the_limit(self):
+        deposit_auction = self.create_auction(
+            self.make_listing('Deposit python'), payment_mode=Auction.PaymentMode.PLATFORM, deposit_amount=Decimal('100'),
+        )
+        Bid.objects.create(auction=deposit_auction, bidder=self.buyer, amount=Decimal('1000'))
+        self.assertEqual(services.active_commitments(self.buyer), 0)
 
     def test_limits_lift_after_enough_completed_purchases(self):
         for index in range(3):

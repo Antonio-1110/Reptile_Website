@@ -284,7 +284,7 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                   )}
                   <div>
                     <dt>{t('auctions.detail.facts.deposit')}</dt>
-                    <dd>{money(auction.depositAmount)}</dd>
+                    <dd>{auction.paymentMode === 'direct' ? t('directAuctions.noDeposit') : money(auction.depositAmount)}</dd>
                   </div>
                 </dl>
 

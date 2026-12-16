@@ -38,7 +38,7 @@ msgstr "請稍候一分鐘再索取新的驗證碼。"
 msgid ""
 "Your Reptilian verification code is %(code)s. It expires in %(minutes)s "
 "minutes."
-msgstr "您的 Reptilian 驗證碼是 %(code)s，%(minutes)s 分鐘內有效。"
+msgstr "你的 Reptilian 驗證碼是 %(code)s，%(minutes)s 分鐘內有效。"
 
 #: account/phone.py:87
 msgid "This code has expired. Ask for a new one."
@@ -553,8 +553,8 @@ msgid ""
 "page by %(payment_due)s; you then pay the seller directly. You are not "
 "obliged to: you can decline or simply let the offer lapse."
 msgstr ""
-"「%(title)s」的得標者沒有付款，賣家願意以您的出價 %(price)s 賣給您。若要購"
-"買，請在 %(payment_due)s 前到刊登頁面接受這個提議，之後直接付款給賣家。您沒有"
+"「%(title)s」的得標者沒有付款，賣家願意以你的出價 %(price)s 賣給你。若要購"
+"買，請在 %(payment_due)s 前到刊登頁面接受這個提議，之後直接付款給賣家。你沒有"
 "義務購買：可以婉拒，或讓提議自動失效。"
 
 #: auction/notifications.py:292
@@ -630,23 +630,23 @@ msgid ""
 "as a strike on your account. %(limit)s strikes and you can no longer bid at "
 "auctions."
 msgstr ""
-"若賣家到時仍未收到款項，可以回報，這會在您的帳號記下一次違規。累積 %(limit)s "
-"次違規後，您將無法再參加拍賣出價。"
+"若賣家到時仍未收到款項，可以回報，這會在你的帳號記下一次違規。累積 %(limit)s "
+"次違規後，你將無法再參加競標出價。"
 
 #: auction/notifications.py:342
 #, python-format
 msgid "You won \"%(title)s\" with a bid of %(price)s."
-msgstr "您以 %(price)s 的出價得標「%(title)s」。"
+msgstr "你以 %(price)s 的出價得標「%(title)s」。"
 
 #: auction/notifications.py:343
 #, python-format
 msgid "You accepted the offer for \"%(title)s\" at %(price)s."
-msgstr "您已接受以 %(price)s 購買「%(title)s」的提議。"
+msgstr "你已接受以 %(price)s 購買「%(title)s」的提議。"
 
 #: auction/notifications.py:346
 #, python-format
 msgid "You are buying \"%(title)s\""
-msgstr "您正在購買「%(title)s」"
+msgstr "你正在購買「%(title)s」"
 
 #: auction/notifications.py:347
 #, python-format
@@ -662,13 +662,13 @@ msgstr "賣家的聯絡資料："
 #: auction/notifications.py:354
 #, python-format
 msgid "Your auction for \"%(title)s\" ended with a winning bid of %(price)s."
-msgstr "您的「%(title)s」拍賣已結束，得標價為 %(price)s。"
+msgstr "你的「%(title)s」競標已結束，得標價為 %(price)s。"
 
 #: auction/notifications.py:355
 #, python-format
 msgid ""
 "The next-highest bidder accepted your offer for \"%(title)s\" at %(price)s."
-msgstr "次高出價者已接受您以 %(price)s 出售「%(title)s」的提議。"
+msgstr "次高出價者已接受你以 %(price)s 出售「%(title)s」的提議。"
 
 #: auction/notifications.py:359
 #, python-format
@@ -677,7 +677,7 @@ msgid ""
 "tap \"Payment received\" on the listing page. If you have not been paid by "
 "then, you can report it there instead."
 msgstr ""
-"買家會在 %(payment_due)s 前直接付款給您。收到款項後，請在刊登頁面點「已收到款"
+"買家會在 %(payment_due)s 前直接付款給你。收到款項後，請在刊登頁面點「已收到款"
 "項」。若到時仍未收到，也可以在那裡回報未付款。"
 
 #: auction/notifications.py:360
@@ -692,23 +692,23 @@ msgid ""
 "your account (%(strikes)s of %(limit)s)."
 msgstr ""
 "賣家回報在 %(payment_due)s 前沒有收到「%(title)s」的款項，因此這筆交易已取"
-"消，您的帳號記下一次違規（%(strikes)s／%(limit)s）。"
+"消，你的帳號記下一次違規（%(strikes)s／%(limit)s）。"
 
 #: auction/notifications.py:375
 msgid "You can no longer bid at auctions."
-msgstr "您已無法再參加拍賣出價。"
+msgstr "你已無法再參加競標出價。"
 
 #: auction/notifications.py:376
 #, python-format
 msgid ""
 "If you did pay, write to %(email)s with proof of payment and we will look "
 "into it."
-msgstr "如果您確實已付款，請附上付款證明寫信至 %(email)s，我們會協助查明。"
+msgstr "如果你確實已付款，請附上付款證明寫信至 %(email)s，我們會協助查明。"
 
 #: auction/notifications.py:383
 #, python-format
 msgid "You can offer \"%(title)s\" to the next-highest bidder"
-msgstr "您可以將「%(title)s」提供給次高出價者"
+msgstr "你可以將「%(title)s」提供給次高出價者"
 
 #: auction/orders.py:81
 msgid "Only the buyer can pay for this order."
@@ -776,7 +776,7 @@ msgstr "付款即可接受這個提議。"
 msgid ""
 "You can't buy at auction: sellers reported %(count)s auctions you won and "
 "didn't pay for."
-msgstr "您無法透過拍賣購買：賣家回報了 %(count)s 次您得標卻未付款的拍賣。"
+msgstr "你無法透過競標購買：賣家回報了 %(count)s 次你得標卻未付款的競標。"
 
 #: auction/orders.py:308
 msgid "Only the seller can do this."
@@ -835,7 +835,7 @@ msgstr "這則刊登已有進行中的競標。"
 msgid ""
 "Buy now is not available for auctions where the buyer pays the seller "
 "directly."
-msgstr "買家直接付款給賣家的拍賣無法使用直購。"
+msgstr "買家直接付款給賣家的競標無法使用直接購買。"
 
 #: auction/serializers.py:211
 msgid "The buy-now price must be higher than the starting price."
@@ -857,24 +857,24 @@ msgstr "競標時間最長為 %(days)s 天。"
 
 #: auction/services.py:113
 msgid "Link your LINE account before bidding."
-msgstr "出價前請先連結您的 LINE 帳號。"
+msgstr "出價前請先連結你的 LINE 帳號。"
 
 #: auction/services.py:115
 msgid "Verify your phone number before bidding."
-msgstr "出價前請先驗證您的手機號碼。"
+msgstr "出價前請先驗證你的手機號碼。"
 
 #: auction/services.py:117
 #, python-format
 msgid ""
 "You can't bid: sellers reported %(count)s auctions you won and didn't pay "
 "for."
-msgstr "您無法出價：賣家回報了 %(count)s 次您得標卻未付款的拍賣。"
+msgstr "你無法出價：賣家回報了 %(count)s 次你得標卻未付款的競標。"
 
 #: auction/services.py:123
 #, python-format
 msgid ""
 "Until you have completed %(count)s purchases, you can bid up to %(amount)s."
-msgstr "在完成 %(count)s 筆購買之前，您的出價上限為 %(amount)s。"
+msgstr "在完成 %(count)s 筆購買之前，你的出價上限為 %(amount)s。"
 
 #: auction/services.py:129
 #, python-format
@@ -882,12 +882,12 @@ msgid ""
 "Until you have completed %(count)s purchases, you can be in %(auctions)s "
 "auctions at a time (bidding, or won and not yet paid)."
 msgstr ""
-"在完成 %(count)s 筆購買之前，您同時最多只能參與 %(auctions)s 場拍賣（出價中，"
+"在完成 %(count)s 筆購買之前，你同時最多只能參與 %(auctions)s 場競標（出價中，"
 "或已得標尚未付款）。"
 
 #: auction/services.py:142
 msgid "This auction takes no deposit."
-msgstr "這場拍賣不需要保證金。"
+msgstr "這場競標不需要保證金。"
 
 #: auction/services.py:144 auction/services.py:232
 msgid "You can't bid on your own auction."

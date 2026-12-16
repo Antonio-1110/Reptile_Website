@@ -358,6 +358,8 @@ export async function getSellerProfile(id) {
     verified: profile.verified_seller,
     rating: profile.seller_rating,
     totalReviews: profile.total_reviews,
+    // Auction wins they didn't pay for, as reported by sellers (a count only).
+    biddingStrikes: profile.bidding_strikes || 0,
     bio: profile.bio || "",
     memberSince: new Date(profile.member_since),
     liveAnimalCount: profile.live_animal_count,

@@ -70,13 +70,18 @@ def completed_purchases(account):
 
 
 def active_commitments(account, exclude_auction=None):
-    """Auctions the account is in right now: still bidding on, or won and not paid for yet."""
+    """
+    Direct auctions the account is in right now: still bidding on, or won and not paid for yet. Deposit
+    auctions don't count: the deposit already protects their sellers.
+    """
+    direct = Auction.PaymentMode.DIRECT
     bidding = set(
-        Bid.objects.filter(bidder=account, auction__status=Auction.Status.ACTIVE)
+        Bid.objects.filter(bidder=account, auction__status=Auction.Status.ACTIVE, auction__payment_mode=direct)
         .values_list('auction_id', flat=True).distinct()
     )
     unpaid = set(
-        Order.objects.filter(buyer=account, status=Order.Status.AWAITING_PAYMENT).values_list('auction_id', flat=True)
+        Order.objects.filter(buyer=account, status=Order.Status.AWAITING_PAYMENT, auction__payment_mode=direct)
+        .values_list('auction_id', flat=True)
     )
     auctions = bidding | unpaid
     auctions.discard(getattr(exclude_auction, 'pk', None))
@@ -103,6 +108,7 @@ def bidding_status(account):
         'max_bid': str(settings.NEW_BIDDER_MAX_BID) if is_new else None,
         'max_active_auctions': settings.NEW_BIDDER_MAX_ACTIVE_AUCTIONS if is_new else None,
         'active_auctions': active_commitments(account),
+        'payment_hours': settings.ORDER_PAYMENT_HOURS,
         'currency': settings.AUCTION_CURRENCY,
     }
 

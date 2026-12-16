@@ -164,6 +164,7 @@ export default function StartAuctionPage({ listingId, category }) {
   };
 
   const deposit = Math.max(Number(form.startingPrice || 0) * rules.depositRate, rules.minDeposit);
+  const direct = rules.paymentMode === 'direct';
 
   const submit = async (event) => {
     event.preventDefault();
@@ -180,7 +181,7 @@ export default function StartAuctionPage({ listingId, category }) {
         minIncrement: form.minIncrement,
         startsAt: form.startMode === 'later' ? new Date(form.startsAt) : null,
         endsAt: new Date(form.endsAt),
-        buyNowPrice: form.buyNowPrice,
+        buyNowPrice: direct ? '' : form.buyNowPrice,
       });
       navigate(category === 'equipment' ? '/auctions' : `/posts/${listingId}`);
     } catch (createError) {
@@ -207,12 +208,17 @@ export default function StartAuctionPage({ listingId, category }) {
       <form className="start-auction-card" onSubmit={submit} noValidate>
         {header}
         <p className="start-auction-intro">{t('startAuction.intro')}</p>
-        <p className="start-auction-fee">{feeHint(t, profile, language)}</p>
+        {/* Direct auctions take no money through us, so there's no deposit, fee or buy-now price. */}
+        {direct ? (
+          <p className="start-auction-fee">{t('directAuctions.start.directNote', { hours: rules.paymentHours })}</p>
+        ) : (
+          <p className="start-auction-fee">{feeHint(t, profile, language)}</p>
+        )}
 
         <div className="start-auction-grid">
           {field('startingPrice', 'starting_price',
             <input id="auction-startingPrice" type="number" inputMode="decimal" min="1" step="any" value={form.startingPrice} onChange={update('startingPrice', 'starting_price')} {...invalid('starting_price', 'startingPrice')} />,
-            t('startAuction.depositHint', { amount: money(deposit) }))}
+            direct ? null : t('startAuction.depositHint', { amount: money(deposit) }))}
           {field('minIncrement', 'min_increment',
             <input id="auction-minIncrement" type="number" inputMode="decimal" min="1" step="any" value={form.minIncrement} onChange={update('minIncrement', 'min_increment')} {...invalid('min_increment', 'minIncrement')} />,
             t('startAuction.incrementHint'))}
@@ -232,7 +238,7 @@ export default function StartAuctionPage({ listingId, category }) {
             t('startAuction.durationHint', { min: rules.minDurationHours, max: rules.maxDurationDays }))}
         </div>
 
-        {field('buyNowPrice', 'buy_now_price',
+        {!direct && field('buyNowPrice', 'buy_now_price',
           <input id="auction-buyNowPrice" type="number" inputMode="decimal" min="1" step="any" value={form.buyNowPrice} onChange={update('buyNowPrice', 'buy_now_price')} placeholder={t('startAuction.optional')} {...invalid('buy_now_price', 'buyNowPrice')} />,
           t('startAuction.buyNowHint'))}
 
