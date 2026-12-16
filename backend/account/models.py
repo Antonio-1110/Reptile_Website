@@ -1,3 +1,5 @@
+from urllib.parse import quote
+
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
@@ -20,6 +22,10 @@ class Account(AbstractUser):
     phone_number = models.CharField(max_length=15, blank=True, null=True)
     personal_id = models.CharField(max_length=12, blank=True, null=True)
     line_id = models.CharField(max_length=40, blank=True, null=True)
+    # The seller lets signed-in, verified buyers open a LINE chat with them from a listing ("Message
+    # seller on LINE"). Off by default: a LINE ID is a contact detail (AGENTS.md §3), so it's handed out
+    # only with the seller's consent, one buyer at a time, rate-limited (post.views.LineChatMixin).
+    line_chat_enabled = models.BooleanField(default=False)
     # Contact details buyers may use; separate from the login `email`, which stays private.
     contact_email = models.EmailField(blank=True)
     instagram = models.CharField(max_length=60, blank=True, help_text="Instagram handle, e.g. @geckogarden")
@@ -42,6 +48,12 @@ class Account(AbstractUser):
     email_verified = models.BooleanField(default=True)
     # The Google account ("sub" claim) linked by signing in with Google (authentication/google.py).
     google_id = models.CharField(max_length=255, unique=True, null=True, blank=True, editable=False)
+    # The LINE account ("sub" claim, a user ID LINE issues per provider) linked by LINE Login
+    # (authentication/line.py). Not the `line_id` buyers type to find someone: it is never shown to anyone.
+    line_user_id = models.CharField(max_length=64, unique=True, null=True, blank=True, editable=False)
+    # When `phone_number` was confirmed by a text-message code (account/phone.py); cleared when the number
+    # changes. A number can be verified on one account at a time (constraint below).
+    phone_verified_at = models.DateTimeField(null=True, blank=True, editable=False)
     is_paid_account = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -53,6 +65,10 @@ class Account(AbstractUser):
             # People can sign in with their email address, so it must pick out one account. Accounts
             # made without one (e.g. by createsuperuser) are left out.
             models.UniqueConstraint(Lower('email'), condition=~Q(email=''), name='account_email_unique_ci'),
+            # A verified phone belongs to one account, so strikes for unpaid wins follow the person.
+            models.UniqueConstraint(
+                fields=['phone_number'], condition=Q(phone_verified_at__isnull=False), name='account_verified_phone_unique',
+            ),
         ]
 
     def __str__(self):
@@ -86,6 +102,24 @@ class Account(AbstractUser):
         # Starting an auction needs a commercial plan (Commercial or Commercial Pro, which differ in
         # the auction fee: auction.services.plan_fee_rate); anyone may bid (after paying a deposit).
         return self.is_commercial
+
+    @property
+    def line_chat_url(self):
+        """LINE's add-friend link for this account's LINE ID if they accept LINE messages, else ''."""
+        line_id = (self.line_id or '').strip()
+        if not (self.line_chat_enabled and line_id):
+            return ''
+        # Official accounts are "@name"; personal LINE IDs are opened with a "~" prefix.
+        handle = line_id if line_id.startswith('@') else f'~{line_id}'
+        return f'https://line.me/R/ti/p/{quote(handle, safe="@~")}'
+
+    @property
+    def line_linked(self):
+        return bool(self.line_user_id)
+
+    @property
+    def phone_verified(self):
+        return bool(self.phone_verified_at and self.phone_number)
 
     def can_create_post(self, current_post_count=0):
         return current_post_count < self.max_post_count
@@ -160,3 +194,16 @@ class UsernameChange(models.Model):
 
     def __str__(self):
         return f'{self.old_username} → {self.new_username}'
+
+
+class PhoneVerification(models.Model):
+    """A text-message code waiting to be entered (account/phone.py). Only the latest one per account counts."""
+    account = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='phone_verifications')
+    phone = models.CharField(max_length=15)
+    code_hash = models.CharField(max_length=64)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    expires_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.account} · {self.phone}'

@@ -2,7 +2,7 @@ from django.urls import path
 from rest_framework_simplejwt.views import TokenRefreshView
 
 from .views import (
-    GoogleSignInView, LoginView, LogoutView, MeView, PasswordChangeView, PasswordResetConfirmView, PasswordResetRequestView,
+    GoogleSignInView, LineSignInView, LoginView, LogoutView, MeView, PasswordChangeView, PasswordResetConfirmView, PasswordResetRequestView,
     RegisterView, ResendVerificationView, VerifyEmailView,
 )
 
@@ -10,6 +10,7 @@ urlpatterns = [
     path('register/', RegisterView.as_view(), name='jwt-register'),
     path('login/', LoginView.as_view(), name='jwt-login'),
     path('google/', GoogleSignInView.as_view(), name='google-sign-in'),
+    path('line/', LineSignInView.as_view(), name='line-sign-in'),
     path('refresh/', TokenRefreshView.as_view(), name='jwt-refresh'),
     path('logout/', LogoutView.as_view(), name='jwt-logout'),
     path('me/', MeView.as_view(), name='jwt-me'),

@@ -99,6 +99,11 @@ export default function SellerProfilePage({ sellerId }) {
                     ? t('sellerProfile.rating', { rating: profile.rating.toFixed(1), count: profile.totalReviews })
                     : t('sellerProfile.noReviews')}
                 </span>
+                {profile.biddingStrikes > 0 && (
+                  <span className="seller-badge seller-badge--warning" title={t('directAuctions.strikes.profileHelp')}>
+                    {t('directAuctions.strikes.profile', { count: profile.biddingStrikes })}
+                  </span>
+                )}
               </div>
               <p className="seller-since">{t('sellerProfile.memberSince', { date: since })}</p>
               {profile.bio && <p className="seller-bio">{profile.bio}</p>}

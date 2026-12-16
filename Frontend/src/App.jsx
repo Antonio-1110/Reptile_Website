@@ -26,6 +26,8 @@ import Footer from "./components/layout/Footer";
 import LegalPage from "./pages/Legal/LegalPage";
 import ChooseUsernamePage from "./pages/ChooseUsername/ChooseUsernamePage";
 import ChangePasswordPage from "./pages/ChangePassword/ChangePasswordPage";
+import LineCallbackPage from "./pages/LineCallback/LineCallbackPage";
+import QuickListingPage from "./pages/QuickListing/QuickListingPage";
 import { isLoggedIn } from "./api/authApi";
 import useFeature from "./hooks/useFeature";
 import { buildMarketplaceUrl, readMarketplaceCategory, readMarketplaceSearch } from "./utils/marketplaceSearch";
@@ -110,12 +112,17 @@ export default function App() {
       <Routes>
         <Route path="/posts/:id" element={<WithNumericId render={(id) => <ListingDetailPage listingId={id} />} />} />
         <Route path="/equipment/:id" element={<WithNumericId render={(id) => <ListingDetailPage listingId={id} category="equipment" />} />} />
+        {/* Shared links (/s/…) are previews served by the backend in production (vercel.json); here they just open the listing. */}
+        <Route path="/s/posts/:id" element={<WithNumericId render={(id) => <Navigate to={`/posts/${id}`} replace />} />} />
+        <Route path="/s/equipment/:id" element={<WithNumericId render={(id) => <Navigate to={`/equipment/${id}`} replace />} />} />
         <Route path="/sellers/:id" element={<WithNumericId render={(id) => <SellerProfilePage sellerId={id} />} />} />
         <Route path="/auctions" element={<RequireFeature name="auctions"><AuctionsPage /></RequireFeature>} />
         <Route path="/auctions/new" element={<RequireFeature name="auctions"><RequireSignIn><RemountOnQuery><StartAuctionRoute /></RemountOnQuery></RequireSignIn></RequireFeature>} />
         <Route path="/auctions/:id" element={<WithNumericId render={(id) => <AuctionRedirectPage auctionId={id} />} />} />
+        <Route path="/sell" element={<RequireSignIn><QuickListingPage /></RequireSignIn>} />
         <Route path="/postinput" element={<RequireSignIn><RemountOnQuery><ListingEditorRoute /></RemountOnQuery></RequireSignIn>} />
         <Route path="/signin" element={<RemountOnQuery><SignInPage /></RemountOnQuery>} />
+        <Route path="/auth/line/callback" element={<LineCallbackPage />} />
         <Route path="/my-listings" element={<MyListingsPage />} />
         <Route path="/orders" element={<RequireFeature name="auctions"><MyOrdersPage /></RequireFeature>} />
         <Route path="/inquiries" element={<InquiriesPage />} />

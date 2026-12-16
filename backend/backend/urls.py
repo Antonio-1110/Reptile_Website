@@ -24,6 +24,7 @@ from account.views import SellerProfile, SellerReviews
 from auction import ecpay
 from authentication.lockout import LockoutAdminAuthenticationForm, LockoutAuthenticationForm
 from features.views import FeatureSwitches
+from post.share import equipment_share, live_animal_share
 from post.sitemap import sitemap
 
 admin.site.login_form = LockoutAdminAuthenticationForm
@@ -49,6 +50,9 @@ urlpatterns = [
     path('api-auth/', include('rest_framework.urls')),
     # Served at www.reptilian.app/sitemap.xml through a Vercel rewrite (see post/sitemap.py).
     path('sitemap.xml', sitemap, name='sitemap'),
+    # Link previews for listings shared to LINE, at www.reptilian.app/s/… through a Vercel rewrite (post/share.py).
+    path('s/posts/<int:pk>', live_animal_share, name='share-live-animal'),
+    path('s/equipment/<int:pk>', equipment_share, name='share-equipment'),
 ]
 
 # Uploaded listing photos in local development; in production they live on S3 (see STORAGES).

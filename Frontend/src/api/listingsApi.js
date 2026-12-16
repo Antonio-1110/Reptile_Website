@@ -19,6 +19,8 @@ function normalizeListing(item) {
     seller: item.seller?.display_name || item.seller?.username,
     sellerTag: item.seller?.username,
     sellerId: item.seller?.id,
+    // Whether the seller takes LINE messages; the LINE link itself comes from openLineChat.
+    sellerLineChat: Boolean(item.seller?.line_chat),
     // The seller's rating, from the same reviews their page lists.
     rating: item.seller?.seller_rating ?? 0,
     reviewCount: item.seller?.total_reviews ?? 0,
@@ -141,6 +143,8 @@ function buildListingPayload(formData) {
     location: getLocationCode(formData.location) || formData.location,
     shipping_methods: formData.shippingMethods,
     ...(formData.category === "live_animal" ? buildLiveAnimalFields(formData) : buildEquipmentFields(formData)),
+    // The seller said it isn't a repost of one of their listings (see DuplicateNotice).
+    ...(formData.confirmNotDuplicate ? { confirm_not_duplicate: true } : {}),
   };
 }
 
@@ -165,8 +169,9 @@ export async function updateListing(id, formData) {
 
 // Sets a listing's photos to `items`, cover first: { url } keeps one of its current photos, { file }
 // uploads a new one. Current photos left out are removed (see ListingPhotoUploadSerializer).
-export async function saveListingPhotos(id, category, items) {
+export async function saveListingPhotos(id, category, items, { confirmNotDuplicate = false } = {}) {
   const body = new FormData();
+  if (confirmNotDuplicate) body.append("confirm_not_duplicate", "true");
   let uploads = 0;
   const order = items.map((item) => {
     if (item.url) return item.url;
@@ -227,7 +232,9 @@ function buildListingParams({ category = "live_animal", search = "", tags = [], 
     setList("condition", filters.conditions);
   } else {
     // Species and morph tags from the header only mean something for animals.
-    set("species_name", tags.find((tag) => tag.type === "species")?.value);
+    // The header's species tag and the sidebar's species filter both narrow by species (any of them).
+    const speciesNames = [tags.find((tag) => tag.type === "species")?.value, ...(filters.species || [])].filter(Boolean);
+    setList("species_name", [...new Set(speciesNames)]);
     setList("genes", tags.filter((tag) => tag.type === "morph").map((tag) => tag.value));
     setList("sex", filters.sex);
     setIncludeExclude("life_stage", filters.lifeStages, filters.includeLifeStages);
@@ -289,7 +296,10 @@ export function parseListingQuery(queryString) {
     filters[name] = list(exclude ? `${key}_exclude` : key).map(toUiValue).filter(Boolean);
     filters[includeName] = !exclude;
   });
-  const species = params.get("species_name");
+  // One species opens as the header tag (as the header saves it); several go to the sidebar filter.
+  const speciesNames = list("species_name");
+  const species = speciesNames.length === 1 ? speciesNames[0] : null;
+  if (speciesNames.length > 1) filters.species = speciesNames;
   return {
     search: params.get("search") || "",
     tags: [
@@ -348,6 +358,8 @@ export async function getSellerProfile(id) {
     verified: profile.verified_seller,
     rating: profile.seller_rating,
     totalReviews: profile.total_reviews,
+    // Auction wins they didn't pay for, as reported by sellers (a count only).
+    biddingStrikes: profile.bidding_strikes || 0,
     bio: profile.bio || "",
     memberSince: new Date(profile.member_since),
     liveAnimalCount: profile.live_animal_count,
@@ -424,6 +436,12 @@ export async function getContactPreview(id, category = "live_animal") {
 
 export async function requestSellerContact(id, category = "live_animal") {
   return requestWithAuth(`${listingEndpoint(category, id)}contact/`, { method: "POST" });
+}
+
+// "Message seller on LINE": the seller's LINE link, for signed-in buyers only (rate-limited server-side).
+export async function openLineChat(id, category = "live_animal") {
+  const { line_url: lineUrl } = await requestWithAuth(`${listingEndpoint(category, id)}line-chat/`, { method: "POST" });
+  return lineUrl;
 }
 
 export async function reportListing(id, category = "live_animal") {

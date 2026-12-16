@@ -85,7 +85,15 @@ class AuctionViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Cr
             'min_deposit': str(settings.AUCTION_MIN_DEPOSIT),
             'bond_required': orders.bond_required(),
             'bond_amount': str(settings.SELLER_BOND_AMOUNT),
+            # 'direct' (no deposit; the buyer pays the seller) or 'platform' for an auction started now.
+            'payment_mode': services.new_auction_payment_mode(),
+            'payment_hours': settings.ORDER_PAYMENT_HOURS,
         })
+
+    @action(detail=False, methods=['get'], url_path='bidding-status', permission_classes=[permissions.IsAuthenticated])
+    def bidding_status(self, request):
+        """What the signed-in user still needs before they can bid in a direct auction, and their limits."""
+        return Response(services.bidding_status(request.user))
 
     @action(detail=False, methods=['get', 'post'], url_path='seller-bond', permission_classes=[permissions.IsAuthenticated, HasVerifiedEmail],
             throttle_classes=[ScopedRateThrottle], throttle_scope='payments')
@@ -235,3 +243,18 @@ class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
     def decline(self, request, pk=None):
         """Runner-up: turn the seller's offer down."""
         return self._run(orders.decline_offer)
+
+    @action(detail=True, methods=['post'])
+    def accept(self, request, pk=None):
+        """Runner-up in a direct auction: take the seller's offer (then pay the seller directly)."""
+        return self._run(orders.accept_offer)
+
+    @action(detail=True, methods=['post'], url_path='payment-received')
+    def payment_received(self, request, pk=None):
+        """Seller of a direct auction: the buyer has paid. Completes the sale."""
+        return self._run(orders.confirm_payment_received)
+
+    @action(detail=True, methods=['post'], url_path='report-non-payment')
+    def report_non_payment(self, request, pk=None):
+        """Seller of a direct auction, after the deadline: the buyer didn't pay. Gives them a strike."""
+        return self._run(orders.report_non_payment)

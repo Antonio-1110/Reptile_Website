@@ -8,13 +8,15 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
+from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenBlacklistView, TokenObtainPairView
 
 from .emails import send_password_changed_email, send_password_reset_email, send_verification_email, user_from_uid
+from . import line
 from .google import GoogleTokenError, account_for_google, verify_id_token
 from .serializers import (
-    GoogleSignInSerializer, LoginSerializer, MeSerializer, PasswordChangeSerializer, PasswordResetConfirmSerializer,
+    GoogleSignInSerializer, LineSignInSerializer, LoginSerializer, MeSerializer, PasswordChangeSerializer, PasswordResetConfirmSerializer,
     PasswordResetRequestSerializer, RegisterSerializer, VerifyEmailSerializer,
 )
 
@@ -75,6 +77,48 @@ class GoogleSignInView(APIView):
         refresh = RefreshToken.for_user(account)
         update_last_login(None, account)
         return Response({'access': str(refresh.access_token), 'refresh': str(refresh), 'created': created})
+
+
+class LineSignInView(APIView):
+    """POST /api/v1/auth/line/ — `code`, `redirect_uri` and `nonce` from LINE Login; answers like login/.
+
+    Signed out: signs in to the account linked to that LINE account, or creates one (with `created`
+    true so the site can offer a username). Signed in: links the LINE account to the signed-in account,
+    which is how existing members turn on LINE features such as bidding.
+    """
+    permission_classes = [permissions.AllowAny]
+    # JWT only: the local dev bypass (common/middleware.py) would otherwise make every signed-out LINE
+    # sign-in link the LINE account to `dev-user`.
+    authentication_classes = [JWTAuthentication]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth'
+
+    def get_authenticate_header(self, request):
+        return 'Bearer realm="api"'
+
+    def post(self, request):
+        if not line.enabled():
+            raise ValidationError({'detail': _('Signing in with LINE is not available.')})
+        serializer = LineSignInSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        try:
+            tokens = line.exchange_code(data['code'], data['redirect_uri'])
+            claims = line.verify_id_token(tokens.get('id_token', ''), data['nonce'])
+        except line.LineLoginError:
+            raise AuthenticationFailed(_("LINE couldn't confirm who you are. Please try again."))
+        current = request.user if request.user.is_authenticated else None
+        try:
+            account, created = line.account_for_line(claims, account=current)
+        except line.LineAlreadyLinked:
+            raise ValidationError({'detail': _('That LINE account is already linked to another Reptilian account.')})
+        if not account.is_active:
+            raise AuthenticationFailed(_('This account has been disabled.'))
+        refresh = RefreshToken.for_user(account)
+        update_last_login(None, account)
+        return Response({
+            'access': str(refresh.access_token), 'refresh': str(refresh), 'created': created, 'linked': current is not None,
+        })
 
 
 class LogoutView(TokenBlacklistView):

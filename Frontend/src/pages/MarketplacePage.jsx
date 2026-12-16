@@ -20,7 +20,7 @@ const initialFilters = {
   locations: [], includeLocations: true, lifeStages: [], includeLifeStages: true,
   minAgeYears: "", maxAgeYears: "", minWeight: "", maxWeight: "",
   diets: [], includeDiets: true, shippingMethods: [], includeShipping: true,
-  equipmentTypes: [], conditions: [],
+  equipmentTypes: [], conditions: [], species: [],
 };
 
 // Start fetching the next page while the user is still this far above the end of the grid.

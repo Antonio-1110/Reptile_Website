@@ -28,6 +28,8 @@ from post.models import ContactRequest, EquipmentPost, LiveAnimalPost, SavedSear
 ACCESS = {
     'profile': {'GET': 'signed_in', 'PUT': 'signed_in', 'PATCH': 'signed_in'},
     'account-plans': {'GET': 'public'},
+    'phone-send-code': {'POST': 'signed_in'},
+    'phone-verify': {'POST': 'signed_in'},
     'seller-profile': {'GET': 'public'},
     'seller-reviews': {'GET': 'public', 'POST': 'not_owner', 'DELETE': 'signed_in'},
 
@@ -38,6 +40,7 @@ ACCESS = {
     'live-animal-favorite': {'POST': 'signed_in', 'DELETE': 'signed_in'},
     'live-animal-contact': {'GET': 'not_owner', 'POST': 'not_owner'},
     'live-animal-report': {'POST': 'not_owner'},
+    'live-animal-line-chat': {'POST': 'not_owner'},
     'live-animal-photos': {'POST': 'owner'},
     'live-animal-similar': {'GET': 'public'},
     'equipment-list': {'GET': 'public', 'POST': 'signed_in'},
@@ -47,6 +50,7 @@ ACCESS = {
     'equipment-favorite': {'POST': 'signed_in', 'DELETE': 'signed_in'},
     'equipment-contact': {'GET': 'not_owner', 'POST': 'not_owner'},
     'equipment-report': {'POST': 'not_owner'},
+    'equipment-line-chat': {'POST': 'not_owner'},
     'equipment-photos': {'POST': 'owner'},
     'equipment-similar': {'GET': 'public'},
     'species-list': {'GET': 'public'},
@@ -62,6 +66,7 @@ ACCESS = {
     'auction-detail': {'GET': 'public'},
     'auction-mine': {'GET': 'signed_in'},
     'auction-rules': {'GET': 'public'},
+    'auction-bidding-status': {'GET': 'signed_in'},
     'auction-seller-bond': {'GET': 'signed_in', 'POST': 'signed_in'},
     'auction-bids': {'GET': 'public', 'POST': 'not_owner'},
     'auction-deposit': {'POST': 'not_owner'},
@@ -75,6 +80,9 @@ ACCESS = {
     'order-report-problem': {'POST': 'party'},
     'order-runner-up': {'POST': 'party'},
     'order-decline': {'POST': 'party'},
+    'order-accept': {'POST': 'party'},
+    'order-payment-received': {'POST': 'party'},
+    'order-report-non-payment': {'POST': 'party'},
 
     'features': {'GET': 'public'},
     'alert-list': {'GET': 'signed_in'},
@@ -90,6 +98,7 @@ EXEMPT_NAMES = {'api-root'}
 # Never in a public response (AGENTS.md §3, Privacy).
 PRIVATE_KEYS = {
     'contact_info', 'email', 'phone_number', 'personal_id', 'line_id', 'contact_email', 'instagram', 'facebook',
+    'line_url', 'line_user_id',
 }
 
 REFUSED = (401, 403, 404)
@@ -141,7 +150,7 @@ class AccessFixtures(APITestCase):
         self.owner = self.make_account(
             'owner', account_type='commercial', is_paid_account=True, phone_number='0912345678',
             personal_id='A123456789', line_id='owner-line', contact_email='owner-contact@example.com',
-            instagram='@owner_ig', facebook='owner.fb',
+            instagram='@owner_ig', facebook='owner.fb', line_chat_enabled=True,
         )
         self.buyer = self.make_account('buyer')
         self.stranger = self.make_account('stranger')

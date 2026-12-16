@@ -68,10 +68,17 @@ class GoogleSignInSerializer(serializers.Serializer):
     credential = serializers.CharField()
 
 
+class LineSignInSerializer(serializers.Serializer):
+    """What LINE's authorize page handed back to the callback page, plus the nonce the browser made."""
+    code = serializers.CharField(max_length=512)
+    redirect_uri = serializers.URLField(max_length=500)
+    nonce = serializers.CharField(max_length=128)
+
+
 class MeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Account
-        fields = ['id', 'username', 'email', 'email_verified', 'verified_seller']
+        fields = ['id', 'username', 'email', 'email_verified', 'verified_seller', 'line_linked']
         read_only_fields = fields
 
 

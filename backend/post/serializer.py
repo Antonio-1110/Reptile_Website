@@ -3,6 +3,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework import serializers
+from . import duplicates
 from . import species as species_catalog
 from .models import ContactRequest, EquipmentPost, LiveAnimalPost, SavedSearch, Species
 from account.serializers import PublicSellerSerializer
@@ -33,6 +34,26 @@ class PostLimitSerializerMixin:
                 })
 
         return attrs
+
+class DuplicateCheckMixin(serializers.Serializer):
+    """
+    Refuses a new listing that repeats one of the seller's own unsold listings (post/duplicates.py)
+    unless `confirm_not_duplicate` says it's a different animal. Each serializer calls
+    check_duplicate() at the end of its validate(), once the species is resolved.
+    """
+    confirm_not_duplicate = serializers.BooleanField(write_only=True, required=False, default=False)
+
+    def check_duplicate(self, attrs):
+        confirmed = attrs.pop('confirm_not_duplicate', False)
+        if self.instance is not None:
+            return attrs
+        existing = duplicates.find_text_duplicate(self.context['request'].user, self.Meta.model, attrs)
+        if existing is not None:
+            if not confirmed:
+                raise duplicates.duplicate_error(existing, 'text')
+            attrs['duplicate_confirmed'] = True
+        return attrs
+
 
 class OwnerOnlyContactInfoMixin:
     """Only the listing's owner sees contact_info; everyone else gets it via the /contact/ action."""
@@ -116,10 +137,13 @@ class ListingPhotoUploadSerializer(serializers.Serializer):
 class SpeciesSerializer(serializers.ModelSerializer):
     # Other names that pick this species, so the editor can suggest it for them too.
     aliases = serializers.SlugRelatedField(many=True, read_only=True, slug_field='name')
+    # Public listings of this species for sale now, so the marketplace's species filter can put the
+    # species people actually sell first (SpeciesViewSet annotates it).
+    listing_count = serializers.IntegerField(read_only=True, default=0)
 
     class Meta:
         model = Species
-        fields = ['id', 'name', 'aliases']
+        fields = ['id', 'name', 'aliases', 'listing_count']
 
 
 class ContactInfoField(serializers.Field):
@@ -175,7 +199,7 @@ class PublicListingFieldsMixin(serializers.Serializer):
         return max(0, (timezone.now() - obj.created_at).days)
 
 
-class EquipmentPostSerializer(CompactListMixin, FavoriteFlagMixin, OwnerOnlyContactInfoMixin, PostLimitSerializerMixin, PublicListingFieldsMixin, serializers.ModelSerializer):
+class EquipmentPostSerializer(DuplicateCheckMixin, CompactListMixin, FavoriteFlagMixin, OwnerOnlyContactInfoMixin, PostLimitSerializerMixin, PublicListingFieldsMixin, serializers.ModelSerializer):
     contact_info = ContactInfoField()
 
     class Meta:
@@ -183,13 +207,16 @@ class EquipmentPostSerializer(CompactListMixin, FavoriteFlagMixin, OwnerOnlyCont
         fields = [
             'id', 'status', 'title', 'description', 'price', 'location', 'contact_info', 'is_hidden',
             'category', 'condition', 'shipping_methods', 'image', 'gallery', 'thumbnail', 'created_at', 'updated_at',
-            'seller', 'posted_days', 'is_favorite'
+            'seller', 'posted_days', 'is_favorite', 'confirm_not_duplicate',
         ]
         read_only_fields = [
             'id', 'created_at', 'updated_at', 'seller', 'posted_days', 'is_hidden', 'is_favorite', 'image', 'gallery',
             'thumbnail',
         ]
     
+    def validate(self, attrs):
+        return self.check_duplicate(super().validate(attrs))
+
     def create(self, validated_data):
         # Set the account from the request user
         validated_data['account'] = self.context['request'].user
@@ -197,7 +224,7 @@ class EquipmentPostSerializer(CompactListMixin, FavoriteFlagMixin, OwnerOnlyCont
         return super().create(validated_data)
 
 
-class LiveAnimalPostSerializer(CompactListMixin, FavoriteFlagMixin, OwnerOnlyContactInfoMixin, PostLimitSerializerMixin, PublicListingFieldsMixin, serializers.ModelSerializer):
+class LiveAnimalPostSerializer(DuplicateCheckMixin, CompactListMixin, FavoriteFlagMixin, OwnerOnlyContactInfoMixin, PostLimitSerializerMixin, PublicListingFieldsMixin, serializers.ModelSerializer):
     contact_info = ContactInfoField()
     # Null while the listing's species is under review (see species_review).
     species_name = serializers.CharField(source='species.name', read_only=True, allow_null=True)
@@ -222,7 +249,7 @@ class LiveAnimalPostSerializer(CompactListMixin, FavoriteFlagMixin, OwnerOnlyCon
             'species', 'species_name', 'requested_species', 'species_review', 'sex', 'genetics', 'genes', 'life_stage',
             'age_years', 'weight_grams', 'size_cm', 'diets', 'shipping_methods',
             'image', 'gallery', 'thumbnail', 'guide_notes', 'created_at', 'updated_at',
-            'seller', 'posted_days', 'is_favorite'
+            'seller', 'posted_days', 'is_favorite', 'confirm_not_duplicate',
         ]
         read_only_fields = [
             'id', 'created_at', 'updated_at', 'seller', 'is_hidden', 'species_name', 'species_review', 'genes',
@@ -249,6 +276,7 @@ class LiveAnimalPostSerializer(CompactListMixin, FavoriteFlagMixin, OwnerOnlyCon
             raise serializers.ValidationError({'species': _('Choose a species.')})
         if attrs.get('species'):
             attrs['species_request'] = None
+        attrs = self.check_duplicate(attrs)
 
         # An unreviewed species unpublishes the listing, which would pull it out from under the bidders.
         if self.instance is not None and self.instance.species_id and attrs.get('species_request', None) is not None:

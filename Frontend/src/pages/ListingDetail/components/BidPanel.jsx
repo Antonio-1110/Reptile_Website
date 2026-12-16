@@ -1,10 +1,13 @@
 import './BidPanel.css';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import useListingTranslation from '../useListingTranslation';
 import { isLoggedIn } from '../../../api/authApi';
-import { cancelAuction, payDeposit, placeBid } from '../../../api/auctionsApi';
+import { cancelAuction, getBiddingStatus, payDeposit, placeBid } from '../../../api/auctionsApi';
+import { SUPPORT_EMAIL } from '../../../constants/site';
 import { formatMoney } from '../../../utils/auctionFormat';
 import { startCheckout } from '../../../utils/checkout';
+import { lineLoginEnabled } from '../../../utils/lineLogin';
+import LineSignInButton from '../../SignIn/LineSignInButton';
 import { Link } from 'react-router';
 
 // Quick-pick buttons: the minimum bid and a few increments above it.
@@ -13,8 +16,9 @@ const QUICK_PICK_STEPS = [0, 1, 3];
 // Deposits in these states no longer let the viewer bid, so they can start a new one.
 const PAYABLE_DEPOSIT_STATES = [undefined, 'failed', 'cancelled'];
 
-// Everything the viewer can do on an auction: sign in, pay the deposit, bid, or (as the seller) cancel.
-// Calls onChanged() after anything that changes the auction so the page reloads it.
+// Everything the viewer can do on an auction: sign in, pay the deposit (or, in a direct auction, meet
+// the bidding requirements), bid, or (as the seller) cancel. Calls onChanged() after anything that
+// changes the auction so the page reloads it.
 export default function BidPanel({ auction, phase, topBid, hasOwnBid, onChanged, showToast, category }) {
   const { t, i18n } = useListingTranslation(category);
   const money = (amount) => formatMoney(amount, auction.currency, i18n.resolvedLanguage);
@@ -23,6 +27,23 @@ export default function BidPanel({ auction, phase, topBid, hasOwnBid, onChanged,
   const [draft, setDraft] = useState('');
   const [confirming, setConfirming] = useState(false);
 
+  // Direct auctions (no deposit): whether this account may bid, and its new-bidder limits. The API
+  // enforces all of it; this is the checklist that explains what's missing.
+  const direct = auction.paymentMode === 'direct';
+  const needsStatus = direct && isLoggedIn() && !auction.isSeller && (phase === 'live' || phase === 'upcoming');
+  const [bidding, setBidding] = useState({ status: null, error: false });
+  const loadBiddingStatus = useCallback(() => {
+    setBidding({ status: null, error: false });
+    getBiddingStatus()
+      .then((status) => setBidding({ status, error: false }))
+      .catch(() => setBidding({ status: null, error: true }));
+  }, []);
+  useEffect(() => {
+    if (needsStatus) loadBiddingStatus();
+  }, [needsStatus, loadBiddingStatus]);
+  const biddingStatus = bidding.status;
+  const maxBid = biddingStatus?.maxBid ? Number(biddingStatus.maxBid) : null;
+
   const minimum = Number(auction.minimumNextBid);
   const increment = Number(auction.minIncrement);
   // Until the user types, the field follows the minimum as other people bid.
@@ -30,7 +51,8 @@ export default function BidPanel({ auction, phase, topBid, hasOwnBid, onChanged,
   const amount = Number(amountText);
   const amountError = !amountText || Number.isNaN(amount)
     ? t('auctions.bid.enterAmount')
-    : amount < minimum ? t('auctions.bid.tooLow', { amount: money(minimum) }) : '';
+    : amount < minimum ? t('auctions.bid.tooLow', { amount: money(minimum) })
+      : maxBid !== null && amount > maxBid ? t('directAuctions.overMaxBid', { amount: money(maxBid) }) : '';
 
   const run = async (action) => {
     setBusy(true);
@@ -43,6 +65,7 @@ export default function BidPanel({ auction, phase, topBid, hasOwnBid, onChanged,
       // amount follow the new minimum rather than keep a figure that's now too low.
       setDraft('');
       onChanged();
+      if (needsStatus) loadBiddingStatus();
     } finally {
       setBusy(false);
       setConfirming(false);
@@ -74,19 +97,20 @@ export default function BidPanel({ auction, phase, topBid, hasOwnBid, onChanged,
   const isTopBidder = Boolean(topBid?.isMine);
 
   if (phase === 'cancelled') {
-    return <Panel tone="muted"><p>{t('auctions.result.cancelled')}</p></Panel>;
+    return <Panel tone="muted"><p>{t(direct ? 'directAuctions.result.cancelled' : 'auctions.result.cancelled')}</p></Panel>;
   }
 
   if (phase === 'ended') {
     const { key, won } = endedMessage(auction, isTopBidder, hasOwnBid);
-    return <Panel tone={won ? 'success' : 'muted'}><p>{t(key, { price: money(auction.soldPrice) })}</p></Panel>;
+    const directKey = direct && key === 'auctions.result.lost' ? 'directAuctions.result.lost' : key;
+    return <Panel tone={won ? 'success' : 'muted'}><p>{t(directKey, { price: money(auction.soldPrice) })}</p></Panel>;
   }
 
   if (!isLoggedIn()) {
     const next = encodeURIComponent(`${window.location.pathname}${window.location.search}`);
     return (
       <Panel>
-        <p>{t('auctions.signInToBid')}</p>
+        <p>{t(direct ? 'directAuctions.signInToBid' : 'auctions.signInToBid')}</p>
         <Link className="bid-panel-primary" to={`/signin?next=${next}`}>{t('navigation.signIn')}</Link>
       </Panel>
     );
@@ -120,7 +144,36 @@ export default function BidPanel({ auction, phase, topBid, hasOwnBid, onChanged,
     );
   }
 
-  if (PAYABLE_DEPOSIT_STATES.includes(depositStatus)) {
+  if (direct && !biddingStatus) {
+    return (
+      <Panel>
+        {bidding.error ? (
+          <>
+            <p role="alert" className="bid-panel-error">{t('directAuctions.checklist.loadError')}</p>
+            <button type="button" className="bid-panel-secondary" onClick={loadBiddingStatus}>
+              {t('directAuctions.checklist.retry')}
+            </button>
+          </>
+        ) : (
+          <p role="status">{t('directAuctions.checklist.loading')}</p>
+        )}
+      </Panel>
+    );
+  }
+
+  if (direct && biddingStatus.blocked) {
+    return (
+      <Panel tone="muted">
+        <p role="alert">{t('directAuctions.blocked', { count: biddingStatus.strikes, email: SUPPORT_EMAIL })}</p>
+      </Panel>
+    );
+  }
+
+  if (direct && (!biddingStatus.lineLinked || !biddingStatus.phoneVerified)) {
+    return <BidderChecklist status={biddingStatus} t={t} />;
+  }
+
+  if (!direct && PAYABLE_DEPOSIT_STATES.includes(depositStatus)) {
     return (
       <Panel>
         <h2 className="bid-panel-heading">{t('auctions.deposit.heading')}</h2>
@@ -134,7 +187,7 @@ export default function BidPanel({ auction, phase, topBid, hasOwnBid, onChanged,
     );
   }
 
-  if (depositStatus === 'pending') {
+  if (!direct && depositStatus === 'pending') {
     return (
       <Panel>
         <h2 className="bid-panel-heading">{t('auctions.deposit.pendingHeading')}</h2>
@@ -147,9 +200,10 @@ export default function BidPanel({ auction, phase, topBid, hasOwnBid, onChanged,
     );
   }
 
-  // Deposit held (or released/captured, which only happens once the auction is over).
+  // Deposit held (or released/captured, which only happens once the auction is over), or a direct
+  // auction's requirements met.
   if (phase === 'upcoming') {
-    return <Panel><p>{t('auctions.bid.notOpenYet')}</p></Panel>;
+    return <Panel><p>{t(direct ? 'auctions.detail.noBidsYetUpcoming' : 'auctions.bid.notOpenYet', { amount: money(minimum) })}</p></Panel>;
   }
 
   return (
@@ -225,7 +279,11 @@ export default function BidPanel({ auction, phase, topBid, hasOwnBid, onChanged,
         </div>
       )}
       {errorLine}
-      <p className="bid-panel-hint">{t('auctions.deposit.held', { amount: money(auction.depositAmount) })}</p>
+      {direct ? (
+        <DirectBidHints status={biddingStatus} money={money} t={t} />
+      ) : (
+        <p className="bid-panel-hint">{t('auctions.deposit.held', { amount: money(auction.depositAmount) })}</p>
+      )}
       {auction.extendWindowMinutes > 0 && (
         <p className="bid-panel-hint">
           {t('auctions.bid.extendHint', { window: auction.extendWindowMinutes, by: auction.extendByMinutes })}
@@ -249,6 +307,56 @@ function endedMessage(auction, isTopBidder, hasOwnBid) {
   if (isTopBidder) return { key: 'auctions.result.won', won: true };
   if (hasOwnBid) return { key: 'auctions.result.lost' };
   return { key: 'auctions.result.ended' };
+}
+
+// What a direct auction asks of bidders, ticked off for this account, with a way to do each.
+function BidderChecklist({ status, t }) {
+  const next = `${window.location.pathname}${window.location.search}`;
+  const item = (done, label, action) => (
+    <li className={`bid-panel-check${done ? ' is-done' : ''}`}>
+      <span className="bid-panel-check-mark" aria-hidden="true">{done ? '✓' : '•'}</span>
+      <span className="bid-panel-check-label">
+        {label}
+        {done && <span className="bid-panel-visually-hidden"> ({t('directAuctions.checklist.done')})</span>}
+      </span>
+      {!done && action}
+    </li>
+  );
+  const lineAction = lineLoginEnabled()
+    ? <LineSignInButton link next={next} label={t('directAuctions.checklist.linkLine')} showDivider={false} />
+    : <span className="bid-panel-hint">{t('directAuctions.checklist.lineUnavailable')}</span>;
+  return (
+    <Panel>
+      <h2 className="bid-panel-heading">{t('directAuctions.checklist.heading')}</h2>
+      <p>{t('directAuctions.checklist.intro')}</p>
+      <ul className="bid-panel-checklist">
+        {item(status.lineLinked, t('directAuctions.checklist.line'), lineAction)}
+        {item(status.phoneVerified, t('directAuctions.checklist.phone'), (
+          <Link className="bid-panel-secondary" to="/settings#phone">{t('directAuctions.checklist.verifyPhone')}</Link>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
+// Under the bid form of a direct auction: how paying works, the new-bidder limits, strikes so far.
+function DirectBidHints({ status, money, t }) {
+  return (
+    <>
+      <p className="bid-panel-hint">{t('directAuctions.terms', { hours: status.paymentHours, limit: status.strikeLimit })}</p>
+      {status.newBidder && (
+        <p className="bid-panel-hint">
+          {t('directAuctions.newBidder', {
+            required: status.paymentsRequired, done: status.completedPayments,
+            maxBid: money(status.maxBid), maxAuctions: status.maxActiveAuctions,
+          })}
+        </p>
+      )}
+      {status.strikes > 0 && (
+        <p className="bid-panel-hint bid-panel-hint--warning">{t('directAuctions.strikeWarning', { count: status.strikes })}</p>
+      )}
+    </>
+  );
 }
 
 function Panel({ tone, children }) {

@@ -1,3 +1,4 @@
+import re
 from django.conf import settings
 from django.utils import formats, timezone
 from django.utils.translation import gettext as _
@@ -59,11 +60,17 @@ class PublicSellerSerializer(serializers.ModelSerializer):
     """
     display_name = serializers.CharField(source='get_display_name', read_only=True)
     is_commercial = serializers.BooleanField(read_only=True)
+    # Whether "Message seller on LINE" is offered. Only a yes/no: the LINE ID itself comes from the
+    # listing's line-chat action, to signed-in buyers only.
+    line_chat = serializers.SerializerMethodField()
 
     class Meta:
         model = Account
-        fields = ['id', 'username', 'display_name', 'is_commercial', 'verified_seller', 'seller_rating', 'total_reviews']
+        fields = ['id', 'username', 'display_name', 'is_commercial', 'verified_seller', 'seller_rating', 'total_reviews', 'line_chat']
         read_only_fields = fields
+
+    def get_line_chat(self, obj):
+        return bool(obj.line_chat_url)
 
 
 class SellerProfileSerializer(serializers.ModelSerializer):
@@ -76,19 +83,26 @@ class SellerProfileSerializer(serializers.ModelSerializer):
     # For the signed-in viewer: may they review this seller, and their review if they wrote one.
     can_review = serializers.SerializerMethodField()
     my_review = serializers.SerializerMethodField()
+    # Auction wins they didn't pay for, as reported by sellers (a count only; staff can clear one).
+    bidding_strikes = serializers.SerializerMethodField()
 
     class Meta:
         model = Account
         fields = [
             'id', 'username', 'display_name', 'account_type', 'is_commercial', 'verified_seller',
             'seller_rating', 'total_reviews', 'bio', 'member_since', 'live_animal_count', 'equipment_count',
-            'can_review', 'my_review',
+            'can_review', 'my_review', 'bidding_strikes',
         ]
         read_only_fields = fields
 
     def _viewer(self):
         request = self.context.get('request')
         return request.user if request else None
+
+    def get_bidding_strikes(self, seller):
+        from auction.models import BiddingStrike
+
+        return BiddingStrike.active_count(seller)
 
     def get_can_review(self, seller):
         viewer = self._viewer()
@@ -132,16 +146,22 @@ class ProfileAccountSerializer(AccountSerializer):
     # How often the username may change (0: any time), and when it next may (null: now).
     username_change_days = serializers.SerializerMethodField()
     username_change_available_at = serializers.SerializerMethodField()
+    # Bidding needs a verified phone (account/phone.py); unpaid wins reported by sellers count as strikes.
+    phone_verified = serializers.BooleanField(read_only=True)
+    bidding_strikes = serializers.SerializerMethodField()
+    bidding_strike_limit = serializers.SerializerMethodField()
 
     class Meta(AccountSerializer.Meta):
         fields = AccountSerializer.Meta.fields + [
             'first_name', 'last_name', 'phone_number', 'line_id', 'contact_email', 'instagram', 'facebook',
             'post_count', 'remaining_post_count', 'auction_fee_rate', 'launch_offer_ends_at',
-            'has_password', 'username_change_days', 'username_change_available_at',
+            'has_password', 'username_change_days', 'username_change_available_at', 'line_linked',
+            'line_chat_enabled', 'phone_verified', 'bidding_strikes', 'bidding_strike_limit',
         ]
         read_only_fields = AccountSerializer.Meta.read_only_fields + [
             'post_count', 'remaining_post_count', 'auction_fee_rate', 'launch_offer_ends_at',
-            'has_password', 'username_change_days', 'username_change_available_at',
+            'has_password', 'username_change_days', 'username_change_available_at', 'line_linked',
+            'phone_verified', 'bidding_strikes', 'bidding_strike_limit',
         ]
 
     def validate_username(self, value):
@@ -157,6 +177,24 @@ class ProfileAccountSerializer(AccountSerializer):
             raise serializers.ValidationError(_('Username already exists.'))
         return value
 
+    def validate_line_id(self, value):
+        # LINE IDs are 4–20 letters, digits, dots, dashes and underscores; official accounts start with @.
+        value = (value or '').strip()
+        unchanged = self.instance is not None and value == (self.instance.line_id or '')
+        if value and not unchanged and not re.fullmatch(r'@?[A-Za-z0-9._-]{3,20}', value):
+            raise serializers.ValidationError(_('Enter a LINE ID using letters, numbers, dots, dashes or underscores.'))
+        return value or None
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        line_id = attrs['line_id'] if 'line_id' in attrs else getattr(self.instance, 'line_id', None)
+        enabled = attrs.get('line_chat_enabled', getattr(self.instance, 'line_chat_enabled', False))
+        if enabled and not line_id:
+            if attrs.get('line_chat_enabled'):
+                raise serializers.ValidationError({'line_chat_enabled': _('Add your LINE ID first.')})
+            attrs['line_chat_enabled'] = False  # clearing the LINE ID turns LINE messages off
+        return attrs
+
     def validate_email(self, value):
         # Email addresses sign people in (authentication.serializers.LoginSerializer), so two accounts
         # can't share one.
@@ -170,6 +208,9 @@ class ProfileAccountSerializer(AccountSerializer):
         email_changed = new_email is not None and new_email.lower() != (instance.email or '').lower()
         if email_changed:
             validated_data['email_verified'] = False
+        # A typed number isn't verified: the text-message code has to be entered again (account/phone.py).
+        if 'phone_number' in validated_data and (validated_data['phone_number'] or '') != (instance.phone_number or ''):
+            instance.phone_verified_at = None
         old_username = instance.username
         account = super().update(instance, validated_data)
         if account.username != old_username:
@@ -193,6 +234,14 @@ class ProfileAccountSerializer(AccountSerializer):
 
         rate = fee_rate_for(account) if account.can_start_auction else None
         return str(rate) if rate is not None else None
+
+    def get_bidding_strikes(self, account):
+        from auction.models import BiddingStrike
+
+        return BiddingStrike.active_count(account)
+
+    def get_bidding_strike_limit(self, account):
+        return settings.BIDDING_STRIKE_LIMIT
 
     def get_has_password(self, account):
         return account.has_usable_password()

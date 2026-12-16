@@ -217,6 +217,8 @@ EMAIL_TIMEOUT = 10  # a stuck mail server shouldn't hold a web request forever
 DEFAULT_FROM_EMAIL = os.environ.get('DJANGO_DEFAULT_FROM_EMAIL', 'no-reply@reptile-marketplace.local')
 # Staff addresses that get alerts (e.g. a buyer reporting a problem with an order), comma-separated.
 ADMINS = [('Staff', address) for address in env_list('DJANGO_ADMINS')]
+# Where users can write to us (named in emails, e.g. to dispute a strike); same as the frontend's SUPPORT_EMAIL.
+SUPPORT_EMAIL = os.environ.get('DJANGO_SUPPORT_EMAIL', 'support@reptilian.app')
 
 # Auctions (see auction/)
 AUCTION_CURRENCY = 'TWD'
@@ -260,6 +262,18 @@ ORDER_RUNNER_UP_OFFER_HOURS = env_int('ORDER_RUNNER_UP_OFFER_HOURS', 48)
 ORDER_HANDOVER_DAYS = env_int('ORDER_HANDOVER_DAYS', 5)
 # Days the buyer then has to confirm it arrived intact (or report a problem) before the sale completes.
 ORDER_CONFIRM_DAYS = env_int('ORDER_CONFIRM_DAYS', 3)
+# No-deposit ("direct") auctions: while AUCTION_DEPOSITS_REQUIRED is off, new auctions take no deposits
+# and the winner pays the seller directly (Auction.PaymentMode). Sellers are protected instead by who may
+# bid: a linked LINE account and a verified phone, fewer than BIDDING_STRIKE_LIMIT unpaid wins, and
+# limits for new bidders until they have NEW_BIDDER_PAYMENTS_REQUIRED completed purchases.
+AUCTION_DEPOSITS_REQUIRED = env_bool('AUCTION_DEPOSITS_REQUIRED', False)
+# Unpaid wins (reported by the seller after ORDER_PAYMENT_HOURS) that stop an account from bidding.
+BIDDING_STRIKE_LIMIT = env_int('BIDDING_STRIKE_LIMIT', 2)
+NEW_BIDDER_PAYMENTS_REQUIRED = env_int('NEW_BIDDER_PAYMENTS_REQUIRED', 3)
+# Until then: the highest bid they may place (in AUCTION_CURRENCY), and how many auctions they may be in
+# at once (auctions they're bidding on plus wins they haven't paid for yet).
+NEW_BIDDER_MAX_BID = env_decimal('NEW_BIDDER_MAX_BID', '3000')
+NEW_BIDDER_MAX_ACTIVE_AUCTIONS = env_int('NEW_BIDDER_MAX_ACTIVE_AUCTIONS', 2)
 # Marketplace fee taken from the seller's payout on an auction sale, as a share of the price, by plan
 # (Commercial or Commercial Pro). No cap: card processing costs grow with the price too. Each auction
 # keeps the rate it started with (Auction.fee_rate), so a change only affects new auctions.
@@ -401,9 +415,11 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {
         'auth': os.environ.get('DJANGO_THROTTLE_AUTH', '10/minute'),          # login, register
         'contact': os.environ.get('DJANGO_THROTTLE_CONTACT', '20/hour'),      # "contact seller"
+        'line_chat': os.environ.get('DJANGO_THROTTLE_LINE_CHAT', '20/hour'),  # "message seller on LINE"
         'report': os.environ.get('DJANGO_THROTTLE_REPORT', '20/hour'),        # report a listing
         'payments': os.environ.get('DJANGO_THROTTLE_PAYMENTS', '30/hour'),    # deposits, buy now, order payments
         'email': os.environ.get('DJANGO_THROTTLE_EMAIL', '5/hour'),           # password reset, new verification link
+        'sms': os.environ.get('DJANGO_THROTTLE_SMS', '5/hour'),               # phone verification codes
     },
 }
 
@@ -439,9 +455,27 @@ LOGIN_LOCKOUT_MINUTES = env_int('LOGIN_LOCKOUT_MINUTES', 15)
 # both off.
 USERNAME_CHANGE_DAYS = env_int('USERNAME_CHANGE_DAYS', 30)
 
+# Text messages (phone verification codes; account/sms.py). The console backend only logs the message,
+# for local development: set SMS_BACKEND to a real provider's backend before turning auctions on in
+# production, or nobody can verify a phone (and so bid).
+SMS_BACKEND = os.environ.get('DJANGO_SMS_BACKEND', 'account.sms.ConsoleSMSBackend')
+# A phone verification code expires after this many minutes, or after PHONE_CODE_MAX_ATTEMPTS wrong tries.
+PHONE_CODE_MINUTES = env_int('PHONE_CODE_MINUTES', 10)
+PHONE_CODE_MAX_ATTEMPTS = env_int('PHONE_CODE_MAX_ATTEMPTS', 5)
+# Seconds before another code can be sent to the same account (texts cost money; this also stops spam).
+PHONE_CODE_RESEND_SECONDS = env_int('PHONE_CODE_RESEND_SECONDS', 60)
 # The OAuth client ID from Google Cloud Console (not a secret: the browser sees it too). Empty turns
 # Google sign-in off. The frontend needs the same value as VITE_GOOGLE_CLIENT_ID.
 GOOGLE_CLIENT_ID = os.environ.get('DJANGO_GOOGLE_CLIENT_ID', '').strip()
+# How many different sellers' LINE links one account may open in 24 hours ("Message seller on LINE").
+# Real buyers rarely message more than a handful a day; a scraper needs thousands.
+LINE_CHAT_DAILY_SELLER_LIMIT = env_int('LINE_CHAT_DAILY_SELLER_LIMIT', 15)
+# LINE Login channel (LINE Developers console → LINE Login channel → Basic settings). Both empty turns
+# LINE sign-in off. The channel ID isn't secret (the frontend needs it too, as VITE_LINE_CHANNEL_ID); the
+# channel secret is, and signs the ID tokens LINE issues. Register the site's /auth/line/callback page as
+# the channel's callback URL.
+LINE_CHANNEL_ID = os.environ.get('DJANGO_LINE_CHANNEL_ID', '').strip()
+LINE_CHANNEL_SECRET = os.environ.get('DJANGO_LINE_CHANNEL_SECRET', '').strip()
 
 # SimpleJWT Configuration
 SIMPLE_JWT = {

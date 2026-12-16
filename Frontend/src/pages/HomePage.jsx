@@ -65,7 +65,7 @@ export default function HomePage() {
             <p>{t(auctionsOn ? "home.introWithAuctions" : "home.intro")}</p>
             <div className="home-hero-actions">
               <Link to="/marketplace" className="home-primary-action">{t("home.browse")}</Link>
-              <Link to="/postinput" className="home-secondary-action">{t("home.sell")}</Link>
+              <Link to="/sell" className="home-secondary-action">{t("home.sell")}</Link>
             </div>
           </div>
           <img className="home-hero-mark" src={coverImage} alt={t("home.coverAlt")} />
@@ -100,7 +100,7 @@ export default function HomePage() {
           {status === "ready" && listings.length === 0 && (
             <EmptyState
               title={t("home.emptyTitle")}
-              actions={<Link to="/postinput" className="empty-state-primary">{t("home.emptyAction")}</Link>}
+              actions={<Link to="/sell" className="empty-state-primary">{t("home.emptyAction")}</Link>}
             >
               {t("home.emptyBody")}
             </EmptyState>

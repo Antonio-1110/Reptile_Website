@@ -178,3 +178,18 @@
 .account-settings-security-link:hover {
   color: #bfdbfe;
 }
+
+.account-settings-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+}
+
+.account-settings-checkbox input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.1rem;
+  flex: none;
+}

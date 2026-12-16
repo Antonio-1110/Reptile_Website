@@ -1,0 +1,316 @@
+.quick-listing-page {
+  min-height: 100vh;
+  padding: 1.5rem 1rem 3rem;
+  background: var(--color-page);
+  color: var(--color-text);
+}
+
+.quick-listing-card {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+}
+
+.quick-listing-title {
+  margin: 0.5rem 0 0.25rem;
+  color: var(--color-accent-bright);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.quick-listing-subtitle,
+.quick-listing-hint {
+  color: var(--color-text-subtle);
+  font-size: 0.875rem;
+}
+
+.quick-listing-error {
+  margin: 0.5rem 0;
+  color: #fca5a5;
+  font-size: 0.875rem;
+}
+
+.quick-listing-step {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.quick-listing-step h2,
+.quick-listing-step legend {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.quick-listing-step:disabled {
+  opacity: 0.55;
+}
+
+.quick-listing-step-number {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 0.85rem;
+}
+
+.quick-listing-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: 0.6rem;
+}
+
+.quick-listing-photo {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: var(--color-surface-deep);
+}
+
+.quick-listing-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.quick-listing-photo.is-cover {
+  outline: 3px solid var(--color-accent-bright);
+}
+
+.quick-listing-photo figcaption,
+.quick-listing-photo-cover {
+  position: absolute;
+  left: 0.3rem;
+  bottom: 0.3rem;
+  padding: 0.15rem 0.45rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 70%);
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+.quick-listing-photo-cover {
+  cursor: pointer;
+}
+
+.quick-listing-photo-remove {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 70%);
+  color: #fff;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.quick-listing-add {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  aspect-ratio: 1;
+  border: 2px dashed var(--color-border);
+  border-radius: 0.5rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* With no photos yet, the add button is the whole step: a big target to tap first. */
+.quick-listing-add.is-empty {
+  grid-column: 1 / -1;
+  aspect-ratio: auto;
+  min-height: 11rem;
+  border-color: var(--color-accent-bright);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.quick-listing-add:focus-within {
+  outline: 3px solid var(--color-accent-bright);
+  outline-offset: 2px;
+}
+
+.quick-listing-add-icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.quick-listing-file {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.quick-listing-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0.75rem 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  flex: 1;
+  min-width: 0;
+}
+
+.quick-listing-field input,
+.quick-listing-field select,
+.quick-listing-field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-surface-deep);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 400;
+}
+
+.quick-listing-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+}
+
+.quick-listing-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.5rem 0;
+}
+
+.quick-listing-chip {
+  min-height: 40px;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.quick-listing-chip[aria-pressed="true"],
+.quick-listing-chip[aria-checked="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.quick-listing-chip:focus-visible,
+.quick-listing-submit:focus-visible,
+.quick-listing-done-actions > *:focus-visible {
+  outline: 3px solid var(--color-accent-bright);
+  outline-offset: 2px;
+}
+
+.quick-listing-more {
+  margin: 0.75rem 0;
+}
+
+.quick-listing-more summary {
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.quick-listing-legal {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin-top: 0.75rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.quick-listing-legal input {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: none;
+}
+
+.quick-listing-submit {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 1.25rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--color-accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.quick-listing-submit:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.quick-listing-full-form {
+  margin-top: 0.75rem;
+  text-align: center;
+}
+
+.quick-listing-full-form a,
+.quick-listing-done-actions a,
+.quick-listing-done-actions button {
+  color: var(--color-accent-hover);
+}
+
+.quick-listing-done h1 {
+  margin-bottom: 0.5rem;
+  color: var(--color-accent-bright);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.quick-listing-done-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 1.25rem;
+}
+
+.quick-listing-done-actions button {
+  border: 0;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.quick-listing-done-actions .quick-listing-primary {
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--color-accent);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+}

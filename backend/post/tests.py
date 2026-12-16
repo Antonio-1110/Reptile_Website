@@ -15,7 +15,7 @@ from rest_framework.test import APITestCase
 
 from account.models import Account
 from alerts.models import Alert
-from .models import ContactRequest, EquipmentPost, Favorite, LiveAnimalPost, Report, SavedSearch, Species, SpeciesAlias, SpeciesRequest
+from .models import ContactRequest, EquipmentPost, Favorite, LineChatReveal, LiveAnimalPost, Report, SavedSearch, Species, SpeciesAlias, SpeciesRequest
 
 
 class PostLimitTests(APITestCase):
@@ -41,6 +41,26 @@ class PostLimitTests(APITestCase):
 		}
 		payload.update(overrides)
 		return payload
+
+	def test_a_quick_listing_needs_no_description(self):
+		# The photo-first flow posts with only photos, species, price and place.
+		payload = self.post_payload()
+		del payload['description']
+		response = self.client.post(reverse('live-animal-list'), payload, format='json')
+
+		self.assertEqual(response.status_code, 201, response.data)
+		self.assertEqual(LiveAnimalPost.objects.get().description, '')
+
+	def test_an_empty_description_is_accepted(self):
+		response = self.client.post(reverse('live-animal-list'), self.post_payload(description=''), format='json')
+
+		self.assertEqual(response.status_code, 201, response.data)
+
+	def test_a_title_is_still_required(self):
+		response = self.client.post(reverse('live-animal-list'), self.post_payload(title=''), format='json')
+
+		self.assertEqual(response.status_code, 400)
+		self.assertIn('title', response.data)
 
 	def test_hobbyist_cannot_create_a_sixth_post(self):
 		for index in range(self.account.max_post_count):
@@ -487,6 +507,29 @@ class LiveAnimalFilterTests(APITestCase):
 		self.assertEqual(self.titles(genes='Pastel,Pied'), ['Pied Python'])
 		self.assertEqual(self.titles(genes='Pastel,Lilly White'), [])
 
+	def test_several_species_at_once(self):
+		self.assertEqual(self.titles(species_name='Filter Pythons,filter geckos'), ['Lilly White Gecko', 'Normal Python', 'Pied Python'])
+		self.assertEqual(self.titles(species_name='Filter Geckos,Unknown Things'), ['Lilly White Gecko'])
+		self.assertEqual(self.titles(species_name='Filter Geckos', sex='1.0'), [])
+		self.assertEqual(self.titles(species_name='Filter Pythons', search='pied'), ['Pied Python'])
+		python = Species.objects.get(name='Filter Pythons')
+		self.assertEqual(len(self.titles(species=f'{python.id}')), 2)
+
+	def test_species_can_be_found_by_their_chinese_name(self):
+		SpeciesAlias.objects.create(species=Species.objects.get(name='Filter Geckos'), name='測試守宮')
+		self.assertEqual(self.titles(search='測試守宮'), ['Lilly White Gecko'])
+
+	def test_the_species_list_counts_public_listings_for_sale(self):
+		LiveAnimalPost.objects.filter(title='Normal Python').update(status=LiveAnimalPost.Status.SOLD)
+		LiveAnimalPost.objects.filter(title='Lilly White Gecko').update(is_hidden=True)
+		counts, url = {}, reverse('species-list')
+		while url:
+			response = self.client.get(url)
+			counts.update({item['name']: item['listing_count'] for item in response.data['results']})
+			url = response.data['next']
+		self.assertEqual(counts['Filter Pythons'], 1)
+		self.assertEqual(counts['Filter Geckos'], 0)
+
 	def test_results_are_paginated_with_total_count(self):
 		response = self.client.get(reverse('live-animal-list'), {'location': 'TPE'})
 		self.assertEqual(response.data['count'], 2)
@@ -786,7 +829,8 @@ class ListingPhotoUploadTests(APITestCase):
 		kept = EquipmentPost.objects.create(account=self.seller, title='Tank', description='d', contact_info='')
 		self.client.force_authenticate(self.seller)
 		self.upload([make_image('a.png'), make_image('b.png')])
-		self.client.post(reverse('equipment-photos', args=[kept.id]), {'photos': [make_image()]}, format='multipart')
+		# A different photo: the same one on two unsold listings would be stopped as a repost (post/duplicates.py).
+		self.client.post(reverse('equipment-photos', args=[kept.id]), {'photos': [patterned_photo(3)]}, format='multipart')
 
 		with self.captureOnCommitCallbacks(execute=True):
 			self.assertEqual(self.client.delete(reverse('live-animal-detail', args=[self.post.id])).status_code, 204)
@@ -1488,8 +1532,9 @@ class SpeciesReviewTests(APITestCase):
 		return [item['title'] for item in self.client.get(reverse('live-animal-list'), params).data['results']]
 
 	def test_typed_name_of_a_listed_species_or_alias_publishes_right_away(self):
-		for typed in ('review-pythons', '  REVIEW PYTHONS ', '審核球蟒'):
-			response = self.create(requested_species=typed, title=f'Typed {typed}')
+		for index, typed in enumerate(('review-pythons', '  REVIEW PYTHONS ', '審核球蟒')):
+			# Distinct titles: the same title, species and price again would be stopped as a repost.
+			response = self.create(requested_species=typed, title=f'Typed {index}')
 			self.assertEqual(response.status_code, 201, response.data)
 			self.assertEqual(response.data['species'], self.pythons.id)
 			self.assertIsNone(response.data['species_review'])
@@ -1704,3 +1749,372 @@ class SitemapTests(APITestCase):
 		for post in (self.sold, self.hidden, self.awaiting_species):
 			self.assertNotIn(f'/posts/{post.id}<', body)
 		self.assertNotIn(f'/sellers/{self.hidden_seller.id}<', body)
+
+
+@override_settings(FRONTEND_URL='https://www.reptiles.example')
+class SharePreviewTests(APITestCase):
+	"""The link-preview page LINE reads when a listing is shared (post/share.py)."""
+
+	def setUp(self):
+		self.seller = Account.objects.create_user(
+			username='seller', email='seller@example.com', password='pass1234',
+			phone_number='0912345678', line_id='seller-line', contact_email='c@example.com',
+		)
+		species = Species.objects.create(name='Leopard Geckos')
+		self.listing = LiveAnimalPost.objects.create(
+			account=self.seller, species=species, title='Tremper <b>Albino</b>', description='Calm',
+			price='1800.00', location='TPE', contact_info='{"line": "seller-line"}',
+			image='https://cdn.example/cover.jpg',
+		)
+		self.equipment = EquipmentPost.objects.create(
+			account=self.seller, title='Heat lamp', description='', price=None, contact_info='{}', category='lighting',
+		)
+
+	def test_a_shared_listing_previews_with_its_title_price_place_and_photo_then_redirects(self):
+		response = self.client.get(f'/s/posts/{self.listing.id}')
+
+		self.assertEqual(response.status_code, 200)
+		body = response.content.decode()
+		self.assertIn('<meta property="og:title" content="Tremper &lt;b&gt;Albino&lt;/b&gt;">', body)
+		self.assertIn('NT$1,800 · 臺北市 · Leopard Geckos', body)
+		self.assertIn('<meta property="og:image" content="https://cdn.example/cover.jpg">', body)
+		self.assertIn(f'url=https://www.reptiles.example/posts/{self.listing.id}"', body)
+		self.assertIn('noindex', body)
+
+	def test_the_preview_never_carries_contact_details(self):
+		body = self.client.get(f'/s/posts/{self.listing.id}').content.decode()
+
+		for private in ('0912345678', 'seller-line', 'c@example.com', 'seller@example.com', 'Calm'):
+			self.assertNotIn(private, body)
+
+	def test_hidden_and_unreviewed_listings_get_the_generic_card(self):
+		self.listing.is_hidden = True
+		self.listing.save()
+		response = self.client.get(f'/s/posts/{self.listing.id}')
+
+		self.assertEqual(response.status_code, 404)
+		body = response.content.decode()
+		self.assertNotIn('Albino', body)
+		self.assertIn('https://www.reptiles.example/marketplace', body)
+
+		waiting = LiveAnimalPost.objects.create(
+			account=self.seller, species_request=SpeciesRequest.objects.create(name='Mystery gecko'),
+			title='Secret', description='', contact_info='{}',
+		)
+		self.assertEqual(self.client.get(f'/s/posts/{waiting.id}').status_code, 404)
+
+	def test_a_sold_listing_says_so(self):
+		self.listing.status = LiveAnimalPost.Status.SOLD
+		self.listing.save()
+
+		self.assertIn('已售出 Sold', self.client.get(f'/s/posts/{self.listing.id}').content.decode())
+
+	def test_equipment_without_a_price_or_photo_uses_the_site_image(self):
+		body = self.client.get(f'/s/equipment/{self.equipment.id}').content.decode()
+
+		self.assertIn('價格私訊 Price on request', body)
+		self.assertIn('https://www.reptiles.example/og-image.png', body)
+		self.assertIn(f'https://www.reptiles.example/equipment/{self.equipment.id}', body)
+
+	def test_an_uploaded_cover_gets_an_absolute_url(self):
+		self.listing.image = '/media/listing_photos/a.jpg'
+		self.listing.save()
+
+		self.assertIn('content="http://testserver/media/listing_photos/a.jpg"', self.client.get(f'/s/posts/{self.listing.id}').content.decode())
+
+
+class LineChatTests(APITestCase):
+	"""'Message seller on LINE': opt-in, signed-in only, and limited so LINE IDs can't be harvested."""
+
+	def setUp(self):
+		self.seller = Account.objects.create_user(
+			username='seller', email='seller@example.com', password='pass1234', line_id='gecko.mei', line_chat_enabled=True,
+		)
+		self.buyer = Account.objects.create_user(username='buyer', email='buyer@example.com', password='pass1234')
+		self.species = Species.objects.create(name='Leopard Geckos')
+		self.listing = self.make_listing(self.seller)
+		self.equipment = EquipmentPost.objects.create(account=self.seller, title='Tank', description='', contact_info='{}')
+
+	def make_listing(self, seller, **fields):
+		return LiveAnimalPost.objects.create(account=seller, species=self.species, title='Gecko', description='', contact_info='{}', **fields)
+
+	def url(self, listing=None, kind='live-animal'):
+		return reverse(f'{kind}-line-chat', kwargs={'pk': (listing or self.listing).pk})
+
+	def test_a_signed_in_buyer_gets_the_sellers_line_link(self):
+		self.client.force_authenticate(self.buyer)
+
+		response = self.client.post(self.url())
+
+		self.assertEqual(response.status_code, 200)
+		self.assertEqual(response.data, {'line_url': 'https://line.me/R/ti/p/~gecko.mei'})
+		reveal = LineChatReveal.objects.get()
+		self.assertEqual((reveal.viewer, reveal.seller, reveal.post), (self.buyer, self.seller, self.listing))
+
+	def test_official_accounts_open_by_their_at_name(self):
+		self.seller.line_id = '@geckoshop'
+		self.seller.save()
+		self.client.force_authenticate(self.buyer)
+
+		self.assertEqual(self.client.post(self.url(self.equipment, 'equipment')).data['line_url'], 'https://line.me/R/ti/p/@geckoshop')
+
+	def test_signed_out_visitors_get_nothing(self):
+		response = self.client.post(self.url())
+
+		self.assertIn(response.status_code, (401, 403))
+		self.assertNotIn('gecko.mei', response.content.decode())
+
+	def test_an_unconfirmed_email_is_refused(self):
+		self.buyer.email_verified = False
+		self.buyer.save()
+		self.client.force_authenticate(self.buyer)
+
+		self.assertEqual(self.client.post(self.url()).status_code, 403)
+
+	def test_reading_the_action_is_not_allowed(self):
+		self.client.force_authenticate(self.buyer)
+
+		self.assertEqual(self.client.get(self.url()).status_code, 405)
+
+	def test_a_seller_who_has_not_opted_in_is_never_revealed(self):
+		self.seller.line_chat_enabled = False
+		self.seller.save()
+		self.client.force_authenticate(self.buyer)
+
+		response = self.client.post(self.url())
+
+		self.assertEqual(response.status_code, 400)
+		self.assertNotIn('gecko.mei', response.content.decode())
+		self.assertFalse(LineChatReveal.objects.exists())
+
+	def test_sold_and_own_listings_are_refused(self):
+		self.client.force_authenticate(self.seller)
+		self.assertEqual(self.client.post(self.url()).status_code, 400)
+
+		self.listing.status = LiveAnimalPost.Status.SOLD
+		self.listing.save()
+		self.client.force_authenticate(self.buyer)
+		self.assertEqual(self.client.post(self.url()).status_code, 400)
+
+	def test_listings_show_only_whether_line_messages_are_on(self):
+		data = self.client.get(reverse('live-animal-detail', kwargs={'pk': self.listing.pk})).data
+
+		self.assertIs(data['seller']['line_chat'], True)
+		self.assertNotIn('gecko.mei', json.dumps(data, default=str))
+
+	@override_settings(LINE_CHAT_DAILY_SELLER_LIMIT=2)
+	def test_a_buyer_can_only_collect_a_few_sellers_a_day(self):
+		listings = [self.listing]
+		for index in range(2):
+			other = Account.objects.create_user(
+				username=f'other{index}', email=f'o{index}@example.com', line_id=f'other{index}', line_chat_enabled=True,
+			)
+			listings.append(self.make_listing(other))
+		self.client.force_authenticate(self.buyer)
+
+		self.assertEqual(self.client.post(self.url(listings[0])).status_code, 200)
+		self.assertEqual(self.client.post(self.url(listings[1])).status_code, 200)
+		blocked = self.client.post(self.url(listings[2]))
+		self.assertEqual(blocked.status_code, 429)
+		self.assertNotIn('other1', blocked.content.decode())
+		# A seller already opened today can still be reached again.
+		self.assertEqual(self.client.post(self.url(listings[0])).status_code, 200)
+
+	@override_settings(LINE_CHAT_DAILY_SELLER_LIMIT=1)
+	def test_the_daily_limit_resets_after_24_hours(self):
+		from datetime import timedelta
+		from django.utils import timezone
+
+		other = Account.objects.create_user(username='other', email='o@example.com', line_id='otherline', line_chat_enabled=True)
+		LineChatReveal.objects.create(viewer=self.buyer, seller=other, live_animal_post=self.make_listing(other))
+		LineChatReveal.objects.update(created_at=timezone.now() - timedelta(hours=25))
+		self.client.force_authenticate(self.buyer)
+
+		self.assertEqual(self.client.post(self.url()).status_code, 200)
+
+
+class LineChatSettingTests(APITestCase):
+	def setUp(self):
+		self.account = Account.objects.create_user(username='keeper', email='k@example.com', password='pass1234')
+		self.client.force_authenticate(self.account)
+
+	def patch(self, **fields):
+		return self.client.patch(reverse('profile'), fields, format='json')
+
+	def test_turning_on_line_messages_needs_a_line_id(self):
+		response = self.patch(line_chat_enabled=True)
+
+		self.assertEqual(response.status_code, 400)
+		self.assertIn('line_chat_enabled', response.data)
+
+	def test_a_seller_turns_on_line_messages_with_their_line_id(self):
+		response = self.patch(line_id='gecko_keeper', line_chat_enabled=True)
+
+		self.assertEqual(response.status_code, 200, response.data)
+		self.account.refresh_from_db()
+		self.assertTrue(self.account.line_chat_enabled)
+
+	def test_clearing_the_line_id_turns_line_messages_off(self):
+		self.patch(line_id='gecko_keeper', line_chat_enabled=True)
+
+		self.assertEqual(self.patch(line_id='').status_code, 200)
+		self.account.refresh_from_db()
+		self.assertFalse(self.account.line_chat_enabled)
+
+	def test_a_malformed_line_id_is_refused(self):
+		response = self.patch(line_id='not a line id!')
+
+		self.assertEqual(response.status_code, 400)
+		self.assertIn('line_id', response.data)
+
+
+def patterned_photo(seed, size=(400, 300), fmt='JPEG', name='photo.jpg'):
+	"""A photo with a distinct pattern per seed, so different seeds hash far apart."""
+	import random
+
+	rng = random.Random(seed)
+	image = Image.new('RGB', (16, 12))
+	image.putdata([tuple(rng.randrange(256) for _ in range(3)) for _ in range(16 * 12)])
+	image = image.resize(size, Image.Resampling.NEAREST)
+	buffer = io.BytesIO()
+	image.save(buffer, format=fmt, quality=85)
+	return SimpleUploadedFile(name, buffer.getvalue(), content_type=f'image/{fmt.lower()}')
+
+
+class PhotoHashTests(APITestCase):
+	def test_resized_and_recompressed_copies_hash_alike(self):
+		from .duplicates import PHOTO_MATCH_BITS, hash_distance, photo_hash
+
+		original = photo_hash(patterned_photo(1))
+		copy = photo_hash(patterned_photo(1, size=(800, 600), fmt='PNG', name='copy.png'))
+		other = photo_hash(patterned_photo(2))
+
+		self.assertLessEqual(hash_distance(original, copy), PHOTO_MATCH_BITS)
+		self.assertGreater(hash_distance(original, other), PHOTO_MATCH_BITS)
+		self.assertRegex(original, r'^[0-9a-f]{16}$')
+
+
+class DuplicateListingTests(APITestCase):
+	"""A seller posting the same animal again (post/duplicates.py)."""
+
+	def setUp(self):
+		self.media_root = tempfile.mkdtemp()
+		self.addCleanup(shutil.rmtree, self.media_root, ignore_errors=True)
+		override = override_settings(MEDIA_ROOT=self.media_root)
+		override.enable()
+		self.addCleanup(override.disable)
+		self.seller = Account.objects.create_user(username='seller', email='seller@example.com', password='pass1234')
+		self.species = Species.objects.create(name='Leopard Geckos')
+		self.client.force_authenticate(self.seller)
+
+	def create(self, **overrides):
+		payload = {
+			'title': 'Tremper Albino · Female', 'price': '1800.00', 'location': 'TPE', 'species': self.species.id,
+			'sex': '0.1', 'shipping_methods': ['localPickup'],
+		}
+		payload.update(overrides)
+		return self.client.post(reverse('live-animal-list'), payload, format='json')
+
+	def upload(self, post_id, photos, **extra):
+		return self.client.post(reverse('live-animal-photos', args=[post_id]), {'photos': photos, **extra}, format='multipart')
+
+	def test_posting_the_same_listing_again_is_stopped_with_a_pointer_to_the_first(self):
+		first = self.create().data
+
+		response = self.create(title='  tremper albino - female ')
+
+		self.assertEqual(response.status_code, 400)
+		self.assertIn('already have this listing', response.data['detail'])
+		self.assertEqual(response.data['duplicate_of'], [{'id': first['id'], 'category': 'live_animal', 'title': first['title']}])
+		self.assertEqual(LiveAnimalPost.objects.count(), 1)
+
+	def test_a_seller_can_confirm_it_is_a_different_animal(self):
+		self.create()
+
+		response = self.create(confirm_not_duplicate=True)
+
+		self.assertEqual(response.status_code, 201, response.data)
+		self.assertNotIn('confirm_not_duplicate', response.data)
+		self.assertTrue(LiveAnimalPost.objects.get(pk=response.data['id']).duplicate_confirmed)
+
+	def test_a_different_price_species_or_title_is_not_a_duplicate(self):
+		self.create()
+		other_species = Species.objects.create(name='Crested Geckos')
+
+		self.assertEqual(self.create(price='2000.00').status_code, 201)
+		self.assertEqual(self.create(species=other_species.id).status_code, 201)
+		self.assertEqual(self.create(title='Tremper Albino · Male').status_code, 201)
+
+	def test_sold_listings_and_other_sellers_do_not_count(self):
+		first = self.create().data
+		LiveAnimalPost.objects.filter(pk=first['id']).update(status=LiveAnimalPost.Status.SOLD)
+		self.assertEqual(self.create().status_code, 201)
+
+		other = Account.objects.create_user(username='other', email='o@example.com', password='pass1234')
+		self.client.force_authenticate(other)
+		self.assertEqual(self.create().status_code, 201)
+
+	def test_editing_a_listing_is_never_called_a_duplicate(self):
+		first = self.create().data
+		second = self.create(title='Another gecko').data
+
+		response = self.client.patch(reverse('live-animal-detail', args=[second['id']]), {'title': first['title']}, format='json')
+
+		self.assertEqual(response.status_code, 200)
+
+	def test_equipment_duplicates_are_caught_too(self):
+		payload = {'title': 'Exo Terra 45x45x60', 'price': '2500', 'location': 'TPE', 'category': 'enclosure', 'condition': 1}
+		self.assertEqual(self.client.post(reverse('equipment-list'), payload, format='json').status_code, 201)
+
+		response = self.client.post(reverse('equipment-list'), payload, format='json')
+
+		self.assertEqual(response.status_code, 400)
+		self.assertEqual(response.data['duplicate_of'][0]['category'], 'equipment')
+
+	def test_reusing_photos_from_another_unsold_listing_is_stopped(self):
+		first = self.create().data
+		self.assertEqual(self.upload(first['id'], [patterned_photo(7)]).status_code, 200)
+		second = self.create(title='A different title', price='999').data
+
+		response = self.upload(second['id'], [patterned_photo(7, size=(1200, 900), name='again.jpg')])
+
+		self.assertEqual(response.status_code, 400)
+		self.assertIn('photos are already on your listing', response.data['detail'])
+		self.assertEqual(response.data['duplicate_of'][0]['id'], first['id'])
+		self.assertEqual(LiveAnimalPost.objects.get(pk=second['id']).gallery, [])
+
+	def test_photos_can_be_kept_after_confirming(self):
+		first = self.create().data
+		self.upload(first['id'], [patterned_photo(7)])
+		second = self.create(title='Clutch mate', price='999').data
+
+		response = self.upload(second['id'], [patterned_photo(7)], confirm_not_duplicate='true')
+
+		self.assertEqual(response.status_code, 200)
+		post = LiveAnimalPost.objects.get(pk=second['id'])
+		self.assertTrue(post.duplicate_confirmed)
+		self.assertEqual(len(post.photo_hashes), 1)
+
+	def test_new_photos_and_a_listings_own_photos_are_fine(self):
+		first = self.create().data
+		self.assertEqual(self.upload(first['id'], [patterned_photo(7)]).status_code, 200)
+		kept = LiveAnimalPost.objects.get(pk=first['id']).gallery[0]
+
+		# Re-saving the same listing's photos (kept by URL, plus a new one) is not a duplicate.
+		response = self.client.post(
+			reverse('live-animal-photos', args=[first['id']]),
+			{'photos': [patterned_photo(8)], 'order': json.dumps([kept, 'new:0'])}, format='multipart',
+		)
+		self.assertEqual(response.status_code, 200, response.data)
+		self.assertEqual(set(LiveAnimalPost.objects.get(pk=first['id']).photo_hashes), set(response.data['gallery']))
+
+		second = self.create(title='Another', price='1').data
+		self.assertEqual(self.upload(second['id'], [patterned_photo(9)]).status_code, 200)
+
+	def test_photos_of_a_sold_listing_can_be_used_again(self):
+		first = self.create().data
+		self.upload(first['id'], [patterned_photo(7)])
+		LiveAnimalPost.objects.filter(pk=first['id']).update(status=LiveAnimalPost.Status.SOLD)
+		second = self.create(title='Relisted', price='1').data
+
+		self.assertEqual(self.upload(second['id'], [patterned_photo(7)]).status_code, 200)

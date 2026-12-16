@@ -20,6 +20,8 @@ const DEADLINES = {
 
 // Whether the viewer has something to do on the order (the listing page has the buttons).
 function needsAction(order) {
+  // In a direct auction the buyer pays the seller, who then confirms the payment on the listing page.
+  if (order.paymentMode === 'direct' && order.status === 'awaiting_payment') return order.role === 'seller';
   if (order.role === 'buyer') return ['offered', 'awaiting_payment', 'handed_over'].includes(order.status);
   if (order.status === 'paid') return true;
   return order.status === 'buyer_defaulted' && !order.runnerUpDecision && Boolean(order.runnerUpAmount);
@@ -116,7 +118,10 @@ export default function MyOrdersPage() {
                       {actionNeeded && <span className="my-orders-action">{t('myOrders.actionNeeded')}</span>}
                     </div>
                     <h2><Link to={orderHref(order)}>{order.listing.title}</Link></h2>
-                    <p className="my-orders-state">{t(`myOrders.status.${order.role}.${order.status}`)}</p>
+                    <p className="my-orders-state">{t([
+                      ...(order.paymentMode === 'direct' ? [`directAuctions.myOrders.${order.role}.${order.status}`] : []),
+                      `myOrders.status.${order.role}.${order.status}`,
+                    ])}</p>
                     {deadline && (
                       <p className="my-orders-deadline">
                         {t(`myOrders.deadline.${order.role}.${deadlineField}`, { date: formatDateTime(deadline, language) })}

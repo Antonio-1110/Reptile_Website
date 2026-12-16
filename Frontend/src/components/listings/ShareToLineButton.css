@@ -1,0 +1,31 @@
+.share-line-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  /* LINE's brand green, with bold white text. */
+  background: #06c755;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.share-line-button:hover {
+  background: #05b34c;
+}
+
+.share-line-button:focus-visible {
+  outline: 3px solid var(--color-accent-hover);
+  outline-offset: 2px;
+}
+
+.share-line-mark {
+  padding: 0.05rem 0.35rem;
+  border-radius: 6px;
+  background: #fff;
+  color: #06c755;
+  font-size: 0.75rem;
+}

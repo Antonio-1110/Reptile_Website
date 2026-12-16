@@ -125,8 +125,8 @@ class SpeciesRequestAdmin(admin.ModelAdmin):
 
 class ListingAdmin(admin.ModelAdmin):
     """Shared by both listing types: hidden listings and their open reports, with hide/unhide actions."""
-    list_display = ('id', 'title', 'account', 'is_hidden', 'pending_reports', 'created_at')
-    list_filter = ('is_hidden',)
+    list_display = ('id', 'title', 'account', 'is_hidden', 'pending_reports', 'duplicate_confirmed', 'created_at')
+    list_filter = ('is_hidden', 'duplicate_confirmed')
     search_fields = ('title', 'account__username')
     actions = ('hide_listings', 'unhide_listings')
 

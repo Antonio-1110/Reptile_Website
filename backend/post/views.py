@@ -1,13 +1,14 @@
 import io
 import json
 import uuid
+from datetime import timedelta
 
 from django.shortcuts import render
 from django.conf import settings
 from django.core.cache import cache
 from django.core.files.storage import default_storage
 from django.db import transaction
-from django.db.models import Exists, F, OuterRef
+from django.db.models import Count, Exists, F, OuterRef
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework.parsers import FormParser, MultiPartParser
@@ -22,10 +23,10 @@ from .serializer import (
 )
 from .filters import EquipmentPostFilter, LiveAnimalPostFilter
 from django.db.models import Q
-from . import moderation
+from . import duplicates, moderation
 from . import photos as listing_photos
 from . import ranking
-from .models import LiveAnimalPost, EquipmentPost, Species, ContactRequest, Favorite, Report, SavedSearch
+from .models import LiveAnimalPost, EquipmentPost, Species, ContactRequest, Favorite, LineChatReveal, Report, SavedSearch
 from .search_alerts import SEARCH_FIELDS as LIVE_ANIMAL_SEARCH_FIELDS
 from rest_framework import viewsets, permissions, filters, status
 from rest_framework.decorators import action
@@ -140,6 +141,46 @@ class ContactSellerMixin:
         })
 
 
+class LineChatMixin:
+    """
+    Adds a `/line-chat/` action: "Message seller on LINE". The seller chose to take LINE messages
+    (Account.line_chat_enabled); the buyer gets the seller's LINE link to open the chat themselves.
+    A LINE ID is a contact detail, so it never appears in a listing response (only a yes/no,
+    PublicSellerSerializer.line_chat), and it's only handed out on POST to a signed-in account with a
+    confirmed email, at most `line_chat` throttle times an hour and to
+    settings.LINE_CHAT_DAILY_SELLER_LIMIT different sellers a day, which is what keeps scrapers out.
+    """
+    line_chat_field = None  # set by subclass to 'live_animal_post' or 'equipment_post'
+    throttle_scope = None
+
+    @action(detail=True, methods=['post'], url_path='line-chat',
+            permission_classes=[permissions.IsAuthenticated, HasVerifiedEmail],
+            throttle_classes=[ScopedRateThrottle], throttle_scope='line_chat')
+    def line_chat(self, request, pk=None):
+        post = self.get_object()
+        viewer = request.user
+        seller = post.account
+        if seller.pk == viewer.pk:
+            raise ValidationError({'detail': _("You can't message yourself about your own listing.")})
+        if post.status == post.Status.SOLD:
+            raise ValidationError({'detail': _('This listing has been sold.')})
+        url = seller.line_chat_url
+        if not url:
+            raise ValidationError({'detail': _("This seller doesn't take LINE messages. Send them your contact details instead.")})
+
+        since = timezone.now() - timedelta(hours=24)
+        recent = LineChatReveal.objects.filter(viewer=viewer, created_at__gte=since)
+        if not recent.filter(seller=seller).exists():
+            sellers_today = recent.values('seller').distinct().count()
+            if sellers_today >= settings.LINE_CHAT_DAILY_SELLER_LIMIT:
+                return Response(
+                    {'detail': _("You've messaged a lot of sellers today. Please try again tomorrow, or send your contact details instead.")},
+                    status=status.HTTP_429_TOO_MANY_REQUESTS,
+                )
+        LineChatReveal.objects.create(viewer=viewer, seller=seller, **{self.line_chat_field: post})
+        return Response({'line_url': url})
+
+
 class ReportListingMixin:
     """Adds a `/report/` action that flags a listing for manual moderation review."""
     report_request_field = None  # set by subclass to 'live_animal_post' or 'equipment_post'
@@ -216,6 +257,18 @@ class ListingPhotosMixin:
             except (OSError, ValueError):
                 raise ValidationError({'photos': [_('"%(name)s" could not be read as an image.') % {'name': photo.name}]})
 
+        # Photos already on another of the seller's unsold listings mean this is probably a repost.
+        hashes = []
+        for content, _extension in cleaned:
+            try:
+                hashes.append(duplicates.photo_hash(io.BytesIO(content.file.getvalue())))
+            except (OSError, ValueError):
+                hashes.append(None)
+        confirmed = str(request.data.get('confirm_not_duplicate', '')).lower() in ('1', 'true', 'yes')
+        existing = duplicates.find_photo_duplicate(post.account, [h for h in hashes if h], exclude=post)
+        if existing is not None and not confirmed:
+            raise duplicates.duplicate_error(existing, 'photos')
+
         folder = listing_photos.photo_folder(post)
         new_urls = []
         sources = {}
@@ -234,10 +287,14 @@ class ListingPhotosMixin:
         previous_urls = set(post.gallery or []) | ({post.image} if post.image else set())
         post.image = ordered[0] if ordered else ''
         post.gallery = ordered
+        known = {**(post.photo_hashes or {}), **{url: h for url, h in zip(new_urls, hashes) if h}}
+        post.photo_hashes = {url: known[url] for url in ordered if url in known}
+        if existing is not None:
+            post.duplicate_confirmed = True
         stale_thumbnail = listing_photos.refresh_thumbnail(
             post, lambda name: request.build_absolute_uri(default_storage.url(name)), sources,
         )
-        post.save(update_fields=['image', 'gallery', 'thumbnail', 'updated_at'])
+        post.save(update_fields=['image', 'gallery', 'thumbnail', 'photo_hashes', 'duplicate_confirmed', 'updated_at'])
         if stale_thumbnail:
             default_storage.delete(stale_thumbnail)
         self._delete_uploaded_photos(request, previous_urls - set(ordered))
@@ -315,13 +372,17 @@ class OwnListingsMixin:
         return Response(serializer.data)
 
 class SpeciesViewSet(viewsets.ReadOnlyModelViewSet):
-    """List all available species"""
-    queryset = Species.objects.prefetch_related('aliases')
+    """List all available species, each with how many public listings it has for sale."""
+    queryset = Species.objects.prefetch_related('aliases').annotate(
+        listing_count=Count('live_posts', filter=Q(
+            live_posts__is_hidden=False, live_posts__status=LiveAnimalPost.Status.AVAILABLE,
+        ), distinct=True),
+    )
     serializer_class = SpeciesSerializer
     permission_classes = [permissions.AllowAny]
 
 
-class LiveAnimalViewSet(HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
+class LiveAnimalViewSet(HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, LineChatMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
     queryset = LiveAnimalPost.objects.select_related('account', 'species', 'species_request').all()
     serializer_class = LiveAnimalPostSerializer
     published = LiveAnimalPost.PUBLISHED
@@ -332,6 +393,7 @@ class LiveAnimalViewSet(HiddenListingsMixin, HideSoldListingsMixin, FavoritesMix
     ordering_fields = ['price', 'created_at', 'age_years', 'weight_grams', 'size_cm', 'id']
     ordering = ['-created_at', '-id']
     contact_request_field = 'live_animal_post'
+    line_chat_field = 'live_animal_post'
     favorite_field = 'live_animal_post'
     report_request_field = 'live_animal_post'
     
@@ -339,7 +401,7 @@ class LiveAnimalViewSet(HiddenListingsMixin, HideSoldListingsMixin, FavoritesMix
         serializer.save(account=self.request.user)
 
 
-class EquipmentViewSet(HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
+class EquipmentViewSet(HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, LineChatMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
     queryset = EquipmentPost.objects.select_related('account').all()
     serializer_class = EquipmentPostSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly, HasVerifiedEmail, IsPostOwnerOrReadOnly]
@@ -349,6 +411,7 @@ class EquipmentViewSet(HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixi
     ordering_fields = ['price', 'created_at', 'id']
     ordering = ['-created_at', '-id']
     contact_request_field = 'equipment_post'
+    line_chat_field = 'equipment_post'
     favorite_field = 'equipment_post'
     report_request_field = 'equipment_post'
     
