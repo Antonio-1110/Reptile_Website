@@ -187,6 +187,26 @@ class LiveAnimalPost(BasePost):
         ]
 
 
+class LineChatReveal(models.Model):
+    """
+    A buyer opened "Message seller on LINE" on a listing, so was given the seller's LINE link. Kept so a
+    buyer can only collect a few sellers' LINE IDs a day (settings.LINE_CHAT_DAILY_SELLER_LIMIT): that's
+    what stops an account harvesting them, on top of the per-hour throttle.
+    """
+    viewer = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='line_chats_opened')
+    seller = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='line_chats_received')
+    live_animal_post = models.ForeignKey('LiveAnimalPost', on_delete=models.CASCADE, null=True, blank=True, related_name='line_chats')
+    equipment_post = models.ForeignKey('EquipmentPost', on_delete=models.CASCADE, null=True, blank=True, related_name='line_chats')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=['viewer', 'created_at'])]
+
+    @property
+    def post(self):
+        return self.live_animal_post or self.equipment_post
+
+
 class ContactRequest(models.Model):
     """
     An inquiry: a buyer sent their contact details to a seller about a listing (once per buyer and

@@ -15,7 +15,7 @@ from rest_framework.test import APITestCase
 
 from account.models import Account
 from alerts.models import Alert
-from .models import ContactRequest, EquipmentPost, Favorite, LiveAnimalPost, Report, SavedSearch, Species, SpeciesAlias, SpeciesRequest
+from .models import ContactRequest, EquipmentPost, Favorite, LineChatReveal, LiveAnimalPost, Report, SavedSearch, Species, SpeciesAlias, SpeciesRequest
 
 
 class PostLimitTests(APITestCase):
@@ -1796,3 +1796,148 @@ class SharePreviewTests(APITestCase):
 		self.listing.save()
 
 		self.assertIn('content="http://testserver/media/listing_photos/a.jpg"', self.client.get(f'/s/posts/{self.listing.id}').content.decode())
+
+
+class LineChatTests(APITestCase):
+	"""'Message seller on LINE': opt-in, signed-in only, and limited so LINE IDs can't be harvested."""
+
+	def setUp(self):
+		self.seller = Account.objects.create_user(
+			username='seller', email='seller@example.com', password='pass1234', line_id='gecko.mei', line_chat_enabled=True,
+		)
+		self.buyer = Account.objects.create_user(username='buyer', email='buyer@example.com', password='pass1234')
+		self.species = Species.objects.create(name='Leopard Geckos')
+		self.listing = self.make_listing(self.seller)
+		self.equipment = EquipmentPost.objects.create(account=self.seller, title='Tank', description='', contact_info='{}')
+
+	def make_listing(self, seller, **fields):
+		return LiveAnimalPost.objects.create(account=seller, species=self.species, title='Gecko', description='', contact_info='{}', **fields)
+
+	def url(self, listing=None, kind='live-animal'):
+		return reverse(f'{kind}-line-chat', kwargs={'pk': (listing or self.listing).pk})
+
+	def test_a_signed_in_buyer_gets_the_sellers_line_link(self):
+		self.client.force_authenticate(self.buyer)
+
+		response = self.client.post(self.url())
+
+		self.assertEqual(response.status_code, 200)
+		self.assertEqual(response.data, {'line_url': 'https://line.me/R/ti/p/~gecko.mei'})
+		reveal = LineChatReveal.objects.get()
+		self.assertEqual((reveal.viewer, reveal.seller, reveal.post), (self.buyer, self.seller, self.listing))
+
+	def test_official_accounts_open_by_their_at_name(self):
+		self.seller.line_id = '@geckoshop'
+		self.seller.save()
+		self.client.force_authenticate(self.buyer)
+
+		self.assertEqual(self.client.post(self.url(self.equipment, 'equipment')).data['line_url'], 'https://line.me/R/ti/p/@geckoshop')
+
+	def test_signed_out_visitors_get_nothing(self):
+		response = self.client.post(self.url())
+
+		self.assertIn(response.status_code, (401, 403))
+		self.assertNotIn('gecko.mei', response.content.decode())
+
+	def test_an_unconfirmed_email_is_refused(self):
+		self.buyer.email_verified = False
+		self.buyer.save()
+		self.client.force_authenticate(self.buyer)
+
+		self.assertEqual(self.client.post(self.url()).status_code, 403)
+
+	def test_reading_the_action_is_not_allowed(self):
+		self.client.force_authenticate(self.buyer)
+
+		self.assertEqual(self.client.get(self.url()).status_code, 405)
+
+	def test_a_seller_who_has_not_opted_in_is_never_revealed(self):
+		self.seller.line_chat_enabled = False
+		self.seller.save()
+		self.client.force_authenticate(self.buyer)
+
+		response = self.client.post(self.url())
+
+		self.assertEqual(response.status_code, 400)
+		self.assertNotIn('gecko.mei', response.content.decode())
+		self.assertFalse(LineChatReveal.objects.exists())
+
+	def test_sold_and_own_listings_are_refused(self):
+		self.client.force_authenticate(self.seller)
+		self.assertEqual(self.client.post(self.url()).status_code, 400)
+
+		self.listing.status = LiveAnimalPost.Status.SOLD
+		self.listing.save()
+		self.client.force_authenticate(self.buyer)
+		self.assertEqual(self.client.post(self.url()).status_code, 400)
+
+	def test_listings_show_only_whether_line_messages_are_on(self):
+		data = self.client.get(reverse('live-animal-detail', kwargs={'pk': self.listing.pk})).data
+
+		self.assertIs(data['seller']['line_chat'], True)
+		self.assertNotIn('gecko.mei', json.dumps(data, default=str))
+
+	@override_settings(LINE_CHAT_DAILY_SELLER_LIMIT=2)
+	def test_a_buyer_can_only_collect_a_few_sellers_a_day(self):
+		listings = [self.listing]
+		for index in range(2):
+			other = Account.objects.create_user(
+				username=f'other{index}', email=f'o{index}@example.com', line_id=f'other{index}', line_chat_enabled=True,
+			)
+			listings.append(self.make_listing(other))
+		self.client.force_authenticate(self.buyer)
+
+		self.assertEqual(self.client.post(self.url(listings[0])).status_code, 200)
+		self.assertEqual(self.client.post(self.url(listings[1])).status_code, 200)
+		blocked = self.client.post(self.url(listings[2]))
+		self.assertEqual(blocked.status_code, 429)
+		self.assertNotIn('other1', blocked.content.decode())
+		# A seller already opened today can still be reached again.
+		self.assertEqual(self.client.post(self.url(listings[0])).status_code, 200)
+
+	@override_settings(LINE_CHAT_DAILY_SELLER_LIMIT=1)
+	def test_the_daily_limit_resets_after_24_hours(self):
+		from datetime import timedelta
+		from django.utils import timezone
+
+		other = Account.objects.create_user(username='other', email='o@example.com', line_id='otherline', line_chat_enabled=True)
+		LineChatReveal.objects.create(viewer=self.buyer, seller=other, live_animal_post=self.make_listing(other))
+		LineChatReveal.objects.update(created_at=timezone.now() - timedelta(hours=25))
+		self.client.force_authenticate(self.buyer)
+
+		self.assertEqual(self.client.post(self.url()).status_code, 200)
+
+
+class LineChatSettingTests(APITestCase):
+	def setUp(self):
+		self.account = Account.objects.create_user(username='keeper', email='k@example.com', password='pass1234')
+		self.client.force_authenticate(self.account)
+
+	def patch(self, **fields):
+		return self.client.patch(reverse('profile'), fields, format='json')
+
+	def test_turning_on_line_messages_needs_a_line_id(self):
+		response = self.patch(line_chat_enabled=True)
+
+		self.assertEqual(response.status_code, 400)
+		self.assertIn('line_chat_enabled', response.data)
+
+	def test_a_seller_turns_on_line_messages_with_their_line_id(self):
+		response = self.patch(line_id='gecko_keeper', line_chat_enabled=True)
+
+		self.assertEqual(response.status_code, 200, response.data)
+		self.account.refresh_from_db()
+		self.assertTrue(self.account.line_chat_enabled)
+
+	def test_clearing_the_line_id_turns_line_messages_off(self):
+		self.patch(line_id='gecko_keeper', line_chat_enabled=True)
+
+		self.assertEqual(self.patch(line_id='').status_code, 200)
+		self.account.refresh_from_db()
+		self.assertFalse(self.account.line_chat_enabled)
+
+	def test_a_malformed_line_id_is_refused(self):
+		response = self.patch(line_id='not a line id!')
+
+		self.assertEqual(response.status_code, 400)
+		self.assertIn('line_id', response.data)

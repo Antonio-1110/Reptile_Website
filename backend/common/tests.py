@@ -106,5 +106,6 @@ class ApiConventionTests(APITestCase):
         data = self.client.get(reverse('live-animal-detail', args=[self.post.id])).data
         self.assertEqual(set(data['seller']), {
             'id', 'username', 'display_name', 'is_commercial', 'verified_seller', 'seller_rating', 'total_reviews',
+            'line_chat',  # a yes/no only; the LINE ID comes from the line-chat action
         })
         self.assertFalse({'seller_id', 'seller_name', 'seller_rating'} & set(data))

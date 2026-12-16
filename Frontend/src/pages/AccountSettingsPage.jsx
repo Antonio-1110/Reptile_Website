@@ -16,6 +16,7 @@ const FIELD_ERROR_KEYS = {
   displayName: "first_name",
   phoneNumber: "phone_number",
   lineId: "line_id",
+  lineChatEnabled: "line_chat_enabled",
   contactEmail: "contact_email",
   instagram: "instagram",
   facebook: "facebook",
@@ -28,6 +29,7 @@ function toForm(profile) {
     displayName: profile.display_name || "",
     phoneNumber: profile.phone_number || "",
     lineId: profile.line_id || "",
+    lineChatEnabled: Boolean(profile.line_chat_enabled),
     contactEmail: profile.contact_email || "",
     instagram: profile.instagram || "",
     facebook: profile.facebook || "",
@@ -73,6 +75,7 @@ function AccountSettingsPage() {
       username: form.username.trim(),
       phone_number: form.phoneNumber.trim(),
       line_id: form.lineId.trim(),
+      line_chat_enabled: form.lineChatEnabled,
       contact_email: form.contactEmail.trim(),
       instagram: form.instagram.trim(),
       facebook: form.facebook.trim(),
@@ -212,6 +215,19 @@ function AccountSettingsPage() {
               {fieldError("lineId")}
             </label>
           </div>
+
+          <label className="account-settings-checkbox">
+            <input
+              type="checkbox"
+              checked={form.lineChatEnabled}
+              onChange={(event) => updateField("lineChatEnabled", event.target.checked)}
+              disabled={!form.lineId.trim()}
+              aria-describedby="line-chat-help"
+            />
+            <span>{t("lineChat.settingLabel")}</span>
+          </label>
+          <p id="line-chat-help" className="account-settings-plan-limits">{t("lineChat.settingHelp")}</p>
+          {fieldError("lineChatEnabled")}
 
           <div className="account-settings-row">
             <label className="account-settings-field">

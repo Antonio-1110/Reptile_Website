@@ -19,6 +19,8 @@ function normalizeListing(item) {
     seller: item.seller?.display_name || item.seller?.username,
     sellerTag: item.seller?.username,
     sellerId: item.seller?.id,
+    // Whether the seller takes LINE messages; the LINE link itself comes from openLineChat.
+    sellerLineChat: Boolean(item.seller?.line_chat),
     // The seller's rating, from the same reviews their page lists.
     rating: item.seller?.seller_rating ?? 0,
     reviewCount: item.seller?.total_reviews ?? 0,
@@ -424,6 +426,12 @@ export async function getContactPreview(id, category = "live_animal") {
 
 export async function requestSellerContact(id, category = "live_animal") {
   return requestWithAuth(`${listingEndpoint(category, id)}contact/`, { method: "POST" });
+}
+
+// "Message seller on LINE": the seller's LINE link, for signed-in buyers only (rate-limited server-side).
+export async function openLineChat(id, category = "live_animal") {
+  const { line_url: lineUrl } = await requestWithAuth(`${listingEndpoint(category, id)}line-chat/`, { method: "POST" });
+  return lineUrl;
 }
 
 export async function reportListing(id, category = "live_animal") {

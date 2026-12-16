@@ -1,6 +1,7 @@
 import io
 import json
 import uuid
+from datetime import timedelta
 
 from django.shortcuts import render
 from django.conf import settings
@@ -25,7 +26,7 @@ from django.db.models import Q
 from . import moderation
 from . import photos as listing_photos
 from . import ranking
-from .models import LiveAnimalPost, EquipmentPost, Species, ContactRequest, Favorite, Report, SavedSearch
+from .models import LiveAnimalPost, EquipmentPost, Species, ContactRequest, Favorite, LineChatReveal, Report, SavedSearch
 from .search_alerts import SEARCH_FIELDS as LIVE_ANIMAL_SEARCH_FIELDS
 from rest_framework import viewsets, permissions, filters, status
 from rest_framework.decorators import action
@@ -138,6 +139,46 @@ class ContactSellerMixin:
             'detail': _("We've sent your contact details to the seller. They'll get in touch with you."),
             'contact': requester.contact_details(),
         })
+
+
+class LineChatMixin:
+    """
+    Adds a `/line-chat/` action: "Message seller on LINE". The seller chose to take LINE messages
+    (Account.line_chat_enabled); the buyer gets the seller's LINE link to open the chat themselves.
+    A LINE ID is a contact detail, so it never appears in a listing response (only a yes/no,
+    PublicSellerSerializer.line_chat), and it's only handed out on POST to a signed-in account with a
+    confirmed email, at most `line_chat` throttle times an hour and to
+    settings.LINE_CHAT_DAILY_SELLER_LIMIT different sellers a day, which is what keeps scrapers out.
+    """
+    line_chat_field = None  # set by subclass to 'live_animal_post' or 'equipment_post'
+    throttle_scope = None
+
+    @action(detail=True, methods=['post'], url_path='line-chat',
+            permission_classes=[permissions.IsAuthenticated, HasVerifiedEmail],
+            throttle_classes=[ScopedRateThrottle], throttle_scope='line_chat')
+    def line_chat(self, request, pk=None):
+        post = self.get_object()
+        viewer = request.user
+        seller = post.account
+        if seller.pk == viewer.pk:
+            raise ValidationError({'detail': _("You can't message yourself about your own listing.")})
+        if post.status == post.Status.SOLD:
+            raise ValidationError({'detail': _('This listing has been sold.')})
+        url = seller.line_chat_url
+        if not url:
+            raise ValidationError({'detail': _("This seller doesn't take LINE messages. Send them your contact details instead.")})
+
+        since = timezone.now() - timedelta(hours=24)
+        recent = LineChatReveal.objects.filter(viewer=viewer, created_at__gte=since)
+        if not recent.filter(seller=seller).exists():
+            sellers_today = recent.values('seller').distinct().count()
+            if sellers_today >= settings.LINE_CHAT_DAILY_SELLER_LIMIT:
+                return Response(
+                    {'detail': _("You've messaged a lot of sellers today. Please try again tomorrow, or send your contact details instead.")},
+                    status=status.HTTP_429_TOO_MANY_REQUESTS,
+                )
+        LineChatReveal.objects.create(viewer=viewer, seller=seller, **{self.line_chat_field: post})
+        return Response({'line_url': url})
 
 
 class ReportListingMixin:
@@ -321,7 +362,7 @@ class SpeciesViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [permissions.AllowAny]
 
 
-class LiveAnimalViewSet(HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
+class LiveAnimalViewSet(HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, LineChatMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
     queryset = LiveAnimalPost.objects.select_related('account', 'species', 'species_request').all()
     serializer_class = LiveAnimalPostSerializer
     published = LiveAnimalPost.PUBLISHED
@@ -332,6 +373,7 @@ class LiveAnimalViewSet(HiddenListingsMixin, HideSoldListingsMixin, FavoritesMix
     ordering_fields = ['price', 'created_at', 'age_years', 'weight_grams', 'size_cm', 'id']
     ordering = ['-created_at', '-id']
     contact_request_field = 'live_animal_post'
+    line_chat_field = 'live_animal_post'
     favorite_field = 'live_animal_post'
     report_request_field = 'live_animal_post'
     
@@ -339,7 +381,7 @@ class LiveAnimalViewSet(HiddenListingsMixin, HideSoldListingsMixin, FavoritesMix
         serializer.save(account=self.request.user)
 
 
-class EquipmentViewSet(HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
+class EquipmentViewSet(HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, LineChatMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
     queryset = EquipmentPost.objects.select_related('account').all()
     serializer_class = EquipmentPostSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly, HasVerifiedEmail, IsPostOwnerOrReadOnly]
@@ -349,6 +391,7 @@ class EquipmentViewSet(HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixi
     ordering_fields = ['price', 'created_at', 'id']
     ordering = ['-created_at', '-id']
     contact_request_field = 'equipment_post'
+    line_chat_field = 'equipment_post'
     favorite_field = 'equipment_post'
     report_request_field = 'equipment_post'
     

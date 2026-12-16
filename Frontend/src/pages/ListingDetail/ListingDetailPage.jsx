@@ -5,6 +5,7 @@ import AuctionHistoryCard from './components/AuctionHistoryCard';
 import BidPanel from './components/BidPanel';
 import BuyNowPanel from './components/BuyNowPanel';
 import ContactSellerPanel from './components/ContactSellerPanel';
+import MessageOnLineButton from './components/MessageOnLineButton';
 import ImageLightbox from './components/ImageLightbox';
 import OrderPanel from './components/OrderPanel';
 import SimilarListings from './components/SimilarListings';
@@ -317,7 +318,12 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                 {listing.status === 'reserved' && <p className="listing-detail-note">{t('listingDetail.reservedNote')}</p>}
                 {listing.status === 'sold'
                   ? <p className="listing-detail-note">{t('listingDetail.soldNote')}</p>
-                  : <ContactSellerPanel listingId={listingId} category={category} onToast={showToast} />}
+                  : (
+                    <>
+                      {listing.sellerLineChat && <MessageOnLineButton listingId={listingId} category={category} />}
+                      <ContactSellerPanel listingId={listingId} category={category} onToast={showToast} />
+                    </>
+                  )}
               </>
             )}
 

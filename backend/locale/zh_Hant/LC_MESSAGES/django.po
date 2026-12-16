@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 19:33+0800\n"
+"POT-Creation-Date: 2026-12-16 19:42+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,16 +17,24 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: account/serializers.py:153
+#: account/serializers.py:161
 #, python-format
 msgid "You can change your username again on %(date)s."
 msgstr "從 %(date)s 起，你才能再次變更使用者名稱。"
 
-#: account/serializers.py:157 authentication/serializers.py:26
+#: account/serializers.py:165 authentication/serializers.py:26
 msgid "Username already exists."
 msgstr "此使用者名稱已被使用。"
 
-#: account/serializers.py:164 authentication/serializers.py:31
+#: account/serializers.py:173
+msgid "Enter a LINE ID using letters, numbers, dots, dashes or underscores."
+msgstr "LINE ID 只能使用英文字母、數字、句點、連字號或底線。"
+
+#: account/serializers.py:182
+msgid "Add your LINE ID first."
+msgstr "請先填寫你的 LINE ID。"
+
+#: account/serializers.py:190 authentication/serializers.py:31
 msgid "Email already registered."
 msgstr "此電子郵件已經註冊過。"
 
@@ -1047,48 +1055,64 @@ msgstr "請編輯刊登並從清單中選擇物種，即可上架：%(url)s"
 msgid "Choose a different species for your listing: %(title)s"
 msgstr "請為你的刊登選擇其他物種：%(title)s"
 
-#: post/views.py:54
+#: post/views.py:55
 #, python-format
 msgid "Price drop: %(title)s"
 msgstr "降價通知：%(title)s"
 
-#: post/views.py:55
+#: post/views.py:56
 #, python-format
 msgid "A listing you saved, \"%(title)s\", is now %(new)s (it was %(old)s)."
 msgstr "你收藏的「%(title)s」現在只要 %(new)s（原價 %(old)s）。"
 
-#: post/views.py:122
+#: post/views.py:123
 msgid "You can't contact yourself about your own listing."
 msgstr "你不能就自己的刊登聯絡自己。"
 
-#: post/views.py:127
+#: post/views.py:128 post/views.py:166
 msgid "This listing has been sold."
 msgstr "這則刊登已售出。"
 
-#: post/views.py:138
+#: post/views.py:139
 msgid ""
 "We've sent your contact details to the seller. They'll get in touch with you."
 msgstr "已將你的聯絡方式轉交給賣家，賣家會主動與你聯繫。"
 
-#: post/views.py:156
+#: post/views.py:164
+msgid "You can't message yourself about your own listing."
+msgstr "你不能就自己的刊登傳訊息給自己。"
+
+#: post/views.py:169
+msgid ""
+"This seller doesn't take LINE messages. Send them your contact details "
+"instead."
+msgstr "這位賣家不接受 LINE 訊息，請改為傳送你的聯絡方式給對方。"
+
+#: post/views.py:177
+msgid ""
+"You've messaged a lot of sellers today. Please try again tomorrow, or send "
+"your contact details instead."
+msgstr "你今天已聯絡了許多賣家。請明天再試，或改為傳送你的聯絡方式。"
+
+#: post/views.py:197
 msgid "You can't report your own listing."
 msgstr "你不能檢舉自己的刊登。"
 
-#: post/views.py:169
+#: post/views.py:210
 msgid ""
 "Thanks — we've received your report and our team will review this listing."
 msgstr "謝謝，我們已收到你的檢舉，團隊會審核這則刊登。"
 
-#: post/views.py:206
+#: post/views.py:247
 msgid "Send the photo order as a JSON list."
 msgstr "請以 JSON 陣列傳送照片順序。"
 
-#: post/views.py:217
+#: post/views.py:258
 #, python-format
 msgid "\"%(name)s\" could not be read as an image."
 msgstr "無法讀取「%(name)s」這張圖片。"
 
-#: post/views.py:401
+#: post/views.py:444
 msgid "Only the seller can mark an inquiry as replied."
 msgstr "只有賣家可以將詢問標記為已回覆。"
 

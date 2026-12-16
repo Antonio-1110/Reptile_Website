@@ -401,6 +401,7 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {
         'auth': os.environ.get('DJANGO_THROTTLE_AUTH', '10/minute'),          # login, register
         'contact': os.environ.get('DJANGO_THROTTLE_CONTACT', '20/hour'),      # "contact seller"
+        'line_chat': os.environ.get('DJANGO_THROTTLE_LINE_CHAT', '20/hour'),  # "message seller on LINE"
         'report': os.environ.get('DJANGO_THROTTLE_REPORT', '20/hour'),        # report a listing
         'payments': os.environ.get('DJANGO_THROTTLE_PAYMENTS', '30/hour'),    # deposits, buy now, order payments
         'email': os.environ.get('DJANGO_THROTTLE_EMAIL', '5/hour'),           # password reset, new verification link
@@ -442,6 +443,9 @@ USERNAME_CHANGE_DAYS = env_int('USERNAME_CHANGE_DAYS', 30)
 # The OAuth client ID from Google Cloud Console (not a secret: the browser sees it too). Empty turns
 # Google sign-in off. The frontend needs the same value as VITE_GOOGLE_CLIENT_ID.
 GOOGLE_CLIENT_ID = os.environ.get('DJANGO_GOOGLE_CLIENT_ID', '').strip()
+# How many different sellers' LINE links one account may open in 24 hours ("Message seller on LINE").
+# Real buyers rarely message more than a handful a day; a scraper needs thousands.
+LINE_CHAT_DAILY_SELLER_LIMIT = env_int('LINE_CHAT_DAILY_SELLER_LIMIT', 15)
 # LINE Login channel (LINE Developers console → LINE Login channel → Basic settings). Both empty turns
 # LINE sign-in off. The channel ID isn't secret (the frontend needs it too, as VITE_LINE_CHANNEL_ID); the
 # channel secret is, and signs the ID tokens LINE issues. Register the site's /auth/line/callback page as

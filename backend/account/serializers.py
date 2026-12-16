@@ -1,3 +1,4 @@
+import re
 from django.conf import settings
 from django.utils import formats, timezone
 from django.utils.translation import gettext as _
@@ -59,11 +60,17 @@ class PublicSellerSerializer(serializers.ModelSerializer):
     """
     display_name = serializers.CharField(source='get_display_name', read_only=True)
     is_commercial = serializers.BooleanField(read_only=True)
+    # Whether "Message seller on LINE" is offered. Only a yes/no: the LINE ID itself comes from the
+    # listing's line-chat action, to signed-in buyers only.
+    line_chat = serializers.SerializerMethodField()
 
     class Meta:
         model = Account
-        fields = ['id', 'username', 'display_name', 'is_commercial', 'verified_seller', 'seller_rating', 'total_reviews']
+        fields = ['id', 'username', 'display_name', 'is_commercial', 'verified_seller', 'seller_rating', 'total_reviews', 'line_chat']
         read_only_fields = fields
+
+    def get_line_chat(self, obj):
+        return bool(obj.line_chat_url)
 
 
 class SellerProfileSerializer(serializers.ModelSerializer):
@@ -138,6 +145,7 @@ class ProfileAccountSerializer(AccountSerializer):
             'first_name', 'last_name', 'phone_number', 'line_id', 'contact_email', 'instagram', 'facebook',
             'post_count', 'remaining_post_count', 'auction_fee_rate', 'launch_offer_ends_at',
             'has_password', 'username_change_days', 'username_change_available_at', 'line_linked',
+            'line_chat_enabled',
         ]
         read_only_fields = AccountSerializer.Meta.read_only_fields + [
             'post_count', 'remaining_post_count', 'auction_fee_rate', 'launch_offer_ends_at',
@@ -156,6 +164,24 @@ class ProfileAccountSerializer(AccountSerializer):
         if usernames.username_taken(value, account):
             raise serializers.ValidationError(_('Username already exists.'))
         return value
+
+    def validate_line_id(self, value):
+        # LINE IDs are 4–20 letters, digits, dots, dashes and underscores; official accounts start with @.
+        value = (value or '').strip()
+        unchanged = self.instance is not None and value == (self.instance.line_id or '')
+        if value and not unchanged and not re.fullmatch(r'@?[A-Za-z0-9._-]{3,20}', value):
+            raise serializers.ValidationError(_('Enter a LINE ID using letters, numbers, dots, dashes or underscores.'))
+        return value or None
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        line_id = attrs['line_id'] if 'line_id' in attrs else getattr(self.instance, 'line_id', None)
+        enabled = attrs.get('line_chat_enabled', getattr(self.instance, 'line_chat_enabled', False))
+        if enabled and not line_id:
+            if attrs.get('line_chat_enabled'):
+                raise serializers.ValidationError({'line_chat_enabled': _('Add your LINE ID first.')})
+            attrs['line_chat_enabled'] = False  # clearing the LINE ID turns LINE messages off
+        return attrs
 
     def validate_email(self, value):
         # Email addresses sign people in (authentication.serializers.LoginSerializer), so two accounts

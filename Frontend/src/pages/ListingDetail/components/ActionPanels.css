@@ -182,3 +182,17 @@
   font-size: 13px;
 }
 
+
+.action-panel-line {
+  width: 100%;
+  margin-bottom: 10px;
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.action-panel-line:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

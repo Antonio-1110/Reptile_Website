@@ -1,3 +1,5 @@
+from urllib.parse import quote
+
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
@@ -20,6 +22,10 @@ class Account(AbstractUser):
     phone_number = models.CharField(max_length=15, blank=True, null=True)
     personal_id = models.CharField(max_length=12, blank=True, null=True)
     line_id = models.CharField(max_length=40, blank=True, null=True)
+    # The seller lets signed-in, verified buyers open a LINE chat with them from a listing ("Message
+    # seller on LINE"). Off by default: a LINE ID is a contact detail (AGENTS.md §3), so it's handed out
+    # only with the seller's consent, one buyer at a time, rate-limited (post.views.LineChatMixin).
+    line_chat_enabled = models.BooleanField(default=False)
     # Contact details buyers may use; separate from the login `email`, which stays private.
     contact_email = models.EmailField(blank=True)
     instagram = models.CharField(max_length=60, blank=True, help_text="Instagram handle, e.g. @geckogarden")
@@ -89,6 +95,16 @@ class Account(AbstractUser):
         # Starting an auction needs a commercial plan (Commercial or Commercial Pro, which differ in
         # the auction fee: auction.services.plan_fee_rate); anyone may bid (after paying a deposit).
         return self.is_commercial
+
+    @property
+    def line_chat_url(self):
+        """LINE's add-friend link for this account's LINE ID if they accept LINE messages, else ''."""
+        line_id = (self.line_id or '').strip()
+        if not (self.line_chat_enabled and line_id):
+            return ''
+        # Official accounts are "@name"; personal LINE IDs are opened with a "~" prefix.
+        handle = line_id if line_id.startswith('@') else f'~{line_id}'
+        return f'https://line.me/R/ti/p/{quote(handle, safe="@~")}'
 
     @property
     def line_linked(self):
