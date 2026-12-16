@@ -2,12 +2,13 @@ import "./QuickListingPage.css";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { createListing, getCurrentProfile, getSpecies, listingPagePath, saveListingPhotos } from "../../api/listingsApi";
+import { createListing, deleteListing, getCurrentProfile, getSpecies, listingPagePath, saveListingPhotos } from "../../api/listingsApi";
 import { LOCATION_KEYS } from "../../constants/locations";
 import { getSpeciesLabel } from "../../constants/species";
 import { LISTING_LIMITS } from "../../constants/listingLimits";
 import BackLink from "../../components/ui/BackLink";
 import ShareToLineButton from "../../components/listings/ShareToLineButton";
+import DuplicateNotice from "../../components/listings/DuplicateNotice";
 import { MAX_IMAGE_SIZE_BYTES } from "../ListingEditor/components/MediaUploader";
 import { shrinkPhoto } from "../../utils/shrinkPhoto";
 import { errorText, toErrorState } from "../../utils/errorState";
@@ -39,6 +40,10 @@ export default function QuickListingPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [created, setCreated] = useState(null);
+  // A repost of one of the seller's listings, stopped by the server: { message, duplicateOf }.
+  const [duplicate, setDuplicate] = useState(null);
+  // A listing already created whose photos were then stopped as a repost; confirming reuses it.
+  const [pending, setPending] = useState(null);
   const photosRef = useRef(photos);
   const nextId = useRef(0);
   photosRef.current = photos;
@@ -89,25 +94,54 @@ export default function QuickListingPage() {
   const popular = (speciesList || []).filter((item) => POPULAR_SPECIES.includes(item.name));
   const canSubmit = photos.length > 0 && form.species.trim() && form.price !== "" && form.location && form.legalAgreed && !submitting && !preparing && !outOfListings;
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    if (!canSubmit) return;
+  // `confirm`: the seller said this isn't a repost, after the server said it looked like one.
+  const submit = async (confirm) => {
     setSubmitting(true);
     setSubmitError("");
+    setDuplicate(null);
     try {
-      const listing = await createListing(toListingForm(t, form, speciesList));
+      const listing = pending || await createListing({ ...toListingForm(t, form, speciesList), confirmNotDuplicate: confirm });
       let uploadError = null;
       try {
-        await saveListingPhotos(listing.id, "live_animal", photos.map((photo) => ({ file: photo.file })));
+        await saveListingPhotos(listing.id, "live_animal", photos.map((photo) => ({ file: photo.file })), { confirmNotDuplicate: confirm });
       } catch (error) {
+        if (error.duplicateOf) {
+          setPending(listing);
+          setDuplicate({ message: error.message, duplicateOf: error.duplicateOf });
+          return;
+        }
         uploadError = error.message;
       }
       saveQuickDefaults(form);
+      setPending(null);
       setCreated({ id: listing.id, title: listing.title, uploadError, speciesReview: listing.species_review, price: form.price, location: form.location });
       window.scrollTo(0, 0);
     } catch (error) {
+      if (error.duplicateOf) {
+        setDuplicate({ message: error.message, duplicateOf: error.duplicateOf });
+        return;
+      }
       const fieldMessages = Object.values(error.fields || {});
       setSubmitError(fieldMessages.length ? fieldMessages.join(" ") : (error.message || t("createListing.errors.publish")));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    if (canSubmit) submit(false);
+  };
+
+  // The photos were stopped after the listing was saved: remove that photo-less listing.
+  const discardPending = async () => {
+    setSubmitting(true);
+    try {
+      await deleteListing(pending.id, "live_animal");
+      setPending(null);
+      setDuplicate(null);
+    } catch (error) {
+      setSubmitError(error.message || t("createListing.errors.publish"));
     } finally {
       setSubmitting(false);
     }
@@ -273,6 +307,15 @@ export default function QuickListingPage() {
           </label>
         </fieldset>
 
+        {duplicate && (
+          <DuplicateNotice
+            message={duplicate.message}
+            duplicateOf={duplicate.duplicateOf}
+            onConfirm={() => submit(true)}
+            onDiscard={pending ? discardPending : undefined}
+            busy={submitting}
+          />
+        )}
         {submitError && <p role="alert" className="quick-listing-error">{submitError}</p>}
         <button type="submit" className="quick-listing-submit" disabled={!canSubmit}>
           {submitting ? t("createListing.submitting") : t("quickListing.post")}

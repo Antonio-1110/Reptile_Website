@@ -143,6 +143,8 @@ function buildListingPayload(formData) {
     location: getLocationCode(formData.location) || formData.location,
     shipping_methods: formData.shippingMethods,
     ...(formData.category === "live_animal" ? buildLiveAnimalFields(formData) : buildEquipmentFields(formData)),
+    // The seller said it isn't a repost of one of their listings (see DuplicateNotice).
+    ...(formData.confirmNotDuplicate ? { confirm_not_duplicate: true } : {}),
   };
 }
 
@@ -167,8 +169,9 @@ export async function updateListing(id, formData) {
 
 // Sets a listing's photos to `items`, cover first: { url } keeps one of its current photos, { file }
 // uploads a new one. Current photos left out are removed (see ListingPhotoUploadSerializer).
-export async function saveListingPhotos(id, category, items) {
+export async function saveListingPhotos(id, category, items, { confirmNotDuplicate = false } = {}) {
   const body = new FormData();
+  if (confirmNotDuplicate) body.append("confirm_not_duplicate", "true");
   let uploads = 0;
   const order = items.map((item) => {
     if (item.url) return item.url;

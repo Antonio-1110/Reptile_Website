@@ -23,7 +23,7 @@ from .serializer import (
 )
 from .filters import EquipmentPostFilter, LiveAnimalPostFilter
 from django.db.models import Q
-from . import moderation
+from . import duplicates, moderation
 from . import photos as listing_photos
 from . import ranking
 from .models import LiveAnimalPost, EquipmentPost, Species, ContactRequest, Favorite, LineChatReveal, Report, SavedSearch
@@ -257,6 +257,18 @@ class ListingPhotosMixin:
             except (OSError, ValueError):
                 raise ValidationError({'photos': [_('"%(name)s" could not be read as an image.') % {'name': photo.name}]})
 
+        # Photos already on another of the seller's unsold listings mean this is probably a repost.
+        hashes = []
+        for content, _extension in cleaned:
+            try:
+                hashes.append(duplicates.photo_hash(io.BytesIO(content.file.getvalue())))
+            except (OSError, ValueError):
+                hashes.append(None)
+        confirmed = str(request.data.get('confirm_not_duplicate', '')).lower() in ('1', 'true', 'yes')
+        existing = duplicates.find_photo_duplicate(post.account, [h for h in hashes if h], exclude=post)
+        if existing is not None and not confirmed:
+            raise duplicates.duplicate_error(existing, 'photos')
+
         folder = listing_photos.photo_folder(post)
         new_urls = []
         sources = {}
@@ -275,10 +287,14 @@ class ListingPhotosMixin:
         previous_urls = set(post.gallery or []) | ({post.image} if post.image else set())
         post.image = ordered[0] if ordered else ''
         post.gallery = ordered
+        known = {**(post.photo_hashes or {}), **{url: h for url, h in zip(new_urls, hashes) if h}}
+        post.photo_hashes = {url: known[url] for url in ordered if url in known}
+        if existing is not None:
+            post.duplicate_confirmed = True
         stale_thumbnail = listing_photos.refresh_thumbnail(
             post, lambda name: request.build_absolute_uri(default_storage.url(name)), sources,
         )
-        post.save(update_fields=['image', 'gallery', 'thumbnail', 'updated_at'])
+        post.save(update_fields=['image', 'gallery', 'thumbnail', 'photo_hashes', 'duplicate_confirmed', 'updated_at'])
         if stale_thumbnail:
             default_storage.delete(stale_thumbnail)
         self._delete_uploaded_photos(request, previous_urls - set(ordered))

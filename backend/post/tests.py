@@ -829,7 +829,8 @@ class ListingPhotoUploadTests(APITestCase):
 		kept = EquipmentPost.objects.create(account=self.seller, title='Tank', description='d', contact_info='')
 		self.client.force_authenticate(self.seller)
 		self.upload([make_image('a.png'), make_image('b.png')])
-		self.client.post(reverse('equipment-photos', args=[kept.id]), {'photos': [make_image()]}, format='multipart')
+		# A different photo: the same one on two unsold listings would be stopped as a repost (post/duplicates.py).
+		self.client.post(reverse('equipment-photos', args=[kept.id]), {'photos': [patterned_photo(3)]}, format='multipart')
 
 		with self.captureOnCommitCallbacks(execute=True):
 			self.assertEqual(self.client.delete(reverse('live-animal-detail', args=[self.post.id])).status_code, 204)
@@ -1531,8 +1532,9 @@ class SpeciesReviewTests(APITestCase):
 		return [item['title'] for item in self.client.get(reverse('live-animal-list'), params).data['results']]
 
 	def test_typed_name_of_a_listed_species_or_alias_publishes_right_away(self):
-		for typed in ('review-pythons', '  REVIEW PYTHONS ', '審核球蟒'):
-			response = self.create(requested_species=typed, title=f'Typed {typed}')
+		for index, typed in enumerate(('review-pythons', '  REVIEW PYTHONS ', '審核球蟒')):
+			# Distinct titles: the same title, species and price again would be stopped as a repost.
+			response = self.create(requested_species=typed, title=f'Typed {index}')
 			self.assertEqual(response.status_code, 201, response.data)
 			self.assertEqual(response.data['species'], self.pythons.id)
 			self.assertIsNone(response.data['species_review'])
@@ -1964,3 +1966,155 @@ class LineChatSettingTests(APITestCase):
 
 		self.assertEqual(response.status_code, 400)
 		self.assertIn('line_id', response.data)
+
+
+def patterned_photo(seed, size=(400, 300), fmt='JPEG', name='photo.jpg'):
+	"""A photo with a distinct pattern per seed, so different seeds hash far apart."""
+	import random
+
+	rng = random.Random(seed)
+	image = Image.new('RGB', (16, 12))
+	image.putdata([tuple(rng.randrange(256) for _ in range(3)) for _ in range(16 * 12)])
+	image = image.resize(size, Image.Resampling.NEAREST)
+	buffer = io.BytesIO()
+	image.save(buffer, format=fmt, quality=85)
+	return SimpleUploadedFile(name, buffer.getvalue(), content_type=f'image/{fmt.lower()}')
+
+
+class PhotoHashTests(APITestCase):
+	def test_resized_and_recompressed_copies_hash_alike(self):
+		from .duplicates import PHOTO_MATCH_BITS, hash_distance, photo_hash
+
+		original = photo_hash(patterned_photo(1))
+		copy = photo_hash(patterned_photo(1, size=(800, 600), fmt='PNG', name='copy.png'))
+		other = photo_hash(patterned_photo(2))
+
+		self.assertLessEqual(hash_distance(original, copy), PHOTO_MATCH_BITS)
+		self.assertGreater(hash_distance(original, other), PHOTO_MATCH_BITS)
+		self.assertRegex(original, r'^[0-9a-f]{16}$')
+
+
+class DuplicateListingTests(APITestCase):
+	"""A seller posting the same animal again (post/duplicates.py)."""
+
+	def setUp(self):
+		self.media_root = tempfile.mkdtemp()
+		self.addCleanup(shutil.rmtree, self.media_root, ignore_errors=True)
+		override = override_settings(MEDIA_ROOT=self.media_root)
+		override.enable()
+		self.addCleanup(override.disable)
+		self.seller = Account.objects.create_user(username='seller', email='seller@example.com', password='pass1234')
+		self.species = Species.objects.create(name='Leopard Geckos')
+		self.client.force_authenticate(self.seller)
+
+	def create(self, **overrides):
+		payload = {
+			'title': 'Tremper Albino · Female', 'price': '1800.00', 'location': 'TPE', 'species': self.species.id,
+			'sex': '0.1', 'shipping_methods': ['localPickup'],
+		}
+		payload.update(overrides)
+		return self.client.post(reverse('live-animal-list'), payload, format='json')
+
+	def upload(self, post_id, photos, **extra):
+		return self.client.post(reverse('live-animal-photos', args=[post_id]), {'photos': photos, **extra}, format='multipart')
+
+	def test_posting_the_same_listing_again_is_stopped_with_a_pointer_to_the_first(self):
+		first = self.create().data
+
+		response = self.create(title='  tremper albino - female ')
+
+		self.assertEqual(response.status_code, 400)
+		self.assertIn('already have this listing', response.data['detail'])
+		self.assertEqual(response.data['duplicate_of'], [{'id': first['id'], 'category': 'live_animal', 'title': first['title']}])
+		self.assertEqual(LiveAnimalPost.objects.count(), 1)
+
+	def test_a_seller_can_confirm_it_is_a_different_animal(self):
+		self.create()
+
+		response = self.create(confirm_not_duplicate=True)
+
+		self.assertEqual(response.status_code, 201, response.data)
+		self.assertNotIn('confirm_not_duplicate', response.data)
+		self.assertTrue(LiveAnimalPost.objects.get(pk=response.data['id']).duplicate_confirmed)
+
+	def test_a_different_price_species_or_title_is_not_a_duplicate(self):
+		self.create()
+		other_species = Species.objects.create(name='Crested Geckos')
+
+		self.assertEqual(self.create(price='2000.00').status_code, 201)
+		self.assertEqual(self.create(species=other_species.id).status_code, 201)
+		self.assertEqual(self.create(title='Tremper Albino · Male').status_code, 201)
+
+	def test_sold_listings_and_other_sellers_do_not_count(self):
+		first = self.create().data
+		LiveAnimalPost.objects.filter(pk=first['id']).update(status=LiveAnimalPost.Status.SOLD)
+		self.assertEqual(self.create().status_code, 201)
+
+		other = Account.objects.create_user(username='other', email='o@example.com', password='pass1234')
+		self.client.force_authenticate(other)
+		self.assertEqual(self.create().status_code, 201)
+
+	def test_editing_a_listing_is_never_called_a_duplicate(self):
+		first = self.create().data
+		second = self.create(title='Another gecko').data
+
+		response = self.client.patch(reverse('live-animal-detail', args=[second['id']]), {'title': first['title']}, format='json')
+
+		self.assertEqual(response.status_code, 200)
+
+	def test_equipment_duplicates_are_caught_too(self):
+		payload = {'title': 'Exo Terra 45x45x60', 'price': '2500', 'location': 'TPE', 'category': 'enclosure', 'condition': 1}
+		self.assertEqual(self.client.post(reverse('equipment-list'), payload, format='json').status_code, 201)
+
+		response = self.client.post(reverse('equipment-list'), payload, format='json')
+
+		self.assertEqual(response.status_code, 400)
+		self.assertEqual(response.data['duplicate_of'][0]['category'], 'equipment')
+
+	def test_reusing_photos_from_another_unsold_listing_is_stopped(self):
+		first = self.create().data
+		self.assertEqual(self.upload(first['id'], [patterned_photo(7)]).status_code, 200)
+		second = self.create(title='A different title', price='999').data
+
+		response = self.upload(second['id'], [patterned_photo(7, size=(1200, 900), name='again.jpg')])
+
+		self.assertEqual(response.status_code, 400)
+		self.assertIn('photos are already on your listing', response.data['detail'])
+		self.assertEqual(response.data['duplicate_of'][0]['id'], first['id'])
+		self.assertEqual(LiveAnimalPost.objects.get(pk=second['id']).gallery, [])
+
+	def test_photos_can_be_kept_after_confirming(self):
+		first = self.create().data
+		self.upload(first['id'], [patterned_photo(7)])
+		second = self.create(title='Clutch mate', price='999').data
+
+		response = self.upload(second['id'], [patterned_photo(7)], confirm_not_duplicate='true')
+
+		self.assertEqual(response.status_code, 200)
+		post = LiveAnimalPost.objects.get(pk=second['id'])
+		self.assertTrue(post.duplicate_confirmed)
+		self.assertEqual(len(post.photo_hashes), 1)
+
+	def test_new_photos_and_a_listings_own_photos_are_fine(self):
+		first = self.create().data
+		self.assertEqual(self.upload(first['id'], [patterned_photo(7)]).status_code, 200)
+		kept = LiveAnimalPost.objects.get(pk=first['id']).gallery[0]
+
+		# Re-saving the same listing's photos (kept by URL, plus a new one) is not a duplicate.
+		response = self.client.post(
+			reverse('live-animal-photos', args=[first['id']]),
+			{'photos': [patterned_photo(8)], 'order': json.dumps([kept, 'new:0'])}, format='multipart',
+		)
+		self.assertEqual(response.status_code, 200, response.data)
+		self.assertEqual(set(LiveAnimalPost.objects.get(pk=first['id']).photo_hashes), set(response.data['gallery']))
+
+		second = self.create(title='Another', price='1').data
+		self.assertEqual(self.upload(second['id'], [patterned_photo(9)]).status_code, 200)
+
+	def test_photos_of_a_sold_listing_can_be_used_again(self):
+		first = self.create().data
+		self.upload(first['id'], [patterned_photo(7)])
+		LiveAnimalPost.objects.filter(pk=first['id']).update(status=LiveAnimalPost.Status.SOLD)
+		second = self.create(title='Relisted', price='1').data
+
+		self.assertEqual(self.upload(second['id'], [patterned_photo(7)]).status_code, 200)

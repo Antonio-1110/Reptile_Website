@@ -47,7 +47,7 @@ async function parseError(response) {
   const body = await response.json().catch(() => ({}));
   const fields = {};
   Object.entries(body).forEach(([key, value]) => {
-    if (key !== "detail" && key !== "code" && key !== "messages") {
+    if (key !== "detail" && key !== "code" && key !== "messages" && key !== "duplicate_of") {
       fields[key] = Array.isArray(value) ? value.join(" ") : String(value);
     }
   });
@@ -57,6 +57,8 @@ async function parseError(response) {
   const error = new Error(message);
   error.status = response.status;
   error.fields = fields;
+  // A repost of one of the seller's listings (backend post/duplicates.py): { id, category, title }.
+  if (Array.isArray(body.duplicate_of) && body.duplicate_of[0]) error.duplicateOf = body.duplicate_of[0];
   return error;
 }
 

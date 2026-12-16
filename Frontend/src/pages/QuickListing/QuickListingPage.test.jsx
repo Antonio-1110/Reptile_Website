@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const api = vi.hoisted(() => ({
   createListing: vi.fn(),
+  deleteListing: vi.fn(),
   saveListingPhotos: vi.fn(),
   getSpecies: vi.fn(),
   getCurrentProfile: vi.fn(),
@@ -71,7 +72,9 @@ describe('QuickListingPage', () => {
       category: 'live_animal', speciesId: 1, species: 'Leopard Geckos', sex: 'female', price: '1800',
       location: 'taipei', title: 'Leopard Geckos · Female', description: '', shippingMethods: ['localPickup'],
     });
-    expect(api.saveListingPhotos).toHaveBeenCalledWith(42, 'live_animal', [expect.objectContaining({ file: expect.any(File) }), expect.anything()]);
+    expect(api.saveListingPhotos).toHaveBeenCalledWith(
+      42, 'live_animal', [expect.objectContaining({ file: expect.any(File) }), expect.anything()], { confirmNotDuplicate: false },
+    );
     expect(screen.getByRole('link', { name: 'Add more details' })).toHaveAttribute('href', '/postinput?edit=42&category=live_animal');
     const share = new URL(screen.getByRole('link', { name: /Share to LINE/ }).href).searchParams.get('text');
     expect(share).toContain('NT$1,800 · Taipei City');
@@ -130,5 +133,64 @@ describe('QuickListingPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('3');
     await waitFor(() => expect(screen.getAllByRole('img')).toHaveLength(3));
+  });
+
+  function fillAndPost() {
+    fireEvent.click(screen.getByRole('button', { name: 'Leopard Geckos' }));
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Price (NT$)' }), { target: { value: '1800' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Location' }), { target: { value: 'taipei' } });
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: 'Post listing' }));
+  }
+
+  const duplicateError = (message) => Object.assign(new Error(message), {
+    fields: {}, duplicateOf: { id: 7, category: 'live_animal', title: 'Leopard Geckos · Female' },
+  });
+
+  it('points to the existing listing when the server calls it a repost, and can post anyway', async () => {
+    api.createListing
+      .mockRejectedValueOnce(duplicateError('You already have this listing.'))
+      .mockResolvedValueOnce({ id: 43, title: 'Leopard Geckos', species_review: null });
+    await renderPage();
+    addPhotos(photo());
+    await screen.findByAltText('Photo 1');
+    fillAndPost();
+
+    expect(await screen.findByText("Looks like you've already listed this")).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open "Leopard Geckos · Female"' })).toHaveAttribute('href', '/posts/7');
+    expect(api.saveListingPhotos).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: "It's a different animal, post anyway" }));
+
+    expect(await screen.findByText('Your listing is live')).toBeInTheDocument();
+    expect(api.createListing.mock.calls[1][0].confirmNotDuplicate).toBe(true);
+    expect(api.saveListingPhotos.mock.calls[0][3]).toEqual({ confirmNotDuplicate: true });
+  });
+
+  it('reuses the saved listing when only its photos were a repost, or discards it', async () => {
+    api.saveListingPhotos.mockRejectedValueOnce(duplicateError('These photos are already on your listing.'));
+    await renderPage();
+    addPhotos(photo());
+    await screen.findByAltText('Photo 1');
+    fillAndPost();
+
+    await screen.findByText('These photos are already on your listing.');
+    fireEvent.click(screen.getByRole('button', { name: 'Discard this new listing' }));
+
+    await waitFor(() => expect(api.deleteListing).toHaveBeenCalledWith(42, 'live_animal'));
+    expect(screen.queryByText("Looks like you've already listed this")).not.toBeInTheDocument();
+  });
+
+  it('does not create the listing twice when confirming a photo repost', async () => {
+    api.saveListingPhotos.mockRejectedValueOnce(duplicateError('These photos are already on your listing.'));
+    await renderPage();
+    addPhotos(photo());
+    await screen.findByAltText('Photo 1');
+    fillAndPost();
+    fireEvent.click(await screen.findByRole('button', { name: "It's a different animal, post anyway" }));
+
+    expect(await screen.findByText('Your listing is live')).toBeInTheDocument();
+    expect(api.createListing).toHaveBeenCalledTimes(1);
+    expect(api.saveListingPhotos).toHaveBeenLastCalledWith(42, 'live_animal', expect.any(Array), { confirmNotDuplicate: true });
   });
 });

@@ -53,6 +53,11 @@ class BasePost(models.Model):
     gallery = models.JSONField(default=list, help_text="All photo URLs, cover first")
     # Set by the photos action (post/photos.py); empty when the cover wasn't uploaded here.
     thumbnail = models.URLField(max_length=300, blank=True, help_text="Card-sized copy of the cover photo")
+    # Perceptual hash of each uploaded photo, by URL ({url: hex}), to catch the same photos posted again
+    # (post/duplicates.py). Seeded and older photos have none.
+    photo_hashes = models.JSONField(default=dict, blank=True)
+    # The seller said this isn't a repost even though it looked like one of their listings; for staff.
+    duplicate_confirmed = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     

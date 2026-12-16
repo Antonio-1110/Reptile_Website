@@ -16,6 +16,7 @@ import { errorText, toErrorState } from "../../utils/errorState";
 import { existingPhoto, isBlobUrl } from "./mediaItems";
 import { Link } from "react-router";
 import ShareToLineButton from "../../components/listings/ShareToLineButton";
+import DuplicateNotice from "../../components/listings/DuplicateNotice";
 
 const EDITOR_CATEGORIES = ["live_animal", "enclosure"];
 
@@ -89,6 +90,8 @@ export default function ListingEditorPage({ editId = null, editCategory = null }
   const [speciesList, setSpeciesList] = useState(null);
   // The listing's species review (API `species_review`), when it's waiting on one or was turned down.
   const [speciesReview, setSpeciesReview] = useState(null);
+  // A repost of one of the seller's listings, stopped by the server: { message, duplicateOf }.
+  const [duplicate, setDuplicate] = useState(null);
   const mediaRef = useRef(formData.media);
   // The listing's photos as loaded (cover first), to skip saving photos when nothing changed.
   const savedPhotosRef = useRef([]);
@@ -204,7 +207,7 @@ export default function ListingEditorPage({ editId = null, editCategory = null }
 
   // Photos are saved after the listing itself: kept photos by URL, new ones uploaded, cover first.
   // Returns the upload error message, or null when the photos were saved (or didn't change).
-  const uploadPhotos = async (listingId) => {
+  const uploadPhotos = async (listingId, confirmNotDuplicate = false) => {
     const { media } = formData;
     const ordered = media.length ? [media[coverIndex], ...media.filter((_, index) => index !== coverIndex)] : [];
     const items = ordered.map((item) => (item.existingUrl ? { url: item.existingUrl } : { file: item.file }));
@@ -213,9 +216,10 @@ export default function ListingEditorPage({ editId = null, editCategory = null }
     if (unchanged) return null;
     const category = formData.category === "live_animal" ? "live_animal" : "equipment";
     try {
-      await saveListingPhotos(listingId, category, items);
+      await saveListingPhotos(listingId, category, items, { confirmNotDuplicate });
       return null;
     } catch (error) {
+      if (error.duplicateOf && isEditing) setDuplicate({ message: error.message, duplicateOf: error.duplicateOf });
       return error.message;
     }
   };
@@ -237,16 +241,19 @@ export default function ListingEditorPage({ editId = null, editCategory = null }
     window.scrollTo(0, 0);
   };
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
+  // `confirmNotDuplicate`: the seller said this isn't a repost, after the server said it looked like one.
+  const handleSubmit = async (event, confirmNotDuplicate = false) => {
+    event?.preventDefault();
     setSubmitted(false);
     setSubmitError([]);
+    setDuplicate(null);
+    const data = { ...formData, confirmNotDuplicate };
     if (isEditing) {
       setSubmitting(true);
       try {
-        const saved = await updateListing(editId, withResolvedSpecies(formData));
+        const saved = await updateListing(editId, withResolvedSpecies(data));
         setSpeciesReview(saved?.species_review || null);
-        const photoError = await uploadPhotos(editId);
+        const photoError = await uploadPhotos(editId, confirmNotDuplicate);
         if (photoError) {
           setSubmitError([t("createListing.errors.photosOnEdit", { reason: photoError })]);
         } else {
@@ -266,8 +273,8 @@ export default function ListingEditorPage({ editId = null, editCategory = null }
     }
     setSubmitting(true);
     try {
-      const listing = await createListing(withResolvedSpecies(formData));
-      const photoError = await uploadPhotos(listing.id);
+      const listing = await createListing(withResolvedSpecies(data));
+      const photoError = await uploadPhotos(listing.id, confirmNotDuplicate);
       // The API's category ("equipment"), not the form's "enclosure", so the links below reach the right page.
       const category = formData.category === "live_animal" ? "live_animal" : "equipment";
       setCreated({ id: listing.id, category, title: listing.title, photoError, speciesReview: listing.species_review, price: formData.price === "" ? null : formData.price, location: formData.location });
@@ -275,7 +282,8 @@ export default function ListingEditorPage({ editId = null, editCategory = null }
       // The quota only feeds the notice for the next listing; failing to refresh it isn't worth an error.
       getCurrentProfile().then(setQuota).catch(() => {});
     } catch (error) {
-      setSubmitError(describeError(error, "createListing.errors.publish"));
+      if (error.duplicateOf) setDuplicate({ message: error.message, duplicateOf: error.duplicateOf });
+      else setSubmitError(describeError(error, "createListing.errors.publish"));
     } finally {
       setSubmitting(false);
     }
@@ -376,6 +384,14 @@ export default function ListingEditorPage({ editId = null, editCategory = null }
           </button>
           {!formData.legalAgreed && (
             <p id="listing-editor-submit-hint" className="listing-editor-result listing-editor-hint">{t("createListing.complianceHint")}</p>
+          )}
+          {duplicate && (
+            <DuplicateNotice
+              message={duplicate.message}
+              duplicateOf={duplicate.duplicateOf}
+              onConfirm={() => handleSubmit(null, true)}
+              busy={submitting}
+            />
           )}
           {submitError.length > 0 && (
             <div role="alert" className="listing-editor-result listing-editor-result--error">

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createListing, getListingsPage, updateListing, getSexKey, listingQueryString, parseListingQuery } from './listingsApi';
+import { createListing, getListingsPage, saveListingPhotos, updateListing, getSexKey, listingQueryString, parseListingQuery } from './listingsApi';
 
 // A fetch stand-in that records the URL and answers with one page of API results.
 function mockFetch(results = [], { next = null, count = results.length } = {}) {
@@ -127,6 +127,20 @@ describe('createListing: species', () => {
     const body = await sentBody({ species: '球蟒', speciesId: 3 });
     expect(body.species).toBe(3);
     expect(body).not.toHaveProperty('requested_species');
+  });
+
+  it('says the seller confirmed it is not a repost only when they did', async () => {
+    expect(await sentBody({ speciesId: 3 })).not.toHaveProperty('confirm_not_duplicate');
+    expect((await sentBody({ speciesId: 3, confirmNotDuplicate: true })).confirm_not_duplicate).toBe(true);
+  });
+
+  it('passes the confirmation along with the photos', async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: 1 }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    await saveListingPhotos(1, 'live_animal', [{ url: 'https://x/a.jpg' }], { confirmNotDuplicate: true });
+    expect(fetchMock.mock.calls[0][1].body.get('confirm_not_duplicate')).toBe('true');
+    await saveListingPhotos(1, 'live_animal', [{ url: 'https://x/a.jpg' }]);
+    expect(fetchMock.mock.calls[1][1].body.has('confirm_not_duplicate')).toBe(false);
   });
 
   it('sends a typed species as written, for the server to match or review', async () => {
