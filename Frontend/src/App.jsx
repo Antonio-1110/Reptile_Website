@@ -26,6 +26,7 @@ import Footer from "./components/layout/Footer";
 import LegalPage from "./pages/Legal/LegalPage";
 import ChooseUsernamePage from "./pages/ChooseUsername/ChooseUsernamePage";
 import ChangePasswordPage from "./pages/ChangePassword/ChangePasswordPage";
+import LineCallbackPage from "./pages/LineCallback/LineCallbackPage";
 import { isLoggedIn } from "./api/authApi";
 import useFeature from "./hooks/useFeature";
 import { buildMarketplaceUrl, readMarketplaceCategory, readMarketplaceSearch } from "./utils/marketplaceSearch";
@@ -116,6 +117,7 @@ export default function App() {
         <Route path="/auctions/:id" element={<WithNumericId render={(id) => <AuctionRedirectPage auctionId={id} />} />} />
         <Route path="/postinput" element={<RequireSignIn><RemountOnQuery><ListingEditorRoute /></RemountOnQuery></RequireSignIn>} />
         <Route path="/signin" element={<RemountOnQuery><SignInPage /></RemountOnQuery>} />
+        <Route path="/auth/line/callback" element={<LineCallbackPage />} />
         <Route path="/my-listings" element={<MyListingsPage />} />
         <Route path="/orders" element={<RequireFeature name="auctions"><MyOrdersPage /></RequireFeature>} />
         <Route path="/inquiries" element={<InquiriesPage />} />

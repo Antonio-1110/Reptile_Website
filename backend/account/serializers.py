@@ -137,11 +137,11 @@ class ProfileAccountSerializer(AccountSerializer):
         fields = AccountSerializer.Meta.fields + [
             'first_name', 'last_name', 'phone_number', 'line_id', 'contact_email', 'instagram', 'facebook',
             'post_count', 'remaining_post_count', 'auction_fee_rate', 'launch_offer_ends_at',
-            'has_password', 'username_change_days', 'username_change_available_at',
+            'has_password', 'username_change_days', 'username_change_available_at', 'line_linked',
         ]
         read_only_fields = AccountSerializer.Meta.read_only_fields + [
             'post_count', 'remaining_post_count', 'auction_fee_rate', 'launch_offer_ends_at',
-            'has_password', 'username_change_days', 'username_change_available_at',
+            'has_password', 'username_change_days', 'username_change_available_at', 'line_linked',
         ]
 
     def validate_username(self, value):

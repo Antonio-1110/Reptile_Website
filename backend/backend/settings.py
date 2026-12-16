@@ -442,6 +442,12 @@ USERNAME_CHANGE_DAYS = env_int('USERNAME_CHANGE_DAYS', 30)
 # The OAuth client ID from Google Cloud Console (not a secret: the browser sees it too). Empty turns
 # Google sign-in off. The frontend needs the same value as VITE_GOOGLE_CLIENT_ID.
 GOOGLE_CLIENT_ID = os.environ.get('DJANGO_GOOGLE_CLIENT_ID', '').strip()
+# LINE Login channel (LINE Developers console → LINE Login channel → Basic settings). Both empty turns
+# LINE sign-in off. The channel ID isn't secret (the frontend needs it too, as VITE_LINE_CHANNEL_ID); the
+# channel secret is, and signs the ID tokens LINE issues. Register the site's /auth/line/callback page as
+# the channel's callback URL.
+LINE_CHANNEL_ID = os.environ.get('DJANGO_LINE_CHANNEL_ID', '').strip()
+LINE_CHANNEL_SECRET = os.environ.get('DJANGO_LINE_CHANNEL_SECRET', '').strip()
 
 # SimpleJWT Configuration
 SIMPLE_JWT = {

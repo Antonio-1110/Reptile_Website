@@ -7,6 +7,8 @@ import EmptyState from "../components/ui/EmptyState";
 import { formatDate } from "../utils/auctionFormat";
 import { errorText, toErrorState } from "../utils/errorState";
 import { Link } from "react-router";
+import LineSignInButton from "./SignIn/LineSignInButton";
+import { lineLoginEnabled } from "../utils/lineLogin";
 
 // Form field → the profile API field whose validation errors belong under it.
 const FIELD_ERROR_KEYS = {
@@ -245,6 +247,20 @@ function AccountSettingsPage() {
             </Link>
           </div>
         </section>
+
+        {lineLoginEnabled() && (
+          <section className="account-settings-section">
+            <h2 className="account-settings-section-title">{t("lineLogin.sectionTitle")}</h2>
+            {profile.line_linked ? (
+              <p className="account-settings-plan-limits">{t("lineLogin.linked")}</p>
+            ) : (
+              <div className="account-settings-field">
+                <p className="account-settings-plan-limits">{t("lineLogin.notLinked")}</p>
+                <LineSignInButton link next="/settings" label={t("lineLogin.link")} />
+              </div>
+            )}
+          </section>
+        )}
 
         {isCommercial && (
           <section className="account-settings-section">

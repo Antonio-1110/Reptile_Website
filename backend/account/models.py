@@ -42,6 +42,9 @@ class Account(AbstractUser):
     email_verified = models.BooleanField(default=True)
     # The Google account ("sub" claim) linked by signing in with Google (authentication/google.py).
     google_id = models.CharField(max_length=255, unique=True, null=True, blank=True, editable=False)
+    # The LINE account ("sub" claim, a user ID LINE issues per provider) linked by LINE Login
+    # (authentication/line.py). Not the `line_id` buyers type to find someone: it is never shown to anyone.
+    line_user_id = models.CharField(max_length=64, unique=True, null=True, blank=True, editable=False)
     is_paid_account = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -86,6 +89,10 @@ class Account(AbstractUser):
         # Starting an auction needs a commercial plan (Commercial or Commercial Pro, which differ in
         # the auction fee: auction.services.plan_fee_rate); anyone may bid (after paying a deposit).
         return self.is_commercial
+
+    @property
+    def line_linked(self):
+        return bool(self.line_user_id)
 
     def can_create_post(self, current_post_count=0):
         return current_post_count < self.max_post_count

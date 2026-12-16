@@ -138,6 +138,17 @@ export async function googleSignIn(credential) {
   return Boolean(tokens.created);
 }
 
+// Finishes LINE Login with the code LINE handed back. Signed in, it links LINE to the current account
+// (the JWT goes along); signed out, it signs in or creates an account. Resolves to {created, linked}.
+export async function lineSignIn({ code, redirectUri, nonce }) {
+  const payload = { code, redirect_uri: redirectUri, nonce };
+  const tokens = isLoggedIn()
+    ? await authFetch("/auth/line/", { method: "POST", body: JSON.stringify(payload) })
+    : await postJson("/line/", payload);
+  writeTokens(tokens);
+  return { created: Boolean(tokens.created), linked: Boolean(tokens.linked) };
+}
+
 export async function register({ username, email, password }) {
   await postJson("/register/", { username, email, password });
   try {
