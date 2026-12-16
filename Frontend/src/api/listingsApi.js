@@ -229,7 +229,9 @@ function buildListingParams({ category = "live_animal", search = "", tags = [], 
     setList("condition", filters.conditions);
   } else {
     // Species and morph tags from the header only mean something for animals.
-    set("species_name", tags.find((tag) => tag.type === "species")?.value);
+    // The header's species tag and the sidebar's species filter both narrow by species (any of them).
+    const speciesNames = [tags.find((tag) => tag.type === "species")?.value, ...(filters.species || [])].filter(Boolean);
+    setList("species_name", [...new Set(speciesNames)]);
     setList("genes", tags.filter((tag) => tag.type === "morph").map((tag) => tag.value));
     setList("sex", filters.sex);
     setIncludeExclude("life_stage", filters.lifeStages, filters.includeLifeStages);
@@ -291,7 +293,10 @@ export function parseListingQuery(queryString) {
     filters[name] = list(exclude ? `${key}_exclude` : key).map(toUiValue).filter(Boolean);
     filters[includeName] = !exclude;
   });
-  const species = params.get("species_name");
+  // One species opens as the header tag (as the header saves it); several go to the sidebar filter.
+  const speciesNames = list("species_name");
+  const species = speciesNames.length === 1 ? speciesNames[0] : null;
+  if (speciesNames.length > 1) filters.species = speciesNames;
   return {
     search: params.get("search") || "",
     tags: [

@@ -62,7 +62,8 @@ class LiveAnimalPostFilter(ListingFilter):
     sex = CommaListFilter(field_name='sex', lookup_expr='in')
     life_stage = CommaListFilter(field_name='life_stage', lookup_expr='in')
     life_stage_exclude = CommaListFilter(field_name='life_stage', lookup_expr='in', exclude=True)
-    species_name = django_filters.CharFilter(field_name='species__name', lookup_expr='iexact')
+    # `species_name=Leopard Geckos,Ball Pythons`: any of these species (by catalog name, any case).
+    species_name = CommaListFilter(method='filter_species_names')
     genes = django_filters.CharFilter(method='filter_genes')
 
     size_min = django_filters.NumberFilter(field_name='size_cm', lookup_expr='gte')
@@ -80,6 +81,12 @@ class LiveAnimalPostFilter(ListingFilter):
         fields = ['species']
 
     JSON_FIELDS = {**ListingFilter.JSON_FIELDS, 'diets': 'diets', 'diets_exclude': 'diets'}
+
+    def filter_species_names(self, queryset, name, values):
+        query = Q()
+        for value in filter(None, (part.strip() for part in values)):
+            query |= Q(species__name__iexact=value)
+        return queryset.filter(query) if query else queryset
 
     def filter_genes(self, queryset, name, value):
         # `genes=Pastel,Pied` → the listing must carry every one of the traits.

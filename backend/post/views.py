@@ -8,7 +8,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.core.files.storage import default_storage
 from django.db import transaction
-from django.db.models import Exists, F, OuterRef
+from django.db.models import Count, Exists, F, OuterRef
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework.parsers import FormParser, MultiPartParser
@@ -356,8 +356,12 @@ class OwnListingsMixin:
         return Response(serializer.data)
 
 class SpeciesViewSet(viewsets.ReadOnlyModelViewSet):
-    """List all available species"""
-    queryset = Species.objects.prefetch_related('aliases')
+    """List all available species, each with how many public listings it has for sale."""
+    queryset = Species.objects.prefetch_related('aliases').annotate(
+        listing_count=Count('live_posts', filter=Q(
+            live_posts__is_hidden=False, live_posts__status=LiveAnimalPost.Status.AVAILABLE,
+        ), distinct=True),
+    )
     serializer_class = SpeciesSerializer
     permission_classes = [permissions.AllowAny]
 

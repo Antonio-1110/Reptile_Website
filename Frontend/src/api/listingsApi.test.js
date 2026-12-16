@@ -14,6 +14,28 @@ describe('getListingsPage: marketplace filters → API query', () => {
   beforeEach(() => mockFetch());
   afterEach(() => vi.unstubAllGlobals());
 
+  it('sends the sidebar species together with the header species tag', async () => {
+    const fetchMock = mockFetch();
+    await getListingsPage({
+      tags: [{ type: 'species', value: 'Ball Pythons' }],
+      filters: { species: ['Leopard Geckos', 'Ball Pythons'] },
+    });
+    expect(requestedParams(fetchMock).get('species_name')).toBe('Ball Pythons,Leopard Geckos');
+  });
+
+  it('leaves species out of equipment searches', async () => {
+    const fetchMock = mockFetch();
+    await getListingsPage({ category: 'equipment', filters: { species: ['Leopard Geckos'] } });
+    expect(requestedParams(fetchMock).has('species_name')).toBe(false);
+  });
+
+  it('opens a saved search with one species as the header tag and several in the sidebar', () => {
+    expect(parseListingQuery('species_name=Ball%20Pythons').tags).toEqual([{ type: 'species', value: 'Ball Pythons' }]);
+    const several = parseListingQuery('species_name=Ball%20Pythons,Leopard%20Geckos');
+    expect(several.tags).toEqual([]);
+    expect(several.filters.species).toEqual(['Ball Pythons', 'Leopard Geckos']);
+  });
+
   it('sends only the filters that are set, with backend names and codes', async () => {
     const fetchMock = mockFetch();
     await getListingsPage({

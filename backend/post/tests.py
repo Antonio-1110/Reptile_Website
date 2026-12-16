@@ -507,6 +507,29 @@ class LiveAnimalFilterTests(APITestCase):
 		self.assertEqual(self.titles(genes='Pastel,Pied'), ['Pied Python'])
 		self.assertEqual(self.titles(genes='Pastel,Lilly White'), [])
 
+	def test_several_species_at_once(self):
+		self.assertEqual(self.titles(species_name='Filter Pythons,filter geckos'), ['Lilly White Gecko', 'Normal Python', 'Pied Python'])
+		self.assertEqual(self.titles(species_name='Filter Geckos,Unknown Things'), ['Lilly White Gecko'])
+		self.assertEqual(self.titles(species_name='Filter Geckos', sex='1.0'), [])
+		self.assertEqual(self.titles(species_name='Filter Pythons', search='pied'), ['Pied Python'])
+		python = Species.objects.get(name='Filter Pythons')
+		self.assertEqual(len(self.titles(species=f'{python.id}')), 2)
+
+	def test_species_can_be_found_by_their_chinese_name(self):
+		SpeciesAlias.objects.create(species=Species.objects.get(name='Filter Geckos'), name='測試守宮')
+		self.assertEqual(self.titles(search='測試守宮'), ['Lilly White Gecko'])
+
+	def test_the_species_list_counts_public_listings_for_sale(self):
+		LiveAnimalPost.objects.filter(title='Normal Python').update(status=LiveAnimalPost.Status.SOLD)
+		LiveAnimalPost.objects.filter(title='Lilly White Gecko').update(is_hidden=True)
+		counts, url = {}, reverse('species-list')
+		while url:
+			response = self.client.get(url)
+			counts.update({item['name']: item['listing_count'] for item in response.data['results']})
+			url = response.data['next']
+		self.assertEqual(counts['Filter Pythons'], 1)
+		self.assertEqual(counts['Filter Geckos'], 0)
+
 	def test_results_are_paginated_with_total_count(self):
 		response = self.client.get(reverse('live-animal-list'), {'location': 'TPE'})
 		self.assertEqual(response.data['count'], 2)

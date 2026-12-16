@@ -116,10 +116,13 @@ class ListingPhotoUploadSerializer(serializers.Serializer):
 class SpeciesSerializer(serializers.ModelSerializer):
     # Other names that pick this species, so the editor can suggest it for them too.
     aliases = serializers.SlugRelatedField(many=True, read_only=True, slug_field='name')
+    # Public listings of this species for sale now, so the marketplace's species filter can put the
+    # species people actually sell first (SpeciesViewSet annotates it).
+    listing_count = serializers.IntegerField(read_only=True, default=0)
 
     class Meta:
         model = Species
-        fields = ['id', 'name', 'aliases']
+        fields = ['id', 'name', 'aliases', 'listing_count']
 
 
 class ContactInfoField(serializers.Field):
