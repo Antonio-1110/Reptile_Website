@@ -73,6 +73,9 @@ describe('QuickListingPage', () => {
     });
     expect(api.saveListingPhotos).toHaveBeenCalledWith(42, 'live_animal', [expect.objectContaining({ file: expect.any(File) }), expect.anything()]);
     expect(screen.getByRole('link', { name: 'Add more details' })).toHaveAttribute('href', '/postinput?edit=42&category=live_animal');
+    const share = new URL(screen.getByRole('link', { name: /Share to LINE/ }).href).searchParams.get('text');
+    expect(share).toContain('NT$1,800 · Taipei City');
+    expect(share).toContain('/s/posts/42');
   });
 
   it('remembers the place and delivery for the next listing', async () => {

@@ -19,6 +19,7 @@ export default {
   notes: "Notes for buyers",
   post: "Post listing",
   doneHeading: "Your listing is live",
+  shareHint: "Post it to your LINE groups so keepers can find it.",
   addDetails: "Add more details",
   another: "List another animal",
   fullFormPrompt: "Selling equipment, or want every field?",

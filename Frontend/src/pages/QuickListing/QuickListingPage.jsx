@@ -7,6 +7,7 @@ import { LOCATION_KEYS } from "../../constants/locations";
 import { getSpeciesLabel } from "../../constants/species";
 import { LISTING_LIMITS } from "../../constants/listingLimits";
 import BackLink from "../../components/ui/BackLink";
+import ShareToLineButton from "../../components/listings/ShareToLineButton";
 import { MAX_IMAGE_SIZE_BYTES } from "../ListingEditor/components/MediaUploader";
 import { shrinkPhoto } from "../../utils/shrinkPhoto";
 import { errorText, toErrorState } from "../../utils/errorState";
@@ -102,7 +103,7 @@ export default function QuickListingPage() {
         uploadError = error.message;
       }
       saveQuickDefaults(form);
-      setCreated({ id: listing.id, title: listing.title, uploadError, speciesReview: listing.species_review });
+      setCreated({ id: listing.id, title: listing.title, uploadError, speciesReview: listing.species_review, price: form.price, location: form.location });
       window.scrollTo(0, 0);
     } catch (error) {
       const fieldMessages = Object.values(error.fields || {});
@@ -131,6 +132,12 @@ export default function QuickListingPage() {
               : t("createListing.created.body", { title: created.title })}
           </p>
           {created.uploadError && <p className="quick-listing-error">{t("createListing.errors.photos", { reason: created.uploadError })}</p>}
+          {!created.speciesReview && (
+            <>
+              <p className="quick-listing-hint">{t("quickListing.shareHint")}</p>
+              <ShareToLineButton listing={{ id: created.id, category: "live_animal", title: created.title, price: created.price, location: created.location }} />
+            </>
+          )}
           <div className="quick-listing-done-actions">
             <Link className="quick-listing-primary" to={listingPagePath(created.id, "live_animal")}>{t("createListing.created.view")}</Link>
             <Link to={`/postinput?edit=${created.id}&category=live_animal`}>{t("quickListing.addDetails")}</Link>

@@ -19,6 +19,7 @@ export default {
   notes: "給買家的備註",
   post: "發佈刊登",
   doneHeading: "你的刊登已上架",
+  shareHint: "分享到你的 LINE 群組，讓更多飼主看到。",
   addDetails: "補充更多細節",
   another: "再刊登一隻",
   fullFormPrompt: "要刊登器材，或想填寫所有欄位？",

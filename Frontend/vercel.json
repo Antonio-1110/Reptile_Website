@@ -9,6 +9,10 @@
       "destination": "https://api.reptilian.app/sitemap.xml"
     },
     {
+      "source": "/s/:path*",
+      "destination": "https://api.reptilian.app/s/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

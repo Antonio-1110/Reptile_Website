@@ -51,6 +51,17 @@ describe('App routing', () => {
     expect(screen.getByText('listing equipment 7')).toBeInTheDocument();
   });
 
+  it('opens a shared LINE link (/s/…) as the listing itself', () => {
+    renderAt('/s/posts/12');
+    expect(screen.getByText('listing live_animal 12')).toBeInTheDocument();
+    expect(screen.getByLabelText('url')).toHaveTextContent('/posts/12');
+  });
+
+  it('opens a shared equipment link as equipment', () => {
+    renderAt('/s/equipment/3');
+    expect(screen.getByText('listing equipment 3')).toBeInTheDocument();
+  });
+
   it('shows the home page for unknown paths and non-numeric ids', () => {
     renderAt('/sellers/abc');
     expect(screen.getByText('home page')).toBeInTheDocument();

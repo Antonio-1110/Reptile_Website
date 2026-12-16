@@ -15,6 +15,7 @@ import EmptyState from '../../components/ui/EmptyState';
 import Skeleton from '../../components/ui/Skeleton';
 import Toast from '../../components/ui/Toast';
 import FavoriteButton from '../../components/listings/FavoriteButton';
+import ShareToLineButton from '../../components/listings/ShareToLineButton';
 import { getListing, getSexKey, isLoggedIn, reportListing, sellerPagePath } from '../../api/listingsApi';
 import { getLocationLabel } from '../../constants/locations';
 import { getSpeciesLabel } from '../../constants/species';
@@ -318,6 +319,13 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                   ? <p className="listing-detail-note">{t('listingDetail.soldNote')}</p>
                   : <ContactSellerPanel listingId={listingId} category={category} onToast={showToast} />}
               </>
+            )}
+
+            {!listing.isHidden && !listing.speciesReview && listing.status !== 'sold' && (
+              <ShareToLineButton
+                className="listing-detail-share"
+                listing={{ id: listingId, category, title: listing.title, price: hasPrice ? listing.price : null, location: listing.location }}
+              />
             )}
 
             <Link

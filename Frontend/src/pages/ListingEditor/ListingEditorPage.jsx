@@ -15,6 +15,7 @@ import { DEFAULT_EQUIPMENT_CATEGORY, DEFAULT_EQUIPMENT_CONDITION } from "../../c
 import { errorText, toErrorState } from "../../utils/errorState";
 import { existingPhoto, isBlobUrl } from "./mediaItems";
 import { Link } from "react-router";
+import ShareToLineButton from "../../components/listings/ShareToLineButton";
 
 const EDITOR_CATEGORIES = ["live_animal", "enclosure"];
 
@@ -269,7 +270,7 @@ export default function ListingEditorPage({ editId = null, editCategory = null }
       const photoError = await uploadPhotos(listing.id);
       // The API's category ("equipment"), not the form's "enclosure", so the links below reach the right page.
       const category = formData.category === "live_animal" ? "live_animal" : "equipment";
-      setCreated({ id: listing.id, category, title: listing.title, photoError, speciesReview: listing.species_review });
+      setCreated({ id: listing.id, category, title: listing.title, photoError, speciesReview: listing.species_review, price: formData.price === "" ? null : formData.price, location: formData.location });
       window.scrollTo(0, 0);
       // The quota only feeds the notice for the next listing; failing to refresh it isn't worth an error.
       getCurrentProfile().then(setQuota).catch(() => {});
@@ -313,6 +314,7 @@ export default function ListingEditorPage({ editId = null, editCategory = null }
                 <Link to={editPath(created.id, created.category)}>{t("createListing.created.addPhotos")}</Link>
               </p>
             )}
+            {!created.speciesReview && <ShareToLineButton listing={created} />}
             <div className="listing-editor-created-actions">
               <Link to={listingPagePath(created.id, created.category)} className="listing-editor-created-primary">{t("createListing.created.view")}</Link>
               <Link to="/my-listings">{t("createListing.created.myListings")}</Link>

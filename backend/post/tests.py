@@ -1724,3 +1724,75 @@ class SitemapTests(APITestCase):
 		for post in (self.sold, self.hidden, self.awaiting_species):
 			self.assertNotIn(f'/posts/{post.id}<', body)
 		self.assertNotIn(f'/sellers/{self.hidden_seller.id}<', body)
+
+
+@override_settings(FRONTEND_URL='https://www.reptiles.example')
+class SharePreviewTests(APITestCase):
+	"""The link-preview page LINE reads when a listing is shared (post/share.py)."""
+
+	def setUp(self):
+		self.seller = Account.objects.create_user(
+			username='seller', email='seller@example.com', password='pass1234',
+			phone_number='0912345678', line_id='seller-line', contact_email='c@example.com',
+		)
+		species = Species.objects.create(name='Leopard Geckos')
+		self.listing = LiveAnimalPost.objects.create(
+			account=self.seller, species=species, title='Tremper <b>Albino</b>', description='Calm',
+			price='1800.00', location='TPE', contact_info='{"line": "seller-line"}',
+			image='https://cdn.example/cover.jpg',
+		)
+		self.equipment = EquipmentPost.objects.create(
+			account=self.seller, title='Heat lamp', description='', price=None, contact_info='{}', category='lighting',
+		)
+
+	def test_a_shared_listing_previews_with_its_title_price_place_and_photo_then_redirects(self):
+		response = self.client.get(f'/s/posts/{self.listing.id}')
+
+		self.assertEqual(response.status_code, 200)
+		body = response.content.decode()
+		self.assertIn('<meta property="og:title" content="Tremper &lt;b&gt;Albino&lt;/b&gt;">', body)
+		self.assertIn('NT$1,800 · 臺北市 · Leopard Geckos', body)
+		self.assertIn('<meta property="og:image" content="https://cdn.example/cover.jpg">', body)
+		self.assertIn(f'url=https://www.reptiles.example/posts/{self.listing.id}"', body)
+		self.assertIn('noindex', body)
+
+	def test_the_preview_never_carries_contact_details(self):
+		body = self.client.get(f'/s/posts/{self.listing.id}').content.decode()
+
+		for private in ('0912345678', 'seller-line', 'c@example.com', 'seller@example.com', 'Calm'):
+			self.assertNotIn(private, body)
+
+	def test_hidden_and_unreviewed_listings_get_the_generic_card(self):
+		self.listing.is_hidden = True
+		self.listing.save()
+		response = self.client.get(f'/s/posts/{self.listing.id}')
+
+		self.assertEqual(response.status_code, 404)
+		body = response.content.decode()
+		self.assertNotIn('Albino', body)
+		self.assertIn('https://www.reptiles.example/marketplace', body)
+
+		waiting = LiveAnimalPost.objects.create(
+			account=self.seller, species_request=SpeciesRequest.objects.create(name='Mystery gecko'),
+			title='Secret', description='', contact_info='{}',
+		)
+		self.assertEqual(self.client.get(f'/s/posts/{waiting.id}').status_code, 404)
+
+	def test_a_sold_listing_says_so(self):
+		self.listing.status = LiveAnimalPost.Status.SOLD
+		self.listing.save()
+
+		self.assertIn('已售出 Sold', self.client.get(f'/s/posts/{self.listing.id}').content.decode())
+
+	def test_equipment_without_a_price_or_photo_uses_the_site_image(self):
+		body = self.client.get(f'/s/equipment/{self.equipment.id}').content.decode()
+
+		self.assertIn('價格私訊 Price on request', body)
+		self.assertIn('https://www.reptiles.example/og-image.png', body)
+		self.assertIn(f'https://www.reptiles.example/equipment/{self.equipment.id}', body)
+
+	def test_an_uploaded_cover_gets_an_absolute_url(self):
+		self.listing.image = '/media/listing_photos/a.jpg'
+		self.listing.save()
+
+		self.assertIn('content="http://testserver/media/listing_photos/a.jpg"', self.client.get(f'/s/posts/{self.listing.id}').content.decode())

@@ -112,6 +112,9 @@ export default function App() {
       <Routes>
         <Route path="/posts/:id" element={<WithNumericId render={(id) => <ListingDetailPage listingId={id} />} />} />
         <Route path="/equipment/:id" element={<WithNumericId render={(id) => <ListingDetailPage listingId={id} category="equipment" />} />} />
+        {/* Shared links (/s/…) are previews served by the backend in production (vercel.json); here they just open the listing. */}
+        <Route path="/s/posts/:id" element={<WithNumericId render={(id) => <Navigate to={`/posts/${id}`} replace />} />} />
+        <Route path="/s/equipment/:id" element={<WithNumericId render={(id) => <Navigate to={`/equipment/${id}`} replace />} />} />
         <Route path="/sellers/:id" element={<WithNumericId render={(id) => <SellerProfilePage sellerId={id} />} />} />
         <Route path="/auctions" element={<RequireFeature name="auctions"><AuctionsPage /></RequireFeature>} />
         <Route path="/auctions/new" element={<RequireFeature name="auctions"><RequireSignIn><RemountOnQuery><StartAuctionRoute /></RemountOnQuery></RequireSignIn></RequireFeature>} />
