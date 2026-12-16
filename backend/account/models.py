@@ -51,6 +51,9 @@ class Account(AbstractUser):
     # The LINE account ("sub" claim, a user ID LINE issues per provider) linked by LINE Login
     # (authentication/line.py). Not the `line_id` buyers type to find someone: it is never shown to anyone.
     line_user_id = models.CharField(max_length=64, unique=True, null=True, blank=True, editable=False)
+    # When `phone_number` was confirmed by a text-message code (account/phone.py); cleared when the number
+    # changes. A number can be verified on one account at a time (constraint below).
+    phone_verified_at = models.DateTimeField(null=True, blank=True, editable=False)
     is_paid_account = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -62,6 +65,10 @@ class Account(AbstractUser):
             # People can sign in with their email address, so it must pick out one account. Accounts
             # made without one (e.g. by createsuperuser) are left out.
             models.UniqueConstraint(Lower('email'), condition=~Q(email=''), name='account_email_unique_ci'),
+            # A verified phone belongs to one account, so strikes for unpaid wins follow the person.
+            models.UniqueConstraint(
+                fields=['phone_number'], condition=Q(phone_verified_at__isnull=False), name='account_verified_phone_unique',
+            ),
         ]
 
     def __str__(self):
@@ -109,6 +116,10 @@ class Account(AbstractUser):
     @property
     def line_linked(self):
         return bool(self.line_user_id)
+
+    @property
+    def phone_verified(self):
+        return bool(self.phone_verified_at and self.phone_number)
 
     def can_create_post(self, current_post_count=0):
         return current_post_count < self.max_post_count
@@ -183,3 +194,16 @@ class UsernameChange(models.Model):
 
     def __str__(self):
         return f'{self.old_username} → {self.new_username}'
+
+
+class PhoneVerification(models.Model):
+    """A text-message code waiting to be entered (account/phone.py). Only the latest one per account counts."""
+    account = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='phone_verifications')
+    phone = models.CharField(max_length=15)
+    code_hash = models.CharField(max_length=64)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    expires_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.account} · {self.phone}'

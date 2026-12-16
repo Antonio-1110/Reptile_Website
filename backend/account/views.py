@@ -8,7 +8,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from django.utils.translation import gettext as _
 from auction.services import plan_fee_rate
-from . import reviews
+from . import phone, reviews
 from .serializers import AccountSerializer, ProfileAccountSerializer, ReviewSerializer, SellerProfileSerializer
 from .models import Account, Review
 
@@ -31,6 +31,28 @@ class UserProfile(RetrieveUpdateAPIView):
         serializer.is_valid(raise_exception=True)
         self.perform_update(serializer)
         return Response(serializer.data)
+
+
+class PhoneSendCode(APIView):
+    """Text a verification code to a Taiwan mobile number (`phone_number`). Needed before bidding."""
+    permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'sms'
+
+    def post(self, request):
+        number = phone.send_code(request.user, request.data.get('phone_number', ''))
+        return Response({'phone_number': number, 'expires_in_minutes': settings.PHONE_CODE_MINUTES})
+
+
+class PhoneVerify(APIView):
+    """Enter the code (`code`) from the text message; the number becomes the account's verified phone."""
+    permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth'
+
+    def post(self, request):
+        account = phone.verify_code(request.user, request.data.get('code', ''))
+        return Response(ProfileAccountSerializer(account, context={'request': request}).data)
 
 
 class AccountPlans(APIView):

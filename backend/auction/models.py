@@ -26,8 +26,15 @@ def cascade_unless_money_held(collector, field, sub_objs, using):
 class Auction(models.Model):
     """
     A timed auction on one of the seller's listings. Only commercial accounts may start one
-    (`Account.can_start_auction`); anyone else may bid once they have a held `Deposit`.
+    (`Account.can_start_auction`). How bidders qualify and how the winner pays depends on payment_mode.
     """
+    class PaymentMode(models.TextChoices):
+        # Bidders pay us a deposit first, and all money goes through us (orders.py).
+        PLATFORM = 'platform', 'Deposits, paid through Reptilian'
+        # No deposits and no money through us: the winner pays the seller directly. Bidders qualify by
+        # who they are instead (services.bidding_status), and unpaid wins cost them strikes.
+        DIRECT = 'direct', 'No deposit, buyer pays the seller'
+
     class Status(models.TextChoices):
         ACTIVE = 'active', 'Active'
         ENDED = 'ended', 'Ended'
@@ -51,6 +58,9 @@ class Auction(models.Model):
     starts_at = models.DateTimeField()
     ends_at = models.DateTimeField()
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.ACTIVE)
+    # Fixed when the auction is created (from settings.AUCTION_DEPOSITS_REQUIRED). The model default keeps
+    # auctions from before direct mode existed on deposits.
+    payment_mode = models.CharField(max_length=20, choices=PaymentMode.choices, default=PaymentMode.PLATFORM)
     winning_bid = models.OneToOneField('Bid', on_delete=models.SET_NULL, null=True, blank=True, related_name='won_auction')
     # Set instead of winning_bid when the auction closed because someone paid the buy-now price.
     winning_purchase = models.OneToOneField('BuyNowPurchase', on_delete=models.SET_NULL, null=True, blank=True, related_name='won_auction')
@@ -85,6 +95,10 @@ class Auction(models.Model):
     @property
     def post(self):
         return self.live_animal_post or self.equipment_post
+
+    @property
+    def is_direct(self):
+        return self.payment_mode == self.PaymentMode.DIRECT
 
     @property
     def is_open(self):
@@ -183,9 +197,10 @@ class Bid(models.Model):
     auction = models.ForeignKey(Auction, on_delete=models.CASCADE, related_name='bids')
     bidder = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='bids')
     amount = models.DecimalField(max_digits=10, decimal_places=2)
-    # The held deposit that allowed this bid. RESTRICT (not PROTECT) so a deposit can't be deleted on
-    # its own while bids point at it, yet deleting the whole auction (or its listing) still cascades.
-    deposit = models.ForeignKey(Deposit, on_delete=models.RESTRICT, related_name='bids')
+    # The held deposit that allowed this bid (none in a direct auction). RESTRICT (not PROTECT) so a
+    # deposit can't be deleted on its own while bids point at it, yet deleting the whole auction (or its
+    # listing) still cascades.
+    deposit = models.ForeignKey(Deposit, on_delete=models.RESTRICT, null=True, blank=True, related_name='bids')
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -345,6 +360,9 @@ class Order(models.Model):
 
     def holds_money(self):
         """Money stays held or owed until the sale falls through, or completes and the seller is paid out."""
+        if self.auction.is_direct:
+            # We never hold the money; keep the records only while the sale is still being settled.
+            return self.status in (self.Status.AWAITING_PAYMENT, self.Status.OFFERED)
         if self.status == self.Status.COMPLETED:
             return self.paid_out_at is None
         return self.status not in (
@@ -413,6 +431,32 @@ class Incident(models.Model):
 
     def __str__(self):
         return f'{self.account} · {self.get_kind_display()}'
+
+
+class BiddingStrike(models.Model):
+    """
+    A winner who didn't pay, as reported by the seller of a direct auction once the payment deadline had
+    passed (orders.report_non_payment). settings.BIDDING_STRIKE_LIMIT strikes stop the account bidding.
+    Shown as a count on the account's public profile. Staff can clear a strike that was unfair.
+    """
+    account = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='bidding_strikes')
+    order = models.OneToOneField(Order, on_delete=models.SET_NULL, null=True, blank=True, related_name='strike')
+    auction = models.ForeignKey(Auction, on_delete=models.SET_NULL, null=True, blank=True, related_name='strikes')
+    created_at = models.DateTimeField(auto_now_add=True)
+    cleared_at = models.DateTimeField(null=True, blank=True)
+    cleared_reason = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        verbose_name = 'Bidding strike'
+        verbose_name_plural = 'Bidding strikes'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.account} · {self.created_at:%Y-%m-%d}' + (' (cleared)' if self.cleared_at else '')
+
+    @classmethod
+    def active_count(cls, account):
+        return cls.objects.filter(account=account, cleared_at__isnull=True).count()
 
 
 class AccountToReview(Account):

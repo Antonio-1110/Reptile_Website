@@ -10,8 +10,8 @@ from account.serializers import PublicSellerSerializer
 from post.models import EquipmentPost, LiveAnimalPost
 from post.serializer import LiveAnimalPostSerializer
 from . import orders
-from .models import Auction, Bid, BuyNowPurchase, Deposit, Order, SellerBond
-from .services import deposit_amount_for, fee_rate_for
+from .models import Auction, Bid, BiddingStrike, BuyNowPurchase, Deposit, Order, SellerBond
+from .services import deposit_amount_for, fee_rate_for, new_auction_payment_mode
 
 
 def money(value):
@@ -76,12 +76,12 @@ class AuctionSerializer(serializers.ModelSerializer):
         model = Auction
         fields = [
             'id', 'seller', 'is_seller', 'live_animal_post', 'equipment_post', 'listing',
-            'starting_price', 'min_increment', 'deposit_amount', 'currency', 'starts_at', 'ends_at',
+            'starting_price', 'min_increment', 'payment_mode', 'deposit_amount', 'currency', 'starts_at', 'ends_at',
             'status', 'is_open', 'bid_count', 'current_price', 'minimum_next_bid', 'winning_bid_amount',
             'buy_now_price', 'buy_now_available', 'pending_buy_now_count', 'sold_via', 'sold_price', 'sale_fell_through',
             'my_deposit', 'my_purchase', 'extend_window_minutes', 'extend_by_minutes', 'created_at',
         ]
-        read_only_fields = ['id', 'deposit_amount', 'currency', 'status', 'created_at']
+        read_only_fields = ['id', 'payment_mode', 'deposit_amount', 'currency', 'status', 'created_at']
         extra_kwargs = {
             'starting_price': {'min_value': Decimal('1')},
             'min_increment': {'min_value': Decimal('1')},
@@ -201,6 +201,11 @@ class AuctionSerializer(serializers.ModelSerializer):
             })
 
         buy_now_price = attrs.get('buy_now_price')
+        # Buy now means paying us in full up front, which a direct auction (no money through us) can't do.
+        if buy_now_price is not None and new_auction_payment_mode() == Auction.PaymentMode.DIRECT:
+            raise serializers.ValidationError({
+                'buy_now_price': _('Buy now is not available for auctions where the buyer pays the seller directly.'),
+            })
         if buy_now_price is not None and buy_now_price <= attrs['starting_price']:
             raise serializers.ValidationError({
                 'buy_now_price': _('The buy-now price must be higher than the starting price.'),
@@ -223,8 +228,15 @@ class AuctionSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         validated_data['seller'] = self.context['request'].user
-        validated_data['deposit_amount'] = deposit_amount_for(validated_data['starting_price'])
-        validated_data['fee_rate'] = fee_rate_for(validated_data['seller'])
+        mode = new_auction_payment_mode()
+        validated_data['payment_mode'] = mode
+        if mode == Auction.PaymentMode.DIRECT:
+            # No deposit, and no fee: the money never passes through us.
+            validated_data['deposit_amount'] = Decimal('0')
+            validated_data['fee_rate'] = Decimal('0')
+        else:
+            validated_data['deposit_amount'] = deposit_amount_for(validated_data['starting_price'])
+            validated_data['fee_rate'] = fee_rate_for(validated_data['seller'])
         validated_data['currency'] = settings.AUCTION_CURRENCY
         return super().create(validated_data)
 
@@ -237,11 +249,14 @@ class OrderSerializer(serializers.ModelSerializer):
     payout = serializers.SerializerMethodField()
     runner_up_amount = serializers.SerializerMethodField()
     counterpart = serializers.SerializerMethodField()
+    payment_mode = serializers.CharField(source='auction.payment_mode', read_only=True)
+    # For the seller: the buyer's strikes (unpaid auction wins), so they know who they're dealing with.
+    buyer_strikes = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
         fields = [
-            'id', 'auction', 'listing', 'role', 'source', 'status', 'price', 'currency', 'deposit_amount',
+            'id', 'auction', 'listing', 'role', 'payment_mode', 'buyer_strikes', 'source', 'status', 'price', 'currency', 'deposit_amount',
             'balance', 'balance_status', 'payout', 'payment_due_at', 'handover_due_at', 'confirm_due_at',
             'paid_at', 'handed_over_at', 'completed_at', 'handover_note', 'problem_report',
             'runner_up_decision', 'runner_up_amount', 'counterpart', 'created_at',
@@ -268,6 +283,11 @@ class OrderSerializer(serializers.ModelSerializer):
             return None
         bid = orders.runner_up_bid(obj)
         return money(bid.amount) if bid else None
+
+    def get_buyer_strikes(self, obj):
+        if obj.auction.seller_id != self._viewer().id:
+            return None
+        return BiddingStrike.active_count(obj.buyer)
 
     def get_counterpart(self, obj):
         return orders.counterpart_contact(obj, self._viewer())

@@ -2,6 +2,11 @@
 Auction rules in one place, so the API, the admin, management commands and (later) payment webhooks
 all behave the same way. Anything that moves money goes through the configured payment gateway, and
 all money (deposits, buy-now payments) is collected and held by the platform.
+
+Direct auctions (Auction.PaymentMode.DIRECT, the default while settings.AUCTION_DEPOSITS_REQUIRED is off)
+take no money at all: the winner pays the seller. Instead of a deposit, a bidder has to qualify
+(bidding_status): LINE linked, a verified phone, fewer than BIDDING_STRIKE_LIMIT strikes, and the
+new-bidder limits until they have completed a few purchases.
 """
 import logging
 from datetime import timedelta
@@ -15,7 +20,7 @@ from django.utils.translation import gettext as _
 from common.money import format_money
 from . import notifications, orders
 from .errors import AuctionError
-from .models import Auction, Bid, BuyNowPurchase, Deposit, Incident
+from .models import Auction, Bid, BiddingStrike, BuyNowPurchase, Deposit, Incident, Order
 from .payments import get_payment_gateway, resume_payment
 
 logger = logging.getLogger(__name__)
@@ -52,12 +57,89 @@ def deposit_amount_for(starting_price):
     return max(rate_amount, settings.AUCTION_MIN_DEPOSIT)
 
 
+def new_auction_payment_mode():
+    """The payment mode an auction created now gets (it keeps it until it's settled)."""
+    return Auction.PaymentMode.PLATFORM if settings.AUCTION_DEPOSITS_REQUIRED else Auction.PaymentMode.DIRECT
+
+
+# --- Who may bid in a direct auction -------------------------------------------------------------
+
+def completed_purchases(account):
+    """Auction purchases the account has completed (paid for, as the seller confirmed or the sale finished)."""
+    return Order.objects.filter(buyer=account, status=Order.Status.COMPLETED).count()
+
+
+def active_commitments(account, exclude_auction=None):
+    """Auctions the account is in right now: still bidding on, or won and not paid for yet."""
+    bidding = set(
+        Bid.objects.filter(bidder=account, auction__status=Auction.Status.ACTIVE)
+        .values_list('auction_id', flat=True).distinct()
+    )
+    unpaid = set(
+        Order.objects.filter(buyer=account, status=Order.Status.AWAITING_PAYMENT).values_list('auction_id', flat=True)
+    )
+    auctions = bidding | unpaid
+    auctions.discard(getattr(exclude_auction, 'pk', None))
+    return len(auctions)
+
+
+def bidding_status(account):
+    """
+    Everything that decides whether the account may bid in a direct auction, for the bid panel's
+    checklist and for check_can_bid (the same numbers, so the page never promises what the API refuses).
+    """
+    strikes = BiddingStrike.active_count(account)
+    payments = completed_purchases(account)
+    is_new = payments < settings.NEW_BIDDER_PAYMENTS_REQUIRED
+    return {
+        'line_linked': account.line_linked,
+        'phone_verified': account.phone_verified,
+        'strikes': strikes,
+        'strike_limit': settings.BIDDING_STRIKE_LIMIT,
+        'blocked': strikes >= settings.BIDDING_STRIKE_LIMIT,
+        'completed_payments': payments,
+        'payments_required': settings.NEW_BIDDER_PAYMENTS_REQUIRED,
+        'new_bidder': is_new,
+        'max_bid': str(settings.NEW_BIDDER_MAX_BID) if is_new else None,
+        'max_active_auctions': settings.NEW_BIDDER_MAX_ACTIVE_AUCTIONS if is_new else None,
+        'active_auctions': active_commitments(account),
+        'currency': settings.AUCTION_CURRENCY,
+    }
+
+
+def check_can_bid(auction, account, amount=None):
+    """Refuse a bid in a direct auction from someone who doesn't qualify (see bidding_status)."""
+    if not account.line_linked:
+        raise AuctionError(_('Link your LINE account before bidding.'))
+    if not account.phone_verified:
+        raise AuctionError(_('Verify your phone number before bidding.'))
+    if BiddingStrike.active_count(account) >= settings.BIDDING_STRIKE_LIMIT:
+        raise AuctionError(_("You can't bid: sellers reported %(count)s auctions you won and didn't pay for.") % {
+            'count': BiddingStrike.active_count(account),
+        })
+    if completed_purchases(account) >= settings.NEW_BIDDER_PAYMENTS_REQUIRED:
+        return
+    if amount is not None and amount > settings.NEW_BIDDER_MAX_BID:
+        raise AuctionError(_('Until you have completed %(count)s purchases, you can bid up to %(amount)s.') % {
+            'count': settings.NEW_BIDDER_PAYMENTS_REQUIRED,
+            'amount': format_money(settings.NEW_BIDDER_MAX_BID, auction.currency),
+        })
+    already_in = auction.bids.filter(bidder=account).exists()
+    if not already_in and active_commitments(account, exclude_auction=auction) >= settings.NEW_BIDDER_MAX_ACTIVE_AUCTIONS:
+        raise AuctionError(_('Until you have completed %(count)s purchases, you can be in %(auctions)s auctions at a time (bidding, or won and not yet paid).') % {
+            'count': settings.NEW_BIDDER_PAYMENTS_REQUIRED,
+            'auctions': settings.NEW_BIDDER_MAX_ACTIVE_AUCTIONS,
+        })
+
+
 def request_deposit(auction, account):
     """
     Start (or restart, after a failed payment) the bidder's deposit for this auction.
     Returns (deposit, client_data); client_data tells the frontend how to pay, if payment is needed.
     """
     orders.check_auctions_enabled()
+    if auction.is_direct:
+        raise AuctionError(_('This auction takes no deposit.'))
     if auction.seller_id == account.id:
         raise AuctionError(_("You can't bid on your own auction."))
     if auction.status != Auction.Status.ACTIVE or timezone.now() >= auction.ends_at:
@@ -151,9 +233,13 @@ def place_bid(auction, bidder, amount):
         if not auction.is_open:
             raise AuctionError(_('This auction is not accepting bids right now.'))
 
-        deposit = Deposit.objects.filter(auction=auction, account=bidder, status=Deposit.Status.HELD).first()
-        if deposit is None:
-            raise AuctionError(_('Pay the deposit for this auction before bidding.'))
+        if auction.is_direct:
+            deposit = None
+            check_can_bid(auction, bidder, amount)
+        else:
+            deposit = Deposit.objects.filter(auction=auction, account=bidder, status=Deposit.Status.HELD).first()
+            if deposit is None:
+                raise AuctionError(_('Pay the deposit for this auction before bidding.'))
 
         minimum = auction.minimum_next_bid
         if amount < minimum:
@@ -232,7 +318,7 @@ def start_buy_now(auction, buyer):
             raise AuctionError(
                 _("You can't buy your own item.") if auction.equipment_post_id else _("You can't buy your own animal.")
             )
-        if auction.buy_now_price is None:
+        if auction.buy_now_price is None or auction.is_direct:
             raise AuctionError(_("The seller hasn't offered a buy-now price for this auction."))
         if not auction.buy_now_open(auction.current_price):
             raise AuctionError(_('Buy now is no longer available for this auction.'))
