@@ -28,6 +28,7 @@ from post.models import ContactRequest, EquipmentPost, LiveAnimalPost, SavedSear
 ACCESS = {
     'profile': {'GET': 'signed_in', 'PUT': 'signed_in', 'PATCH': 'signed_in'},
     'account-plans': {'GET': 'public'},
+    'seller-application': {'GET': 'signed_in', 'POST': 'signed_in'},
     'seller-profile': {'GET': 'public'},
     'seller-reviews': {'GET': 'public', 'POST': 'not_owner', 'DELETE': 'signed_in'},
 

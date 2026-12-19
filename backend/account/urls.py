@@ -1,5 +1,7 @@
 from django.urls import path
 
+from applications.views import SellerApplicationView
+
 from .views import AccountPlans, UserProfile
 
 urlpatterns = [
@@ -7,4 +9,6 @@ urlpatterns = [
     # and the public plan comparison.
     path('profile/', UserProfile.as_view(), name='profile'),
     path('plans/', AccountPlans.as_view(), name='account-plans'),
+    # Asking staff for a Commercial or Pro plan (applications app).
+    path('seller-application/', SellerApplicationView.as_view(), name='seller-application'),
 ]

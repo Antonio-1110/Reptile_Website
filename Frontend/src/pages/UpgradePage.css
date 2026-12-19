@@ -125,32 +125,3 @@
 .upgrade-plan-choose:hover {
   background: #93c5fd;
 }
-
-.upgrade-checkout-placeholder {
-  margin-top: 20px;
-  padding: 18px 20px;
-  border: 1px dashed #3a4d72;
-  border-radius: 14px;
-  color: #cbd5e1;
-  background: #0f172a;
-}
-
-.upgrade-checkout-placeholder p {
-  margin: 0;
-}
-
-.upgrade-checkout-placeholder .upgrade-checkout-email {
-  margin-top: 10px;
-}
-
-.upgrade-checkout-placeholder a {
-  color: #93c5fd;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.upgrade-checkout-placeholder .upgrade-checkout-title {
-  margin-bottom: 6px;
-  color: #f9fafb;
-  font-weight: 700;
-}

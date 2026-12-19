@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-03 00:04+0800\n"
+"POT-Creation-Date: 2026-12-20 01:06+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -50,6 +50,53 @@ msgstr "以下是你在 Reptilian 尚未查看的通知："
 #, python-format
 msgid "Read them here: %(url)s"
 msgstr "在這裡查看：%(url)s"
+
+#: applications/services.py:22
+msgid "Commercial Pro"
+msgstr "商業專業版"
+
+#: applications/services.py:22
+msgid "Commercial"
+msgstr "商業賣家"
+
+#: applications/services.py:28
+msgid "Your account already has this plan or a bigger one."
+msgstr "您的帳號已是此方案或更高的方案。"
+
+#: applications/services.py:30
+msgid "You already have an application waiting for review."
+msgstr "您已有一份申請正在等待審核。"
+
+#: applications/services.py:59
+#, python-format
+msgid "Your %(plan)s account is ready"
+msgstr "您的%(plan)s帳號已開通"
+
+#: applications/services.py:60
+msgid ""
+"We approved your application. Your new listing and photo limits apply now."
+msgstr "您的申請已通過，新的刊登與照片上限即刻生效。"
+
+#: applications/services.py:75
+msgid "About your seller application"
+msgstr "關於您的賣家申請"
+
+#: applications/services.py:76
+#, python-format
+msgid "We couldn't approve your application this time. Reason: %(reason)s"
+msgstr "很抱歉，這次未能通過您的申請。原因：%(reason)s"
+
+#: applications/services.py:77
+msgid "We couldn't approve your application this time."
+msgstr "很抱歉，這次未能通過您的申請。"
+
+#: applications/services.py:78
+msgid "You can send a new one from the upgrade page."
+msgstr "您可以在升級頁面重新提出申請。"
+
+#: applications/views.py:29
+msgid "You haven't applied for a seller plan."
+msgstr "您尚未申請賣家方案。"
 
 #: auction/ecpay.py:81
 msgid "Auction deposit"
@@ -888,7 +935,6 @@ msgid ""
 "Auctions: starting auctions, deposits, bids, buy now and the seller bond."
 msgstr "競標：發起競標、保證金、出價、直接購買與賣家保證金。"
 
-#: post/search_alerts.py:82
 #: post/search_alerts.py:83
 #, python-format
 msgid "New listings match your saved search \"%(name)s\":"
@@ -956,44 +1002,44 @@ msgstr "照片順序中包含這則刊登沒有的照片。"
 msgid "Each photo must appear in the order exactly once."
 msgstr "每張照片在順序中只能出現一次。"
 
-#: post/serializer.py:226
+#: post/serializer.py:243
 msgid "Choose a species from the list or type one, not both."
 msgstr "請從清單選擇物種，或自行輸入，兩者擇一即可。"
 
-#: post/serializer.py:232
+#: post/serializer.py:249
 msgid "Choose a species."
 msgstr "請選擇物種。"
 
-#: post/serializer.py:241
+#: post/serializer.py:258
 msgid ""
 "This listing has a running auction, so its species can't be changed to one "
 "that still needs review."
 msgstr "這則刊登正在競標中，無法將物種改為尚待審核的物種。"
 
-#: post/serializer.py:255
+#: post/serializer.py:272
 #, python-format
 msgid ""
 "\"%(name)s\" isn't accepted as a species (%(note)s). Choose one from the "
 "list."
 msgstr "「%(name)s」未被接受為物種（%(note)s）。請從清單中選擇。"
 
-#: post/serializer.py:257
+#: post/serializer.py:274
 #, python-format
 msgid "\"%(name)s\" isn't accepted as a species. Choose one from the list."
 msgstr "「%(name)s」未被接受為物種。請從清單中選擇。"
 
-#: post/serializer.py:307
+#: post/serializer.py:324
 #, python-format
 msgid "This search has filters that can't be saved: %(names)s."
 msgstr "這個搜尋包含無法儲存的篩選條件：%(names)s。"
 
-#: post/serializer.py:316
+#: post/serializer.py:333
 #, python-format
 msgid ""
 "You can keep up to %(count)s saved searches. Delete one to save another."
 msgstr "你最多可儲存 %(count)s 個搜尋。請先刪除一個再儲存新的。"
 
-#: post/serializer.py:322
+#: post/serializer.py:339
 msgid "Marketplace search"
 msgstr "市集搜尋"
 
@@ -1077,7 +1123,7 @@ msgstr "請以 JSON 陣列傳送照片順序。"
 msgid "\"%(name)s\" could not be read as an image."
 msgstr "無法讀取「%(name)s」這張圖片。"
 
-#: post/views.py:389
+#: post/views.py:401
 msgid "Only the seller can mark an inquiry as replied."
 msgstr "只有賣家可以將詢問標記為已回覆。"
 
