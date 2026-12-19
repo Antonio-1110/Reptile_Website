@@ -98,6 +98,7 @@ export default function MyListingsPage() {
           </div>
           <div className="my-listings-header-links">
             {auctionsOn && <Link to="/orders" className="my-listings-orders">{t('myListings.orders')}</Link>}
+            {listings?.length > 0 && <Link to="/my-listings/labels" className="my-listings-labels">{t('expoLabels.open')}</Link>}
             <Link to="/postinput" className="my-listings-new">
               {t('myListings.newListing')}
             </Link>
