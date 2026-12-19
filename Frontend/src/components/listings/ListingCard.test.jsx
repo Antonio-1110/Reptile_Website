@@ -14,7 +14,9 @@ describe('ListingCard', () => {
     expect(screen.getByRole('img', { name: animal.title })).toHaveAttribute('src', animal.image);
     expect(screen.getByText('Pastel')).toBeInTheDocument();
     expect(screen.getByText('Pied')).toBeInTheDocument();
-    expect(screen.getByText('$9000.00')).toBeInTheDocument();
+    expect(screen.getByText('NT$9,000')).toBeInTheDocument();
+    // Sex in keeper notation (0.1 is a female), with the word beside it.
+    expect(screen.getByText('0.1')).toBeInTheDocument();
     expect(screen.getByText(/Taipei City/)).toBeInTheDocument();
     expect(screen.getAllByRole('link').some((link) => link.getAttribute('href') === '/posts/12')).toBe(true);
     expect(screen.getByRole('link', { name: 'apex_exotics' })).toBeInTheDocument();

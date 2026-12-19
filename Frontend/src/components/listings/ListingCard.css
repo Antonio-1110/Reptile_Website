@@ -1,30 +1,30 @@
+/* A listing drawn as the label keepers stick on a deli cup at an expo: photo on top, then the name and
+   genes in condensed type, the price marked with a highlighter, and the sex in keeper notation (1.0,
+   0.1, 0.0.1). Colours come from the shared tokens, so the label follows the page's look (paper or
+   dark). */
 .card-container {
-  --card-radius: 1rem;
-  --card-border: rgba(148, 163, 184, 0.2);
-  --card-bg: #111827;
-  --card-muted: #94a3b8;
-  --card-text: #f8fafc;
-  --card-accent: #60a5fa;
-  --card-accent-strong: #3b82f6;
-  --card-price: #4ade80;
-
   position: relative;
-  display: block;
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  min-height: 420px;
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: var(--card-radius);
+  min-height: 400px;
   overflow: hidden;
-  color: inherit;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 6px;
+  color: var(--color-text);
+  background: var(--color-surface);
   text-decoration: none;
-  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
 }
 
+/* Only the edge answers the pointer: the whole label is the link's hit area. */
 .card-container:hover {
-  border-color: rgba(148, 163, 184, 0.45);
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.24);
-  transform: translateY(-1px);
+  border-color: var(--color-text-subtle);
+}
+
+/* The keyboard focus ring goes around the whole card, since the whole card is the link's hit area. */
+.card-container:has(.card-title-link:focus-visible) {
+  outline: 2px solid var(--color-accent-bright);
+  outline-offset: 2px;
 }
 
 .card-media {
@@ -34,27 +34,19 @@
 /* "Reserved" / "Sold" on the photo, so it's seen before the title. */
 .card-status {
   position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
-  padding: 0.25rem 0.6rem;
-  border-radius: 999px;
+  top: 0.6rem;
+  left: 0.6rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
   color: #1c1400;
   background: #fbbf24;
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
+  font-weight: 700;
 }
 
 .card-status--sold {
   color: #fff;
-  background: #dc2626;
-}
-
-/* The keyboard focus ring goes around the whole card, since the whole card is the link's hit area. */
-.card-container:has(.card-title-link:focus-visible) {
-  outline: 2px solid var(--card-accent);
-  outline-offset: 2px;
+  background: #b91c1c;
 }
 
 .card-title-link {
@@ -73,16 +65,12 @@
   inset: 0;
 }
 
-.card-media {
-  position: relative;
-}
-
 /* Above the stretched title link, so it saves instead of opening the listing. */
 .card-favorite {
   position: absolute;
   z-index: 1;
-  top: 0.6rem;
-  right: 0.6rem;
+  top: 0.5rem;
+  right: 0.5rem;
 }
 
 .card-image {
@@ -92,7 +80,7 @@
   aspect-ratio: 4 / 3;
   height: auto;
   object-fit: cover;
-  background: #0f172a;
+  background: var(--color-surface-muted);
 }
 
 .card-image--empty {
@@ -103,103 +91,111 @@
 
 .card-content {
   display: grid;
-  gap: 0.75rem;
-  padding: 1rem;
-}
-
-.card-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.5rem;
+  flex: 1;
+  grid-template-rows: auto auto 1fr auto auto;
+  gap: 0.4rem;
+  padding: 0.85rem 0.9rem 0.8rem;
+  border-top: 1px solid var(--color-border-muted);
 }
 
 .card-title {
   margin: 0;
-  color: var(--card-text);
-  font-size: 1rem;
+  font-family: var(--font-label);
+  font-size: 1.15rem;
+  font-stretch: 78%;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.2;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  min-height: 2.8em;
+  min-height: 2.4em;
 }
 
-.card-sex {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  padding: 0.3rem 0.5rem;
-  border-radius: 999px;
-  background: rgba(148, 163, 184, 0.12);
-  color: #dbeafe;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+/* Chinese titles: the label face has no CJK glyphs, so keep the page font a touch smaller. */
+html:lang(zh-Hant) .card-title {
+  font-family: inherit;
+  font-size: 1.05rem;
 }
 
-/* Exactly two badge rows on every card, like the title's two lines, so the location, price and seller
-   rows line up across the grid no matter how many genes a listing has. Extra rows are clipped; the
-   full list is in the tooltip. */
+/* Genes written the way they are on a cup label, "Pastel / Pied", on at most two lines so the price
+   rows line up across the grid; the full list is in the tooltip. */
 .card-genes {
-  --gene-badge-height: 1.5rem;
-  --gene-gap: 0.35rem;
-
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  gap: var(--gene-gap);
-  height: calc(2 * var(--gene-badge-height) + var(--gene-gap));
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
+  min-height: 2.7em;
+  color: var(--color-text-subtle);
+  font-size: 0.85rem;
+  line-height: 1.35;
 }
 
-.card-gene-badge {
-  box-sizing: border-box;
-  display: inline-block;
-  height: var(--gene-badge-height);
-  max-width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  padding: 0 0.5rem;
-  border: 1px solid rgba(74, 222, 128, 0.4);
-  border-radius: 0.45rem;
-  background: rgba(20, 83, 45, 0.35);
-  color: #bbf7d0;
-  font-size: 0.68rem;
-  /* Centres the text vertically inside the fixed height (minus the 1px top and bottom borders). */
-  line-height: calc(var(--gene-badge-height) - 2px);
+.card-gene-badge:not(:last-child)::after {
+  content: ' / ';
+  color: var(--color-text-faint);
 }
 
 .card-footer {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  gap: 0.75rem;
+  align-self: end;
+  padding-top: 0.35rem;
+}
+
+/* The one loud thing on the label: a marker stroke behind the price, as on an expo price tag. */
+.card-price {
+  padding: 0 0.15em;
+  font-family: var(--font-label);
+  font-size: 1.6rem;
+  font-stretch: 75%;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  white-space: nowrap;
+  background: linear-gradient(transparent 52%, var(--color-highlight) 52%, var(--color-highlight) 92%, transparent 92%);
+}
+
+.card-sex {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+.card-sex--code {
+  display: grid;
+  justify-items: end;
+  line-height: 1.1;
+}
+
+.card-sex-code {
+  font-family: var(--font-label);
+  font-size: 1.15rem;
+  font-stretch: 80%;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.card-sex-word {
+  color: var(--color-text-subtle);
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 
 .card-location {
   min-width: 0;
-  margin: 0;
+  margin: 0.25rem 0 0;
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--color-border-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--card-muted);
-  font-size: 0.78rem;
-  line-height: 1.4;
-}
-
-.card-price {
-  color: var(--card-price);
-  font-size: 1.15rem;
-  font-weight: 800;
-  white-space: nowrap;
+  color: var(--color-text-subtle);
+  font-size: 0.8rem;
 }
 
 .card-seller-row {
@@ -207,34 +203,32 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 12px;
-  padding-top: 0.25rem;
+  font-size: 0.8rem;
 }
 
 .card-seller-row > span {
-  color: #9ca3af;
-  font-size: 12px;
+  color: var(--color-text-subtle);
 }
 
 /* Sits above the stretched title link so it stays clickable on its own. */
 .card-seller-row > a {
   position: relative;
   z-index: 1;
-  color: #93c5fd;
+  min-width: 0;
+  color: var(--color-accent-bright);
   font-weight: 600;
   text-decoration: none;
-  font-size: 12px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.card-seller-row > a:hover {
+  text-decoration: underline;
+}
+
 @media (max-width: 560px) {
   .card-container {
-    min-height: 390px;
-  }
-
-  .card-image {
-    height: 200px;
+    min-height: 0;
   }
 }

@@ -5,14 +5,18 @@ import { getLocationLabel } from '../../constants/locations';
 import { getSexKey, listingPagePath, sellerPagePath } from '../../api/listingsApi';
 import FavoriteButton from './FavoriteButton';
 import { Link } from 'react-router';
+import { formatMoney } from '../../utils/auctionFormat';
 
 // Draws a live animal or (animal.kind === "equipment") a piece of equipment.
 export default function ListingCard({ animal }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const locationName = getLocationLabel(t, animal.location);
   const isEquipment = animal.kind === 'equipment';
   const detailHref = listingPagePath(animal.id, isEquipment ? 'equipment' : 'live_animal');
   const badges = isEquipment ? [t(`createListing.equipment.types.${animal.equipmentCategory}`)] : animal.genes;
+  // Keepers write sex as male.female(.unsexed) counts: 1.0 is a male, 0.1 a female, 0.0.1 unsexed.
+  const sexKey = isEquipment ? null : getSexKey(animal.sex);
+  const sexCode = sexKey === 'unsexed' ? '0.0.1' : animal.sex;
 
   return (
     // Not a link itself: the seller link inside would be an <a> within an <a>, which is invalid HTML.
@@ -43,16 +47,9 @@ export default function ListingCard({ animal }) {
       </div>
 
       <div className="card-content">
-        <div className="card-header">
-          <h3 className="card-title">
-            <Link to={detailHref} className="card-title-link">{animal.title}</Link>
-          </h3>
-          <span className="card-sex">
-            {isEquipment
-              ? t(`createListing.equipment.conditions.${animal.condition}`)
-              : t(`createListing.sex.${getSexKey(animal.sex)}`)}
-          </span>
-        </div>
+        <h3 className="card-title">
+          <Link to={detailHref} className="card-title-link">{animal.title}</Link>
+        </h3>
 
         {/* Genes for animals, the type for equipment */}
         <div className="card-genes" title={badges.join(' / ') || undefined}>
@@ -64,9 +61,18 @@ export default function ListingCard({ animal }) {
         </div>
 
         <div className="card-footer">
-          <p className="card-location">{t('filters.location')}: {locationName}</p>
-          <span className="card-price">${animal.price}</span>
+          <span className="card-price">{formatMoney(animal.price, 'TWD', i18n.resolvedLanguage)}</span>
+          {isEquipment ? (
+            <span className="card-sex">{t(`createListing.equipment.conditions.${animal.condition}`)}</span>
+          ) : (
+            <span className="card-sex card-sex--code">
+              <span className="card-sex-code" aria-hidden="true">{sexCode}</span>
+              <span className="card-sex-word">{t(`createListing.sex.${sexKey}`)}</span>
+            </span>
+          )}
         </div>
+
+        <p className="card-location">{locationName}</p>
 
         <div className="card-seller-row">
           <span>{t('listings.seller')}</span>

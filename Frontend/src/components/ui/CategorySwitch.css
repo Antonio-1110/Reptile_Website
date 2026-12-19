@@ -62,3 +62,20 @@
     transition: none;
   }
 }
+
+/* Paper look: the moss thumb on a pale track, with white text on the chosen option. */
+.paper-theme .category-switch {
+  border-color: var(--color-border);
+  border-radius: 8px;
+  background-color: var(--color-surface);
+}
+
+.paper-theme .category-switch-thumb {
+  border-radius: 5px;
+  background-color: var(--color-accent);
+  box-shadow: none;
+}
+
+.paper-theme .category-switch-option { border-radius: 5px; color: var(--color-text-muted); }
+.paper-theme .category-switch-option.is-selected { color: #fff; }
+.paper-theme .category-switch-option:focus-visible { outline-color: var(--color-accent); }
