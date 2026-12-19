@@ -1,0 +1,124 @@
+.seller-application,
+.seller-application-status {
+  margin-top: 20px;
+  padding: 22px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 18px;
+  background: var(--color-surface-deep);
+  color: var(--color-text-muted);
+}
+
+.seller-application {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 640px;
+}
+
+.seller-application-title,
+.seller-application-status-title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 20px;
+}
+
+.seller-application-intro,
+.seller-application-status p {
+  margin: 0;
+}
+
+.seller-application-status {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.seller-application-status.is-declined {
+  border-color: #b45309;
+}
+
+.seller-application-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.seller-application-field label {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.seller-application-required {
+  color: #f87171;
+}
+
+.seller-application-field input,
+.seller-application-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.seller-application-field input:focus,
+.seller-application-field textarea:focus {
+  outline: none;
+  border-color: var(--color-accent-bright);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+.seller-application-field-error,
+.seller-application-error {
+  margin: 0;
+  color: #fca5a5;
+}
+
+.seller-application-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.seller-application-submit,
+.seller-application-cancel {
+  padding: 10px 18px;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.seller-application-submit {
+  border: 0;
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.seller-application-submit:hover:not(:disabled) {
+  background: var(--color-accent-strong);
+}
+
+.seller-application-cancel {
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text);
+}
+
+.seller-application-submit:disabled,
+.seller-application-cancel:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.seller-application-questions {
+  margin: 16px 0 0;
+  color: var(--color-text-subtle);
+}
+
+.seller-application-questions a {
+  color: var(--color-accent-hover);
+}

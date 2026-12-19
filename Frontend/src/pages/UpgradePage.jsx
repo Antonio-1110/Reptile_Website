@@ -1,7 +1,10 @@
 import "./UpgradePage.css";
 import { useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router";
 import { getAccountPlans, getCurrentProfile } from "../api/listingsApi";
+import { getSellerApplication } from "../api/sellerApplicationApi";
+import SellerApplicationForm from "./SellerApplicationForm";
 import { errorText, toErrorState } from "../utils/errorState";
 import BackLink from "../components/ui/BackLink";
 import { formatDate, formatPercent } from "../utils/auctionFormat";
@@ -17,7 +20,7 @@ function auctionFeeText(t, language, rate) {
   return t("upgrade.features.auctionFee", { percent: formatPercent(rate, language) });
 }
 
-// Paid plans are free while staff grant them by email (there's no online checkout yet), so their
+// Paid plans are free while staff grant them by hand (there's no online checkout yet), so their
 // monthly_price isn't shown until plans can be paid for.
 function priceText(t, plan) {
   return t(Number(plan.monthly_price) ? "upgrade.price.freeForNow" : "upgrade.price.free");
@@ -28,21 +31,29 @@ function currentPlanId(profile) {
   return profile.is_paid_account ? "commercial_paid" : "commercial";
 }
 
-// There's no online checkout yet: staff change plans by hand (in the admin) for sellers who email
-// support, so choosing a plan explains how to ask.
+// There's no online checkout yet: choosing a plan sends staff an application, and they change the plan
+// by hand in the admin.
 export default function UpgradePage() {
   const { t, i18n } = useTranslation();
   const auctionsOn = useFeature("auctions");
   const [profile, setProfile] = useState(null);
   const [plans, setPlans] = useState(null);
   const [loadError, setLoadError] = useState(null);
+  const [searchParams] = useSearchParams();
   const [chosenPlan, setChosenPlan] = useState(null);
+  // Opening /upgrade?apply=commercial (as the "Sell on Reptilian" page does) starts that application
+  // until the seller sends or cancels it.
+  const [linkDismissed, setLinkDismissed] = useState(false);
+  const wantedPlan = chosenPlan || (linkDismissed ? null : searchParams.get("apply"));
+  const [application, setApplication] = useState(null);
 
   useEffect(() => {
-    Promise.all([getCurrentProfile(), getAccountPlans()])
-      .then(([loadedProfile, loadedPlans]) => {
+    // The application only adds a status note, so the plans still show if it can't be loaded.
+    Promise.all([getCurrentProfile(), getAccountPlans(), getSellerApplication().catch(() => null)])
+      .then(([loadedProfile, loadedPlans, loadedApplication]) => {
         setProfile(loadedProfile);
         setPlans(loadedPlans);
+        setApplication(loadedApplication);
       })
       .catch((error) => setLoadError(toErrorState(error, "upgrade.loadError")));
   }, []);
@@ -68,6 +79,11 @@ export default function UpgradePage() {
   }
 
   const currentIndex = PLAN_ORDER.indexOf(currentPlanId(profile));
+  const pending = application?.status === "pending";
+  const declined = application?.status === "declined";
+  const planName = (id) => t(`upgrade.plans.${id}.name`);
+  // A plan asked for in the link only opens the form if it's still an upgrade and nothing is waiting.
+  const formPlan = !pending && PLAN_ORDER.indexOf(wantedPlan) > currentIndex ? wantedPlan : null;
 
   return (
     <div className="upgrade-page">
@@ -103,7 +119,7 @@ export default function UpgradePage() {
                 {auctionsOn && <li>{t(plan.can_start_auction ? "upgrade.features.auctions" : "upgrade.features.noAuctions")}</li>}
                 {auctionsOn && plan.can_start_auction && <li>{auctionFeeText(t, i18n.language, plan.auction_fee_rate)}</li>}
               </ul>
-              {isUpgrade && (
+              {isUpgrade && !pending && (
                 <button type="button" className="upgrade-plan-choose" onClick={() => setChosenPlan(plan.id)}>
                   {t("upgrade.choose")}
                 </button>
@@ -113,25 +129,50 @@ export default function UpgradePage() {
         })}
       </div>
 
-      {chosenPlan && (
-        <div role="status" className="upgrade-checkout-placeholder">
-          <p className="upgrade-checkout-title">
-            {t("upgrade.checkout.title", { plan: t(`upgrade.plans.${chosenPlan}.name`) })}
-          </p>
-          <p>{t("upgrade.checkout.body", { username: profile.username })}</p>
-          <p className="upgrade-checkout-email">
-            <Trans
-              i18nKey="upgrade.checkout.email"
-              values={{ email: SUPPORT_EMAIL }}
-              components={{
-                email: <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
-                  t("upgrade.checkout.subject", { plan: t(`upgrade.plans.${chosenPlan}.name`), username: profile.username }),
-                )}`} />,
-              }}
-            />
+      {pending && (
+        <div role="status" className="seller-application-status">
+          <p className="seller-application-status-title">{t("sellerApplication.pendingTitle")}</p>
+          <p>
+            {t("sellerApplication.pendingBody", {
+              plan: planName(application.plan),
+              date: formatDate(new Date(application.created_at), i18n.language),
+            })}
           </p>
         </div>
       )}
+
+      {declined && !formPlan && (
+        <div className="seller-application-status is-declined">
+          <p className="seller-application-status-title">{t("sellerApplication.declinedTitle")}</p>
+          {application.decline_reason && <p>{t("sellerApplication.declinedReason", { reason: application.decline_reason })}</p>}
+          <p>{t("sellerApplication.declinedAgain")}</p>
+        </div>
+      )}
+
+      {formPlan && (
+        <SellerApplicationForm
+          key={formPlan}
+          plan={formPlan}
+          planName={planName(formPlan)}
+          onSubmitted={(submitted) => {
+            setApplication(submitted);
+            setChosenPlan(null);
+            setLinkDismissed(true);
+          }}
+          onCancel={() => {
+            setChosenPlan(null);
+            setLinkDismissed(true);
+          }}
+        />
+      )}
+
+      <p className="seller-application-questions">
+        <Trans
+          i18nKey="sellerApplication.questions"
+          values={{ email: SUPPORT_EMAIL }}
+          components={{ email: <a href={`mailto:${SUPPORT_EMAIL}`} /> }}
+        />
+      </p>
     </div>
   );
 }

@@ -21,7 +21,8 @@ class AccountAdmin(UserAdmin):
     list_filter = UserAdmin.list_filter + ('account_type', 'is_paid_account', 'email_verified')
     fieldsets = UserAdmin.fieldsets + (
         # Until plans can be paid for online, staff grant Commercial (and Pro, with "paid account") to
-        # sellers who ask by email. Nobody can change these on their own account.
+        # sellers who apply (admin: Seller applications) or ask by email. Nobody can change these on
+        # their own account.
         ('Plan', {'fields': ('account_type', 'is_paid_account')}),
         # Lets staff confirm an address by hand for someone who can't receive the link.
         ('Email', {'fields': ('email_verified', 'google_id')}),

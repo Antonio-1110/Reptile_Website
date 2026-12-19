@@ -99,6 +99,7 @@ INSTALLED_APPS = [
     'auction',
     'features',
     'alerts',
+    'applications',
 ]
 
 MIDDLEWARE = [

@@ -1,0 +1,200 @@
+.sell-page {
+  min-height: 100vh;
+  background: var(--color-page);
+  color: var(--color-text);
+}
+
+.sell-inner {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+}
+
+.sell-hero {
+  padding: 4.5rem 1.5rem;
+  background: linear-gradient(135deg, var(--color-surface-deep), var(--color-surface));
+  border-bottom: 1px solid var(--color-border-muted);
+}
+
+.sell-kicker {
+  margin: 0 0 1rem;
+  color: var(--color-accent-bright);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sell-hero h1 {
+  max-width: 18em;
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  line-height: 1.15;
+}
+
+.sell-intro {
+  max-width: 40em;
+  margin: 1.25rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+.sell-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.sell-primary,
+.sell-secondary {
+  display: inline-block;
+  padding: 0.8rem 1.3rem;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.sell-primary {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.sell-primary:hover {
+  background: var(--color-accent-strong);
+}
+
+.sell-secondary {
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.sell-secondary:hover {
+  border-color: var(--color-accent-bright);
+}
+
+.sell-section {
+  padding: 3.5rem 1.5rem;
+  border-bottom: 1px solid var(--color-border-muted);
+}
+
+.sell-section h2 {
+  margin: 0 0 1.5rem;
+  font-size: 1.7rem;
+}
+
+.sell-section-intro {
+  max-width: 44em;
+  margin: -0.75rem 0 1.5rem;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.sell-why-grid,
+.sell-plans-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+}
+
+.sell-card {
+  padding: 1.4rem;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 16px;
+  background: var(--color-surface-deep);
+}
+
+.sell-card h3 {
+  margin: 0 0 0.6rem;
+  font-size: 1.1rem;
+}
+
+.sell-card p,
+.sell-card ul {
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.sell-card ul {
+  padding-left: 1.2rem;
+  list-style: disc;
+}
+
+.sell-card .sell-plan-price {
+  margin-bottom: 0.6rem;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.sell-plans-loading {
+  color: var(--color-text-muted);
+}
+
+.sell-plans-error {
+  color: #fca5a5;
+}
+
+.sell-steps {
+  max-width: 44em;
+  margin: 0 0 2rem;
+  padding-left: 1.4rem;
+  list-style: decimal;
+  color: var(--color-text-muted);
+  line-height: 1.7;
+}
+
+.sell-steps li + li {
+  margin-top: 0.5rem;
+}
+
+.sell-faq {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: 48em;
+}
+
+.sell-faq details {
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 12px;
+  background: var(--color-surface-deep);
+}
+
+.sell-faq summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sell-faq details p {
+  margin: 0.6rem 0 0;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.sell-questions {
+  margin: 1.5rem 0 0;
+  color: var(--color-text-subtle);
+}
+
+.sell-questions a {
+  color: var(--color-accent-hover);
+}
+
+@media (max-width: 560px) {
+  .sell-hero {
+    padding: 3rem 1.25rem;
+  }
+
+  .sell-section {
+    padding: 2.5rem 1.25rem;
+  }
+
+  .sell-primary,
+  .sell-secondary {
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+  }
+}
