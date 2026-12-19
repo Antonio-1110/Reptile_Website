@@ -206,3 +206,14 @@
     opacity: 1;
   }
 }
+
+/* Paper look: the night scene stays; the label under it matches the listing labels. */
+.paper-theme .end-card { border-color: var(--color-border); border-radius: 6px; color: var(--color-text); background: var(--color-surface); }
+.paper-theme .end-card-sex { color: var(--color-text); background: var(--color-surface-muted); }
+.paper-theme .end-card-caption,
+.paper-theme .end-card-location { color: var(--color-text-subtle); }
+.paper-theme .end-card-gene { border-color: var(--color-border-muted); color: var(--color-text-muted); background: var(--color-surface-deep); }
+.paper-theme .end-card-footer { border-top-color: var(--color-border-muted); }
+.paper-theme .end-card-price { color: var(--color-text); background: linear-gradient(transparent 52%, var(--color-highlight) 52%, var(--color-highlight) 92%, transparent 92%); }
+.paper-theme .end-card-action { border-color: var(--color-accent); border-radius: 8px; color: var(--color-accent); }
+.paper-theme .end-card-action:hover { color: #fff; background: var(--color-accent); }

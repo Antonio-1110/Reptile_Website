@@ -17,3 +17,13 @@
 .favorite-button:focus-visible { outline: 2px solid #f8fafc; outline-offset: 2px; }
 .favorite-button.is-saved { color: #fb7185; border-color: #fb7185; }
 .favorite-button:disabled { cursor: progress; }
+
+/* Paper look: a pale disc on the photo; saved turns it a deep rose that reads on paper. */
+.paper-theme .favorite-button {
+  border-color: rgb(30 42 34 / 18%);
+  color: var(--color-text);
+  background: rgb(251 251 246 / 92%);
+}
+
+.paper-theme .favorite-button:focus-visible { outline-color: var(--color-text); }
+.paper-theme .favorite-button.is-saved { color: #be123c; border-color: #be123c; }

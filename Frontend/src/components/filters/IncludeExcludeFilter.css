@@ -5,3 +5,6 @@
 .include-exclude-modes, .include-exclude-options { display: flex; flex-wrap: wrap; gap: 4px; }
 .include-exclude-modes { margin-bottom: 8px; }
 .include-exclude-trigger:focus-visible { outline: 2px solid var(--color-accent-bright); outline-offset: 2px; }
+
+.paper-theme .include-exclude-trigger { background: var(--color-surface); border-radius: 6px; }
+.paper-theme .include-exclude-popover { background: var(--color-surface); }

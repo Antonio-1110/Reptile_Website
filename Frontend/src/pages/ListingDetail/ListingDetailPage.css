@@ -487,3 +487,65 @@
   align-content: start;
   gap: 1rem;
 }
+
+/* --- Paper look (see .paper-theme in index.css) ---
+   The summary panel is the listing's big label: condensed title, the price with the same marker stroke
+   as the cards, and the facts as a plain list. Panels lose the heavy rounding and dark fills. */
+.paper-theme :is(.listing-detail-page, .listing-detail-missing) { color: var(--color-text); background: var(--color-page); }
+.paper-theme .listing-detail-seller-tag { color: var(--color-text-subtle); }
+.paper-theme .listing-detail-seller-tag:hover { color: var(--color-text); }
+.paper-theme .listing-detail-card { border-color: var(--color-border-muted); border-radius: 8px; background: var(--color-surface); }
+.paper-theme :is(.listing-detail-hero-frame, .listing-detail-hero-image) { border-color: var(--color-border-muted); background: var(--color-surface-muted); }
+.paper-theme .listing-detail-hero-frame { border-radius: 4px; }
+.paper-theme .listing-detail-thumbnail { border-color: var(--color-border-muted); border-radius: 4px; }
+.paper-theme .listing-detail-thumbnail.is-selected { border-color: var(--color-text); }
+
+.paper-theme .listing-detail-kicker {
+  color: var(--color-accent);
+  font-size: 0.9rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.paper-theme .listing-detail-kicker--reserved { color: #8a5a00; }
+.paper-theme .listing-detail-kicker--sold { color: #b91c1c; }
+.paper-theme .listing-detail-rating { color: #8a5a00; }
+.paper-theme .listing-detail-report { color: var(--color-text-subtle); }
+
+.paper-theme .listing-detail-title {
+  font-family: var(--font-label);
+  font-size: 2.4rem;
+  font-stretch: 72%;
+  font-weight: 800;
+  line-height: 1.02;
+}
+
+html:lang(zh-Hant) .paper-theme .listing-detail-title { font-family: inherit; font-size: 2rem; line-height: 1.2; }
+
+.paper-theme .listing-detail-subtitle { color: var(--color-text-muted); }
+.paper-theme .listing-detail-gene { border-color: var(--color-border-muted); border-radius: 4px; color: var(--color-text-muted); background: var(--color-surface-deep); }
+
+.paper-theme .listing-detail-price {
+  justify-self: start;
+  width: fit-content;
+  padding: 0 0.1em;
+  font-family: var(--font-label);
+  font-stretch: 75%;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(transparent 55%, var(--color-highlight) 55%, var(--color-highlight) 92%, transparent 92%);
+}
+
+.paper-theme :is(.listing-detail-note, .listing-detail-bid-price span, .listing-detail-stats dt, .listing-detail-fact dt) { color: var(--color-text-subtle); }
+.paper-theme .listing-detail-alert { color: #8a5a00; }
+.paper-theme .listing-detail-retry { border-color: var(--color-accent); color: var(--color-accent); }
+.paper-theme .listing-detail-bid-price strong { color: var(--color-text); }
+.paper-theme .listing-detail-stats > div { border-color: var(--color-border-muted); background: var(--color-surface-deep); }
+.paper-theme .listing-detail-stats dd { color: var(--color-text); }
+.paper-theme .listing-detail-more-link { border-color: var(--color-border); border-radius: 8px; color: var(--color-text); background: transparent; }
+.paper-theme .listing-detail-more-link:hover { background: var(--color-surface-muted); }
+.paper-theme .listing-detail-retry:focus-visible { outline-color: var(--color-accent); }
+.paper-theme .listing-detail-section h2 { font-family: var(--font-label); font-stretch: 75%; font-weight: 800; }
+html:lang(zh-Hant) .paper-theme .listing-detail-section h2 { font-family: inherit; }
+.paper-theme .listing-detail-about p { color: var(--color-text-muted); }
+.paper-theme .listing-detail-fact:not(:last-child) { border-bottom-color: var(--color-border-muted); }
