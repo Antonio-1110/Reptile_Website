@@ -201,7 +201,9 @@ jobs:
     # halves of the site, so a change to either runs them.
     needs: changes
     if: ${{ !cancelled() && (needs.changes.outputs.backend != 'false' || needs.changes.outputs.frontend != 'false') }}
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest became 26.04, where Playwright 1.56 can't install Chromium. Move back
+    # once @playwright/test is upgraded to a release that supports it.
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: Frontend
