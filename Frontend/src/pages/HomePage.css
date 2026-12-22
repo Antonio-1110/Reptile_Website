@@ -1,17 +1,5 @@
 .home-page {
-  min-height: 100vh;
-  background: var(--color-page);
   color: var(--color-text);
-}
-
-.home-hero,
-.home-story {
-  padding: 5rem 1.5rem;
-}
-
-.home-hero {
-  background: linear-gradient(135deg, var(--color-surface-deep), var(--color-surface));
-  border-bottom: 1px solid var(--color-border-muted);
 }
 
 .home-hero-inner,
@@ -21,47 +9,50 @@
   margin: 0 auto;
 }
 
-.home-hero-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
-  gap: 4rem;
-  align-items: center;
+/* A short headline block, so the newest listings start on the first screen. */
+.home-hero {
+  padding: 3.5rem 1.5rem 2rem;
 }
 
-.home-kicker {
-  margin: 0 0 1rem;
-  color: var(--color-accent-bright);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+.home-hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 1.5rem 4rem;
+  align-items: end;
 }
 
 .home-hero h1 {
-  max-width: 700px;
+  max-width: 13ch;
   margin: 0;
-  font-size: clamp(2.4rem, 5vw, 5rem);
-  line-height: 1;
+  font-family: var(--font-label);
+  font-size: clamp(2.6rem, 5.6vw, 4.9rem);
+  font-stretch: 70%;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.005em;
 }
 
-.home-hero h1 + p,
-.home-story h2 + p {
-  margin-top: 1.25rem;
+/* Noto Sans TC has no narrow widths, so Chinese gets a little more leading and room instead. */
+html:lang(zh-Hant) .home-hero h1 {
+  max-width: 11em;
+  font-family: inherit;
+  font-size: clamp(2.2rem, 4.4vw, 3.75rem);
+  line-height: 1.15;
 }
 
-.home-hero p,
-.home-story p {
-  max-width: 680px;
+.home-hero-side p {
+  max-width: 34rem;
+  margin: 0;
   color: var(--color-text-muted);
   font-size: 1.05rem;
-  line-height: 1.7;
+  line-height: 1.6;
 }
 
 .home-hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-top: 2rem;
+  margin-top: 1.5rem;
 }
 
 .home-primary-action,
@@ -71,43 +62,44 @@
   align-items: center;
   justify-content: center;
   min-height: 2.75rem;
-  padding: 0.75rem 1.25rem;
-  border-radius: 0.5rem;
+  padding: 0.6rem 1.15rem;
+  border-radius: 8px;
+  font: inherit;
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
 }
 
-.home-primary-action,
-.home-refresh {
+.home-primary-action {
   border: 1px solid var(--color-accent);
-  color: white;
+  color: #fff;
   background: var(--color-accent);
 }
 
-.home-secondary-action {
+.home-primary-action:hover {
+  border-color: var(--color-accent-strong);
+  background: var(--color-accent-strong);
+}
+
+.home-secondary-action,
+.home-refresh {
   border: 1px solid var(--color-border);
   color: var(--color-text);
+  background: transparent;
+}
+
+.home-secondary-action:hover,
+.home-refresh:hover {
   background: var(--color-surface-muted);
 }
 
-.home-hero-mark {
-  min-height: 280px;
-  width: 100%;
-  object-fit: cover;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--color-border);
-  border-radius: 1rem;
-  background: radial-gradient(circle at 35% 30%, rgb(34 197 94 / 28%), transparent 42%), var(--color-surface-muted);
-  color: var(--color-accent-bright);
-  font-size: clamp(3rem, 8vw, 7rem);
-  font-weight: 800;
-  letter-spacing: 0.08em;
+:is(.home-primary-action, .home-secondary-action, .home-refresh):focus-visible {
+  outline: 2px solid var(--color-accent-bright);
+  outline-offset: 2px;
 }
 
 .home-featured {
-  padding: 4rem 1.5rem;
+  padding: 1.5rem 1.5rem 4rem;
 }
 
 .home-featured-heading {
@@ -115,17 +107,28 @@
   align-items: end;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
+  padding-top: 1.25rem;
+  border-top: 2px solid var(--color-text);
 }
 
 .home-featured-heading h2,
 .home-story h2 {
   margin: 0;
-  font-size: 2rem;
+  font-family: var(--font-label);
+  font-size: 1.75rem;
+  font-stretch: 75%;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+html:lang(zh-Hant) :is(.home-featured-heading h2, .home-story h2) {
+  font-family: inherit;
+  font-size: 1.6rem;
 }
 
 .home-featured-heading p {
-  margin: 0.5rem 0 0;
+  margin: 0.35rem 0 0;
   color: var(--color-text-subtle);
 }
 
@@ -134,50 +137,99 @@
 }
 
 .home-story {
+  padding: 4rem 1.5rem 5rem;
+  background: var(--color-surface-deep);
   border-top: 1px solid var(--color-border-muted);
-  background: var(--color-surface);
 }
 
-.home-points {
+.home-story-intro {
+  max-width: 40rem;
+  margin: 1rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+/* Three columns: what the row is about, life in a chat group, life here. */
+.home-compare {
+  --compare-columns: minmax(10rem, 0.8fr) minmax(0, 1fr) minmax(0, 1fr);
+
+  margin-top: 2.5rem;
+}
+
+.home-compare-head,
+.home-compare-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: 1rem;
-  margin: 2.5rem 0 0;
+  grid-template-columns: var(--compare-columns);
+  gap: 0 2rem;
+}
+
+.home-compare-head {
+  padding-bottom: 0.6rem;
+  color: var(--color-text-subtle);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.home-compare-head span:last-child {
+  color: var(--color-accent);
+}
+
+.home-compare-rows {
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.home-points li {
-  padding: 1.25rem;
-  border: 1px solid var(--color-border-muted);
-  border-radius: 0.75rem;
-  background: var(--color-surface-deep);
+.home-compare-row {
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--color-border-muted);
 }
 
-.home-points h3 {
-  margin: 0 0 0.5rem;
-  font-size: 1.05rem;
+.home-compare-row h3 {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.4;
 }
 
-.home-story .home-points p {
+.home-compare-row p {
   margin: 0;
   font-size: 0.95rem;
   line-height: 1.6;
 }
 
+.home-compare-line {
+  color: var(--color-text-subtle);
+}
+
+/* The Reptilian side carries the moss rule, so the eye lands on it. */
+.home-compare-here {
+  padding-left: 0.9rem;
+  border-left: 3px solid var(--color-accent);
+  color: var(--color-text);
+}
+
+/* The column names already head the table on wide screens; screen readers get them per cell. */
+.home-compare-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 @media (max-width: 800px) {
-  .home-hero-inner {
-    grid-template-columns: 1fr;
-    gap: 2rem;
+  .home-hero {
+    padding: 2.25rem 1.25rem 1.5rem;
   }
 
-  .home-hero,
-  .home-story {
-    padding: 3rem 1.25rem;
+  .home-hero-inner {
+    grid-template-columns: 1fr;
   }
 
   .home-featured {
-    padding: 3rem 1.25rem;
+    padding: 1rem 1.25rem 3rem;
   }
 
   .home-featured-heading {
@@ -185,7 +237,29 @@
     flex-direction: column;
   }
 
-  .home-points {
+  .home-story {
+    padding: 3rem 1.25rem;
+  }
+
+  .home-compare-head {
+    display: none;
+  }
+
+  /* Stacked: each cell names its side. */
+  .home-compare-row {
     grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+
+  .home-compare-label {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    margin-bottom: 0.15rem;
+    font-size: 0.8rem;
+    font-weight: 600;
   }
 }

@@ -88,3 +88,22 @@
   font-size: 0.85rem;
   line-height: 1.2;
 }
+
+/* Paper look: the filters sit straight on the page rather than in a boxed panel, ruled off by a thin
+   line, so the listing labels are the only boxed things on the page. */
+.paper-theme .filter-sidebar {
+  padding: 0 1.25rem 1rem 0;
+  border: 0;
+  border-right: 1px solid var(--color-border-muted);
+  border-radius: 0;
+  background: transparent;
+}
+
+.paper-theme .filter-sidebar-heading { border-bottom: 2px solid var(--color-text); padding-bottom: 0.75rem; }
+.paper-theme .filter-sidebar-content h2 { font-family: var(--font-label); font-size: 1.25rem; font-stretch: 75%; font-weight: 800; }
+html:lang(zh-Hant) .paper-theme .filter-sidebar-content h2 { font-family: inherit; font-size: 1.1rem; }
+
+@media (max-width: 767px) {
+  .paper-theme .filter-sidebar { padding: 0 0 1rem; border-right: 0; border-bottom: 1px solid var(--color-border-muted); }
+  .paper-theme .filter-toggle { background: var(--color-surface); }
+}

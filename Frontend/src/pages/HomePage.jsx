@@ -5,7 +5,6 @@ import ListingCardSkeleton from "../components/listings/ListingCardSkeleton";
 import ListingGrid from "../components/listings/ListingGrid";
 import EmptyState from "../components/ui/EmptyState";
 import { getListingsPage } from "../api/listingsApi";
-import coverImage from "../assets/cover.jpg";
 import "./HomePage.css";
 import { Link } from "react-router";
 import useFeature from "../hooks/useFeature";
@@ -57,18 +56,18 @@ export default function HomePage() {
   const refreshFeatured = () => setFeaturedListings(pickFeaturedListings(listings));
   return (
     <div className="home-page">
+      {/* Animals first: the headline is short and the newest labels follow straight after it, like
+          walking up to an expo table, rather than a stock photo standing in for the listings. */}
       <section className="home-hero">
         <div className="home-hero-inner">
-          <div>
-            <p className="home-kicker">{t("home.kicker")}</p>
-            <h1>{t("home.heading")}</h1>
+          <h1>{t("home.heading")}</h1>
+          <div className="home-hero-side">
             <p>{t(auctionsOn ? "home.introWithAuctions" : "home.intro")}</p>
             <div className="home-hero-actions">
               <Link to="/marketplace" className="home-primary-action">{t("home.browse")}</Link>
               <Link to="/sell" className="home-secondary-action">{t("home.sell")}</Link>
             </div>
           </div>
-          <img className="home-hero-mark" src={coverImage} alt={t("home.coverAlt")} />
         </div>
       </section>
       <section className="home-featured">
@@ -109,17 +108,32 @@ export default function HomePage() {
       </section>
       <section className="home-story">
         <div className="home-story-inner">
-          <p className="home-kicker">{t("home.storyKicker")}</p>
           <h2>{t("home.storyHeading")}</h2>
-          <p>{t("home.storyBody")}</p>
-          <ul className="home-points">
-            {points.map((point) => (
-              <li key={point}>
-                <h3>{t(`home.points.${point}.title`)}</h3>
-                <p>{t(`home.points.${point}.body`)}</p>
-              </li>
-            ))}
-          </ul>
+          <p className="home-story-intro">{t("home.storyBody")}</p>
+          {/* The content really is a comparison, so it's laid out as one: what each thing is like in a
+              chat group beside what it's like here. */}
+          <div className="home-compare">
+            <div className="home-compare-head" aria-hidden="true">
+              <span />
+              <span>{t("homeCompare.lineColumn")}</span>
+              <span>{t("homeCompare.reptilianColumn")}</span>
+            </div>
+            <ul className="home-compare-rows">
+              {points.map((point) => (
+                <li key={point} className="home-compare-row">
+                  <h3>{t(`home.points.${point}.title`)}</h3>
+                  <p className="home-compare-line">
+                    <span className="home-compare-label">{t("homeCompare.lineColumn")}</span>
+                    {t(`homeCompare.rows.${point}.line`)}
+                  </p>
+                  <p className="home-compare-here">
+                    <span className="home-compare-label">{t("homeCompare.reptilianColumn")}</span>
+                    {t(`homeCompare.rows.${point}.reptilian`)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
     </div>
