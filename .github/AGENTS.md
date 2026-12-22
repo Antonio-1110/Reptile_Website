@@ -30,6 +30,7 @@ Django apps in `backend/`:
 - `alerts/` — site alerts (`/api/v1/alerts/`); `alerts.services.notify()` is how the backend tells a user something, emailing only urgent ones right away
 - `common/` — dev-only auth bypass middleware
 - `features/` — feature switches staff flip in the admin (`/api/v1/features/`); `auctions` starts off
+- `market/` — market statistics (listing events, daily view counts, search demand per distinct searcher); recorded by signals and best effort, staff-only, totals only
 - `backend/` — settings and root URLs
 
 Per-app detail: [README.md](../README.md), [backend/README.md](../backend/README.md),
@@ -65,6 +66,7 @@ cd backend
 ../.venv/bin/python manage.py send_search_alerts       # alert users to new listings matching their saved searches
 ../.venv/bin/python manage.py send_alert_digests       # email a summary of unread alerts that have piled up
 ../.venv/bin/python manage.py make_thumbnails          # card-sized copies of cover photos uploaded before they existed
+../.venv/bin/python manage.py backfill_market_events  # once: market history for listings from before recording began
 ../.venv/bin/python manage.py makemessages -l zh_Hant  # after adding translatable strings
 ../.venv/bin/python manage.py compilemessages         # .mo isn't committed; start-dev.sh and tests run this
 ../.venv/bin/python manage.py check --deploy           # production settings audit
