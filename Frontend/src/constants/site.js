@@ -2,4 +2,4 @@
 export const SUPPORT_EMAIL = "support@reptilian.app";
 
 // The date the privacy policy and terms last changed. Update it whenever their text changes.
-export const LEGAL_UPDATED = "2026-12-13";
+export const LEGAL_UPDATED = "2026-12-22";

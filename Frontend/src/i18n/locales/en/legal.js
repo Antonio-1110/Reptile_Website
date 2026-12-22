@@ -21,7 +21,7 @@ export default {
           "Profile details you choose to add: your name, phone number, LINE ID, contact email, Instagram, Facebook and a short bio.",
           "What you post: listings, photos, the county you list from, auctions, bids, reviews and reports.",
           "What you do on the site: the sellers you contact, your saved listings and saved searches, and your deposits, payments and orders.",
-          "Technical data: your IP address (used to limit repeated sign-in attempts and to investigate abuse) and the sign-in and language settings your browser keeps.",
+          "Technical data: your IP address (used to limit repeated sign-in attempts and to investigate abuse) and the sign-in and language settings your browser keeps. When you bid or start an auction we also keep a one-way code made from your IP address and browser, which can't be turned back into either, so staff can spot one person bidding on their own auction from a second account.",
         ],
       },
       {
@@ -49,7 +49,7 @@ export default {
       },
       {
         heading: "Browser storage",
-        paragraphs: ["The site stores your sign-in tokens and your language choice in your browser's local storage. It doesn't use advertising or tracking cookies. If you use Google sign-in, Google's sign-in button may set Google's own cookies."],
+        paragraphs: ["The site stores your sign-in tokens, your language choice and the listings you viewed recently in your browser's local storage; the list of viewed listings never leaves your browser. It doesn't use advertising or tracking cookies. If you use Google sign-in, Google's sign-in button may set Google's own cookies."],
       },
       {
         heading: "Keeping it safe",
