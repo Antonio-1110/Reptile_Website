@@ -31,6 +31,8 @@ import ChangePasswordPage from "./pages/ChangePassword/ChangePasswordPage";
 import LineCallbackPage from "./pages/LineCallback/LineCallbackPage";
 import QuickListingPage from "./pages/QuickListing/QuickListingPage";
 import { isLoggedIn } from "./api/authApi";
+// Pages most visitors never open are loaded on demand, so they don't grow the first download.
+const PairingCalculatorPage = React.lazy(() => import("./pages/PairingCalculator/PairingCalculatorPage"));
 import useFeature from "./hooks/useFeature";
 import { buildMarketplaceUrl, readMarketplaceCategory, readMarketplaceSearch } from "./utils/marketplaceSearch";
 
@@ -117,6 +119,7 @@ export default function App() {
         selectedSearchTags={search.tags}
       />
       {location.pathname !== "/verify-email" && <EmailVerificationBanner />}
+      <React.Suspense fallback={<div className="page-loading" aria-busy="true" />}>
       <Routes>
         <Route path="/posts/:id" element={<WithNumericId render={(id) => <ListingDetailPage listingId={id} />} />} />
         <Route path="/equipment/:id" element={<WithNumericId render={(id) => <ListingDetailPage listingId={id} category="equipment" />} />} />
@@ -146,11 +149,13 @@ export default function App() {
         <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/choose-username" element={<RequireSignIn><ChooseUsernamePage /></RequireSignIn>} />
         <Route path="/settings/password" element={<RequireSignIn><ChangePasswordPage /></RequireSignIn>} />
+        <Route path="/tools/pairing-calculator" element={<PairingCalculatorPage />} />
         <Route path="/privacy" element={<LegalPage doc="privacy" />} />
         <Route path="/terms" element={<LegalPage doc="terms" />} />
         <Route path="/marketplace" element={<MarketplacePage searchTerm={search.term} searchTags={search.tags} onClearSearch={() => handleHeaderSearch("", [])} />} />
         <Route path="*" element={<HomePage />} />
       </Routes>
+      </React.Suspense>
       <Footer />
     </div>
   );

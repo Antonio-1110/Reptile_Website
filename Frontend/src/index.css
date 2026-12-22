@@ -81,3 +81,6 @@ body {
   background-color: var(--color-page);
   color: var(--color-text);
 }
+
+/* Placeholder while a page loaded on demand arrives, so the footer doesn't jump up. */
+.page-loading { min-height: 70vh; }

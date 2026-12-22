@@ -101,6 +101,7 @@ INSTALLED_APPS = [
     'alerts',
     'market',
     'applications',
+    'genetics',
 ]
 
 MIDDLEWARE = [
