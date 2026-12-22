@@ -3,8 +3,10 @@ import { expectNoConsoleErrors, useEnglish } from './helpers';
 
 // The marketplace sort menu reorders the results on the server, and a listing's page suggests others
 // like it (issue #60).
-const cardPrices = (page) => page.locator('.card-container').evaluateAll((cards) => cards.map((card) => {
-  const match = card.textContent.match(/\$([\d,]+)/);
+// Read the price element itself: on the expo-label cards the sex notation (1.0, 0.1) follows the price
+// with no space between them in the card's text.
+const cardPrices = (page) => page.locator('.card-container .card-price').evaluateAll((prices) => prices.map((price) => {
+  const match = price.textContent.match(/\$([\d,]+)/);
   return match ? Number(match[1].replace(/,/g, '')) : null;
 }).filter((price) => price !== null));
 

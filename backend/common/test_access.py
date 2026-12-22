@@ -17,6 +17,7 @@ from alerts.models import Alert
 from auction import services
 from auction.models import Auction, Order
 from features.switches import set_enabled
+from genetics.models import Gene
 from post.models import ContactRequest, EquipmentPost, LiveAnimalPost, SavedSearch, Species
 
 # Who may call a route with a method:
@@ -247,6 +248,9 @@ class AccessFixtures(APITestCase):
             return self.owner
         if name.startswith('alert-'):
             return self.alert
+        if name.startswith('gene-'):
+            # The gene catalog is seeded by a migration.
+            return Gene.objects.order_by('pk').first()
         return self.auction
 
     def url_for(self, name, path):

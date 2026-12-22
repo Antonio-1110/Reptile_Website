@@ -4,5 +4,6 @@ import "./OptionCount.css";
 // counts are loading or unknown, so a stale number never flashes.
 export default function OptionCount({ count }) {
   if (count == null) return null;
-  return <span className="option-count">{count}</span>;
+  // Hidden from screen readers so the button keeps its plain name ("Male", not "Male22").
+  return <span className="option-count" aria-hidden="true">{count}</span>;
 }
