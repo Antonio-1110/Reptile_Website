@@ -100,6 +100,7 @@ INSTALLED_APPS = [
     'features',
     'alerts',
     'market',
+    'applications',
 ]
 
 MIDDLEWARE = [

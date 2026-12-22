@@ -19,6 +19,7 @@ import StartAuctionPage from "./pages/Auctions/StartAuctionPage";
 import AuctionRedirectPage from "./pages/Auctions/AuctionRedirectPage";
 import SignInPage from "./pages/SignInPage";
 import UpgradePage from "./pages/UpgradePage";
+import SellOnReptilianPage from "./pages/SellOnReptilian/SellOnReptilianPage";
 import ForgotPasswordPage from "./pages/AccountEmail/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/AccountEmail/ResetPasswordPage";
 import VerifyEmailPage from "./pages/AccountEmail/VerifyEmailPage";
@@ -126,6 +127,7 @@ export default function App() {
         <Route path="/saved" element={<SavedListingsPage />} />
         <Route path="/settings" element={<RequireSignIn><AccountSettingsPage /></RequireSignIn>} />
         <Route path="/upgrade" element={<RequireSignIn><UpgradePage /></RequireSignIn>} />
+        <Route path="/sell-on-reptilian" element={<SellOnReptilianPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
