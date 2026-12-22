@@ -78,7 +78,7 @@ class LineSignInSerializer(serializers.Serializer):
 class MeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Account
-        fields = ['id', 'username', 'email', 'email_verified', 'verified_seller', 'line_linked']
+        fields = ['id', 'username', 'email', 'email_verified', 'verified_seller', 'line_linked', 'is_staff']
         read_only_fields = fields
 
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 23:06+0800\n"
+"POT-Creation-Date: 2026-12-23 03:02+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1437,6 +1437,10 @@ msgstr "無法讀取「%(name)s」這張圖片。"
 #: post/views.py:565
 msgid "Only the seller can mark an inquiry as replied."
 msgstr "只有賣家可以將詢問標記為已回覆。"
+
+#: staff/permissions.py:40
+msgid "Confirm your sign-in code to use the staff page."
+msgstr "請先輸入驗證碼才能使用管理後台。"
 
 #: staff/services.py:46
 #, python-format

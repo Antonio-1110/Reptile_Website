@@ -14,6 +14,8 @@ import os
 import sys
 from pathlib import Path
 
+from corsheaders.defaults import default_headers
+
 import dj_database_url
 from datetime import date, timedelta
 from decimal import Decimal
@@ -388,6 +390,8 @@ CORS_ALLOWED_ORIGINS = env_list(
 CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
 
 CORS_ALLOW_CREDENTIALS = True
+# The staff page sends its second-step session token in its own header (staff/permissions.py).
+CORS_ALLOW_HEADERS = (*default_headers, 'x-staff-session')
 
 # Rest Framework Configuration
 # Staff page (staff app): staff confirm a code from an authenticator app before using it, then stay

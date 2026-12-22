@@ -24,6 +24,7 @@ import ForgotPasswordPage from "./pages/AccountEmail/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/AccountEmail/ResetPasswordPage";
 import VerifyEmailPage from "./pages/AccountEmail/VerifyEmailPage";
 import EmailVerificationBanner from "./components/layout/EmailVerificationBanner";
+import SiteBanner from "./components/layout/SiteBanner";
 import Footer from "./components/layout/Footer";
 import LegalPage from "./pages/Legal/LegalPage";
 import ChooseUsernamePage from "./pages/ChooseUsername/ChooseUsernamePage";
@@ -33,6 +34,7 @@ import QuickListingPage from "./pages/QuickListing/QuickListingPage";
 import { isLoggedIn } from "./api/authApi";
 // Pages most visitors never open are loaded on demand, so they don't grow the first download.
 const PairingCalculatorPage = React.lazy(() => import("./pages/PairingCalculator/PairingCalculatorPage"));
+const StaffPage = React.lazy(() => import("./pages/Staff/StaffPage"));
 import useFeature from "./hooks/useFeature";
 import { buildMarketplaceUrl, readMarketplaceCategory, readMarketplaceSearch } from "./utils/marketplaceSearch";
 
@@ -118,6 +120,7 @@ export default function App() {
         onSearch={handleHeaderSearch}
         selectedSearchTags={search.tags}
       />
+      <SiteBanner />
       {location.pathname !== "/verify-email" && <EmailVerificationBanner />}
       <React.Suspense fallback={<div className="page-loading" aria-busy="true" />}>
       <Routes>
@@ -150,6 +153,7 @@ export default function App() {
         <Route path="/choose-username" element={<RequireSignIn><ChooseUsernamePage /></RequireSignIn>} />
         <Route path="/settings/password" element={<RequireSignIn><ChangePasswordPage /></RequireSignIn>} />
         <Route path="/tools/pairing-calculator" element={<PairingCalculatorPage />} />
+        <Route path="/staff/*" element={<StaffPage />} />
         <Route path="/privacy" element={<LegalPage doc="privacy" />} />
         <Route path="/terms" element={<LegalPage doc="terms" />} />
         <Route path="/marketplace" element={<MarketplacePage searchTerm={search.term} searchTags={search.tags} onClearSearch={() => handleHeaderSearch("", [])} />} />

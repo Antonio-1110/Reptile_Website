@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { getUnreadAlertCount } from '../../api/alertsApi';
+import { getMe } from '../../api/authApi';
 import { getWaitingInquiryCount } from '../../api/listingsApi';
 import useFeature from '../../hooks/useFeature';
 
@@ -24,6 +25,14 @@ export default function AccountMenu({ onSignOut }) {
   const { pathname } = useLocation();
   const [waiting, setWaiting] = useState(0);
   const [unreadAlerts, setUnreadAlerts] = useState(0);
+  const [isStaff, setIsStaff] = useState(false);
+
+  // Staff get a link to the staff page; the server refuses everyone else whatever the menu shows.
+  useEffect(() => {
+    let active = true;
+    getMe().then((me) => active && setIsStaff(Boolean(me.is_staff))).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   // Inquiries (#91) and most alerts (#59) reach users only on the site, so the menu shows how many are
   // waiting. Small count queries per page change; a failure just leaves a badge as it was.
@@ -81,6 +90,7 @@ export default function AccountMenu({ onSignOut }) {
     ['/saved', t('accountMenu.savedListings')],
     ['/saved-searches', t('savedSearches.title')],
     ['/settings', t('accountSettings.title')],
+    isStaff && ['/staff', t('staff.title')],
   ].filter(Boolean);
 
   return (

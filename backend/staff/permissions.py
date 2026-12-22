@@ -5,6 +5,7 @@ stolen password alone, or a stolen JWT alone, isn't enough to act as staff.
 """
 from django.conf import settings
 from django.core import signing
+from django.utils.translation import gettext_lazy as _
 from rest_framework.permissions import BasePermission
 
 SALT = 'staff-session'
@@ -36,7 +37,8 @@ class IsStaff(BasePermission):
 
 
 class IsStaffWithSession(IsStaff):
-    message = 'Confirm your sign-in code to use the staff page.'
+    message = _('Confirm your sign-in code to use the staff page.')
+    code = 'staff_session_required'
 
     def has_permission(self, request, view):
         return super().has_permission(request, view) and has_session(request)
