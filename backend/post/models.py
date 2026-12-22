@@ -58,11 +58,25 @@ class BasePost(models.Model):
     photo_hashes = models.JSONField(default=dict, blank=True)
     # The seller said this isn't a repost even though it looked like one of their listings; for staff.
     duplicate_confirmed = models.BooleanField(default=False)
+    # Search tokens (post/search.py), rebuilt on every save: title, species names and genes in
+    # `search_title`, the description in `search_body`. Postgres indexes them as one text vector.
+    search_title = models.TextField(blank=True, default='', editable=False)
+    search_body = models.TextField(blank=True, default='', editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    
+
+    SEARCH_SOURCE_FIELDS = {'title', 'description', 'genetics', 'species', 'category'}
+
     class Meta:
         abstract = True
+
+    def save(self, *args, **kwargs):
+        from . import search
+        self.search_title, self.search_body = search.listing_document(self)
+        update_fields = kwargs.get('update_fields')
+        if update_fields is not None and self.SEARCH_SOURCE_FIELDS & set(update_fields):
+            kwargs['update_fields'] = {*update_fields, 'search_title', 'search_body'}
+        super().save(*args, **kwargs)
 
 class Species(models.Model):
     name = models.CharField(max_length=100)
@@ -145,6 +159,8 @@ class EquipmentPost(BasePost):
     class Meta:
         verbose_name = 'Equipment Post'
         verbose_name_plural = 'Equipment Posts'
+        # The marketplace's usual query: published, not sold, newest first.
+        indexes = [models.Index(fields=['is_hidden', 'status', '-created_at'], name='equipment_market_idx')]
 
 
 class LiveAnimalPost(BasePost):
@@ -181,6 +197,10 @@ class LiveAnimalPost(BasePost):
     class Meta:
         verbose_name = 'Live Animal Post'
         verbose_name_plural = 'Live Animal Posts'
+        indexes = [
+            models.Index(fields=['is_hidden', 'status', '-created_at'], name='animal_market_idx'),
+            models.Index(fields=['species', 'status'], name='animal_species_status_idx'),
+        ]
         constraints = [
             models.CheckConstraint(
                 condition=(

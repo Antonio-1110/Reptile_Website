@@ -425,6 +425,7 @@ REST_FRAMEWORK = {
         'payments': os.environ.get('DJANGO_THROTTLE_PAYMENTS', '30/hour'),    # deposits, buy now, order payments
         'email': os.environ.get('DJANGO_THROTTLE_EMAIL', '5/hour'),           # password reset, new verification link
         'sms': os.environ.get('DJANGO_THROTTLE_SMS', '5/hour'),               # phone verification codes
+        'search_suggest': os.environ.get('DJANGO_THROTTLE_SEARCH_SUGGEST', '120/minute'),  # search box type-ahead
     },
 }
 

@@ -28,12 +28,13 @@ from . import duplicates, moderation
 from . import photos as listing_photos
 from . import ranking
 from .models import LiveAnimalPost, EquipmentPost, Species, ContactRequest, Favorite, LineChatReveal, Report, SavedSearch
-from .search_alerts import SEARCH_FIELDS as LIVE_ANIMAL_SEARCH_FIELDS
+from . import search as listing_search
 from rest_framework import viewsets, permissions, filters, status
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
+from rest_framework.views import APIView
 from django_filters.rest_framework import DjangoFilterBackend
 
 # Create your views here.
@@ -331,6 +332,47 @@ class MarketStatsMixin:
         return response
 
 
+class ListingFacetsMixin:
+    """
+    `/facets/`: how many listings each filter option would show for the current search and filters,
+    so the sidebar can show counts and grey out empty options. Each facet is counted with its own
+    filter left out (picking 臺北市 still shows how many are in 新北市), as shops usually do.
+    """
+    # facet name -> (field to group by, query params that filter on it)
+    facet_fields = {}
+    PRICE_BANDS = [(None, 1000), (1000, 3000), (3000, 10000), (10000, 30000), (30000, None)]
+
+    def _facet_queryset(self, request, dropped):
+        params = request.query_params.copy()
+        for key in [*dropped, 'page', 'ordering']:
+            params.pop(key, None)
+        queryset = self.get_queryset().filter(self.published)
+        queryset = self.filterset_class(data=params, queryset=queryset, request=request).qs
+        queryset = listing_search.apply(queryset, params.get('search', ''))
+        if 'status' not in params:
+            queryset = queryset.exclude(status=queryset.model.Status.SOLD)
+        return queryset
+
+    @action(detail=False, methods=['get'], permission_classes=[permissions.AllowAny])
+    def facets(self, request):
+        result = {}
+        for name, (field, params) in self.facet_fields.items():
+            rows = self._facet_queryset(request, params).order_by().values(field).annotate(count=Count('pk', distinct=True))
+            result[name] = {str(row[field]): row['count'] for row in rows if row[field] is not None}
+        priced = self._facet_queryset(request, ['price_min', 'price_max'])
+        bands = {}
+        for low, high in self.PRICE_BANDS:
+            condition = Q()
+            if low is not None:
+                condition &= Q(price__gte=low)
+            if high is not None:
+                condition &= Q(price__lt=high)
+            bands[f'{low or ""}-{high or ""}'] = Count('pk', filter=condition, distinct=True)
+        result['price'] = priced.order_by().aggregate(**bands)
+        result['total'] = self._facet_queryset(request, []).order_by().count()
+        return Response(result)
+
+
 class HideSoldListingsMixin:
     """The marketplace list leaves sold listings out unless `?status=` asks for them."""
 
@@ -341,16 +383,33 @@ class HideSoldListingsMixin:
         return queryset
 
 
-class ListingOrderingFilter(filters.OrderingFilter):
-    """
-    `?ordering=recommended` ranks by listing quality as well as age (post/ranking.py). Other orderings
-    put empty values last: Postgres sorts NULL first when descending, which would open "price, high to
-    low" with listings that have no price.
-    """
-    RECOMMENDED = 'recommended'
+class ListingSearchFilter(filters.BaseFilterBackend):
+    """`?search=` through the listing search documents (post/search.py), ranked on Postgres."""
+    search_param = 'search'
 
     def filter_queryset(self, request, queryset, view):
-        if request.query_params.get(self.ordering_param) == self.RECOMMENDED:
+        return listing_search.apply(queryset, request.query_params.get(self.search_param, ''))
+
+
+class ListingOrderingFilter(filters.OrderingFilter):
+    """
+    `?ordering=recommended` ranks by listing quality as well as age (post/ranking.py), and
+    `?ordering=relevance` ("Best match") puts the best text matches first, then the recommended order;
+    it's also the default while there is a search term. Other orderings put empty values last:
+    Postgres sorts NULL first when descending, which would open "price, high to low" with listings
+    that have no price.
+    """
+    RECOMMENDED = 'recommended'
+    RELEVANCE = 'relevance'
+
+    def filter_queryset(self, request, queryset, view):
+        requested = request.query_params.get(self.ordering_param)
+        searching = bool(listing_search.query_terms(request.query_params.get('search', '')))
+        if requested == self.RELEVANCE or (searching and not requested):
+            if not searching:
+                return ranking.recommended(queryset)
+            return ranking.recommended(queryset).order_by('-search_rank', '-ranked_at', '-id')
+        if requested == self.RECOMMENDED:
             return ranking.recommended(queryset)
         ordering = self.get_ordering(request, queryset, view)
         if not ordering:
@@ -403,18 +462,23 @@ class SpeciesViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [permissions.AllowAny]
 
 
-class LiveAnimalViewSet(MarketStatsMixin, HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, LineChatMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
+class LiveAnimalViewSet(ListingFacetsMixin, MarketStatsMixin, HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, LineChatMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
     queryset = LiveAnimalPost.objects.select_related('account', 'species', 'species_request').all()
     serializer_class = LiveAnimalPostSerializer
     published = LiveAnimalPost.PUBLISHED
     permission_classes = [permissions.IsAuthenticatedOrReadOnly, HasVerifiedEmail, IsPostOwnerOrReadOnly]
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter, ListingOrderingFilter]
+    filter_backends = [DjangoFilterBackend, ListingSearchFilter, ListingOrderingFilter]
     filterset_class = LiveAnimalPostFilter
-    search_fields = LIVE_ANIMAL_SEARCH_FIELDS
     ordering_fields = ['price', 'created_at', 'age_years', 'weight_grams', 'size_cm', 'id']
     ordering = ['-created_at', '-id']
     contact_request_field = 'live_animal_post'
     market_listing_type = 'live_animal'
+    facet_fields = {
+        'species': ('species__name', ['species', 'species_name']),
+        'location': ('location', ['location', 'location_exclude']),
+        'sex': ('sex', ['sex']),
+        'life_stage': ('life_stage', ['life_stage', 'life_stage_exclude']),
+    }
     line_chat_field = 'live_animal_post'
     favorite_field = 'live_animal_post'
     report_request_field = 'live_animal_post'
@@ -423,17 +487,21 @@ class LiveAnimalViewSet(MarketStatsMixin, HiddenListingsMixin, HideSoldListingsM
         serializer.save(account=self.request.user)
 
 
-class EquipmentViewSet(MarketStatsMixin, HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, LineChatMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
+class EquipmentViewSet(ListingFacetsMixin, MarketStatsMixin, HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, LineChatMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
     queryset = EquipmentPost.objects.select_related('account').all()
     serializer_class = EquipmentPostSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly, HasVerifiedEmail, IsPostOwnerOrReadOnly]
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter, ListingOrderingFilter]
+    filter_backends = [DjangoFilterBackend, ListingSearchFilter, ListingOrderingFilter]
     filterset_class = EquipmentPostFilter
-    search_fields = ['title', 'description']
     ordering_fields = ['price', 'created_at', 'id']
     ordering = ['-created_at', '-id']
     contact_request_field = 'equipment_post'
     market_listing_type = 'equipment'
+    facet_fields = {
+        'location': ('location', ['location', 'location_exclude']),
+        'category': ('category', ['category', 'category_exclude']),
+        'condition': ('condition', ['condition']),
+    }
     line_chat_field = 'equipment_post'
     favorite_field = 'equipment_post'
     report_request_field = 'equipment_post'
@@ -498,3 +566,13 @@ class InquiryViewSet(viewsets.ReadOnlyModelViewSet):
         user = request.user
         received = Q(live_animal_post__account=user) | Q(equipment_post__account=user)
         return Response({'count': ContactRequest.objects.filter(received, replied_at__isnull=True).count()})
+
+
+class SearchSuggestionsView(APIView):
+    """`GET /api/v1/posts/search-suggestions/?q=`: species and genes for the search box (post/search.py)."""
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'search_suggest'
+
+    def get(self, request):
+        return Response(listing_search.suggestions(request.query_params.get('q', '')[:100]))

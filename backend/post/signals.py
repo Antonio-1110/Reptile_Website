@@ -4,12 +4,13 @@ the admin, or along with its account. Doing it here rather than in the viewsets 
 delete can't skip it.
 """
 from django.db import transaction
-from django.db.models.signals import post_delete
+from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 
 from . import photos as listing_photos
 from . import species as species_catalog
-from .models import EquipmentPost, LiveAnimalPost
+from . import search
+from .models import EquipmentPost, LiveAnimalPost, Species, SpeciesAlias
 
 
 @receiver(post_delete, sender=LiveAnimalPost)
@@ -21,3 +22,19 @@ def remove_listing_leftovers(sender, instance, **kwargs):
     transaction.on_commit(lambda: listing_photos.delete_photo_folder(folder))
     if sender is LiveAnimalPost:
         species_catalog.release(instance.species_request)
+
+
+@receiver(post_save, sender=Species)
+def reindex_species_listings(sender, instance, raw=False, **kwargs):
+    # A renamed species changes what its listings are found by.
+    search.forget_vocabulary()
+    if not raw:
+        search.refresh(LiveAnimalPost.objects.filter(species=instance))
+
+
+@receiver(post_save, sender=SpeciesAlias)
+@receiver(post_delete, sender=SpeciesAlias)
+def reindex_alias_listings(sender, instance, raw=False, **kwargs):
+    search.forget_vocabulary()
+    if not raw:
+        search.refresh(LiveAnimalPost.objects.filter(species_id=instance.species_id))

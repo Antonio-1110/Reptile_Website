@@ -3,11 +3,7 @@ Saved searches and their alerts, in one place: what a saved query may contain, w
 match it, and alerting the owner on the site (run `manage.py send_search_alerts` every few hours).
 Unread alerts reach the inbox only in a summary (alerts/services.py send_digests).
 """
-import operator
-from functools import reduce
-
 from django.conf import settings
-from django.db.models import Q
 from django.http import QueryDict
 from django.utils import timezone
 from django.utils.translation import gettext as _, ngettext
@@ -15,12 +11,10 @@ from django.utils.translation import gettext as _, ngettext
 from alerts.services import notify
 from common.money import format_money
 
+from . import search
 from .filters import LiveAnimalPostFilter
 from .models import LiveAnimalPost, SavedSearch
 
-# Same fields as the marketplace's ?search= (LiveAnimalViewSet.search_fields), so an alert matches
-# exactly what the user would see.
-SEARCH_FIELDS = ['title', 'description', 'genetics', 'species__name', 'species__aliases__name']
 ALLOWED_KEYS = set(LiveAnimalPostFilter.base_filters) | {'search'}
 # How many new listings one alert lists (the rest are counted).
 LISTINGS_PER_EMAIL = 10
@@ -55,10 +49,8 @@ def matching_listings(saved_search, since):
         status=LiveAnimalPost.Status.SOLD,
     ).exclude(account=saved_search.account)
     queryset = LiveAnimalPostFilter(data=params, queryset=queryset).qs
-    for term in params.get('search', '').split():
-        queryset = queryset.filter(reduce(operator.or_, (Q(**{f'{field}__icontains': term}) for field in SEARCH_FIELDS)))
-    # distinct: an alias match joins the species' aliases, one row per alias.
-    return queryset.select_related('species').distinct().order_by('-created_at', '-id')
+    queryset = search.apply(queryset, params.get('search', ''))
+    return queryset.select_related('species').order_by('-created_at', '-id')
 
 
 def send_alert(saved_search, now=None):
