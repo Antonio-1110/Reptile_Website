@@ -1,0 +1,347 @@
+.expo-labels-page {
+  min-height: 100vh;
+  color: var(--color-text);
+  background: var(--color-page);
+}
+
+.expo-labels-inner {
+  display: grid;
+  gap: 32px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+@media (min-width: 1100px) {
+  .expo-labels-inner {
+    grid-template-columns: 340px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .expo-labels-controls {
+    position: sticky;
+    top: 24px;
+  }
+}
+
+.expo-labels-controls h1 {
+  margin: 16px 0 8px;
+  font-size: 28px;
+}
+
+.expo-labels-intro,
+.expo-labels-hint {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.expo-labels-hint {
+  font-size: 13px;
+}
+
+.expo-labels-skeleton {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.expo-labels-picker {
+  margin: 20px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.expo-labels-picker legend {
+  padding: 0 6px;
+  font-weight: 700;
+}
+
+.expo-labels-picker-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.expo-labels-picker-actions button {
+  padding: 4px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  color: var(--color-text);
+  background: transparent;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.expo-labels-picker ul {
+  display: grid;
+  gap: 2px;
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.expo-labels-picker li label,
+.expo-labels-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 2px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.expo-labels-picker input,
+.expo-labels-check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-accent);
+}
+
+.expo-labels-reserved {
+  margin-left: auto;
+  padding: 1px 8px;
+  border-radius: 999px;
+  color: var(--color-text-subtle);
+  background: var(--color-surface-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.expo-labels-options {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.expo-labels-skip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.expo-labels-skip input {
+  width: 72px;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  color: var(--color-text);
+  background: var(--color-surface);
+  font: inherit;
+}
+
+.expo-labels-print {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.expo-labels-print p[role='status'] {
+  margin: 0;
+  font-weight: 600;
+}
+
+.expo-labels-print-button {
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--color-accent);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.expo-labels-print-button:hover:not(:disabled) {
+  background: var(--color-accent-strong);
+}
+
+.expo-labels-print-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.expo-labels-preview {
+  min-width: 0;
+}
+
+.expo-sheets {
+  display: grid;
+  gap: 24px;
+  justify-content: start;
+}
+
+/* One real-size A4 sheet of 3 × 7 stickers, 63.5 × 38.1 mm each (Avery L7160 / "A4 21格"). */
+.expo-sheet {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(3, 63.5mm);
+  grid-auto-rows: 38.1mm;
+  column-gap: 2.5mm;
+  align-content: start;
+  width: 210mm;
+  height: 296.9mm;
+  padding: 15.15mm 7.25mm 0;
+  color: #111;
+  background: #fff;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 25%);
+}
+
+.expo-label {
+  box-sizing: border-box;
+  display: flex;
+  gap: 2mm;
+  overflow: hidden;
+  padding: 2.5mm 2.5mm 2.5mm 3mm;
+  border: 1px dashed #c8ccd2;
+  border-radius: 2mm;
+  font-family: inherit;
+}
+
+.expo-label--blank {
+  background: repeating-linear-gradient(135deg, #f4f5f6 0 2mm, #fff 2mm 4mm);
+}
+
+.expo-label-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.expo-label p {
+  margin: 0;
+}
+
+.expo-label-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 9.5pt;
+  font-stretch: condensed;
+  font-weight: 800;
+  line-height: 1.15;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.expo-label-genes {
+  overflow: hidden;
+  margin-top: 0.6mm !important;
+  color: #444;
+  font-size: 7pt;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.expo-label-sex {
+  margin-top: 0.8mm !important;
+  font-size: 7.5pt;
+}
+
+.expo-label-sex strong {
+  font-size: 9pt;
+}
+
+.expo-label-bottom {
+  margin-top: auto;
+}
+
+/* The price under a yellow highlighter stroke, like the hand-marked labels on cups at an expo. */
+.expo-label-price {
+  font-size: 13pt;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.expo-label-price span {
+  padding: 0 0.6mm;
+  background: linear-gradient(transparent 50%, #facc15 50%, #facc15 92%, transparent 92%);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.expo-label-seller {
+  overflow: hidden;
+  margin-top: 0.4mm !important;
+  color: #555;
+  font-size: 6.5pt;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.expo-label-qr {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  width: 23mm;
+  margin: 0;
+}
+
+.expo-label-qr-code {
+  display: block;
+  width: 23mm;
+  height: 23mm;
+}
+
+.expo-label-qr figcaption {
+  margin-top: 0.5mm;
+  color: #444;
+  font-size: 6pt;
+  line-height: 1.1;
+  text-align: center;
+}
+
+/* Print only the copy of the sheets under <body>, at real size. */
+.expo-print-root {
+  display: none;
+}
+
+@media print {
+  body:has(> .expo-print-root) > :not(.expo-print-root) {
+    display: none !important;
+  }
+
+  body:has(> .expo-print-root) {
+    margin: 0;
+    background: #fff;
+  }
+
+  .expo-print-root {
+    display: block;
+  }
+
+  .expo-print-root .expo-sheets {
+    gap: 0;
+  }
+
+  .expo-print-root .expo-sheet {
+    box-shadow: none;
+    break-after: page;
+  }
+
+  .expo-print-root .expo-sheet:last-child {
+    break-after: auto;
+  }
+
+  .expo-print-root .expo-label {
+    border-color: transparent;
+  }
+
+  .expo-print-root .expo-label--blank {
+    background: none;
+  }
+}
+
+.expo-labels-controls .empty-state {
+  margin-top: 20px;
+}

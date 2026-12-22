@@ -7,6 +7,7 @@ import ListingEditorPage from "./pages/ListingEditor/ListingEditorPage";
 import AccountSettingsPage from "./pages/AccountSettingsPage";
 import ListingDetailPage from "./pages/ListingDetail/ListingDetailPage";
 import MyListingsPage from "./pages/MyListingsPage";
+import ExpoLabelsPage from "./pages/ExpoLabels/ExpoLabelsPage";
 import MyOrdersPage from "./pages/MyOrdersPage";
 import InquiriesPage from "./pages/Inquiries/InquiriesPage";
 import AlertsPage from "./pages/Alerts/AlertsPage";
@@ -117,6 +118,7 @@ export default function App() {
         <Route path="/postinput" element={<RequireSignIn><RemountOnQuery><ListingEditorRoute /></RemountOnQuery></RequireSignIn>} />
         <Route path="/signin" element={<RemountOnQuery><SignInPage /></RemountOnQuery>} />
         <Route path="/my-listings" element={<MyListingsPage />} />
+        <Route path="/my-listings/labels" element={<RequireSignIn><ExpoLabelsPage /></RequireSignIn>} />
         <Route path="/orders" element={<RequireFeature name="auctions"><MyOrdersPage /></RequireFeature>} />
         <Route path="/inquiries" element={<InquiriesPage />} />
         <Route path="/alerts" element={<AlertsPage />} />
