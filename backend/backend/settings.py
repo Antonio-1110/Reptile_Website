@@ -102,6 +102,7 @@ INSTALLED_APPS = [
     'market',
     'applications',
     'genetics',
+    'staff',
 ]
 
 MIDDLEWARE = [
@@ -389,6 +390,11 @@ CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
 CORS_ALLOW_CREDENTIALS = True
 
 # Rest Framework Configuration
+# Staff page (staff app): staff confirm a code from an authenticator app before using it, then stay
+# signed in to it for this many hours. Turning the code off is only for local development.
+STAFF_REQUIRE_2FA = os.environ.get('DJANGO_STAFF_REQUIRE_2FA', '1') == '1'
+STAFF_SESSION_HOURS = int(os.environ.get('DJANGO_STAFF_SESSION_HOURS', '8'))
+
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',

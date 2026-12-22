@@ -88,5 +88,5 @@ def live_animal_share(request, pk):
 @require_GET
 @cache_page(60 * 5)
 def equipment_share(request, pk):
-    post = EquipmentPost.objects.filter(is_hidden=False, pk=pk).first()
+    post = EquipmentPost.objects.filter(is_hidden=False, account__is_active=True, pk=pk).first()
     return _listing_page(request, post, '/equipment/', post.get_category_display() if post else '')

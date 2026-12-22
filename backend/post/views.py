@@ -14,7 +14,7 @@ from django.utils.translation import gettext as _
 from rest_framework.parsers import FormParser, MultiPartParser
 from authentication.permissions import HasVerifiedEmail
 from common.money import format_money
-from account.models import Account
+from account.models import Account, Block
 from alerts.services import listing_path, notify
 from market import services as market
 from .serializer import (
@@ -128,6 +128,8 @@ class ContactSellerMixin:
 
         if post.status == post.Status.SOLD:
             return Response({'detail': _('This listing has been sold.')}, status=status.HTTP_400_BAD_REQUEST)
+        if Block.exists_between(post.account_id, requester.id):
+            return Response({'detail': _("You can't contact this seller.")}, status=status.HTTP_403_FORBIDDEN)
 
         requests = ContactRequest.objects.filter(requester=requester, **{self.contact_request_field: post})
         if request.method == 'GET':
@@ -166,6 +168,8 @@ class LineChatMixin:
             raise ValidationError({'detail': _("You can't message yourself about your own listing.")})
         if post.status == post.Status.SOLD:
             raise ValidationError({'detail': _('This listing has been sold.')})
+        if Block.exists_between(seller.pk, viewer.pk):
+            return Response({'detail': _("You can't contact this seller.")}, status=status.HTTP_403_FORBIDDEN)
         url = seller.line_chat_url
         if not url:
             raise ValidationError({'detail': _("This seller doesn't take LINE messages. Send them your contact details instead.")})
@@ -200,12 +204,13 @@ class ReportListingMixin:
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        reason, details = moderation.read_report(request.data)
         already_reported = Report.objects.filter(
             reporter=reporter, **{self.report_request_field: post}
         ).exists()
 
         if not already_reported:
-            Report.objects.create(reporter=reporter, **{self.report_request_field: post})
+            Report.objects.create(reporter=reporter, reason=reason, details=details, **{self.report_request_field: post})
             moderation.hide_if_reported_enough(post)
 
         return Response({
@@ -218,7 +223,8 @@ class HiddenListingsMixin:
     Unpublished listings (hidden by moderation, or waiting on a species review) are invisible (404) to
     everyone but their owner and staff.
     """
-    published = Q(is_hidden=False)  # which listings the public sees; subclasses may narrow it
+    # Which listings the public sees (subclasses may narrow it): not hidden, and not by a suspended account.
+    published = Q(is_hidden=False, account__is_active=True)
 
     def get_queryset(self):
         queryset = super().get_queryset()
@@ -228,7 +234,11 @@ class HiddenListingsMixin:
         visible = self.published
         if user.is_authenticated:
             visible |= Q(account=user)
-        return queryset.filter(visible)
+        queryset = queryset.filter(visible)
+        if user.is_authenticated and self.action == 'list':
+            # Sellers the viewer blocked drop out of their marketplace.
+            queryset = queryset.exclude(account__blocks_received__blocker=user)
+        return queryset
 
 
 class ListingPhotosMixin:
@@ -455,7 +465,7 @@ class SpeciesViewSet(viewsets.ReadOnlyModelViewSet):
     """List all available species, each with how many public listings it has for sale."""
     queryset = Species.objects.prefetch_related('aliases').annotate(
         listing_count=Count('live_posts', filter=Q(
-            live_posts__is_hidden=False, live_posts__status=LiveAnimalPost.Status.AVAILABLE,
+            live_posts__is_hidden=False, live_posts__account__is_active=True, live_posts__status=LiveAnimalPost.Status.AVAILABLE,
         ), distinct=True),
     )
     serializer_class = SpeciesSerializer

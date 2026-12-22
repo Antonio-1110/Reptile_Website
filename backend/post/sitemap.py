@@ -33,7 +33,7 @@ def _url(path, lastmod=None):
 @cache_page(60 * 60)
 def sitemap(request):
     live_animals = LiveAnimalPost.objects.filter(LiveAnimalPost.PUBLISHED, FOR_SALE)
-    equipment = EquipmentPost.objects.filter(is_hidden=False).filter(FOR_SALE)
+    equipment = EquipmentPost.objects.filter(is_hidden=False, account__is_active=True).filter(FOR_SALE)
     sellers = Account.objects.filter(
         Q(id__in=live_animals.values('account')) | Q(id__in=equipment.values('account'))
     )

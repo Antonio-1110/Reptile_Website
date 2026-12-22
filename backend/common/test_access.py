@@ -25,6 +25,7 @@ from post.models import ContactRequest, EquipmentPost, LiveAnimalPost, SavedSear
 #   owner      only the object's owner; anyone else is refused or can't see it
 #   not_owner  any signed-in account except the owner (contacting, reporting, bidding on your own thing)
 #   party      only the buyer or seller of an order or inquiry
+#   staff      only staff accounts that confirmed their sign-in code (staff page)
 ACCESS = {
     'profile': {'GET': 'signed_in', 'PUT': 'signed_in', 'PATCH': 'signed_in'},
     'account-plans': {'GET': 'public'},
@@ -96,6 +97,33 @@ ACCESS = {
     'alert-unread-count': {'GET': 'signed_in'},
     'alert-read-all': {'POST': 'signed_in'},
     'alert-read': {'POST': 'owner'},
+    'account-blocks': {'GET': 'signed_in', 'POST': 'signed_in'},
+    'account-block': {'DELETE': 'signed_in'},
+    'seller-report': {'POST': 'not_owner'},
+    'site-banner': {'GET': 'public'},
+    'staff-2fa': {'GET': 'staff'},
+    'staff-2fa-setup': {'POST': 'staff'},
+    'staff-2fa-verify': {'POST': 'staff'},
+    'staff-dashboard': {'GET': 'staff'},
+    'staff-reports': {'GET': 'staff'},
+    'staff-moderate-listing': {'POST': 'staff'},
+    'staff-dismiss-account-reports': {'POST': 'staff'},
+    'staff-listings': {'GET': 'staff'},
+    'staff-listing-action': {'POST': 'staff'},
+    'staff-accounts': {'GET': 'staff'},
+    'staff-account': {'GET': 'staff'},
+    'staff-account-action': {'POST': 'staff'},
+    'staff-species-requests': {'GET': 'staff'},
+    'staff-species-request': {'POST': 'staff'},
+    'staff-applications': {'GET': 'staff'},
+    'staff-application': {'POST': 'staff'},
+    'staff-money': {'GET': 'staff'},
+    'staff-money-action': {'POST': 'staff'},
+    'staff-banner': {'GET': 'staff', 'PUT': 'staff'},
+    'staff-switches': {'GET': 'staff', 'PUT': 'staff'},
+    'staff-audit': {'GET': 'staff'},
+    'staff-shill-flags': {'GET': 'staff'},
+    'staff-shill-flag': {'POST': 'staff'},
 }
 
 # Sign-in, registration and token endpoints are public by design; authentication/tests.py covers them.
@@ -222,7 +250,15 @@ class AccessFixtures(APITestCase):
         return self.auction
 
     def url_for(self, name, path):
-        return reverse(name, kwargs={'pk': self.object_for(name).pk}) if 'pk>' in path else reverse(name)
+        kwargs = {}
+        if 'pk>' in path:
+            kwargs['pk'] = self.object_for(name).pk
+        # Staff routes name a listing type, money kind or action in the path too.
+        if '<str:kind>' in path:
+            kwargs['kind'] = 'deposit' if 'money' in name else 'live_animal'
+        if '<str:action>' in path:
+            kwargs['action'] = {'staff-listing-action': 'hide', 'staff-account-action': 'suspend'}.get(name, 'mark-paid')
+        return reverse(name, kwargs=kwargs)
 
     def call(self, user, method, url):
         self.client.force_authenticate(user)
@@ -255,6 +291,17 @@ class PermissionSweepTests(AccessFixtures):
             for method in sorted(methods):
                 if ACCESS.get(name, {}).get(method) in rules:
                     yield name, method, self.url_for(name, path)
+
+    def test_only_staff_with_a_confirmed_code_reach_the_staff_api(self):
+        staff = self.make_account('staffer', is_staff=True)
+        open_to_any_staff = {'staff-2fa', 'staff-2fa-setup', 'staff-2fa-verify'}
+        for name, method, url in self.routes_with('staff'):
+            with self.subTest(route=name, method=method):
+                self.assertIn(self.call(None, method, url).status_code, (401, 403))
+                self.assertEqual(self.call(self.stranger, method, url).status_code, 403)
+                if name not in open_to_any_staff:
+                    # Staff, but without the second sign-in step.
+                    self.assertEqual(self.call(staff, method, url).status_code, 403)
 
     def test_anonymous_visitors_cannot_write_or_read_private_data(self):
         for name, method, url in self.routes_with('signed_in', 'owner', 'not_owner', 'party'):

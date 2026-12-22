@@ -58,6 +58,8 @@ class BasePost(models.Model):
     photo_hashes = models.JSONField(default=dict, blank=True)
     # The seller said this isn't a repost even though it looked like one of their listings; for staff.
     duplicate_confirmed = models.BooleanField(default=False)
+    # Picked by staff for the home page's "Staff picks" row (staff page).
+    is_staff_pick = models.BooleanField(default=False)
     # Search tokens (post/search.py), rebuilt on every save: title, species names and genes in
     # `search_title`, the description in `search_body`. Postgres indexes them as one text vector.
     search_title = models.TextField(blank=True, default='', editable=False)
@@ -192,7 +194,7 @@ class LiveAnimalPost(BasePost):
     
     # Listings the public may see: not hidden by moderation, and with a reviewed species. The
     # marketplace, search alerts and auctions all go by this.
-    PUBLISHED = models.Q(is_hidden=False, species__isnull=False)
+    PUBLISHED = models.Q(is_hidden=False, species__isnull=False, account__is_active=True)
 
     class Meta:
         verbose_name = 'Live Animal Post'
@@ -255,15 +257,28 @@ class ContactRequest(models.Model):
 
 
 class Report(models.Model):
-    """Records a user flagging a listing for manual moderation review."""
+    """Records a user flagging a listing, or an account, for manual moderation review."""
     class Status(models.TextChoices):
         PENDING = 'pending', 'Pending review'
         RESOLVED = 'resolved', 'Resolved (action taken)'
         DISMISSED = 'dismissed', 'Dismissed (nothing wrong)'
 
+    class Reason(models.TextChoices):
+        SCAM = 'scam', 'Scam or fraud'
+        PROTECTED_SPECIES = 'protected_species', 'Protected or illegal animal'
+        WELFARE = 'welfare', 'Animal welfare concern'
+        WRONG_INFO = 'wrong_info', 'Wrong or misleading details'
+        SPAM = 'spam', 'Spam or repeated listing'
+        ABUSE = 'abuse', 'Harassment or abuse'
+        OTHER = 'other', 'Something else'
+
     reporter = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='reports_filed')
+    # What is reported: exactly one of a listing (the pair of FKs) or an account.
     live_animal_post = models.ForeignKey(LiveAnimalPost, on_delete=models.CASCADE, null=True, blank=True, related_name='reports')
     equipment_post = models.ForeignKey(EquipmentPost, on_delete=models.CASCADE, null=True, blank=True, related_name='reports')
+    reported_account = models.ForeignKey(Account, on_delete=models.CASCADE, null=True, blank=True, related_name='reports_received')
+    reason = models.CharField(max_length=30, choices=Reason.choices, default=Reason.OTHER)
+    details = models.TextField(blank=True, max_length=1000)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
     reviewed_by = models.ForeignKey(Account, on_delete=models.SET_NULL, null=True, blank=True, related_name='reports_reviewed')
     reviewed_at = models.DateTimeField(null=True, blank=True)

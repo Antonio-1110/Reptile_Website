@@ -55,6 +55,10 @@ class Account(AbstractUser):
     # changes. A number can be verified on one account at a time (constraint below).
     phone_verified_at = models.DateTimeField(null=True, blank=True, editable=False)
     is_paid_account = models.BooleanField(default=False)
+    # Staff suspension (staff page): the account can't sign in (is_active is turned off with it) and its
+    # listings drop out of the marketplace. The reason is shown to staff, never to the public.
+    suspended_at = models.DateTimeField(null=True, blank=True, editable=False)
+    suspension_reason = models.CharField(max_length=500, blank=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -207,3 +211,24 @@ class PhoneVerification(models.Model):
 
     def __str__(self):
         return f'{self.account} · {self.phone}'
+
+
+class Block(models.Model):
+    """
+    One account blocking another: the blocked account can't send inquiries, open a LINE chat or review
+    the blocker, and the blocker no longer sees the blocked account's listings in the marketplace.
+    The blocked account isn't told.
+    """
+    blocker = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='blocks_made')
+    blocked = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='blocks_received')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['blocker', 'blocked'], name='block_unique_pair'),
+            models.CheckConstraint(condition=~Q(blocker=models.F('blocked')), name='block_not_self'),
+        ]
+
+    @staticmethod
+    def exists_between(blocker_id, blocked_id):
+        return Block.objects.filter(blocker_id=blocker_id, blocked_id=blocked_id).exists()

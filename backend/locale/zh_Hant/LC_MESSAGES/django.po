@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 22:59+0800\n"
+"POT-Creation-Date: 2026-12-22 23:06+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +16,18 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+
+#: account/blocks.py:37
+msgid "You can't block yourself."
+msgstr "你不能封鎖自己。"
+
+#: account/blocks.py:63
+msgid "You can't report yourself."
+msgstr "你不能檢舉自己。"
+
+#: account/blocks.py:67
+msgid "Thanks — we've received your report and our team will look into it."
+msgstr "謝謝,我們已收到你的檢舉,團隊會盡快處理。"
 
 #: account/phone.py:52
 msgid "Enter a Taiwan mobile number, like 0912 345 678."
@@ -1210,6 +1222,14 @@ msgstr ""
 "這些照片已用在你的刊登「%(title)s」。請改為編輯那則刊登，或確認這是另一隻動"
 "物。"
 
+#: post/moderation.py:56
+msgid "Choose a reason from the list."
+msgstr "請從清單中選擇原因。"
+
+#: post/moderation.py:59
+msgid "Keep the details under 1000 characters."
+msgstr "說明請在 1000 字以內。"
+
 #: post/search_alerts.py:75
 #, python-format
 msgid "New listings match your saved search \"%(name)s\":"
@@ -1367,52 +1387,138 @@ msgstr "你收藏的「%(title)s」現在只要 %(new)s（原價 %(old)s）。"
 msgid "You can't contact yourself about your own listing."
 msgstr "你不能就自己的刊登聯絡自己。"
 
-#: post/views.py:130 post/views.py:168
+#: post/views.py:130 post/views.py:170
 msgid "This listing has been sold."
 msgstr "這則刊登已售出。"
 
-#: post/views.py:141
+#: post/views.py:132 post/views.py:172
+msgid "You can't contact this seller."
+msgstr "你無法聯絡這位賣家。"
+
+#: post/views.py:143
 msgid ""
 "We've sent your contact details to the seller. They'll get in touch with you."
 msgstr "已將你的聯絡方式轉交給賣家，賣家會主動與你聯繫。"
 
-#: post/views.py:166
+#: post/views.py:168
 msgid "You can't message yourself about your own listing."
 msgstr "你不能就自己的刊登傳訊息給自己。"
 
-#: post/views.py:171
+#: post/views.py:175
 msgid ""
 "This seller doesn't take LINE messages. Send them your contact details "
 "instead."
 msgstr "這位賣家不接受 LINE 訊息，請改為傳送你的聯絡方式給對方。"
 
-#: post/views.py:179
+#: post/views.py:183
 msgid ""
 "You've messaged a lot of sellers today. Please try again tomorrow, or send "
 "your contact details instead."
 msgstr "你今天已聯絡了許多賣家。請明天再試，或改為傳送你的聯絡方式。"
 
-#: post/views.py:199
+#: post/views.py:203
 msgid "You can't report your own listing."
 msgstr "你不能檢舉自己的刊登。"
 
-#: post/views.py:212
+#: post/views.py:217
 msgid ""
 "Thanks — we've received your report and our team will review this listing."
 msgstr "謝謝，我們已收到你的檢舉，團隊會審核這則刊登。"
 
-#: post/views.py:249
+#: post/views.py:259
 msgid "Send the photo order as a JSON list."
 msgstr "請以 JSON 陣列傳送照片順序。"
 
-#: post/views.py:260
+#: post/views.py:270
 #, python-format
 msgid "\"%(name)s\" could not be read as an image."
 msgstr "無法讀取「%(name)s」這張圖片。"
 
-#: post/views.py:555
+#: post/views.py:565
 msgid "Only the seller can mark an inquiry as replied."
 msgstr "只有賣家可以將詢問標記為已回覆。"
+
+#: staff/services.py:46
+#, python-format
+msgid "Your listing \"%(title)s\" was hidden"
+msgstr "你的刊登「%(title)s」已被隱藏"
+
+#: staff/services.py:47
+#, python-format
+msgid "Our team hid it after reviewing reports. Reason: %(reason)s"
+msgstr "我們的團隊審查檢舉後將它隱藏。原因:%(reason)s"
+
+#: staff/services.py:48
+msgid "Our team hid it after reviewing reports."
+msgstr "我們的團隊審查檢舉後將它隱藏。"
+
+#: staff/services.py:55
+msgid "Choose hide, hide and warn, or dismiss."
+msgstr "請選擇隱藏、隱藏並警告,或駁回。"
+
+#: staff/services.py:75
+msgid "Staff accounts can't be suspended here."
+msgstr "管理人員帳號無法在這裡停權。"
+
+#: staff/services.py:77
+msgid "Say why the account is suspended."
+msgstr "請說明停權原因。"
+
+#: staff/services.py:108
+msgid "Choose hobbyist, commercial or pro."
+msgstr "請選擇愛好者、商業或專業方案。"
+
+#: staff/services.py:120
+msgid "Your account is now verified"
+msgstr "你的帳號已通過認證"
+
+#: staff/services.py:120
+msgid "A verified badge now shows on your listings and profile."
+msgstr "你的刊登和個人頁面現在會顯示認證標章。"
+
+#: staff/views.py:39
+msgid "Unknown listing type."
+msgstr "未知的刊登類型。"
+
+#: staff/views.py:88
+msgid "Your authenticator is already set up."
+msgstr "你的驗證器已經設定完成。"
+
+#: staff/views.py:107
+msgid "Set up an authenticator app first."
+msgstr "請先設定驗證器 App。"
+
+#: staff/views.py:110
+msgid "That code is wrong or has expired. Try the newest one."
+msgstr "驗證碼錯誤或已過期,請輸入最新的驗證碼。"
+
+#: staff/views.py:254 staff/views.py:329 staff/views.py:435
+msgid "Unknown action."
+msgstr "未知的操作。"
+
+#: staff/views.py:358
+msgid "Choose new, existing or reject."
+msgstr "請選擇新增、併入現有物種或拒絕。"
+
+#: staff/views.py:387
+msgid "Choose approve or decline."
+msgstr "請選擇核准或拒絕。"
+
+#: staff/views.py:389
+msgid "This application was already decided."
+msgstr "這份申請已經處理過了。"
+
+#: staff/views.py:450
+msgid "Write the banner in both languages before turning it on."
+msgstr "開啟公告前,請先填寫中英文內容。"
+
+#: staff/views.py:484
+msgid "Unknown switch."
+msgstr "未知的功能開關。"
+
+#: staff/views.py:527
+msgid "Choose dismiss or confirm."
+msgstr "請選擇駁回或確認。"
 
 #~ msgid ""
 #~ "Auctions are available to paid commercial accounts. Upgrade your account "

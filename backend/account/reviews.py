@@ -15,6 +15,9 @@ def can_review(reviewer, seller):
 
     if not reviewer.is_authenticated or reviewer.pk == seller.pk:
         return False
+    from .models import Block
+    if Block.exists_between(seller.pk, reviewer.pk):
+        return False
     contacted = ContactRequest.objects.filter(requester=reviewer).filter(
         live_animal_post__account=seller,
     ).exists() or ContactRequest.objects.filter(requester=reviewer, equipment_post__account=seller).exists()

@@ -2,6 +2,7 @@ from django.urls import path
 
 from applications.views import SellerApplicationView
 
+from .blocks import BlockDetail, BlockList
 from .views import AccountPlans, PhoneSendCode, PhoneVerify, UserProfile
 
 urlpatterns = [
@@ -14,4 +15,7 @@ urlpatterns = [
     # Phone verification by text message (needed to bid on auctions).
     path('phone/send-code/', PhoneSendCode.as_view(), name='phone-send-code'),
     path('phone/verify/', PhoneVerify.as_view(), name='phone-verify'),
+    # Accounts the user has blocked (account/blocks.py).
+    path('blocks/', BlockList.as_view(), name='account-blocks'),
+    path('blocks/<int:pk>/', BlockDetail.as_view(), name='account-block'),
 ]

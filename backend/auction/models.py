@@ -465,3 +465,30 @@ class AccountToReview(Account):
         proxy = True
         verbose_name = 'Account to review'
         verbose_name_plural = 'Accounts to review'
+
+
+class ShillFlag(models.Model):
+    """
+    A bidder whose bidding on one seller's auctions looks like it could be the seller bidding up their own
+    price from a second account (issue #104). Raised automatically (auction/shill.py); staff decide on the
+    staff page. Nothing is blocked automatically: a flag is a reason to look, not proof.
+    """
+    class Status(models.TextChoices):
+        OPEN = 'open', 'Open'
+        DISMISSED = 'dismissed', 'Dismissed (looks fine)'
+        CONFIRMED = 'confirmed', 'Confirmed (staff acted)'
+
+    bidder = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='shill_flags')
+    seller = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='shill_flags_as_seller')
+    auction = models.ForeignKey(Auction, on_delete=models.SET_NULL, null=True, blank=True, related_name='shill_flags')
+    # The signals that fired, e.g. ["same_device", "only_this_seller"], and their total weight.
+    signals = models.JSONField(default=list)
+    score = models.PositiveIntegerField(default=0)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.OPEN)
+    reviewed_by = models.ForeignKey(Account, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['bidder', 'seller'], name='shill_flag_unique_pair')]
