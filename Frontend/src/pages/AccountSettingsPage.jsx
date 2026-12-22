@@ -9,6 +9,7 @@ import { errorText, toErrorState } from "../utils/errorState";
 import { Link } from "react-router";
 import LineSignInButton from "./SignIn/LineSignInButton";
 import PhoneVerificationSection from "./AccountSettings/PhoneVerificationSection";
+import InviteSection from "./AccountSettings/InviteSection";
 import { lineLoginEnabled } from "../utils/lineLogin";
 
 // Form field → the profile API field whose validation errors belong under it.
@@ -293,6 +294,8 @@ function AccountSettingsPage() {
             setForm((current) => ({ ...current, phoneNumber: updated.phone_number || "" }));
           }}
         />
+
+        <InviteSection profile={profile} />
 
         {isCommercial && (
           <section className="account-settings-section">

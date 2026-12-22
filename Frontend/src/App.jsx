@@ -35,6 +35,11 @@ import { isLoggedIn } from "./api/authApi";
 // Pages most visitors never open are loaded on demand, so they don't grow the first download.
 const PairingCalculatorPage = React.lazy(() => import("./pages/PairingCalculator/PairingCalculatorPage"));
 const StaffPage = React.lazy(() => import("./pages/Staff/StaffPage"));
+const WantedPage = React.lazy(() => import("./pages/Wanted/WantedPage"));
+const WantedDetailPage = React.lazy(() => import("./pages/Wanted/WantedDetailPage"));
+const SpeciesPage = React.lazy(() => import("./pages/Species/SpeciesPage"));
+const ExposPage = React.lazy(() => import("./pages/Expos/ExposPage"));
+const FollowingPage = React.lazy(() => import("./pages/Following/FollowingPage"));
 import useFeature from "./hooks/useFeature";
 import { buildMarketplaceUrl, readMarketplaceCategory, readMarketplaceSearch } from "./utils/marketplaceSearch";
 
@@ -154,6 +159,11 @@ export default function App() {
         <Route path="/settings/password" element={<RequireSignIn><ChangePasswordPage /></RequireSignIn>} />
         <Route path="/tools/pairing-calculator" element={<PairingCalculatorPage />} />
         <Route path="/staff/*" element={<StaffPage />} />
+        <Route path="/wanted" element={<WantedPage />} />
+        <Route path="/wanted/:id" element={<WithNumericId render={(id) => <WantedDetailPage key={id} adId={id} />} />} />
+        <Route path="/species/:id" element={<WithNumericId render={(id) => <SpeciesPage key={id} speciesId={id} />} />} />
+        <Route path="/expos" element={<ExposPage />} />
+        <Route path="/following" element={<RequireSignIn><FollowingPage /></RequireSignIn>} />
         <Route path="/privacy" element={<LegalPage doc="privacy" />} />
         <Route path="/terms" element={<LegalPage doc="terms" />} />
         <Route path="/marketplace" element={<MarketplacePage searchTerm={search.term} searchTags={search.tags} onClearSearch={() => handleHeaderSearch("", [])} />} />

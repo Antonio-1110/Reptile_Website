@@ -15,6 +15,8 @@ function normalizeListing(item) {
     ...item,
     // A listing waiting on a species review (only its owner sees it) shows the name as typed.
     species: item.species_name || item.species_review?.name,
+    // The species' id, for its page and care sheet (/species/:id).
+    speciesId: typeof item.species === "number" ? item.species : null,
     speciesReview: item.species_review || null,
     seller: item.seller?.display_name || item.seller?.username,
     sellerTag: item.seller?.username,
@@ -367,6 +369,8 @@ export async function getSellerProfile(id) {
     equipmentCount: profile.equipment_count,
     canReview: Boolean(profile.can_review),
     myReview: profile.my_review ? normalizeReview(profile.my_review) : null,
+    followerCount: profile.follower_count || 0,
+    isFollowing: Boolean(profile.is_following),
   };
 }
 

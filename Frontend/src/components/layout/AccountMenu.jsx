@@ -89,6 +89,8 @@ export default function AccountMenu({ onSignOut }) {
     ['/inquiries', t('inquiries.title')],
     ['/saved', t('accountMenu.savedListings')],
     ['/saved-searches', t('savedSearches.title')],
+    ['/following', t('sellerTools.following.title')],
+    ['/wanted', t('sellerTools.wanted.title')],
     ['/settings', t('accountSettings.title')],
     isStaff && ['/staff', t('staff.title')],
   ].filter(Boolean);

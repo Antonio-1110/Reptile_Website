@@ -151,8 +151,8 @@ export async function lineSignIn({ code, redirectUri, nonce }) {
   return { created: Boolean(tokens.created), linked: Boolean(tokens.linked) };
 }
 
-export async function register({ username, email, password }) {
-  await postJson("/register/", { username, email, password });
+export async function register({ username, email, password, referralCode = "" }) {
+  await postJson("/register/", { username, email, password, ...(referralCode ? { referral_code: referralCode } : {}) });
   try {
     await login(username, password);
   } catch (error) {

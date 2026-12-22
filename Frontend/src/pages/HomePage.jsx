@@ -6,6 +6,7 @@ import ListingGrid from "../components/listings/ListingGrid";
 import EmptyState from "../components/ui/EmptyState";
 import { getListingsPage } from "../api/listingsApi";
 import StaffPicks from "../components/listings/StaffPicks";
+import RecentlyViewed from "../components/listings/RecentlyViewed";
 import "./HomePage.css";
 import { Link } from "react-router";
 import useFeature from "../hooks/useFeature";
@@ -107,6 +108,7 @@ export default function HomePage() {
           )}
         </div>
       </section>
+      <RecentlyViewed />
       <StaffPicks />
       <section className="home-story">
         <div className="home-story-inner">

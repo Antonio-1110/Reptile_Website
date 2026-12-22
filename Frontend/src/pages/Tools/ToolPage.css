@@ -1,0 +1,177 @@
+/* Shared layout for the smaller buyer and seller pages (wanted ads, species, expos, following). */
+.tool-page {
+  min-height: 100vh;
+  padding: 24px 16px 56px;
+  color: var(--color-text);
+  background: var(--color-page);
+}
+
+.tool-page-inner {
+  display: grid;
+  gap: 18px;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.tool-page-inner h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.tool-page-lead {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.tool-card {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.tool-card h2,
+.tool-card h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.tool-card p {
+  margin: 0;
+}
+
+.tool-card a {
+  color: var(--color-accent-hover);
+}
+
+.paper-theme .tool-card a {
+  color: var(--color-accent);
+}
+
+.tool-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--color-text-subtle);
+  font-size: 14px;
+}
+
+.tool-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tool-form {
+  display: grid;
+  gap: 12px;
+}
+
+.tool-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.tool-form input,
+.tool-form select,
+.tool-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.tool-form-row {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+
+.tool-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tool-error {
+  margin: 0;
+  color: #f87171;
+}
+
+.tool-success {
+  margin: 0;
+  color: var(--color-accent-hover);
+}
+
+.tool-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--color-surface-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tool-page button,
+.tool-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-text);
+  background: transparent;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tool-page button[type="submit"],
+.tool-page .tool-primary {
+  border-color: var(--color-accent);
+  color: #fff;
+  background: var(--color-accent);
+}
+
+.tool-page button:hover:not(:disabled),
+.tool-actions a:hover {
+  border-color: var(--color-accent-bright);
+}
+
+.tool-page button:focus-visible,
+.tool-actions a:focus-visible,
+.tool-form input:focus-visible,
+.tool-form select:focus-visible,
+.tool-form textarea:focus-visible {
+  outline: 2px solid var(--color-accent-bright);
+  outline-offset: 2px;
+}
+
+.tool-page button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.tool-form input,
+.tool-form select,
+.tool-form textarea {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  color: var(--color-text);
+  background: var(--color-surface-deep);
+  font: inherit;
+  font-weight: 400;
+}
+
+.tool-page h2 {
+  margin: 8px 0 10px;
+  font-size: 1.15rem;
+}

@@ -27,6 +27,7 @@ import { formatMoney, getHeadlinePrice } from '../../utils/auctionFormat';
 import { errorText } from '../../utils/errorState';
 import { buildMarketplaceUrl } from '../../utils/marketplaceSearch';
 import { Link } from 'react-router';
+import { rememberViewed } from '../../utils/recentlyViewed';
 import useFeature from '../../hooks/useFeature';
 
 // The one page for a listing (an animal at /posts/:id, equipment at /equipment/:id), whether it's for
@@ -64,6 +65,7 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
   useEffect(() => {
     getListing(listingId, category).then((loadedListing) => {
       setListing(loadedListing);
+      rememberViewed(loadedListing, category);
       setSelectedImage(loadedListing.image);
     }).catch((error) => setLoadError(error.status === 404 ? 'notFound' : 'failed'));
   }, [listingId, category, loadAttempt]);
@@ -251,7 +253,9 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                 <>{equipmentType} · {equipmentCondition}</>
               ) : (
                 <>
-                  {getSpeciesLabel(t, listing.species)}
+                  {listing.speciesId
+                    ? <Link to={`/species/${listing.speciesId}`} className="listing-detail-species-link">{getSpeciesLabel(t, listing.species)}</Link>
+                    : getSpeciesLabel(t, listing.species)}
                   {listing.lifeStage && <> · {t(`createListing.lifeStages.${listing.lifeStage}`)}</>}
                 </>
               )}
@@ -325,8 +329,8 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                   </p>
                 )}
                 {listing.status === 'reserved' && <p className="listing-detail-note">{t('listingDetail.reservedNote')}</p>}
-                {listing.status === 'sold'
-                  ? <p className="listing-detail-note">{t('listingDetail.soldNote')}</p>
+                {listing.status === 'sold' || listing.status === 'expired'
+                  ? <p className="listing-detail-note">{t(listing.status === 'sold' ? 'listingDetail.soldNote' : 'sellerTools.expiredNote')}</p>
                   : (
                     <>
                       {listing.sellerLineChat && <MessageOnLineButton listingId={listingId} category={category} />}
@@ -336,7 +340,7 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
               </>
             )}
 
-            {!listing.isHidden && !listing.speciesReview && listing.status !== 'sold' && (
+            {!listing.isHidden && !listing.speciesReview && listing.status !== 'sold' && listing.status !== 'expired' && (
               <ShareToLineButton
                 className="listing-detail-share"
                 listing={{ id: listingId, category, title: listing.title, price: hasPrice ? listing.price : null, location: listing.location }}

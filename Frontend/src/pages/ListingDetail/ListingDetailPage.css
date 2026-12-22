@@ -554,3 +554,10 @@ html:lang(zh-Hant) .paper-theme .listing-detail-title { font-family: inherit; fo
 html:lang(zh-Hant) .paper-theme .listing-detail-section h2 { font-family: inherit; }
 .paper-theme .listing-detail-about p { color: var(--color-text-muted); }
 .paper-theme .listing-detail-fact:not(:last-child) { border-bottom-color: var(--color-border-muted); }
+
+.listing-detail-species-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}

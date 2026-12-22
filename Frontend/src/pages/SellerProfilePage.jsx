@@ -12,6 +12,7 @@ import { errorText, toErrorState } from '../utils/errorState';
 import { Link, useLocation, useNavigate } from 'react-router';
 import CategorySwitch from '../components/ui/CategorySwitch';
 import SellerSafetyActions from '../components/trust/SellerSafetyActions';
+import FollowSellerButton from '../components/follow/FollowSellerButton';
 import { MARKETPLACE_CATEGORIES, readMarketplaceCategory } from '../utils/marketplaceSearch';
 
 // A seller's public page: who they are, their badges and rating, and their listings. No contact
@@ -108,6 +109,7 @@ export default function SellerProfilePage({ sellerId }) {
               </div>
               <p className="seller-since">{t('sellerProfile.memberSince', { date: since })}</p>
               {profile.bio && <p className="seller-bio">{profile.bio}</p>}
+              <FollowSellerButton key={profile.id} sellerId={profile.id} initialFollowing={profile.isFollowing} initialCount={profile.followerCount} />
               <SellerSafetyActions sellerId={profile.id} sellerName={profile.displayName || profile.username} />
             </div>
           </section>
