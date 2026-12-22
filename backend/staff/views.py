@@ -27,7 +27,7 @@ from post import species as species_catalog
 from post.models import ContactRequest, EquipmentPost, LiveAnimalPost, Report, Species, SpeciesRequest
 
 from . import services, totp
-from .models import SiteBanner, StaffAction, StaffTwoFactor
+from .models import Expo, SiteBanner, StaffAction, StaffTwoFactor
 from .permissions import IsStaff, IsStaffWithSession, issue_session
 
 LISTING_MODELS = {'live_animal': LiveAnimalPost, 'equipment': EquipmentPost}
@@ -146,7 +146,7 @@ class Dashboard(StaffView):
                 'suspended': accounts.filter(suspended_at__isnull=False).count(),
             },
             'listings': {
-                'for_sale': sum(m.filter(is_hidden=False).exclude(status='sold').count() for m in listings),
+                'for_sale': sum(m.filter(is_hidden=False).exclude(status__in=['sold', 'expired']).count() for m in listings),
                 'new_today': sum(m.filter(created_at__gte=today).count() for m in listings),
                 'new_week': sum(m.filter(created_at__gte=week).count() for m in listings),
                 'hidden': sum(m.filter(is_hidden=True).count() for m in listings),
@@ -472,6 +472,22 @@ class PublicBanner(APIView):
         if not banner.active or (banner.ends_at and banner.ends_at <= timezone.now()):
             return Response({'active': False})
         return Response({'active': True, 'level': banner.level, 'message_en': banner.message_en, 'message_zh': banner.message_zh})
+
+
+class PublicExpos(APIView):
+    """`GET /api/v1/site/expos/`: published expos that haven't ended, soonest first (both languages)."""
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        today = timezone.localdate()
+        expos = Expo.objects.filter(is_published=True).filter(
+            Q(ends_on__gte=today) | Q(ends_on__isnull=True, starts_on__gte=today),
+        )[:50]
+        return Response([{
+            'id': expo.pk, 'name_en': expo.name_en, 'name_zh': expo.name_zh or expo.name_en,
+            'starts_on': expo.starts_on, 'ends_on': expo.ends_on or expo.starts_on,
+            'city': expo.city, 'venue': expo.venue, 'url': expo.url,
+        } for expo in expos])
 
 
 class Switches(StaffView):

@@ -22,7 +22,8 @@ from django.urls import path, include
 
 from account.views import SellerProfile, SellerReviews
 from account.blocks import ReportSeller
-from staff.views import PublicBanner
+from account.follows import FollowSeller
+from staff.views import PublicBanner, PublicExpos
 from auction import ecpay
 from authentication.lockout import LockoutAdminAuthenticationForm, LockoutAuthenticationForm
 from features.views import FeatureSwitches
@@ -40,12 +41,15 @@ urlpatterns = [
     path('api/v1/sellers/<int:pk>/', SellerProfile.as_view(), name='seller-profile'),
     path('api/v1/sellers/<int:pk>/reviews/', SellerReviews.as_view(), name='seller-reviews'),
     path('api/v1/sellers/<int:pk>/report/', ReportSeller.as_view(), name='seller-report'),
+    path('api/v1/sellers/<int:pk>/follow/', FollowSeller.as_view(), name='seller-follow'),
     path('api/v1/auctions/', include('auction.urls')),
     path('api/v1/features/', FeatureSwitches.as_view(), name='features'),
     path('api/v1/alerts/', include('alerts.urls')),
     path('api/v1/genetics/', include('genetics.urls')),
+    path('api/v1/wanted/', include('wanted.urls')),
     path('api/v1/staff/', include('staff.urls')),
     path('api/v1/site/banner/', PublicBanner.as_view(), name='site-banner'),
+    path('api/v1/site/expos/', PublicExpos.as_view(), name='site-expos'),
     # Payment provider callbacks (form posts from ECPay, not part of the JSON API).
     path('payments/ecpay/notify/', ecpay.notify, name='ecpay-notify'),
     path('payments/ecpay/result/', ecpay.result, name='ecpay-result'),

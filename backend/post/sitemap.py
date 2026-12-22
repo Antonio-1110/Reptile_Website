@@ -19,7 +19,7 @@ from .models import BasePost, EquipmentPost, LiveAnimalPost
 STATIC_PAGES = ('/', '/marketplace', '/auctions', '/sell-on-reptilian')
 
 # Sold listings keep their page (see BasePost.Status) but are left out: nobody searching can buy them.
-FOR_SALE = ~Q(status=BasePost.Status.SOLD)
+FOR_SALE = ~Q(status__in=[BasePost.Status.SOLD, BasePost.Status.EXPIRED])
 
 
 def _url(path, lastmod=None):

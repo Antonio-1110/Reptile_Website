@@ -26,6 +26,9 @@ class PostLimitSerializerMixin:
         # Bidders are paying deposits on a running auction, so the listing can't be marked reserved or
         # sold under them; the auction decides who gets it.
         new_status = attrs.get('status')
+        # Only the expiry job expires a listing (post/expiry.py); sellers renew or change it from there.
+        if new_status == 'expired' and (self.instance is None or self.instance.status != 'expired'):
+            raise serializers.ValidationError({'status': _("A listing can't be set to expired.")})
         if self.instance is not None and new_status and new_status != self.instance.Status.AVAILABLE:
             from auction.models import Auction
             if self.instance.auctions.filter(status=Auction.Status.ACTIVE).exists():
@@ -34,6 +37,17 @@ class PostLimitSerializerMixin:
                 })
 
         return attrs
+
+class RenewalFlagMixin(serializers.Serializer):
+    """`needs_renewal`, for the seller only: the listing expired or was flagged as stale (post/expiry.py)."""
+    needs_renewal = serializers.SerializerMethodField()
+
+    def get_needs_renewal(self, obj):
+        request = self.context.get('request')
+        if not request or getattr(request.user, 'pk', None) != obj.account_id:
+            return None
+        return obj.status == 'expired' or obj.expiry_warned_at is not None
+
 
 class DuplicateCheckMixin(serializers.Serializer):
     """
@@ -140,10 +154,11 @@ class SpeciesSerializer(serializers.ModelSerializer):
     # Public listings of this species for sale now, so the marketplace's species filter can put the
     # species people actually sell first (SpeciesViewSet annotates it).
     listing_count = serializers.IntegerField(read_only=True, default=0)
+    has_care_sheet = serializers.BooleanField(read_only=True, default=False)
 
     class Meta:
         model = Species
-        fields = ['id', 'name', 'aliases', 'listing_count']
+        fields = ['id', 'name', 'aliases', 'listing_count', 'has_care_sheet']
 
 
 class ContactInfoField(serializers.Field):
@@ -199,7 +214,7 @@ class PublicListingFieldsMixin(serializers.Serializer):
         return max(0, (timezone.now() - obj.created_at).days)
 
 
-class EquipmentPostSerializer(DuplicateCheckMixin, CompactListMixin, FavoriteFlagMixin, OwnerOnlyContactInfoMixin, PostLimitSerializerMixin, PublicListingFieldsMixin, serializers.ModelSerializer):
+class EquipmentPostSerializer(RenewalFlagMixin, DuplicateCheckMixin, CompactListMixin, FavoriteFlagMixin, OwnerOnlyContactInfoMixin, PostLimitSerializerMixin, PublicListingFieldsMixin, serializers.ModelSerializer):
     contact_info = ContactInfoField()
 
     class Meta:
@@ -207,7 +222,7 @@ class EquipmentPostSerializer(DuplicateCheckMixin, CompactListMixin, FavoriteFla
         fields = [
             'id', 'status', 'title', 'description', 'price', 'location', 'contact_info', 'is_hidden',
             'category', 'condition', 'shipping_methods', 'image', 'gallery', 'thumbnail', 'created_at', 'updated_at',
-            'seller', 'posted_days', 'is_favorite', 'confirm_not_duplicate',
+            'seller', 'posted_days', 'is_favorite', 'confirm_not_duplicate', 'needs_renewal',
         ]
         read_only_fields = [
             'id', 'created_at', 'updated_at', 'seller', 'posted_days', 'is_hidden', 'is_favorite', 'image', 'gallery',
@@ -224,7 +239,7 @@ class EquipmentPostSerializer(DuplicateCheckMixin, CompactListMixin, FavoriteFla
         return super().create(validated_data)
 
 
-class LiveAnimalPostSerializer(DuplicateCheckMixin, CompactListMixin, FavoriteFlagMixin, OwnerOnlyContactInfoMixin, PostLimitSerializerMixin, PublicListingFieldsMixin, serializers.ModelSerializer):
+class LiveAnimalPostSerializer(RenewalFlagMixin, DuplicateCheckMixin, CompactListMixin, FavoriteFlagMixin, OwnerOnlyContactInfoMixin, PostLimitSerializerMixin, PublicListingFieldsMixin, serializers.ModelSerializer):
     contact_info = ContactInfoField()
     # Null while the listing's species is under review (see species_review).
     species_name = serializers.CharField(source='species.name', read_only=True, allow_null=True)
@@ -249,7 +264,7 @@ class LiveAnimalPostSerializer(DuplicateCheckMixin, CompactListMixin, FavoriteFl
             'species', 'species_name', 'requested_species', 'species_review', 'sex', 'genetics', 'genes', 'life_stage',
             'age_years', 'weight_grams', 'size_cm', 'diets', 'shipping_methods',
             'image', 'gallery', 'thumbnail', 'guide_notes', 'created_at', 'updated_at',
-            'seller', 'posted_days', 'is_favorite', 'confirm_not_duplicate',
+            'seller', 'posted_days', 'is_favorite', 'confirm_not_duplicate', 'needs_renewal',
         ]
         read_only_fields = [
             'id', 'created_at', 'updated_at', 'seller', 'is_hidden', 'species_name', 'species_review', 'genes',

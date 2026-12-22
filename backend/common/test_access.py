@@ -39,6 +39,9 @@ ACCESS = {
     'live-animal-list': {'GET': 'public', 'POST': 'signed_in'},
     'live-animal-detail': {'GET': 'public', 'PUT': 'owner', 'PATCH': 'owner', 'DELETE': 'owner'},
     'live-animal-mine': {'GET': 'signed_in'},
+    'live-animal-performance': {'GET': 'signed_in'},
+    'live-animal-renew': {'POST': 'owner'},
+    'live-animal-sale-price': {'POST': 'owner'},
     'live-animal-favorites': {'GET': 'signed_in'},
     'live-animal-favorite': {'POST': 'signed_in', 'DELETE': 'signed_in'},
     'live-animal-contact': {'GET': 'not_owner', 'POST': 'not_owner'},
@@ -50,6 +53,9 @@ ACCESS = {
     'equipment-list': {'GET': 'public', 'POST': 'signed_in'},
     'equipment-detail': {'GET': 'public', 'PUT': 'owner', 'PATCH': 'owner', 'DELETE': 'owner'},
     'equipment-mine': {'GET': 'signed_in'},
+    'equipment-performance': {'GET': 'signed_in'},
+    'equipment-renew': {'POST': 'owner'},
+    'equipment-sale-price': {'POST': 'owner'},
     'equipment-favorites': {'GET': 'signed_in'},
     'equipment-favorite': {'POST': 'signed_in', 'DELETE': 'signed_in'},
     'equipment-contact': {'GET': 'not_owner', 'POST': 'not_owner'},
@@ -64,6 +70,7 @@ ACCESS = {
     'search-suggestions': {'GET': 'public'},
     'species-list': {'GET': 'public'},
     'species-detail': {'GET': 'public'},
+    'species-care': {'GET': 'public'},
     'saved-search-list': {'GET': 'signed_in', 'POST': 'signed_in'},
     'saved-search-detail': {'GET': 'owner', 'PATCH': 'owner', 'DELETE': 'owner'},
     'inquiry-list': {'GET': 'signed_in'},
@@ -104,8 +111,15 @@ ACCESS = {
     'auction-stats': {'GET': 'signed_in'},
     'account-blocks': {'GET': 'signed_in', 'POST': 'signed_in'},
     'account-block': {'DELETE': 'signed_in'},
+    'account-following': {'GET': 'signed_in'},
     'seller-report': {'POST': 'not_owner'},
+    'seller-follow': {'POST': 'not_owner', 'DELETE': 'signed_in'},
+    'wanted-list': {'GET': 'public', 'POST': 'signed_in'},
+    'wanted-detail': {'GET': 'public', 'PUT': 'owner', 'PATCH': 'owner', 'DELETE': 'owner'},
+    'wanted-mine': {'GET': 'signed_in'},
+    'wanted-replies': {'GET': 'owner', 'POST': 'not_owner'},
     'site-banner': {'GET': 'public'},
+    'site-expos': {'GET': 'public'},
     'staff-2fa': {'GET': 'staff'},
     'staff-2fa-setup': {'POST': 'staff'},
     'staff-2fa-verify': {'POST': 'staff'},
@@ -195,6 +209,8 @@ class AccessFixtures(APITestCase):
         self.buyer = self.make_account('buyer')
         self.stranger = self.make_account('stranger')
         self.species = species = Species.objects.create(name='Ball Pythons')
+        from post.models import CareSheet
+        CareSheet.objects.create(species=species, summary_en='Calm', is_published=True)
         self.live_post = LiveAnimalPost.objects.create(
             account=self.owner, species=species, title='Pied Ball Python', description='Healthy animal',
             contact_info='{"line": "owner-line"}',
@@ -208,6 +224,8 @@ class AccessFixtures(APITestCase):
         self.auction = self.make_auction(live_animal_post=self.live_post, buy_now_price=Decimal('9000.00'))
         self.inquiry = ContactRequest.objects.create(requester=self.buyer, live_animal_post=self.live_post)
         self.alert = Alert.objects.create(account=self.owner, text={'en': {'title': 'Price drop', 'body': 'Cheaper now'}})
+        from wanted.models import WantedAd
+        self.wanted_ad = WantedAd.objects.create(account=self.owner, title='Wanted: a gecko')
 
         # A second auction, won by the buyer, for the order routes.
         sold_listing = LiveAnimalPost.objects.create(
@@ -252,6 +270,8 @@ class AccessFixtures(APITestCase):
             return self.owner
         if name.startswith('alert-'):
             return self.alert
+        if name.startswith('wanted-'):
+            return self.wanted_ad
         if name.startswith('gene-'):
             # The gene catalog is seeded by a migration.
             return Gene.objects.order_by('pk').first()

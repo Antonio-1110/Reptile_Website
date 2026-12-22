@@ -43,6 +43,28 @@ class SiteBanner(models.Model):
         return cls.objects.order_by('pk').first() or cls(pk=1)
 
 
+class Expo(models.Model):
+    """A reptile expo for the public calendar (/expos). Staff add them in the admin."""
+    name_en = models.CharField(max_length=150)
+    name_zh = models.CharField(max_length=150, blank=True)
+    starts_on = models.DateField()
+    ends_on = models.DateField(null=True, blank=True, help_text='Leave blank for a one-day expo')
+    city = models.CharField(max_length=5, blank=True, help_text='Location code, as on listings (TPE, TXG, ...)')
+    venue = models.CharField(max_length=200, blank=True)
+    url = models.URLField(blank=True, help_text="The organiser's page")
+    is_published = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['starts_on', 'id']
+        constraints = [
+            models.CheckConstraint(condition=models.Q(ends_on__isnull=True) | models.Q(ends_on__gte=models.F('starts_on')),
+                                   name='expo_ends_after_start'),
+        ]
+
+    def __str__(self):
+        return self.name_en
+
+
 class StaffTwoFactor(models.Model):
     """A staff member's authenticator-app secret (RFC 6238 time-based codes)."""
     account = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='staff_two_factor')

@@ -15,10 +15,12 @@ Account = get_user_model()
 class RegisterSerializer(serializers.ModelSerializer):
     """Creates a new Account with a securely hashed password (via create_user)."""
     password = serializers.CharField(write_only=True)
+    # From an invite link; an unknown code is ignored rather than refusing the sign-up.
+    referral_code = serializers.CharField(write_only=True, required=False, allow_blank=True, max_length=12)
 
     class Meta:
         model = Account
-        fields = ['id', 'username', 'email', 'password']
+        fields = ['id', 'username', 'email', 'password', 'referral_code']
         extra_kwargs = {'email': {'required': True}}
 
     def validate_username(self, value):
@@ -42,11 +44,14 @@ class RegisterSerializer(serializers.ModelSerializer):
         return value
 
     def create(self, validated_data):
+        code = (validated_data.get('referral_code') or '').strip().lower()
+        referrer = Account.objects.filter(referral_code=code, is_active=True).first() if code else None
         return Account.objects.create_user(
             username=validated_data['username'],
             email=validated_data['email'],
             password=validated_data['password'],
             email_verified=False,
+            referred_by=referrer,
         )
 
 

@@ -3,6 +3,7 @@ from django.urls import path
 from applications.views import SellerApplicationView
 
 from .blocks import BlockDetail, BlockList
+from .follows import FollowingList
 from .views import AccountPlans, PhoneSendCode, PhoneVerify, UserProfile
 
 urlpatterns = [
@@ -18,4 +19,6 @@ urlpatterns = [
     # Accounts the user has blocked (account/blocks.py).
     path('blocks/', BlockList.as_view(), name='account-blocks'),
     path('blocks/<int:pk>/', BlockDetail.as_view(), name='account-block'),
+    # Sellers the user follows (account/follows.py).
+    path('following/', FollowingList.as_view(), name='account-following'),
 ]

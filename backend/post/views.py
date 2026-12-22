@@ -2,6 +2,7 @@ import io
 import json
 import uuid
 from datetime import timedelta
+from decimal import Decimal, InvalidOperation
 
 from django.shortcuts import render
 from django.conf import settings
@@ -24,14 +25,14 @@ from .serializer import (
 )
 from .filters import EquipmentPostFilter, LiveAnimalPostFilter
 from django.db.models import Q
-from . import duplicates, moderation
+from . import duplicates, expiry, moderation, performance
 from . import photos as listing_photos
 from . import ranking
-from .models import LiveAnimalPost, EquipmentPost, Species, ContactRequest, Favorite, LineChatReveal, Report, SavedSearch
+from .models import CareSheet, LiveAnimalPost, EquipmentPost, Species, ContactRequest, Favorite, LineChatReveal, Report, SavedSearch
 from . import search as listing_search
 from rest_framework import viewsets, permissions, filters, status
 from rest_framework.decorators import action
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
@@ -128,6 +129,8 @@ class ContactSellerMixin:
 
         if post.status == post.Status.SOLD:
             return Response({'detail': _('This listing has been sold.')}, status=status.HTTP_400_BAD_REQUEST)
+        if post.status == post.Status.EXPIRED:
+            return Response({'detail': _('This listing is no longer on the marketplace.')}, status=status.HTTP_400_BAD_REQUEST)
         if Block.exists_between(post.account_id, requester.id):
             return Response({'detail': _("You can't contact this seller.")}, status=status.HTTP_403_FORBIDDEN)
 
@@ -168,6 +171,8 @@ class LineChatMixin:
             raise ValidationError({'detail': _("You can't message yourself about your own listing.")})
         if post.status == post.Status.SOLD:
             raise ValidationError({'detail': _('This listing has been sold.')})
+        if post.status == post.Status.EXPIRED:
+            raise ValidationError({'detail': _('This listing is no longer on the marketplace.')})
         if Block.exists_between(seller.pk, viewer.pk):
             return Response({'detail': _("You can't contact this seller.")}, status=status.HTTP_403_FORBIDDEN)
         url = seller.line_chat_url
@@ -360,7 +365,7 @@ class ListingFacetsMixin:
         queryset = self.filterset_class(data=params, queryset=queryset, request=request).qs
         queryset = listing_search.apply(queryset, params.get('search', ''))
         if 'status' not in params:
-            queryset = queryset.exclude(status=queryset.model.Status.SOLD)
+            queryset = queryset.exclude(status__in=[queryset.model.Status.SOLD, queryset.model.Status.EXPIRED])
         return queryset
 
     @action(detail=False, methods=['get'], permission_classes=[permissions.AllowAny])
@@ -389,7 +394,7 @@ class HideSoldListingsMixin:
     def filter_queryset(self, queryset):
         queryset = super().filter_queryset(queryset)
         if self.action == 'list' and 'status' not in self.request.query_params:
-            queryset = queryset.exclude(status=queryset.model.Status.SOLD)
+            queryset = queryset.exclude(status__in=[queryset.model.Status.SOLD, queryset.model.Status.EXPIRED])
         return queryset
 
 
@@ -450,7 +455,38 @@ class SimilarListingsMixin:
 
 
 class OwnListingsMixin:
-    """Adds a `/mine/` action so sellers can list and manage their own listings."""
+    """Adds a `/mine/` action so sellers can list and manage their own listings, plus renewing, the sale
+    price of a listing they sold, and how each of their listings is doing."""
+
+    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated, IsPostOwnerOrReadOnly])
+    def renew(self, request, pk=None):
+        post = self.get_object()
+        if post.account_id != request.user.id:
+            raise PermissionDenied(_('Only the seller can do this.'))
+        expiry.renew(post)
+        return Response(self.get_serializer(post).data)
+
+    @action(detail=True, methods=['post'], url_path='sale-price', permission_classes=[permissions.IsAuthenticated, IsPostOwnerOrReadOnly])
+    def sale_price(self, request, pk=None):
+        """What a sold listing went for: optional, kept only for anonymous market statistics."""
+        post = self.get_object()
+        if post.account_id != request.user.id:
+            raise PermissionDenied(_('Only the seller can do this.'))
+        if post.status != post.Status.SOLD:
+            raise ValidationError({'detail': _('Mark the listing as sold first.')})
+        try:
+            amount = Decimal(str(request.data.get('amount', '')))
+        except (InvalidOperation, ValueError):
+            amount = None
+        if amount is None or not amount.is_finite() or amount <= 0 or amount >= Decimal('100000000'):
+            raise ValidationError({'amount': [_('Enter the price it sold for.')]})
+        market.record_sale_price(post, amount.quantize(Decimal('0.01')))
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @action(detail=False, methods=['get'], url_path='mine/performance', permission_classes=[permissions.IsAuthenticated])
+    def performance(self, request):
+        """Views (last 30 days), saves and inquiries for each of the seller's listings (#58)."""
+        return Response(performance.for_seller(self.get_queryset().model, request.user))
 
     @action(detail=False, methods=['get'], permission_classes=[permissions.IsAuthenticated])
     def mine(self, request):
@@ -467,9 +503,21 @@ class SpeciesViewSet(viewsets.ReadOnlyModelViewSet):
         listing_count=Count('live_posts', filter=Q(
             live_posts__is_hidden=False, live_posts__account__is_active=True, live_posts__status=LiveAnimalPost.Status.AVAILABLE,
         ), distinct=True),
+        has_care_sheet=Exists(CareSheet.objects.filter(species=OuterRef('pk'), is_published=True)),
     )
     serializer_class = SpeciesSerializer
     permission_classes = [permissions.AllowAny]
+
+    @action(detail=True, methods=['get'])
+    def care(self, request, pk=None):
+        """The species' published care sheet in both languages (the page picks one), or 404."""
+        species = self.get_object()
+        sheet = CareSheet.objects.filter(species=species, is_published=True).first()
+        if sheet is None:
+            return Response({'detail': _('There is no care sheet for this species yet.')}, status=status.HTTP_404_NOT_FOUND)
+        data = {field: {'en': getattr(sheet, f'{field}_en'), 'zh': getattr(sheet, f'{field}_zh')} for field in CareSheet.TEXT_FIELDS}
+        return Response({'species': species.pk, 'species_name': species.name, 'written_by': sheet.written_by,
+                         'updated_at': sheet.updated_at, **data})
 
 
 class LiveAnimalViewSet(ListingFacetsMixin, MarketStatsMixin, HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, LineChatMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):

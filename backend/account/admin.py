@@ -26,8 +26,9 @@ class AccountAdmin(UserAdmin):
         ('Plan', {'fields': ('account_type', 'is_paid_account')}),
         # Lets staff confirm an address by hand for someone who can't receive the link.
         ('Email', {'fields': ('email_verified', 'google_id', 'line_user_id', 'phone_verified_at')}),
+        ('Invites', {'fields': ('referral_code', 'referred_by')}),
     )
-    readonly_fields = ('google_id', 'line_user_id', 'phone_verified_at')
+    readonly_fields = ('google_id', 'line_user_id', 'phone_verified_at', 'referral_code', 'referred_by')
     inlines = [UsernameChangeInline]
     # Search finds accounts by a name they gave up, too.
     search_fields = UserAdmin.search_fields + ('username_changes__old_username',)

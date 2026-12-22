@@ -5,7 +5,7 @@ from django.utils import timezone
 
 from . import moderation
 from . import species as species_catalog
-from .models import Species, SpeciesAlias, SpeciesRequest, LiveAnimalPost, EquipmentPost, ContactRequest, Favorite, Report
+from .models import CareSheet, Species, SpeciesAlias, SpeciesRequest, LiveAnimalPost, EquipmentPost, ContactRequest, Favorite, Report
 
 
 class SpeciesAliasInline(admin.TabularInline):
@@ -13,11 +13,17 @@ class SpeciesAliasInline(admin.TabularInline):
     extra = 1
 
 
+class CareSheetInline(admin.StackedInline):
+    model = CareSheet
+    extra = 0
+    max_num = 1
+
+
 @admin.register(Species)
 class SpeciesAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'alias_names')
     search_fields = ('name', 'aliases__name')
-    inlines = (SpeciesAliasInline,)
+    inlines = (SpeciesAliasInline, CareSheetInline)
 
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related('aliases')

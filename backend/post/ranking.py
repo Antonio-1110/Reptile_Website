@@ -100,7 +100,7 @@ def similar_listings(post, queryset):
     else:
         queryset = queryset.filter(category=post.category)
     candidates = list(
-        queryset.exclude(pk=post.pk).exclude(status=post.Status.SOLD).order_by('-created_at', '-id')[:SIMILAR_CANDIDATES]
+        queryset.exclude(pk=post.pk).exclude(status__in=[post.Status.SOLD, post.Status.EXPIRED]).order_by('-created_at', '-id')[:SIMILAR_CANDIDATES]
     )
     # Python's sort is stable, so equally similar listings keep the newest-first order.
     candidates.sort(key=lambda other: _similarity(post, other), reverse=True)

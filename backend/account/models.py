@@ -59,6 +59,10 @@ class Account(AbstractUser):
     # listings drop out of the marketplace. The reason is shown to staff, never to the public.
     suspended_at = models.DateTimeField(null=True, blank=True, editable=False)
     suspension_reason = models.CharField(max_length=500, blank=True, editable=False)
+    # Invite links (/register?ref=<code>): who brought whom, for staff to see what grows the site.
+    # No reward is attached yet. The code is made the first time the user opens their invite link.
+    referral_code = models.CharField(max_length=12, unique=True, null=True, blank=True, editable=False)
+    referred_by = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, blank=True, editable=False, related_name='referrals')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -77,6 +81,18 @@ class Account(AbstractUser):
 
     def __str__(self):
         return self.username
+
+    def ensure_referral_code(self):
+        if not self.referral_code:
+            import secrets
+            alphabet = 'abcdefghjkmnpqrstuvwxyz23456789'  # no look-alike characters
+            while True:
+                code = ''.join(secrets.choice(alphabet) for _ in range(8))
+                if not Account.objects.filter(referral_code=code).exists():
+                    break
+            Account.objects.filter(pk=self.pk, referral_code__isnull=True).update(referral_code=code)
+            self.refresh_from_db(fields=['referral_code'])
+        return self.referral_code
 
     @property
     def is_commercial(self):
@@ -232,3 +248,20 @@ class Block(models.Model):
     @staticmethod
     def exists_between(blocker_id, blocked_id):
         return Block.objects.filter(blocker_id=blocker_id, blocked_id=blocked_id).exists()
+
+
+class Follow(models.Model):
+    """
+    A buyer following a seller: they get an alert when the seller lists something new (at most one
+    alert per FOLLOW_ALERT_HOURS, so a seller posting twenty listings doesn't send twenty alerts).
+    """
+    follower = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='follows_made')
+    seller = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='followers')
+    created_at = models.DateTimeField(auto_now_add=True)
+    alerted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['follower', 'seller'], name='follow_unique_pair'),
+            models.CheckConstraint(condition=~Q(follower=models.F('seller')), name='follow_not_self'),
+        ]

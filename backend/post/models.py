@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 from account.models import Account
 
 # Create your models here.
@@ -37,6 +38,8 @@ class BasePost(models.Model):
         AVAILABLE = 'available', 'Available'
         RESERVED = 'reserved', 'Reserved'
         SOLD = 'sold', 'Sold'
+        # Not renewed in time (post/expiry.py): off the marketplace, like sold, until the seller renews it.
+        EXPIRED = 'expired', 'Expired'
 
     account = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='%(class)s_posts')
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.AVAILABLE)
@@ -60,6 +63,10 @@ class BasePost(models.Model):
     duplicate_confirmed = models.BooleanField(default=False)
     # Picked by staff for the home page's "Staff picks" row (staff page).
     is_staff_pick = models.BooleanField(default=False)
+    # When the seller last confirmed it's still for sale (renewing it); null means since it was posted.
+    renewed_at = models.DateTimeField(null=True, blank=True, editable=False)
+    # When the seller was asked to renew it; it expires if they don't within the grace period.
+    expiry_warned_at = models.DateTimeField(null=True, blank=True, editable=False)
     # Search tokens (post/search.py), rebuilt on every save: title, species names and genes in
     # `search_title`, the description in `search_body`. Postgres indexes them as one text vector.
     search_title = models.TextField(blank=True, default='', editable=False)
@@ -78,6 +85,13 @@ class BasePost(models.Model):
         update_fields = kwargs.get('update_fields')
         if update_fields is not None and self.SEARCH_SOURCE_FIELDS & set(update_fields):
             kwargs['update_fields'] = {*update_fields, 'search_title', 'search_body'}
+        # Putting an expired listing back on sale counts as renewing it.
+        if self.pk and self.status != self.Status.EXPIRED:
+            previous = type(self).objects.filter(pk=self.pk).values_list('status', flat=True).first()
+            if previous == self.Status.EXPIRED:
+                self.renewed_at, self.expiry_warned_at = timezone.now(), None
+                if update_fields is not None:
+                    kwargs['update_fields'] = {*kwargs['update_fields'], 'renewed_at', 'expiry_warned_at'}
         super().save(*args, **kwargs)
 
 class Species(models.Model):
@@ -88,6 +102,38 @@ class Species(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class CareSheet(models.Model):
+    """
+    A species' care sheet (#51), in both languages, written or checked by a keeper staff trust and
+    credited on the page. Staff write it in the admin; it shows once published. Listings of the
+    species link to it.
+    """
+    species = models.OneToOneField(Species, on_delete=models.CASCADE, related_name='care_sheet')
+    summary_en = models.TextField(blank=True)
+    summary_zh = models.TextField(blank=True)
+    temperature_en = models.CharField(max_length=200, blank=True, help_text='e.g. Warm side 31-33 °C, cool side 24-27 °C')
+    temperature_zh = models.CharField(max_length=200, blank=True)
+    humidity_en = models.CharField(max_length=200, blank=True)
+    humidity_zh = models.CharField(max_length=200, blank=True)
+    diet_en = models.TextField(blank=True)
+    diet_zh = models.TextField(blank=True)
+    enclosure_en = models.TextField(blank=True)
+    enclosure_zh = models.TextField(blank=True)
+    lifespan_en = models.CharField(max_length=100, blank=True)
+    lifespan_zh = models.CharField(max_length=100, blank=True)
+    adult_size_en = models.CharField(max_length=100, blank=True)
+    adult_size_zh = models.CharField(max_length=100, blank=True)
+    # Who wrote or checked it (a breeder's name or shop), shown as the credit line.
+    written_by = models.CharField(max_length=120, blank=True)
+    is_published = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    TEXT_FIELDS = ('summary', 'temperature', 'humidity', 'diet', 'enclosure', 'lifespan', 'adult_size')
+
+    def __str__(self):
+        return f'Care sheet: {self.species}'
 
 
 class SpeciesAlias(models.Model):

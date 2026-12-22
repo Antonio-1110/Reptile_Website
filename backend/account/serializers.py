@@ -85,13 +85,15 @@ class SellerProfileSerializer(serializers.ModelSerializer):
     my_review = serializers.SerializerMethodField()
     # Auction wins they didn't pay for, as reported by sellers (a count only; staff can clear one).
     bidding_strikes = serializers.SerializerMethodField()
+    follower_count = serializers.SerializerMethodField()
+    is_following = serializers.SerializerMethodField()
 
     class Meta:
         model = Account
         fields = [
             'id', 'username', 'display_name', 'account_type', 'is_commercial', 'verified_seller',
             'seller_rating', 'total_reviews', 'bio', 'member_since', 'live_animal_count', 'equipment_count',
-            'can_review', 'my_review', 'bidding_strikes',
+            'can_review', 'my_review', 'bidding_strikes', 'follower_count', 'is_following',
         ]
         read_only_fields = fields
 
@@ -103,6 +105,15 @@ class SellerProfileSerializer(serializers.ModelSerializer):
         from auction.models import BiddingStrike
 
         return BiddingStrike.active_count(seller)
+
+    def get_follower_count(self, seller):
+        return seller.followers.count()
+
+    def get_is_following(self, seller):
+        viewer = self._viewer()
+        if not viewer or not viewer.is_authenticated:
+            return False
+        return seller.followers.filter(follower=viewer).exists()
 
     def get_can_review(self, seller):
         viewer = self._viewer()
@@ -150,6 +161,9 @@ class ProfileAccountSerializer(AccountSerializer):
     phone_verified = serializers.BooleanField(read_only=True)
     bidding_strikes = serializers.SerializerMethodField()
     bidding_strike_limit = serializers.SerializerMethodField()
+    # The user's invite code and how many people joined with it.
+    referral_code = serializers.SerializerMethodField()
+    referral_count = serializers.SerializerMethodField()
 
     class Meta(AccountSerializer.Meta):
         fields = AccountSerializer.Meta.fields + [
@@ -157,12 +171,19 @@ class ProfileAccountSerializer(AccountSerializer):
             'post_count', 'remaining_post_count', 'auction_fee_rate', 'launch_offer_ends_at',
             'has_password', 'username_change_days', 'username_change_available_at', 'line_linked',
             'line_chat_enabled', 'phone_verified', 'bidding_strikes', 'bidding_strike_limit',
+            'referral_code', 'referral_count',
         ]
         read_only_fields = AccountSerializer.Meta.read_only_fields + [
             'post_count', 'remaining_post_count', 'auction_fee_rate', 'launch_offer_ends_at',
             'has_password', 'username_change_days', 'username_change_available_at', 'line_linked',
-            'phone_verified', 'bidding_strikes', 'bidding_strike_limit',
+            'phone_verified', 'bidding_strikes', 'bidding_strike_limit', 'referral_code', 'referral_count',
         ]
+
+    def get_referral_code(self, account):
+        return account.ensure_referral_code()
+
+    def get_referral_count(self, account):
+        return account.referrals.count()
 
     def validate_username(self, value):
         account = self.instance

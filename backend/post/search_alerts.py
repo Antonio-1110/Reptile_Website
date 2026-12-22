@@ -46,7 +46,7 @@ def matching_listings(saved_search, since):
     # Unpublished (hidden, or species under review) and sold listings are left out, as they are from
     # the marketplace itself.
     queryset = LiveAnimalPost.objects.filter(LiveAnimalPost.PUBLISHED, created_at__gt=since).exclude(
-        status=LiveAnimalPost.Status.SOLD,
+        status__in=[LiveAnimalPost.Status.SOLD, LiveAnimalPost.Status.EXPIRED],
     ).exclude(account=saved_search.account)
     queryset = LiveAnimalPostFilter(data=params, queryset=queryset).qs
     queryset = search.apply(queryset, params.get('search', ''))

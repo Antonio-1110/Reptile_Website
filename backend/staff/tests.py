@@ -179,3 +179,18 @@ class BlockAndReportAccountTests(StaffFixtures):
         self.client.force_authenticate(self.buyer)
         self.client.post(reverse('live-animal-report', kwargs={'pk': self.listing.pk}), {'reason': 'protected_species'})
         self.assertEqual(Report.objects.get().reason, 'protected_species')
+
+
+class PublicExpoTests(APITestCase):
+    def test_upcoming_published_expos_are_listed_soonest_first(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from .models import Expo
+        today = timezone.localdate()
+        Expo.objects.create(name_en='Later', starts_on=today + timedelta(days=30))
+        Expo.objects.create(name_en='Running', name_zh='進行中', starts_on=today - timedelta(days=1), ends_on=today + timedelta(days=1))
+        Expo.objects.create(name_en='Over', starts_on=today - timedelta(days=5))
+        Expo.objects.create(name_en='Draft', starts_on=today + timedelta(days=3), is_published=False)
+        response = self.client.get(reverse('site-expos'))
+        self.assertEqual([e['name_en'] for e in response.data], ['Running', 'Later'])
+        self.assertEqual(response.data[1]['name_zh'], 'Later')  # falls back to English

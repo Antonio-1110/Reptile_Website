@@ -104,6 +104,7 @@ INSTALLED_APPS = [
     'market',
     'applications',
     'genetics',
+    'wanted',
     'staff',
 ]
 
@@ -335,6 +336,14 @@ ALERT_RETENTION_DAYS = env_int('ALERT_RETENTION_DAYS', 90)
 # Market statistics (the `market` app) tag listings by these accounts as the site's own stock, so trends
 # can be read with or without them. Comma-separated usernames.
 MARKET_HOUSE_USERNAMES = set(env_list('MARKET_HOUSE_USERNAMES'))
+# Stale listings (post/expiry.py, `manage.py expire_listings` daily): sellers are asked to renew a listing
+# untouched for this many days, and it leaves the marketplace if they don't within the grace period.
+LISTING_EXPIRE_DAYS = env_int('LISTING_EXPIRE_DAYS', 60)
+LISTING_EXPIRY_GRACE_DAYS = env_int('LISTING_EXPIRY_GRACE_DAYS', 14)
+# Followers get at most one "new listing" alert per seller in this many hours (account/follows.py).
+FOLLOW_ALERT_HOURS = env_int('FOLLOW_ALERT_HOURS', 12)
+# Open wanted ads one buyer may have at a time (wanted app).
+WANTED_MAX_OPEN = env_int('WANTED_MAX_OPEN', 5)
 
 
 # Static files (CSS, JavaScript, Images)
