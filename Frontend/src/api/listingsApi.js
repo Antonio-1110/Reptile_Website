@@ -488,3 +488,24 @@ export async function getWaitingInquiryCount() {
   const payload = await requestWithAuth("/posts/inquiries/waiting/", { method: "GET" });
   return payload.count;
 }
+
+// How many listings each sidebar option would show for the current search and filters
+// (`<type>/facets/`). Location codes come back as the UI's location keys; species by catalog name.
+export async function getListingFacets(query) {
+  const isEquipment = query.category === "equipment";
+  const params = buildListingParams(query);
+  const payload = await request(`${listingEndpoint(isEquipment ? "equipment" : "live_animal")}facets/?${params}`);
+  const location = {};
+  Object.entries(payload.location || {}).forEach(([code, count]) => {
+    const key = getLocationKey(code);
+    if (key) location[key] = (location[key] || 0) + count;
+  });
+  return { ...payload, location };
+}
+
+// Type-ahead for the header search box: { species: [{ id, name, matched }], genes: [{ name, matched }],
+// didYouMean } (backend/post/search.py).
+export async function getSearchSuggestions(text) {
+  const payload = await request(`/posts/search-suggestions/?q=${encodeURIComponent(text)}`);
+  return { species: payload.species || [], genes: payload.genes || [], didYouMean: payload.did_you_mean || null };
+}

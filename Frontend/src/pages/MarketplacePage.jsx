@@ -6,8 +6,8 @@ import EndOfResultsCard from "../components/listings/EndOfResultsCard";
 import ListingCard from "../components/listings/ListingCard";
 import ListingCardSkeleton from "../components/listings/ListingCardSkeleton";
 import ListingGrid from "../components/listings/ListingGrid";
-import { createSavedSearch, getListingsPage, getSavedSearches, isLoggedIn, listingQueryString, parseListingQuery, updateSavedSearch } from "../api/listingsApi";
-import { DEFAULT_LISTING_SORT, LISTING_SORTS } from "../constants/listingSort";
+import { createSavedSearch, getListingFacets, getListingsPage, getSavedSearches, getSearchSuggestions, isLoggedIn, listingQueryString, parseListingQuery, updateSavedSearch } from "../api/listingsApi";
+import { DEFAULT_LISTING_SORT, LISTING_SORTS, SEARCH_LISTING_SORT, sortOptionsFor } from "../constants/listingSort";
 import useDebouncedValue from "../hooks/useDebouncedValue";
 import usePageMeta from "../hooks/usePageMeta";
 import { buildMarketplaceUrl, readMarketplaceCategory, withMarketplaceCategory } from "../utils/marketplaceSearch";
@@ -39,7 +39,12 @@ export default function MarketplacePage({ searchTerm = "", searchTags = [], onCl
   const category = readMarketplaceCategory(location.search);
   const [filters, setFilters] = useState(initialFilters);
   const debouncedFilters = useDebouncedValue(filters, 300);
-  const [sort, setSort] = useState(DEFAULT_LISTING_SORT);
+  // null until the visitor picks one: then "Best match" while there's a search term, else the default.
+  const [pickedSort, setSort] = useState(null);
+  const hasSearchText = Boolean(searchTerm.trim());
+  const sort = pickedSort && (pickedSort !== SEARCH_LISTING_SORT || hasSearchText)
+    ? pickedSort
+    : (hasSearchText ? SEARCH_LISTING_SORT : DEFAULT_LISTING_SORT);
   const [feed, setFeed] = useState(emptyFeed);
   const queryIdRef = useRef(0);
   const sentinelRef = useRef(null);
@@ -77,6 +82,17 @@ export default function MarketplacePage({ searchTerm = "", searchTags = [], onCl
     fetchPage(1);
   }, [fetchPage]);
 
+  // Counts beside each sidebar option. They don't depend on the sort, so a sort change doesn't refetch.
+  const [facets, setFacets] = useState(null);
+  const facetQuery = useMemo(() => ({ category, search: searchTerm, tags: searchTags, filters: debouncedFilters }), [category, searchTerm, searchTags, debouncedFilters]);
+  useEffect(() => {
+    let cancelled = false;
+    getListingFacets(facetQuery)
+      .then((result) => !cancelled && setFacets(result))
+      .catch(() => !cancelled && setFacets(null));
+    return () => { cancelled = true; };
+  }, [facetQuery]);
+
   // Infinite scroll: when the sentinel below the grid comes near the viewport, fetch the next page.
   // The observer is rebuilt after every load, so a short page on a tall screen keeps loading until
   // the viewport is filled.
@@ -96,6 +112,22 @@ export default function MarketplacePage({ searchTerm = "", searchTags = [], onCl
   const isRefreshing = feed.loadingPage === 1 && hasListings;
   const isLoadingMore = feed.loadingPage > 1;
   const reachedEnd = !feed.loadingPage && !feed.failedPage && feed.nextPage === null;
+  // "Did you mean …?" when a search found nothing and a close spelling exists.
+  const [didYouMean, setDidYouMean] = useState(null);
+  const noResults = reachedEnd && feed.count === 0 && hasSearchText;
+  useEffect(() => {
+    setDidYouMean(null);
+    if (!noResults) return undefined;
+    let cancelled = false;
+    getSearchSuggestions(searchTerm)
+      .then((result) => {
+        if (cancelled) return;
+        const suggestion = result.didYouMean;
+        if (suggestion && suggestion.toLowerCase() !== searchTerm.trim().toLowerCase()) setDidYouMean(suggestion);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [noResults, searchTerm]);
   const errorMessage = feed.failedPage && t(feed.failedPage === 1 ? "listings.loadError" : "listings.loadMoreError");
   // "Save this search": null, "saving", "saved", "empty" (nothing to save) or an error message.
   const [saveState, setSaveState] = useState(null);
@@ -155,7 +187,7 @@ export default function MarketplacePage({ searchTerm = "", searchTags = [], onCl
   return (
     <div className="marketplace-page">
       <div className="marketplace-layout">
-        <FilterSidebar category={category} onCategoryChange={changeCategory} filters={filters} setFilters={setFilters} />
+        <FilterSidebar category={category} onCategoryChange={changeCategory} filters={filters} setFilters={setFilters} facets={facets} />
         <main className="marketplace-main">
           <div className="marketplace-results" aria-busy={Boolean(feed.loadingPage)}>
             <div className="marketplace-heading-row">
@@ -167,7 +199,7 @@ export default function MarketplacePage({ searchTerm = "", searchTags = [], onCl
                 <label className="marketplace-sort">
                   <span>{t("listingSort.label")}</span>
                   <select value={sort} onChange={(event) => setSort(event.target.value)}>
-                    {Object.keys(LISTING_SORTS).map((key) => <option key={key} value={key}>{t(`listingSort.${key}`)}</option>)}
+                    {sortOptionsFor(hasSearchText).map((key) => <option key={key} value={key}>{t(`listingSort.${key}`)}</option>)}
                   </select>
                 </label>
                 {isLoggedIn() && <Link to="/saved" className="marketplace-saved-link">♥ {t("favorites.title")}</Link>}
@@ -196,6 +228,12 @@ export default function MarketplacePage({ searchTerm = "", searchTags = [], onCl
             </div>
             {editingSearch && category === "live_animal" && (
               <p className="marketplace-editing-note" role="status">{t("savedSearches.editing", { name: editingSearch.name })}</p>
+            )}
+            {didYouMean && (
+              <p className="marketplace-did-you-mean" role="status">
+                {t("searchHelp.didYouMean")}{" "}
+                <button type="button" onClick={() => navigate(buildMarketplaceUrl(didYouMean, searchTags))}>{didYouMean}</button>
+              </p>
             )}
             {isFirstLoad && (
               <>

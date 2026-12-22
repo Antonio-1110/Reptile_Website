@@ -1,4 +1,5 @@
 export default {
+  relevance: "Best match",
   label: "Sort by",
   recommended: "Recommended",
   newest: "Newest",

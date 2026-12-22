@@ -15,7 +15,8 @@ import "./FilterSidebar.css";
 // On phones the sidebar sits above the results, so the filters start folded away (with a toggle at
 // the top and another at the bottom) instead of making people scroll past them to reach listings.
 // Wider screens keep them open beside the results; the CSS hides the toggles there.
-export default function FilterSidebar({ category, onCategoryChange, filters, setFilters }) {
+// `facets`: per-option counts for the current search and filters (null while unknown).
+export default function FilterSidebar({ category, onCategoryChange, filters, setFilters, facets = null }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const bodyId = useId();
@@ -70,8 +71,8 @@ export default function FilterSidebar({ category, onCategoryChange, filters, set
       {isEquipment ? (
         <>
           <div className="filter-group">
-            <MultiSelectFilter title="filters.equipmentType" options={equipmentTypeOptions} selectedValues={filters.equipmentTypes} onChange={(values) => updateFilter("equipmentTypes", values)} />
-            <MultiSelectFilter title="filters.condition" options={conditionOptions} selectedValues={filters.conditions} onChange={(values) => updateFilter("conditions", values)} />
+            <MultiSelectFilter title="filters.equipmentType" counts={facets?.category} options={equipmentTypeOptions} selectedValues={filters.equipmentTypes} onChange={(values) => updateFilter("equipmentTypes", values)} />
+            <MultiSelectFilter title="filters.condition" counts={facets?.condition} options={conditionOptions} selectedValues={filters.conditions} onChange={(values) => updateFilter("conditions", values)} />
             <MultiSelectFilter title="filters.shipping" options={shippingOptions} selectedValues={filters.shippingMethods} onChange={(values) => updateFilter("shippingMethods", values)} />
           </div>
           <div className="filter-group">
@@ -82,9 +83,9 @@ export default function FilterSidebar({ category, onCategoryChange, filters, set
       ) : (
         <>
           <div className="filter-group">
-            <SpeciesFilter selectedValues={filters.species || []} onChange={(values) => updateFilter("species", values)} />
-            <MultiSelectFilter title="filters.sex" options={sexOptions} selectedValues={filters.sex} onChange={(values) => updateFilter("sex", values)} />
-            <MultiSelectFilter title="filters.lifeStage" options={lifeStageOptions} selectedValues={filters.lifeStages} onChange={(values) => updateFilter("lifeStages", values)} />
+            <SpeciesFilter counts={facets?.species} selectedValues={filters.species || []} onChange={(values) => updateFilter("species", values)} />
+            <MultiSelectFilter title="filters.sex" counts={facets?.sex} options={sexOptions} selectedValues={filters.sex} onChange={(values) => updateFilter("sex", values)} />
+            <MultiSelectFilter title="filters.lifeStage" counts={facets?.life_stage} options={lifeStageOptions} selectedValues={filters.lifeStages} onChange={(values) => updateFilter("lifeStages", values)} />
             <MultiSelectFilter title="filters.diet" options={dietOptions} selectedValues={filters.diets} onChange={(values) => updateFilter("diets", values)} />
             <MultiSelectFilter title="filters.shipping" options={shippingOptions} selectedValues={filters.shippingMethods} onChange={(values) => updateFilter("shippingMethods", values)} />
           </div>
@@ -99,6 +100,7 @@ export default function FilterSidebar({ category, onCategoryChange, filters, set
       )}
       <IncludeExcludeFilter
         title="filters.location"
+        counts={facets?.location}
         includeLabel={t("filters.chooseLocations")}
         options={locationOptions}
         selectedValues={filters.locations}

@@ -1,6 +1,8 @@
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import FilterSection from "./FilterSection";
+import { emptyOptionClass } from "./optionCountClass";
+import "./OptionCount.css";
 import { getSpecies } from "../../api/listingsApi";
 import { getSpeciesLabel } from "../../constants/species";
 import { speciesOptions } from "./speciesOptions";
@@ -8,7 +10,8 @@ import "./MultiSelectFilter.css";
 import "./SpeciesFilter.css";
 
 // Pick one or more species (values are catalog names, as the API's species_name filter takes them).
-export default function SpeciesFilter({ selectedValues, onChange }) {
+// `counts` ({ name: n }, from the facet counts) replaces each species' overall count when known.
+export default function SpeciesFilter({ selectedValues, onChange, counts = null }) {
   const { t } = useTranslation();
   const [speciesList, setSpeciesList] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -28,7 +31,9 @@ export default function SpeciesFilter({ selectedValues, onChange }) {
     ? selectedValues.filter((value) => value !== name)
     : [...selectedValues, name]);
 
-  const options = speciesList ? speciesOptions(t, speciesList, query, selectedValues, showAll) : [];
+  // With facet counts, species are ranked (and counted) by what the current search would show.
+  const ranked = speciesList && counts ? speciesList.map((species) => ({ ...species, listing_count: counts[species.name] || 0 })) : speciesList;
+  const options = ranked ? speciesOptions(t, ranked, query, selectedValues, showAll) : [];
   const hiddenCount = speciesList && !query && !showAll ? speciesList.length - options.length : 0;
 
   return (
@@ -48,15 +53,16 @@ export default function SpeciesFilter({ selectedValues, onChange }) {
       <div className="multi-select-options">
         {options.map((species) => {
           const selected = selectedValues.includes(species.name);
+          const count = species.listing_count || 0;
           return (
             <button
               type="button"
               key={species.id}
-              className={`filter-option${selected ? " selected" : ""}`}
+              className={`filter-option${selected ? " selected" : ""}${counts ? emptyOptionClass(count, selected) : ""}`}
               aria-pressed={selected}
               onClick={() => toggle(species.name)}
             >
-              {t("speciesFilter.option", { name: getSpeciesLabel(t, species.name), count: species.listing_count || 0 })}
+              {t("speciesFilter.option", { name: getSpeciesLabel(t, species.name), count })}
             </button>
           );
         })}

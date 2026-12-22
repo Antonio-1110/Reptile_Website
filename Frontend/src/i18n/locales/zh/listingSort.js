@@ -1,4 +1,5 @@
 export default {
+  relevance: "最相關",
   label: "排序方式",
   recommended: "推薦",
   newest: "最新刊登",
