@@ -208,12 +208,13 @@ export async function getMyListings() {
 
 // Marketplace sidebar state → query params understood by backend/post/filters.py. Only the filters
 // that exist for the chosen category are sent; the others keep their values for switching back.
-function buildListingParams({ category = "live_animal", search = "", tags = [], filters = {}, seller = null }) {
+function buildListingParams({ category = "live_animal", search = "", tags = [], filters = {}, seller = null, staffPick = false }) {
   const params = new URLSearchParams();
   const set = (key, value) => {
     if (value !== "" && value != null) params.set(key, value);
   };
   set("seller", seller);
+  if (staffPick) params.set("staff_pick", "true");
   const setList = (key, values) => {
     if (values?.length) params.set(key, values.join(","));
   };
@@ -444,8 +445,8 @@ export async function openLineChat(id, category = "live_animal") {
   return lineUrl;
 }
 
-export async function reportListing(id, category = "live_animal") {
-  return requestWithAuth(`${listingEndpoint(category, id)}report/`, { method: "POST" });
+export async function reportListing(id, category = "live_animal", { reason = "other", details = "" } = {}) {
+  return requestWithAuth(`${listingEndpoint(category, id)}report/`, { method: "POST", body: JSON.stringify({ reason, details }) });
 }
 
 // Where a listing's public page is: animals at /posts/:id, equipment at /equipment/:id.

@@ -138,3 +138,13 @@ class ListingFacetTests(APITestCase):
         self.assertEqual(data['location'], {'TPE': 2, 'NWT': 1})
         self.assertEqual(data['species'], {'Test Pythons': 1, 'Test Geckos': 1})
         self.assertEqual(data['total'], 2)
+
+
+class StaffPickFilterTests(APITestCase):
+    def test_staff_pick_filter_lists_only_picked_listings(self):
+        seller = Account.objects.create_user(username='picker', email='picker@example.com', password='pass12345')
+        species = Species.objects.create(name='Test Picks')
+        picked = LiveAnimalPost.objects.create(account=seller, species=species, title='Picked', contact_info='{}', is_staff_pick=True)
+        LiveAnimalPost.objects.create(account=seller, species=species, title='Not picked', contact_info='{}')
+        response = self.client.get(reverse('live-animal-list'), {'staff_pick': 'true'})
+        self.assertEqual([item['id'] for item in response.data['results']], [picked.id])

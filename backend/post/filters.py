@@ -32,6 +32,8 @@ class ListingFilter(django_filters.FilterSet):
 
     status = CommaListFilter(field_name='status', lookup_expr='in')
     seller = django_filters.NumberFilter(field_name='account')  # a seller's page lists their listings
+    # Listings staff marked as a pick (staff page), for the home page's "Staff picks" row.
+    staff_pick = django_filters.BooleanFilter(field_name='is_staff_pick')
     location = CommaListFilter(field_name='location', lookup_expr='in')
     location_exclude = CommaListFilter(field_name='location', lookup_expr='in', exclude=True)
     price_min = django_filters.NumberFilter(field_name='price', lookup_expr='gte')

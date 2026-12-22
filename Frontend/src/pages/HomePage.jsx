@@ -5,6 +5,7 @@ import ListingCardSkeleton from "../components/listings/ListingCardSkeleton";
 import ListingGrid from "../components/listings/ListingGrid";
 import EmptyState from "../components/ui/EmptyState";
 import { getListingsPage } from "../api/listingsApi";
+import StaffPicks from "../components/listings/StaffPicks";
 import "./HomePage.css";
 import { Link } from "react-router";
 import useFeature from "../hooks/useFeature";
@@ -106,6 +107,7 @@ export default function HomePage() {
           )}
         </div>
       </section>
+      <StaffPicks />
       <section className="home-story">
         <div className="home-story-inner">
           <h2>{t("home.storyHeading")}</h2>

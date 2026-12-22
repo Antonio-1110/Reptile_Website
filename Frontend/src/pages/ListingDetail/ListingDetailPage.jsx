@@ -18,6 +18,7 @@ import Toast from '../../components/ui/Toast';
 import FavoriteButton from '../../components/listings/FavoriteButton';
 import ShareToLineButton from '../../components/listings/ShareToLineButton';
 import { getListing, getSexKey, isLoggedIn, reportListing, sellerPagePath } from '../../api/listingsApi';
+import ReportDialog from '../../components/trust/ReportDialog';
 import { getLocationLabel } from '../../constants/locations';
 import { getSpeciesLabel } from '../../constants/species';
 import useNow from '../../hooks/useNow';
@@ -43,6 +44,7 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
   const [selectedImage, setSelectedImage] = useState(null);
   const [reported, setReported] = useState(false);
   const [reportLoading, setReportLoading] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const [expandedImage, setExpandedImage] = useState(null);
   const toastTimerRef = useRef(null);
@@ -116,18 +118,22 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
     );
   }
 
-  const handleReportListing = async () => {
+  const handleReportListing = () => {
     if (!isLoggedIn()) {
       showToast(t('listingDetail.toasts.loginToReport'), 'error');
       return;
     }
+    setReportOpen(true);
+  };
+
+  // Errors stay in the dialog (it rethrows them); success closes it and thanks the reporter.
+  const submitReport = async (report) => {
     setReportLoading(true);
     try {
-      await reportListing(listingId, category);
+      await reportListing(listingId, category, report);
       setReported(true);
+      setReportOpen(false);
       showToast(t('listingDetail.toasts.reportThanks'));
-    } catch (error) {
-      showToast(error.message || t('listingDetail.toasts.reportError'), 'error');
     } finally {
       setReportLoading(false);
     }
@@ -224,6 +230,9 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                 >
                   {reported ? t('listingDetail.reported') : t('listingDetail.report')}
                 </button>
+                {reportOpen && (
+                  <ReportDialog title={t('reportDialog.listingTitle')} onSubmit={submitReport} onClose={() => setReportOpen(false)} />
+                )}
               </div>
             </div>
 
