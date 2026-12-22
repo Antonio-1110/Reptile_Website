@@ -239,6 +239,10 @@ AUCTION_MAX_DURATION_DAYS = env_int('AUCTION_MAX_DURATION_DAYS', 14)
 # AUCTION_EXTEND_BY_MINUTES from that bid, so others get a chance to answer it. 0 turns it off.
 AUCTION_EXTEND_WINDOW_MINUTES = env_int('AUCTION_EXTEND_WINDOW_MINUTES', 5)
 AUCTION_EXTEND_BY_MINUTES = env_int('AUCTION_EXTEND_BY_MINUTES', 5)
+# Watchers are told once when an auction they follow is this close to its end (close_auctions sends it).
+AUCTION_ENDING_SOON_MINUTES = env_int('AUCTION_ENDING_SOON_MINUTES', 60)
+# Shill-bid review (auction/shill.py): a bidder-seller pair scoring this much or more is flagged for staff.
+SHILL_FLAG_SCORE = env_int('SHILL_FLAG_SCORE', 60)
 # Where deposits, buy-now and order payments and seller bonds go; see auction/payments.py. Set
 # AUCTION_PAYMENT_GATEWAY=auction.ecpay.ECPayGateway to take card payments through ECPay. Otherwise, in
 # DEBUG payments count as paid instantly so the flows can be tried locally, and in production staff

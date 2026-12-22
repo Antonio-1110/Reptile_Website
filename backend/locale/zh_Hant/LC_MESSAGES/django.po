@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 03:02+0800\n"
+"POT-Creation-Date: 2026-12-23 03:11+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -862,54 +862,62 @@ msgstr "競標功能目前暫停開放。"
 msgid "A seller bond is not required right now."
 msgstr "目前不需要繳交賣家保證金。"
 
-#: auction/orders.py:511 auction/services.py:421 auction/views.py:23
+#: auction/orders.py:511 auction/services.py:613 auction/views.py:26
 msgid ""
 "Auctions are available to commercial accounts. Upgrade your account to start "
 "one."
 msgstr "競標功能僅限商業帳號使用，請升級帳號以發起競標。"
 
-#: auction/serializers.py:184
+#: auction/serializers.py:250
 msgid "Choose exactly one listing to auction."
 msgstr "請選擇一項要上架競標的刊登。"
 
-#: auction/serializers.py:189
+#: auction/serializers.py:255
 msgid "You can only auction your own listings."
 msgstr "你只能將自己的刊登上架競標。"
 
-#: auction/serializers.py:192
+#: auction/serializers.py:258 auction/services.py:468
 msgid "A sold listing can't be auctioned."
 msgstr "已售出的刊登無法競標。"
 
-#: auction/serializers.py:195
+#: auction/serializers.py:261
 msgid ""
 "This listing's species is still being reviewed. It can be auctioned once "
 "it's published."
 msgstr "這則刊登的物種仍在審核中，刊登上架後才能開始競標。"
 
-#: auction/serializers.py:200
+#: auction/serializers.py:266 auction/services.py:471
 msgid "This listing already has an active auction."
 msgstr "這則刊登已有進行中的競標。"
 
-#: auction/serializers.py:207
+#: auction/serializers.py:273
 msgid ""
 "Buy now is not available for auctions where the buyer pays the seller "
 "directly."
 msgstr "買家直接付款給賣家的競標無法使用直接購買。"
 
-#: auction/serializers.py:211
+#: auction/serializers.py:277
 msgid "The buy-now price must be higher than the starting price."
 msgstr "直接購買價必須高於起標價。"
 
-#: auction/serializers.py:218
+#: auction/serializers.py:282
+msgid "The reserve price must be higher than the starting price."
+msgstr "底價必須高於起標價。"
+
+#: auction/serializers.py:286
+msgid "The reserve price can't be higher than the buy-now price."
+msgstr "底價不能高於直購價。"
+
+#: auction/serializers.py:293
 msgid "An auction can't start in the past."
 msgstr "競標開始時間不能早於現在。"
 
-#: auction/serializers.py:221
+#: auction/serializers.py:296
 #, python-format
 msgid "An auction must run for at least %(hours)s hours."
 msgstr "競標時間至少需要 %(hours)s 小時。"
 
-#: auction/serializers.py:225
+#: auction/serializers.py:300
 #, python-format
 msgid "An auction can run for at most %(days)s days."
 msgstr "競標時間最長為 %(days)s 天。"
@@ -948,7 +956,7 @@ msgstr ""
 msgid "This auction takes no deposit."
 msgstr "這場競標不需要保證金。"
 
-#: auction/services.py:150 auction/services.py:238
+#: auction/services.py:150 auction/services.py:245
 msgid "You can't bid on your own auction."
 msgstr "你不能對自己的競標出價。"
 
@@ -956,49 +964,81 @@ msgstr "你不能對自己的競標出價。"
 msgid "This auction is no longer accepting bids."
 msgstr "此競標已停止接受出價。"
 
-#: auction/services.py:240
+#: auction/services.py:247
 msgid "This auction is not accepting bids right now."
 msgstr "此競標目前不接受出價。"
 
-#: auction/services.py:248
+#: auction/services.py:249
+msgid "Your maximum bid must be at least your bid."
+msgstr "最高出價不能低於這次的出價。"
+
+#: auction/services.py:258
 msgid "Pay the deposit for this auction before bidding."
 msgstr "出價前請先支付此競標的保證金。"
 
-#: auction/services.py:252
+#: auction/services.py:262
 #, python-format
 msgid "Your bid must be at least %(amount)s."
 msgstr "你的出價至少須為 %(amount)s。"
 
-#: auction/services.py:277
+#: auction/services.py:344
+#, python-format
+msgid "You've been outbid on \"%(title)s\""
+msgstr "你在「%(title)s」的出價已被超越"
+
+#: auction/services.py:345
+msgid ""
+"Someone bid more than you. Bid again before the auction ends if you still "
+"want it."
+msgstr "有人出價比你高。如果還想要,請在拍賣結束前再出價。"
+
+#: auction/services.py:367
 msgid "This auction has already closed."
 msgstr "此競標已結束。"
 
-#: auction/services.py:279
+#: auction/services.py:369
 msgid "An auction can't be cancelled once someone has bid."
 msgstr "已有人出價的競標無法取消。"
 
-#: auction/services.py:325
+#: auction/services.py:447
+#, python-format
+msgid "\"%(title)s\" ends soon"
+msgstr "「%(title)s」即將結標"
+
+#: auction/services.py:448
+msgid "An auction you are watching ends within the hour."
+msgstr "你關注的拍賣將在一小時內結標。"
+
+#: auction/services.py:460 auction/views.py:123
+msgid "Only the seller can relist this auction."
+msgstr "只有賣家可以重新上架這場拍賣。"
+
+#: auction/services.py:465
+msgid "Only an auction that ended unsold can be relisted."
+msgstr "只有流標的拍賣可以重新上架。"
+
+#: auction/services.py:517
 msgid "You can't buy your own item."
 msgstr "你不能購買自己刊登的物品。"
 
-#: auction/services.py:325
+#: auction/services.py:517
 msgid "You can't buy your own animal."
 msgstr "你不能購買自己的個體。"
 
-#: auction/services.py:328
+#: auction/services.py:520
 msgid "The seller hasn't offered a buy-now price for this auction."
 msgstr "賣家沒有為這場競標提供直接購買價。"
 
-#: auction/services.py:330
+#: auction/services.py:522
 msgid "Buy now is no longer available for this auction."
 msgstr "這場競標已無法直接購買。"
 
-#: auction/services.py:423
+#: auction/services.py:615
 #, python-format
 msgid "Post the seller bond of %(amount)s before starting an auction."
 msgstr "開始競標前，請先繳交 %(amount)s 的賣家保證金。"
 
-#: auction/views.py:128
+#: auction/views.py:183
 msgid "Only the seller can cancel this auction."
 msgstr "只有賣家可以取消此競標。"
 

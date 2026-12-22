@@ -163,7 +163,7 @@ export default {
     completeSale: "完成交易",
   },
   shill: {
-    intro: "在同一位賣家的拍賣中出價模式像是哄抬價格的出價者。標記只是線索,不是證據。",
+    intro: "在同一位賣家的拍賣中出價模式像是哄抬價格的出價者。標記只是線索,不是證據;確認只會記錄你的判斷,需要時請到帳號頁面停權。",
     empty: "目前沒有待處理的標記。",
     pair: "出價者 → 賣家:",
     score: "分數 {{score}}",
@@ -175,7 +175,7 @@ export default {
       account_age_days: "帳號建立 {{value}} 天",
       raised_others: "抬高其他出價者 {{value}} 次但從未得標",
     },
-    confirm: "確認(記一次違規)",
+    confirm: "確認為哄抬出價",
     dismiss: "駁回",
   },
   settings: {

@@ -1,5 +1,8 @@
+from datetime import timedelta
+
 from django.conf import settings
-from django.db.models import Count, Max, Prefetch, Q
+from django.db.models import Count, Max, OuterRef, Prefetch, Q, Subquery
+from django.utils import timezone
 from django.utils.translation import gettext as _, gettext_lazy
 from rest_framework import filters, mixins, permissions, status, viewsets
 from rest_framework.exceptions import PermissionDenied
@@ -11,8 +14,8 @@ from django_filters.rest_framework import DjangoFilterBackend
 
 from authentication.permissions import HasVerifiedEmail
 
-from . import orders, services
-from .models import Auction, BuyNowPurchase, Deposit, Order, SellerBond
+from . import orders, services, shill
+from .models import Auction, AuctionWatch, Bid, BuyNowPurchase, Deposit, MaxBid, Order, SellerBond
 from .serializers import (
     AuctionSerializer, BidSerializer, BuyNowPurchaseSerializer, DepositSerializer, OrderSerializer, SellerBondSerializer,
 )
@@ -45,6 +48,8 @@ class AuctionViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Cr
             bid_count=Count('bids', distinct=True),
             top_bid=Max('bids__amount'),
             pending_buy_now=Count('purchases', filter=Q(purchases__status=BuyNowPurchase.Status.PENDING), distinct=True),
+            watch_count=Count('watches', distinct=True),
+            top_bidder_id=Subquery(Bid.objects.filter(auction=OuterRef('pk')).order_by('-amount', 'created_at').values('bidder')[:1]),
         )
         queryset = queryset.prefetch_related('orders')  # for sale_fell_through
         user = self.request.user
@@ -64,7 +69,12 @@ class AuctionViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Cr
                     'purchases', queryset=BuyNowPurchase.objects.filter(buyer=user).order_by('-created_at'),
                     to_attr='my_purchases',
                 ),
+                Prefetch('max_bids', queryset=MaxBid.objects.filter(bidder=user), to_attr='my_max_bids'),
+                Prefetch('watches', queryset=AuctionWatch.objects.filter(account=user), to_attr='my_watches'),
             )
+        hours = self.request.query_params.get('ending_within_hours')
+        if hours and hours.isdigit():
+            queryset = queryset.filter(status=Auction.Status.ACTIVE, ends_at__gt=timezone.now(), ends_at__lte=timezone.now() + timedelta(hours=int(hours)))
         return queryset
 
     def perform_create(self, serializer):
@@ -72,7 +82,52 @@ class AuctionViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Cr
             services.check_can_start_auction(self.request.user)
         except services.AuctionError as error:
             raise PermissionDenied(str(error))
-        serializer.save()
+        serializer.save(client_hash=shill.client_hash(self.request))
+
+    # Settle on read: an auction past its end closes the moment anyone looks, so the page never shows
+    # a finished auction as still running while waiting for the scheduled close_auctions run.
+    def list(self, request, *args, **kwargs):
+        services.settle_due_now()
+        return super().list(request, *args, **kwargs)
+
+    def get_object(self):
+        auction = super().get_object()
+        if auction.status == Auction.Status.ACTIVE and auction.ends_at <= timezone.now():
+            services.settle_if_due(auction)
+            auction = super().get_object()
+        return auction
+
+    @action(detail=True, methods=['post', 'delete'], permission_classes=[permissions.IsAuthenticated])
+    def watch(self, request, pk=None):
+        """POST follows the auction (watch list, alert before it ends); DELETE stops."""
+        auction = self.get_object()
+        if request.method == 'DELETE':
+            services.unwatch(auction, request.user)
+        else:
+            services.watch(auction, request.user)
+        return Response(self.get_serializer(self.get_object()).data)
+
+    @action(detail=False, methods=['get'], permission_classes=[permissions.IsAuthenticated])
+    def watching(self, request):
+        """Auctions the signed-in user follows, ending soonest first."""
+        queryset = self.filter_queryset(self.get_queryset().filter(watches__account=request.user))
+        page = self.paginate_queryset(queryset)
+        serializer = self.get_serializer(page if page is not None else queryset, many=True)
+        return self.get_paginated_response(serializer.data) if page is not None else Response(serializer.data)
+
+    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated, HasVerifiedEmail])
+    def relist(self, request, pk=None):
+        """Run an unsold auction again (same prices; `days` optionally sets a new length)."""
+        auction = self.get_object()
+        if auction.seller_id != request.user.id:
+            return Response({'detail': _('Only the seller can relist this auction.')}, status=status.HTTP_403_FORBIDDEN)
+        new = services.relist(auction, request.user, days=request.data.get('days'))
+        return Response(self.get_serializer(self.get_queryset().get(pk=new.pk)).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=False, methods=['get'], permission_classes=[permissions.IsAuthenticated])
+    def stats(self, request):
+        """How the signed-in seller's auctions have gone."""
+        return Response(services.seller_stats(request.user))
 
     @action(detail=False, methods=['get'], permission_classes=[permissions.AllowAny])
     def rules(self, request):
@@ -152,8 +207,15 @@ class AuctionViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Cr
 
         serializer = BidSerializer(data=request.data, context=self.get_serializer_context())
         serializer.is_valid(raise_exception=True)
-        bid = services.place_bid(auction, request.user, serializer.validated_data['amount'])
-        return Response(BidSerializer(bid, context=self.get_serializer_context()).data, status=status.HTTP_201_CREATED)
+        bid = services.place_bid(
+            auction, request.user, serializer.validated_data['amount'],
+            max_amount=serializer.validated_data.get('max_amount'), client_hash=shill.client_hash(request),
+        )
+        # The auction as it stands now: someone's maximum bid may already have answered this one.
+        return Response({
+            **BidSerializer(bid, context=self.get_serializer_context()).data,
+            'auction': self.get_serializer(self.get_object()).data,
+        }, status=status.HTTP_201_CREATED)
 
     @action(detail=True, methods=['post'], url_path='buy-now', permission_classes=[permissions.IsAuthenticated, HasVerifiedEmail],
             throttle_classes=[ScopedRateThrottle], throttle_scope='payments')

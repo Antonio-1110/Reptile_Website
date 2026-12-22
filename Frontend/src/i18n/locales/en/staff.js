@@ -166,7 +166,7 @@ export default {
     completeSale: "Complete the sale",
   },
   shill: {
-    intro: "Bidders whose pattern on one seller's auctions looks like shill bidding. A flag is a lead to check, not proof.",
+    intro: "Bidders whose pattern on one seller's auctions looks like shill bidding. A flag is a lead to check, not proof: confirming only records your decision, so suspend the accounts from their pages if needed.",
     empty: "No flags waiting.",
     pair: "Bidder → seller:",
     score: "Score {{score}}",
@@ -178,7 +178,7 @@ export default {
       account_age_days: "Account {{value}} days old",
       raised_others: "Raised other bidders {{value}} times without winning",
     },
-    confirm: "Confirm (record a strike)",
+    confirm: "Confirm: it is shill bidding",
     dismiss: "Dismiss",
   },
   settings: {

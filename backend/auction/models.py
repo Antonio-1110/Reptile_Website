@@ -48,6 +48,13 @@ class Auction(models.Model):
     # Optional: the seller agrees in advance to sell at this price. The first buyer to pay it in full
     # gets the animal and the auction closes (see services.start_buy_now).
     buy_now_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    # The lowest price the seller will sell at. Bidders only learn whether it has been met, never the
+    # number; an auction that ends below it ends unsold.
+    reserve_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    # The auction this one relists (an unsold auction run again).
+    relisted_from = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, blank=True, related_name='relists')
+    # A keyed hash of where the seller started it from (auction/shill.py), never the address itself.
+    client_hash = models.CharField(max_length=64, blank=True, editable=False)
     # Fixed when the auction is created from the platform policy in settings, so changing the policy
     # later never changes what bidders on an existing auction owe.
     deposit_amount = models.DecimalField(max_digits=10, decimal_places=2)
@@ -109,6 +116,14 @@ class Auction(models.Model):
     def highest_bid(self):
         # Every accepted bid beats the previous one, so the highest bid is also the latest.
         return self.bids.order_by('-amount', 'created_at').first()
+
+    @property
+    def reserve_met(self):
+        """None without a reserve; otherwise whether the top bid reaches it."""
+        if self.reserve_price is None:
+            return None
+        current = self.current_price
+        return current is not None and current >= self.reserve_price
 
     @property
     def current_price(self):
@@ -201,6 +216,10 @@ class Bid(models.Model):
     # deposit can't be deleted on its own while bids point at it, yet deleting the whole auction (or its
     # listing) still cascades.
     deposit = models.ForeignKey(Deposit, on_delete=models.RESTRICT, null=True, blank=True, related_name='bids')
+    # Placed automatically from the bidder's maximum bid (MaxBid), not typed in.
+    is_automatic = models.BooleanField(default=False)
+    # A keyed hash of where the bid came from (auction/shill.py), never the address itself.
+    client_hash = models.CharField(max_length=64, blank=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -210,6 +229,35 @@ class Bid(models.Model):
 
     def __str__(self):
         return f'{self.bidder} · {self.amount}'
+
+
+class MaxBid(models.Model):
+    """
+    The most a bidder is willing to pay. The site bids for them, one increment at a time, only as far
+    as it takes to keep them ahead (services.place_bid). Nobody else ever sees the amount.
+    """
+    auction = models.ForeignKey(Auction, on_delete=models.CASCADE, related_name='max_bids')
+    bidder = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='max_bids')
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['auction', 'bidder'], name='one_max_bid_per_bidder_per_auction')]
+
+    def __str__(self):
+        return f'{self.bidder} · up to {self.amount}'
+
+
+class AuctionWatch(models.Model):
+    """An account following an auction: it shows in their watch list and they're told before it ends."""
+    auction = models.ForeignKey(Auction, on_delete=models.CASCADE, related_name='watches')
+    account = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='auction_watches')
+    ending_alert_sent_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['auction', 'account'], name='one_watch_per_account_per_auction')]
 
 
 class BuyNowPurchase(models.Model):
@@ -481,7 +529,7 @@ class ShillFlag(models.Model):
     bidder = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='shill_flags')
     seller = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='shill_flags_as_seller')
     auction = models.ForeignKey(Auction, on_delete=models.SET_NULL, null=True, blank=True, related_name='shill_flags')
-    # The signals that fired, e.g. ["same_device", "only_this_seller"], and their total weight.
+    # The signals that fired with their values, e.g. {"shared_device": true, "seller_share": 90}, and the score.
     signals = models.JSONField(default=list)
     score = models.PositiveIntegerField(default=0)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.OPEN)

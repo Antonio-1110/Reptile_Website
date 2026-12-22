@@ -10,7 +10,7 @@ from account.serializers import PublicSellerSerializer
 from post.models import EquipmentPost, LiveAnimalPost
 from post.serializer import LiveAnimalPostSerializer
 from . import orders
-from .models import Auction, Bid, BiddingStrike, BuyNowPurchase, Deposit, Order, SellerBond
+from .models import Auction, AuctionWatch, Bid, BiddingStrike, BuyNowPurchase, Deposit, MaxBid, Order, SellerBond
 from .services import deposit_amount_for, fee_rate_for, new_auction_payment_mode
 
 
@@ -37,10 +37,14 @@ class BidSerializer(serializers.ModelSerializer):
     # Bidders are kept anonymous to each other; a bidder can still spot their own bids.
     is_mine = serializers.SerializerMethodField()
 
+    # Optional: the most the bidder will pay; the site then bids for them (services.place_bid). Write-only:
+    # nobody, not even the bidder's own bid list, shows it back except `my_max_bid` on the auction.
+    max_amount = serializers.DecimalField(max_digits=10, decimal_places=2, write_only=True, required=False, allow_null=True, min_value=Decimal('1'))
+
     class Meta:
         model = Bid
-        fields = ['id', 'amount', 'created_at', 'is_mine']
-        read_only_fields = ['id', 'created_at', 'is_mine']
+        fields = ['id', 'amount', 'max_amount', 'is_automatic', 'created_at', 'is_mine']
+        read_only_fields = ['id', 'is_automatic', 'created_at', 'is_mine']
 
     def get_is_mine(self, obj):
         user = self.context['request'].user
@@ -71,6 +75,14 @@ class AuctionSerializer(serializers.ModelSerializer):
     # Anti-sniping rule (settings, same for every auction), so the bid form can explain late bids.
     extend_window_minutes = serializers.SerializerMethodField()
     extend_by_minutes = serializers.SerializerMethodField()
+    # The reserve itself is only shown to the seller; everyone sees whether there is one and if it's met.
+    reserve_price = serializers.DecimalField(max_digits=10, decimal_places=2, required=False, allow_null=True, min_value=Decimal('1'))
+    has_reserve = serializers.SerializerMethodField()
+    reserve_met = serializers.SerializerMethodField()
+    my_max_bid = serializers.SerializerMethodField()
+    is_leading = serializers.SerializerMethodField()
+    is_watching = serializers.SerializerMethodField()
+    watcher_count = serializers.SerializerMethodField()
 
     class Meta:
         model = Auction
@@ -80,8 +92,62 @@ class AuctionSerializer(serializers.ModelSerializer):
             'status', 'is_open', 'bid_count', 'current_price', 'minimum_next_bid', 'winning_bid_amount',
             'buy_now_price', 'buy_now_available', 'pending_buy_now_count', 'sold_via', 'sold_price', 'sale_fell_through',
             'my_deposit', 'my_purchase', 'extend_window_minutes', 'extend_by_minutes', 'created_at',
+            'reserve_price', 'has_reserve', 'reserve_met', 'my_max_bid', 'is_leading', 'is_watching', 'watcher_count',
+            'relisted_from',
         ]
-        read_only_fields = ['id', 'payment_mode', 'deposit_amount', 'currency', 'status', 'created_at']
+        read_only_fields = ['id', 'payment_mode', 'deposit_amount', 'currency', 'status', 'created_at', 'relisted_from']
+
+    def to_representation(self, obj):
+        data = super().to_representation(obj)
+        if not self.get_is_seller(obj):
+            data['reserve_price'] = None
+        return data
+
+    def get_has_reserve(self, obj):
+        return obj.reserve_price is not None
+
+    def get_reserve_met(self, obj):
+        if obj.reserve_price is None:
+            return None
+        top_bid = self._top_bid(obj)
+        return top_bid is not None and Decimal(top_bid) >= obj.reserve_price
+
+    def _viewer(self):
+        user = self.context['request'].user
+        return user if user.is_authenticated else None
+
+    def get_my_max_bid(self, obj):
+        user = self._viewer()
+        if user is None:
+            return None
+        if hasattr(obj, 'my_max_bids'):
+            max_bid = obj.my_max_bids[0] if obj.my_max_bids else None
+        else:
+            max_bid = MaxBid.objects.filter(auction=obj, bidder=user).first()
+        return money(max_bid.amount) if max_bid else None
+
+    def get_is_leading(self, obj):
+        user = self._viewer()
+        if user is None:
+            return False
+        if hasattr(obj, 'top_bidder_id'):
+            return obj.top_bidder_id == user.id
+        top = obj.highest_bid
+        return top is not None and top.bidder_id == user.id
+
+    def get_is_watching(self, obj):
+        user = self._viewer()
+        if user is None:
+            return False
+        if hasattr(obj, 'my_watches'):
+            return bool(obj.my_watches)
+        return AuctionWatch.objects.filter(auction=obj, account=user).exists()
+
+    def get_watcher_count(self, obj):
+        # Only the seller sees how many people follow their auction.
+        if not self.get_is_seller(obj):
+            return None
+        return obj.watch_count if hasattr(obj, 'watch_count') else obj.watches.count()
         extra_kwargs = {
             'starting_price': {'min_value': Decimal('1')},
             'min_increment': {'min_value': Decimal('1')},
@@ -209,6 +275,15 @@ class AuctionSerializer(serializers.ModelSerializer):
         if buy_now_price is not None and buy_now_price <= attrs['starting_price']:
             raise serializers.ValidationError({
                 'buy_now_price': _('The buy-now price must be higher than the starting price.'),
+            })
+        reserve_price = attrs.get('reserve_price')
+        if reserve_price is not None and reserve_price <= attrs['starting_price']:
+            raise serializers.ValidationError({
+                'reserve_price': _('The reserve price must be higher than the starting price.'),
+            })
+        if reserve_price is not None and buy_now_price is not None and reserve_price > buy_now_price:
+            raise serializers.ValidationError({
+                'reserve_price': _("The reserve price can't be higher than the buy-now price."),
             })
 
         now = timezone.now()
