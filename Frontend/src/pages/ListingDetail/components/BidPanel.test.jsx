@@ -2,12 +2,14 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import BidPanel from './BidPanel';
-import { payDeposit, placeBid } from '../../../api/auctionsApi';
+import { payDeposit, placeBid, relistAuction } from '../../../api/auctionsApi';
 
 vi.mock('../../../api/auctionsApi', () => ({
   cancelAuction: vi.fn(),
   payDeposit: vi.fn(),
   placeBid: vi.fn(),
+  relistAuction: vi.fn(),
+  setWatching: vi.fn(),
 }));
 
 const auction = (fields = {}) => ({
@@ -94,5 +96,32 @@ describe('BidPanel', () => {
   it('does not let a seller cancel once someone has bid', () => {
     renderPanel({ auction: auction({ isSeller: true, bidCount: 3 }) });
     expect(screen.queryByRole('button', { name: /cancel/i })).not.toBeInTheDocument();
+  });
+
+  it('places a bid with a maximum and says so when another maximum beats it at once', async () => {
+    placeBid.mockResolvedValue({ bid: { id: 1 }, auction: { isLeading: false } });
+    const { showToast } = renderPanel();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Bid automatically up to a maximum' }));
+    fireEvent.change(screen.getByLabelText('Your maximum'), { target: { value: '4000' } });
+    expect(screen.getByText('Your maximum must be at least your bid.')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Your maximum'), { target: { value: '8000' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Place bid' }));
+    expect(screen.getByText(/up to NT\$8,000 automatically\?/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm bid' }));
+    await waitFor(() => expect(placeBid).toHaveBeenCalledWith(7, '5000', '8000'));
+    expect(showToast).toHaveBeenCalledWith(expect.stringContaining('outbid straight away'), 'error');
+  });
+
+  it('tells bidders whether the reserve is met, never the price', () => {
+    renderPanel({ auction: auction({ hasReserve: true, reserveMet: false, reservePrice: null }) });
+    expect(screen.getByText("The seller's reserve price hasn't been met yet.")).toBeInTheDocument();
+  });
+
+  it('lets the seller relist an auction that ended unsold', async () => {
+    relistAuction.mockResolvedValue({});
+    const { onChanged } = renderPanel({ phase: 'ended', auction: auction({ isSeller: true, bidCount: 0, soldVia: null }) });
+    fireEvent.click(screen.getByRole('button', { name: 'Relist this auction' }));
+    await waitFor(() => expect(relistAuction).toHaveBeenCalledWith(7));
+    expect(onChanged).toHaveBeenCalled();
   });
 });

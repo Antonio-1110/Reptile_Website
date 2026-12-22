@@ -62,22 +62,35 @@ function normalizeAuction(item) {
     // Anti-sniping: a bid this close to the end pushes the end time back (0 = off).
     extendWindowMinutes: item.extend_window_minutes || 0,
     extendByMinutes: item.extend_by_minutes || 0,
+    // Reserve: bidders only learn whether there is one and if it's met; the seller also gets the price.
+    hasReserve: Boolean(item.has_reserve),
+    reserveMet: item.reserve_met ?? null,
+    reservePrice: item.reserve_price ?? null,
+    // The viewer's own maximum bid (the site bids for them up to it); nobody else's is ever sent.
+    myMaxBid: item.my_max_bid ?? null,
+    isLeading: Boolean(item.is_leading),
+    isWatching: Boolean(item.is_watching),
+    watcherCount: item.watcher_count ?? null,
+    relistedFrom: item.relisted_from ?? null,
   };
 }
 
 function normalizeBid(bid) {
-  return { id: bid.id, amount: bid.amount, createdAt: new Date(bid.created_at), isMine: bid.is_mine };
+  return { id: bid.id, amount: bid.amount, createdAt: new Date(bid.created_at), isMine: bid.is_mine, isAutomatic: Boolean(bid.is_automatic) };
 }
 
 // The "Live" tab lists running and upcoming auctions, soonest to end first; "Ended" shows the most recent first.
+// "Ending soon" is the live auctions ending within a day; "Watching" is the viewer's watch list.
 const TAB_QUERIES = {
   live: { status: "active", ordering: "ends_at" },
+  endingSoon: { ending_within_hours: 24, ordering: "ends_at" },
+  watching: { ordering: "ends_at" },
   ended: { status: "ended", ordering: "-ends_at" },
 };
 
 export async function getAuctionsPage({ tab = "live", page = 1 } = {}) {
   const params = new URLSearchParams({ ...TAB_QUERIES[tab], page });
-  const payload = await get(`/auctions/?${params}`);
+  const payload = await get(`/auctions/${tab === "watching" ? "watching/" : ""}?${params}`);
   return {
     results: payload.results.map(normalizeAuction),
     count: payload.count,
@@ -110,8 +123,37 @@ export async function payDeposit(id) {
   return { deposit: normalizeDeposit(result), payment: result.payment || {} };
 }
 
-export async function placeBid(id, amount) {
-  return normalizeBid(await post(`/auctions/${id}/bids/`, { amount: String(amount) }));
+// `maxAmount` (optional) lets the site bid for the viewer up to it. Resolves to the bid and the auction
+// as it stands after any automatic answers, so the page can say at once if someone's maximum beat it.
+export async function placeBid(id, amount, maxAmount = "") {
+  const result = await post(`/auctions/${id}/bids/`, {
+    amount: String(amount),
+    ...(maxAmount !== "" && maxAmount != null ? { max_amount: String(maxAmount) } : {}),
+  });
+  return { bid: normalizeBid(result), auction: result.auction ? normalizeAuction(result.auction) : null };
+}
+
+export async function setWatching(id, watching) {
+  return normalizeAuction(await authFetch(`/auctions/${id}/watch/`, { method: watching ? "POST" : "DELETE" }));
+}
+
+// Run an unsold auction again with the same prices and length.
+export async function relistAuction(id) {
+  return normalizeAuction(await post(`/auctions/${id}/relist/`));
+}
+
+// How the signed-in seller's auctions have gone.
+export async function getAuctionStats() {
+  const stats = await get("/auctions/stats/");
+  return {
+    active: stats.active,
+    ended: stats.ended,
+    sold: stats.sold,
+    sellThrough: stats.sell_through,
+    totalSold: stats.total_sold,
+    averageOverStart: stats.average_over_start,
+    watchers: stats.watchers,
+  };
 }
 
 // Pay the buy-now price in full. Returns the purchase, `payment` (what the gateway needs the frontend
@@ -235,7 +277,7 @@ export async function paySellerBond() {
   return { bond: { status: result.status, amount: result.amount, currency: result.currency }, payment: result.payment || {} };
 }
 
-// fields: { category, listingId, startingPrice, minIncrement, startsAt (Date|null), endsAt (Date), buyNowPrice }
+// fields: { category, listingId, startingPrice, minIncrement, startsAt (Date|null), endsAt (Date), buyNowPrice, reservePrice }
 export async function createAuction(fields) {
   const payload = {
     [fields.category === "equipment" ? "equipment_post" : "live_animal_post"]: fields.listingId,
@@ -244,6 +286,7 @@ export async function createAuction(fields) {
     ends_at: fields.endsAt.toISOString(),
     ...(fields.startsAt ? { starts_at: fields.startsAt.toISOString() } : {}),
     ...(fields.buyNowPrice !== "" ? { buy_now_price: String(fields.buyNowPrice) } : {}),
+    ...(fields.reservePrice ? { reserve_price: String(fields.reservePrice) } : {}),
   };
   return normalizeAuction(await post("/auctions/", payload));
 }

@@ -1,0 +1,46 @@
+export default {
+  tabs: { endingSoon: "即將結標", watching: "關注中" },
+  empty: {
+    endingSoon: "未來 24 小時內沒有要結標的拍賣。",
+    watching: "你還沒有關注任何拍賣。打開一場拍賣並選擇「關注這場拍賣」。",
+  },
+  maxBid: {
+    toggle: "設定自動出價上限",
+    label: "你的出價上限",
+    hint: "系統會替你逐次加價,只加到保持領先所需的金額。其他人看不到你的上限。",
+    enter: "請輸入出價上限。",
+    belowBid: "出價上限不能低於這次的出價。",
+    confirmPrompt: "現在出價 {{amount}},並自動出價到 {{max}}?",
+    placedToast: "已出價 {{amount}},將自動出價到 {{max}}。",
+    yours: "你的出價上限:{{amount}},系統會替你出價到這個金額。",
+  },
+  outbidAtOnce: "另一位出價者的上限更高,你的出價立刻被超越了。可以再出價。",
+  reserve: {
+    met: "已達底價:最高出價者得標。",
+    notMet: "尚未達到賣家設定的底價。",
+    sellerMet: "已達到你設定的底價 {{amount}}。",
+    sellerNotMet: "你的底價:{{amount}}(尚未達到)。",
+    ended: "最高出價未達賣家底價,這場拍賣流標。",
+    endedSeller: "最高出價未達你的底價,這場拍賣流標。你可以重新上架。",
+  },
+  watchers: "有 {{count}} 人關注這場拍賣。",
+  watch: {
+    start: "關注這場拍賣",
+    stop: "取消關注",
+    note: "結標前一小時會通知你。",
+    error: "無法更新關注清單,請再試一次。",
+  },
+  relist: {
+    button: "重新上架拍賣",
+    done: "已重新上架,拍賣再次開始。",
+  },
+  stats: {
+    heading: "你的拍賣",
+    summary: "已結束的 {{ended}} 場中賣出 {{sold}} 場({{rate}}),總計 {{total}}。",
+    overStart: "平均成交價為起標價的 {{ratio}}。",
+    active: "{{count}} 場進行中",
+  },
+  reservePrice: "底價",
+  reserveHint: "選填。你願意賣出的最低價格。出價者只會看到是否已達底價;未達底價則流標。",
+  reserveError: "底價必須高於起標價。",
+};

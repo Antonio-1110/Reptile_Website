@@ -52,10 +52,15 @@ describe('auctionsApi', () => {
   });
 
   it('sends bids as strings and passes on what the payment gateway needs', async () => {
-    const fetchMock = mockFetch({ id: 1, amount: '5300.00', created_at: '2026-09-26T00:00:00Z', is_mine: true });
-    const bid = await placeBid(9, 5300);
+    const fetchMock = mockFetch({ id: 1, amount: '5300.00', created_at: '2026-09-26T00:00:00Z', is_mine: true, auction: { ...apiAuction, is_leading: false } });
+    const { bid, auction } = await placeBid(9, 5300);
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ amount: '5300' });
     expect(bid.isMine).toBe(true);
+    expect(auction.isLeading).toBe(false);
+
+    const withMax = mockFetch({ id: 4, amount: '5400.00', created_at: '2026-09-26T00:00:00Z', is_mine: true });
+    await placeBid(9, 5400, 8000);
+    expect(JSON.parse(withMax.mock.calls[0][1].body)).toEqual({ amount: '5400', max_amount: '8000' });
 
     mockFetch({ id: 2, amount: '500.00', currency: 'TWD', status: 'pending', payment: { checkout_url: 'https://pay.example/x' } });
     const { deposit, payment } = await payDeposit(9);

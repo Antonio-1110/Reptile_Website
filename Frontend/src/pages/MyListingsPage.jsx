@@ -7,6 +7,7 @@ import Toast from '../components/ui/Toast';
 import { errorText, toErrorState } from '../utils/errorState';
 import { deleteListing, getCurrentProfile, getMyListings, isLoggedIn, updateListingStatus } from '../api/listingsApi';
 import { getMyAuctions } from '../api/auctionsApi';
+import AuctionStats from '../components/auctions/AuctionStats';
 import { Link } from 'react-router';
 import useFeature from '../hooks/useFeature';
 
@@ -104,6 +105,8 @@ export default function MyListingsPage() {
             </Link>
           </div>
         </div>
+
+        {auctionsOn && canAuction && <AuctionStats />}
 
         {error && (
           <EmptyState

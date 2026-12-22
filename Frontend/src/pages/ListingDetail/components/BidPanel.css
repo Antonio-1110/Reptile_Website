@@ -233,3 +233,21 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+.bid-panel-max-toggle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+  font-size: 0.95rem;
+}
+
+.bid-panel-max {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.bid-panel-watch {
+  margin-top: 10px;
+}

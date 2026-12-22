@@ -37,6 +37,7 @@ function validate(form, rules, t) {
   else if (hours < rules.minDurationHours) errors.ends_at = t('startAuction.errors.tooShort', { count: rules.minDurationHours });
   else if (hours > rules.maxDurationDays * 24) errors.ends_at = t('startAuction.errors.tooLong', { count: rules.maxDurationDays });
   if (form.buyNowPrice !== '' && !(Number(form.buyNowPrice) > Number(form.startingPrice))) errors.buy_now_price = t('startAuction.errors.buyNow');
+  if (form.reservePrice && !(Number(form.reservePrice) > Number(form.startingPrice))) errors.reserve_price = t('auctionExtras.reserveError');
   return errors;
 }
 
@@ -75,6 +76,7 @@ export default function StartAuctionPage({ listingId, category }) {
           startsAt: toLocalInput(inDays(1)),
           endsAt: toLocalInput(inDays(DEFAULT_DAYS)),
           buyNowPrice: '',
+          reservePrice: '',
         });
       })
       .catch((error) => setState((current) => ({ ...current, loading: false, error: toErrorState(error, 'startAuction.loadError') })));
@@ -151,7 +153,14 @@ export default function StartAuctionPage({ listingId, category }) {
               {bondBusy ? t('auctions.pleaseWait') : t('startAuction.bond.pay', { amount: money(bond.amount) })}
             </button>
           )}
-          {submitError && <p role="alert" className="start-auction-error">{submitError}</p>}
+          <div className="start-auction-field">
+          <label htmlFor="auction-reservePrice">{t('auctionExtras.reservePrice')}</label>
+          <input id="auction-reservePrice" type="number" inputMode="decimal" min="1" step="any" value={form.reservePrice} onChange={update('reservePrice', 'reserve_price')} placeholder={t('startAuction.optional')} {...invalid('reserve_price', 'reservePrice')} />
+          <p className="start-auction-hint">{t('auctionExtras.reserveHint')}</p>
+          {fieldErrors.reserve_price && <p id="auction-reservePrice-error" className="start-auction-field-error">{fieldErrors.reserve_price}</p>}
+        </div>
+
+        {submitError && <p role="alert" className="start-auction-error">{submitError}</p>}
         </div>
       </div>
     );
@@ -182,11 +191,12 @@ export default function StartAuctionPage({ listingId, category }) {
         startsAt: form.startMode === 'later' ? new Date(form.startsAt) : null,
         endsAt: new Date(form.endsAt),
         buyNowPrice: direct ? '' : form.buyNowPrice,
+        reservePrice: form.reservePrice,
       });
       navigate(category === 'equipment' ? '/auctions' : `/posts/${listingId}`);
     } catch (createError) {
       setFieldErrors(createError.fields || {});
-      const fieldKeys = ['starting_price', 'min_increment', 'starts_at', 'ends_at', 'buy_now_price'];
+      const fieldKeys = ['starting_price', 'min_increment', 'starts_at', 'ends_at', 'buy_now_price', 'reserve_price'];
       const onFields = Object.keys(createError.fields || {}).some((key) => fieldKeys.includes(key));
       setSubmitError(onFields ? t('startAuction.errors.fixFields') : createError.message);
       setSubmitting(false);
@@ -241,6 +251,13 @@ export default function StartAuctionPage({ listingId, category }) {
         {!direct && field('buyNowPrice', 'buy_now_price',
           <input id="auction-buyNowPrice" type="number" inputMode="decimal" min="1" step="any" value={form.buyNowPrice} onChange={update('buyNowPrice', 'buy_now_price')} placeholder={t('startAuction.optional')} {...invalid('buy_now_price', 'buyNowPrice')} />,
           t('startAuction.buyNowHint'))}
+
+        <div className="start-auction-field">
+          <label htmlFor="auction-reservePrice">{t('auctionExtras.reservePrice')}</label>
+          <input id="auction-reservePrice" type="number" inputMode="decimal" min="1" step="any" value={form.reservePrice} onChange={update('reservePrice', 'reserve_price')} placeholder={t('startAuction.optional')} {...invalid('reserve_price', 'reservePrice')} />
+          <p className="start-auction-hint">{t('auctionExtras.reserveHint')}</p>
+          {fieldErrors.reserve_price && <p id="auction-reservePrice-error" className="start-auction-field-error">{fieldErrors.reserve_price}</p>}
+        </div>
 
         {submitError && <p role="alert" className="start-auction-error">{submitError}</p>}
         <div className="start-auction-actions">

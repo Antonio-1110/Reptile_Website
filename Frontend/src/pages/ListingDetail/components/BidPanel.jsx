@@ -2,7 +2,8 @@ import './BidPanel.css';
 import { useCallback, useEffect, useState } from 'react';
 import useListingTranslation from '../useListingTranslation';
 import { isLoggedIn } from '../../../api/authApi';
-import { cancelAuction, getBiddingStatus, payDeposit, placeBid } from '../../../api/auctionsApi';
+import { cancelAuction, getBiddingStatus, payDeposit, placeBid, relistAuction } from '../../../api/auctionsApi';
+import WatchAuctionButton from './WatchAuctionButton';
 import { SUPPORT_EMAIL } from '../../../constants/site';
 import { formatMoney } from '../../../utils/auctionFormat';
 import { startCheckout } from '../../../utils/checkout';
@@ -26,6 +27,9 @@ export default function BidPanel({ auction, phase, topBid, hasOwnBid, onChanged,
   const [error, setError] = useState('');
   const [draft, setDraft] = useState('');
   const [confirming, setConfirming] = useState(false);
+  // Optional maximum: the site bids for the viewer, one increment at a time, up to this.
+  const [useMax, setUseMax] = useState(false);
+  const [maxDraft, setMaxDraft] = useState('');
 
   // Direct auctions (no deposit): whether this account may bid, and its new-bidder limits. The API
   // enforces all of it; this is the checklist that explains what's missing.
@@ -53,6 +57,12 @@ export default function BidPanel({ auction, phase, topBid, hasOwnBid, onChanged,
     ? t('auctions.bid.enterAmount')
     : amount < minimum ? t('auctions.bid.tooLow', { amount: money(minimum) })
       : maxBid !== null && amount > maxBid ? t('directAuctions.overMaxBid', { amount: money(maxBid) }) : '';
+  const maxAmount = Number(maxDraft);
+  const maxError = !useMax ? ''
+    : !maxDraft || Number.isNaN(maxAmount) ? t('auctionExtras.maxBid.enter')
+      : maxAmount < amount ? t('auctionExtras.maxBid.belowBid')
+        : maxBid !== null && maxAmount > maxBid ? t('directAuctions.overMaxBid', { amount: money(maxBid) }) : '';
+  const formError = amountError || maxError;
 
   const run = async (action) => {
     setBusy(true);
@@ -80,9 +90,20 @@ export default function BidPanel({ auction, phase, topBid, hasOwnBid, onChanged,
   });
 
   const handleBid = () => run(async () => {
-    await placeBid(auction.id, amountText);
+    const result = useMax ? await placeBid(auction.id, amountText, maxDraft) : await placeBid(auction.id, amountText);
     setDraft('');
-    showToast(t('auctions.bid.placedToast', { amount: money(amountText) }));
+    setMaxDraft('');
+    setUseMax(false);
+    // Someone else's maximum may have answered straight away; say so rather than "bid placed".
+    if (result?.auction && !result.auction.isLeading) showToast(t('auctionExtras.outbidAtOnce'), 'error');
+    else if (useMax) showToast(t('auctionExtras.maxBid.placedToast', { amount: money(amountText), max: money(maxDraft) }));
+    else showToast(t('auctions.bid.placedToast', { amount: money(amountText) }));
+    onChanged();
+  });
+
+  const handleRelist = () => run(async () => {
+    await relistAuction(auction.id);
+    showToast(t('auctionExtras.relist.done'));
     onChanged();
   });
 
@@ -96,14 +117,32 @@ export default function BidPanel({ auction, phase, topBid, hasOwnBid, onChanged,
   const depositStatus = auction.myDeposit?.status;
   const isTopBidder = Boolean(topBid?.isMine);
 
+  // The seller can run an auction that ended unsold again, with the same prices and length.
+  const unsold = phase === 'cancelled' || (phase === 'ended' && (!auction.soldVia || auction.saleFellThrough));
+  const relistButton = auction.isSeller && unsold && (
+    <button type="button" className="bid-panel-secondary" disabled={busy} onClick={handleRelist}>{t('auctionExtras.relist.button')}</button>
+  );
+
   if (phase === 'cancelled') {
-    return <Panel tone="muted"><p>{t(direct ? 'directAuctions.result.cancelled' : 'auctions.result.cancelled')}</p></Panel>;
+    return (
+      <Panel tone="muted">
+        <p>{t(direct ? 'directAuctions.result.cancelled' : 'auctions.result.cancelled')}</p>
+        {relistButton}
+        {errorLine}
+      </Panel>
+    );
   }
 
   if (phase === 'ended') {
     const { key, won } = endedMessage(auction, isTopBidder, hasOwnBid);
     const directKey = direct && key === 'auctions.result.lost' ? 'directAuctions.result.lost' : key;
-    return <Panel tone={won ? 'success' : 'muted'}><p>{t(directKey, { price: money(auction.soldPrice) })}</p></Panel>;
+    return (
+      <Panel tone={won ? 'success' : 'muted'}>
+        <p>{t(directKey, { price: money(auction.soldPrice) })}</p>
+        {relistButton}
+        {errorLine}
+      </Panel>
+    );
   }
 
   if (!isLoggedIn()) {
@@ -121,6 +160,12 @@ export default function BidPanel({ auction, phase, topBid, hasOwnBid, onChanged,
     return (
       <Panel>
         <p>{t('auctions.seller.yourAuction')}</p>
+        {auction.reservePrice && (
+          <p className="bid-panel-hint">
+            {t(auction.reserveMet ? 'auctionExtras.reserve.sellerMet' : 'auctionExtras.reserve.sellerNotMet', { amount: money(auction.reservePrice) })}
+          </p>
+        )}
+        {auction.watcherCount !== null && <p className="bid-panel-hint">{t('auctionExtras.watchers', { count: auction.watcherCount })}</p>}
         {canCancel ? (
           confirming ? (
             <div className="bid-panel-row">
@@ -203,19 +248,30 @@ export default function BidPanel({ auction, phase, topBid, hasOwnBid, onChanged,
   // Deposit held (or released/captured, which only happens once the auction is over), or a direct
   // auction's requirements met.
   if (phase === 'upcoming') {
-    return <Panel><p>{t(direct ? 'auctions.detail.noBidsYetUpcoming' : 'auctions.bid.notOpenYet', { amount: money(minimum) })}</p></Panel>;
+    return (
+      <Panel>
+        <p>{t(direct ? 'auctions.detail.noBidsYetUpcoming' : 'auctions.bid.notOpenYet', { amount: money(minimum) })}</p>
+        <WatchAuctionButton auction={auction} onChanged={onChanged} />
+      </Panel>
+    );
   }
 
   return (
     <Panel tone={isTopBidder ? 'success' : undefined}>
       {isTopBidder && <p className="bid-panel-status bid-panel-status--leading">{t('auctions.bid.leading')}</p>}
       {!isTopBidder && hasOwnBid && <p className="bid-panel-status bid-panel-status--outbid">{t('auctions.bid.outbid')}</p>}
+      {auction.myMaxBid && isTopBidder && <p className="bid-panel-hint">{t('auctionExtras.maxBid.yours', { amount: money(auction.myMaxBid) })}</p>}
+      {auction.hasReserve && (
+        <p className={`bid-panel-hint${auction.reserveMet ? '' : ' bid-panel-hint--warning'}`}>
+          {t(auction.reserveMet ? 'auctionExtras.reserve.met' : 'auctionExtras.reserve.notMet')}
+        </p>
+      )}
 
       <form
         className="bid-panel-form"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!amountError) setConfirming(true);
+          if (!formError) setConfirming(true);
         }}
       >
         <label className="bid-panel-label" htmlFor="bid-amount">
@@ -238,12 +294,47 @@ export default function BidPanel({ auction, phase, topBid, hasOwnBid, onChanged,
             }}
           />
           {!confirming && (
-            <button type="submit" className="bid-panel-primary" disabled={busy || Boolean(amountError)}>
+            <button type="submit" className="bid-panel-primary" disabled={busy || Boolean(formError)}>
               {t('auctions.bid.place')}
             </button>
           )}
         </div>
         {amountError && draft !== '' && <p id="bid-amount-error" className="bid-panel-error">{amountError}</p>}
+
+        <label className="bid-panel-max-toggle">
+          <input
+            type="checkbox"
+            checked={useMax}
+            onChange={(event) => {
+              setUseMax(event.target.checked);
+              setConfirming(false);
+            }}
+          />
+          {t('auctionExtras.maxBid.toggle')}
+        </label>
+        {useMax && (
+          <div className="bid-panel-max">
+            <label className="bid-panel-label" htmlFor="bid-max">{t('auctionExtras.maxBid.label')}</label>
+            <input
+              id="bid-max"
+              className="bid-panel-input"
+              type="number"
+              inputMode="decimal"
+              min={amount || minimum}
+              step="any"
+              value={maxDraft}
+              aria-invalid={Boolean(maxError)}
+              aria-describedby="bid-max-hint"
+              onChange={(event) => {
+                setMaxDraft(event.target.value);
+                setConfirming(false);
+              }}
+            />
+            <p id="bid-max-hint" className={maxError && maxDraft !== '' ? 'bid-panel-error' : 'bid-panel-hint'}>
+              {maxError && maxDraft !== '' ? maxError : t('auctionExtras.maxBid.hint')}
+            </p>
+          </div>
+        )}
 
         <div className="bid-panel-picks">
           {QUICK_PICK_STEPS.map((steps) => {
@@ -267,7 +358,11 @@ export default function BidPanel({ auction, phase, topBid, hasOwnBid, onChanged,
 
       {confirming && (
         <div className="bid-panel-confirm">
-          <p>{t('auctions.bid.confirmPrompt', { amount: money(amountText) })}</p>
+          <p>
+            {useMax
+              ? t('auctionExtras.maxBid.confirmPrompt', { amount: money(amountText), max: money(maxDraft) })
+              : t('auctions.bid.confirmPrompt', { amount: money(amountText) })}
+          </p>
           <div className="bid-panel-row">
             <button type="button" className="bid-panel-primary" disabled={busy} onClick={handleBid}>
               {busy ? t('auctions.pleaseWait') : t('auctions.bid.confirm')}
@@ -289,6 +384,7 @@ export default function BidPanel({ auction, phase, topBid, hasOwnBid, onChanged,
           {t('auctions.bid.extendHint', { window: auction.extendWindowMinutes, by: auction.extendByMinutes })}
         </p>
       )}
+      <WatchAuctionButton auction={auction} onChanged={onChanged} />
     </Panel>
   );
 }
@@ -303,7 +399,13 @@ function endedMessage(auction, isTopBidder, hasOwnBid) {
     if (auction.myDeposit) return { key: 'auctions.result.closedByBuyNow' };
     return { key: 'auctions.result.soldBuyNow' };
   }
-  if (auction.isSeller) return { key: auction.bidCount ? 'auctions.result.sellerSold' : 'auctions.result.sellerNoBids' };
+  // Bids that never reached the reserve: nobody won.
+  const belowReserve = auction.hasReserve && auction.bidCount > 0 && !auction.soldVia;
+  if (auction.isSeller) {
+    if (belowReserve) return { key: 'auctionExtras.reserve.endedSeller' };
+    return { key: auction.bidCount ? 'auctions.result.sellerSold' : 'auctions.result.sellerNoBids' };
+  }
+  if (belowReserve) return { key: 'auctionExtras.reserve.ended' };
   if (isTopBidder) return { key: 'auctions.result.won', won: true };
   if (hasOwnBid) return { key: 'auctions.result.lost' };
   return { key: 'auctions.result.ended' };

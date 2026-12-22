@@ -4,17 +4,23 @@ import { useTranslation } from 'react-i18next';
 import AuctionCard from './components/AuctionCard';
 import ListingGrid from '../../components/listings/ListingGrid';
 import { getAuctionRules, getAuctionsPage } from '../../api/auctionsApi';
+import { isLoggedIn } from '../../api/authApi';
 import useNow from '../../hooks/useNow';
 import usePageMeta from '../../hooks/usePageMeta';
 import { Link, useSearchParams } from 'react-router';
 
-const TABS = ['live', 'ended'];
+// "Watching" needs an account, so signed-out visitors don't see it.
+const tabsFor = (signedIn) => (signedIn ? ['live', 'endingSoon', 'watching', 'ended'] : ['live', 'endingSoon', 'ended']);
+// The tabs added later keep their labels in their own section file (auctionExtras).
+const EXTRA_TABS = ['endingSoon', 'watching'];
+const tabLabelKey = (name) => (EXTRA_TABS.includes(name) ? `auctionExtras.tabs.${name}` : `auctions.tabs.${name}`);
+const emptyKey = (name) => (EXTRA_TABS.includes(name) ? `auctionExtras.empty.${name}` : `auctions.empty.${name}`);
 const PREFETCH_MARGIN = '800px';
 const emptyFeed = { auctions: [], count: 0, nextPage: 1, loadingPage: 1, failedPage: null };
 
 function readTab(params) {
   const tab = params.get('tab');
-  return TABS.includes(tab) ? tab : 'live';
+  return tabsFor(isLoggedIn()).includes(tab) ? tab : 'live';
 }
 
 export default function AuctionsPage() {
@@ -112,7 +118,7 @@ export default function AuctionsPage() {
 
         <div className="auctions-toolbar">
           <div className="auctions-tabs" role="tablist" aria-label={t('auctions.tabsLabel')}>
-            {TABS.map((name) => (
+            {tabsFor(isLoggedIn()).map((name) => (
               <button
                 key={name}
                 type="button"
@@ -121,7 +127,7 @@ export default function AuctionsPage() {
                 className={`auctions-tab${tab === name ? ' is-active' : ''}`}
                 onClick={() => selectTab(name)}
               >
-                {t(`auctions.tabs.${name}`)}
+                {t(tabLabelKey(name))}
               </button>
             ))}
           </div>
@@ -142,7 +148,7 @@ export default function AuctionsPage() {
           {reachedEnd && !hasAuctions && (
             <div className="auctions-empty">
               <span aria-hidden="true">🦎</span>
-              <p>{t(`auctions.empty.${tab}`)}</p>
+              <p>{t(emptyKey(tab))}</p>
               <Link to="/marketplace">{t('navigation.browseMarketplace')}</Link>
             </div>
           )}
