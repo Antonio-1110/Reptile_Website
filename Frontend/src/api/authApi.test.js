@@ -6,6 +6,16 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), { status
 describe('authFetch', () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it('keeps the pointer to the listing a repost repeats, out of the field errors', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json({
+      detail: 'You already have this listing.', duplicate_of: [{ id: 7, category: 'equipment', title: 'Tank' }],
+    }, 400)));
+    const error = await authFetch('/x/').catch((caught) => caught);
+    expect(error.message).toBe('You already have this listing.');
+    expect(error.duplicateOf).toEqual({ id: 7, category: 'equipment', title: 'Tank' });
+    expect(error.fields).toEqual({});
+  });
+
   it('turns DRF field errors into error.fields and a readable message', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => json({ username: ['A user with that username already exists.'] }, 400)));
     const error = await authFetch('/x/').catch((caught) => caught);

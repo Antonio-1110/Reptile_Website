@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getAuction, getLatestAuctionForListing, markHandedOver, payDeposit, placeBid } from './auctionsApi';
+import {
+  acceptOffer, confirmPaymentReceived, getAuction, getBiddingStatus, getLatestAuctionForListing, getMyOrderForAuction,
+  markHandedOver, payDeposit, placeBid, reportNonPayment,
+} from './auctionsApi';
 
 const json = (body) => new Response(JSON.stringify(body), { status: 200 });
 
@@ -67,5 +70,37 @@ describe('auctionsApi', () => {
     expect(url).toMatch(/\/v1\/auctions\/orders\/3\/handed-over\/$/);
     expect(init.method).toBe('POST');
     expect(JSON.parse(init.body)).toEqual({ note: 'Black Cat 1234' });
+  });
+
+  it('reads the payment mode, treating auctions from before it existed as deposit auctions', async () => {
+    mockFetch(apiAuction);
+    expect((await getAuction(9)).paymentMode).toBe('platform');
+    mockFetch({ ...apiAuction, payment_mode: 'direct', deposit_amount: '0.00' });
+    expect((await getAuction(9)).paymentMode).toBe('direct');
+  });
+
+  it("maps the bidding status and an order's direct-auction fields", async () => {
+    mockFetch({
+      line_linked: true, phone_verified: false, strikes: 1, strike_limit: 2, blocked: false, completed_payments: 0,
+      payments_required: 3, new_bidder: true, max_bid: '3000', max_active_auctions: 2, active_auctions: 1,
+      payment_hours: 48, currency: 'TWD',
+    });
+    expect(await getBiddingStatus()).toMatchObject({
+      lineLinked: true, phoneVerified: false, strikes: 1, strikeLimit: 2, newBidder: true, maxBid: '3000',
+      maxActiveAuctions: 2, paymentHours: 48,
+    });
+    mockFetch({ results: [{ id: 3, role: 'seller', status: 'awaiting_payment', payment_mode: 'direct', buyer_strikes: 1 }] });
+    expect(await getMyOrderForAuction(9)).toMatchObject({ paymentMode: 'direct', buyerStrikes: 1 });
+  });
+
+  it('posts the direct-auction order actions', async () => {
+    const fetchMock = mockFetch({ id: 3, role: 'seller', status: 'completed' });
+    await confirmPaymentReceived(3);
+    await reportNonPayment(3);
+    await acceptOffer(3);
+    const urls = fetchMock.mock.calls.map(([url]) => url);
+    expect(urls[0]).toMatch(/\/auctions\/orders\/3\/payment-received\/$/);
+    expect(urls[1]).toMatch(/\/auctions\/orders\/3\/report-non-payment\/$/);
+    expect(urls[2]).toMatch(/\/auctions\/orders\/3\/accept\/$/);
   });
 });

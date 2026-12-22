@@ -165,3 +165,7 @@
 .listing-editor-species-review {
   color: #fbbf24;
 }
+
+.listing-editor-created .share-line-button {
+  margin-top: 1rem;
+}

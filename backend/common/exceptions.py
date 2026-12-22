@@ -1,6 +1,7 @@
 from django.db.models import ProtectedError
 from django.utils.translation import gettext as _
-from rest_framework import exceptions
+from rest_framework import exceptions, status
+from rest_framework.response import Response
 from rest_framework.views import exception_handler
 
 from auction.errors import AuctionError
@@ -15,6 +16,10 @@ def api_exception_handler(exc, context):
     auction or order rule (AuctionError, whose message is written for users) is a 400 like any other.
     A delete blocked by a protected link (e.g. auction money still held, auction/models.py) is a 400 too.
     """
+    from post.duplicates import DuplicateListing
+    if isinstance(exc, DuplicateListing):
+        # The one error with structured data beside `detail`: a pointer to the listing it repeats.
+        return Response({'detail': exc.message, 'duplicate_of': [exc.pointer]}, status=status.HTTP_400_BAD_REQUEST)
     if isinstance(exc, AuctionError):
         exc = exceptions.ValidationError({'detail': str(exc)})
     elif isinstance(exc, ProtectedError):

@@ -107,7 +107,7 @@ Conventions every endpoint follows:
 
 ### Authentication (`/api/v1/auth/`, JWT)
 
-- `POST /register/`, `POST /login/` (username or email; returns `access` + `refresh`), `POST /google/` (Google's ID token; same answer), `POST /refresh/` (returns a new pair), `POST /logout/`, `GET /me/`
+- `POST /register/`, `POST /login/` (username or email; returns `access` + `refresh`), `POST /google/` (Google's ID token; same answer), `POST /line/` (LINE Login's `code`, `redirect_uri` and `nonce`; signs in, signs up, or links LINE to the signed-in account), `POST /refresh/` (returns a new pair), `POST /logout/`, `GET /me/`
 - `POST /verify-email/`, `POST /verify-email/resend/`, `POST /password-reset/`, `POST /password-reset/confirm/`: the one-time links emailed after sign-up and for a forgotten password
 - `POST /password-change/` (auth required): `current_password` and `password`; signs other devices out and returns a new pair
 
@@ -118,6 +118,10 @@ Conventions every endpoint follows:
   and the contact fields shared with the other side of a deal: `phone_number`, `line_id`,
   `contact_email`, `instagram`, `facebook`. Plan, limits, rating and verification fields are read-only.
 - `GET /plans/` — public plan comparison
+- `POST /phone/send-code/` (`phone_number`, a Taiwan mobile) and `POST /phone/verify/` (`code`): verify a
+  phone by text message (needed to bid in direct auctions). One account per verified number; changing
+  `phone_number` on the profile clears `phone_verified`. `line_chat_enabled` (needs a `line_id`) adds the
+  "Message seller on LINE" button to the account's listings.
 
 ### Posts (`/api/v1/posts/`)
 
@@ -128,7 +132,8 @@ Conventions every endpoint follows:
 - `?ordering=recommended` (newest first, nudged up for complete listings and well-reviewed sellers),
   `-created_at,-id`, `price,-id` or `-price,-id` on either list; `GET /<id>/similar/` — up to 6
   published listings like this one (same species or equipment type), public
-- `GET /species/` — each with its `aliases`. A live-animal listing takes `species` (an id) or
+- `?species_name=A,B` matches any of several species (or their aliases); `GET /species/` — each with
+  its `aliases` and `listing_count`. A live-animal listing takes `species` (an id) or
   `requested_species` (a typed name): a name that isn't a species or alias is held for staff review,
   and the listing stays unpublished (`species_review`) until staff map or add the species
 
@@ -153,6 +158,16 @@ cover first, where each entry is a current photo URL to keep or `new:<n>` for th
 left out are deleted. That endpoint enforces the plan's photo limit and 5 MB per file, and stores a
 card-sized WebP copy of the cover as `thumbnail` (empty for photos not uploaded here).
 
+`description` is optional. A new listing that repeats one of the seller's unsold ones (same title, species
+or category, and price) or reuses one of their photos is refused with `duplicate_of` in the error
+(`[{id, category, title}]`); send `confirm_not_duplicate: true` (on the listing or the photos upload) to
+post it anyway.
+
+`POST /<id>/line-chat/` (signed-in, email-verified buyers; rate limited) returns `{line_url}` when the
+seller has turned on LINE messages; the LINE ID is never in listing JSON. `/s/posts/<id>` and
+`/s/equipment/<id>` (outside `/api/`) are share pages with link-preview tags that send people on to the
+listing.
+
 Lists of listings (the list itself, `mine/`, `favorites/`, `<id>/similar/`) feed the cards, so their
 items leave out `description`, `guide_notes` and `gallery`; `GET /<id>/` has every field.
 
@@ -173,11 +188,18 @@ and the seller bond are refused with a 400/403; auctions and orders already unde
 - `GET /`, `GET /<id>/` — public; each auction includes a `listing` summary (title, cover photo,
   species, genes) for cards, and the anti-sniping rule (`extend_window_minutes`, `extend_by_minutes`):
   a bid near the end extends `ends_at`
-- `POST /` — paid commercial accounts only
+- `POST /` — paid commercial accounts only. New auctions are `payment_mode: "direct"` (no deposit, no
+  buy-now, no fee; the winner pays the seller) unless `AUCTION_DEPOSITS_REQUIRED` is on, which brings
+  back `"platform"` auctions (deposits, all money through us)
+- `GET /bidding-status/` (auth required): what the user still needs to bid in a direct auction (LINE
+  linked, verified phone), their strikes and their new-bidder limits
 - `POST /<id>/deposit/`, `GET`/`POST /<id>/bids/`, `POST /<id>/cancel/`, `POST /<id>/buy-now/`,
   `GET`/`POST /seller-bond/` (auth required)
 - `/orders/`: after a sale, the buyer's and seller's view of it (pay, hand over, confirm, report a
-  problem, runner-up offers)
+  problem, runner-up offers). Direct auctions instead have `POST /orders/<id>/payment-received/` and,
+  after the payment deadline, `POST /orders/<id>/report-non-payment/` (seller; gives the buyer a strike,
+  and `BIDDING_STRIKE_LIMIT` strikes stop them bidding), and `POST /orders/<id>/accept/` (a runner-up
+  taking the seller's offer)
 
 ### Alerts (`/api/v1/alerts/`, auth required)
 

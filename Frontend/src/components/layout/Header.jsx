@@ -164,12 +164,12 @@ function Header({ searchTerm = '', setSearchTerm, selectedSearchTags = [], setSe
         <button type="button" className="headerLink">{t('navigation.community')}</button>
         {isLoggedIn() ? (
           <>
-            <Link to="/postinput" className="headerLink headerPostLink">{t('navigation.postListing')}</Link>
+            <Link to="/sell" className="headerLink headerPostLink">{t('navigation.postListing')}</Link>
             <AccountMenu onSignOut={handleSignOut} />
           </>
         ) : (
           <>
-            <Link to="/postinput" className="headerLink headerPostLink">{t('navigation.postListing')}</Link>
+            <Link to="/sell" className="headerLink headerPostLink">{t('navigation.postListing')}</Link>
             <Link to={signInHref} className="headerButton">{t('navigation.signIn')}</Link>
           </>
         )}

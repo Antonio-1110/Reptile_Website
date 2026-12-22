@@ -99,7 +99,7 @@ export default function MyListingsPage() {
           <div className="my-listings-header-links">
             {auctionsOn && <Link to="/orders" className="my-listings-orders">{t('myListings.orders')}</Link>}
             {listings?.length > 0 && <Link to="/my-listings/labels" className="my-listings-labels">{t('expoLabels.open')}</Link>}
-            <Link to="/postinput" className="my-listings-new">
+            <Link to="/sell" className="my-listings-new">
               {t('myListings.newListing')}
             </Link>
           </div>
@@ -131,7 +131,7 @@ export default function MyListingsPage() {
             title={t('myListings.empty')}
             actions={(
               <>
-                <Link to="/postinput" className="empty-state-primary">{t('myListings.emptyAction')}</Link>
+                <Link to="/sell" className="empty-state-primary">{t('myListings.emptyAction')}</Link>
                 <Link to="/marketplace">{t('myListings.browseAction')}</Link>
               </>
             )}

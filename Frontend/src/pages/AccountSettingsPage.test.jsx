@@ -35,3 +35,24 @@ describe('AccountSettingsPage sign-in and security', () => {
     expect(await screen.findByRole('link', { name: 'Set a password' })).toHaveAttribute('href', '/settings/password');
   });
 });
+
+describe('AccountSettingsPage LINE messages', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('only lets a seller with a LINE ID turn LINE messages on, and saves the choice', async () => {
+    const { fireEvent } = await import('@testing-library/react');
+    renderWith({ line_id: '', line_chat_enabled: false });
+    const checkbox = await screen.findByRole('checkbox', { name: 'Let signed-in buyers message me on LINE' });
+    expect(checkbox).toBeDisabled();
+
+    fireEvent.change(screen.getByLabelText(/LINE ID/), { target: { value: 'gecko_shop' } });
+    expect(checkbox).toBeEnabled();
+    fireEvent.click(checkbox);
+    fireEvent.click(screen.getByRole('button', { name: /Save/ }));
+
+    const { waitFor } = await import('@testing-library/react');
+    await waitFor(() => expect(fetch.mock.calls.some(([, options]) => options?.method === 'PATCH')).toBe(true));
+    const [, patch] = fetch.mock.calls.find(([, options]) => options?.method === 'PATCH');
+    expect(JSON.parse(patch.body)).toMatchObject({ line_id: 'gecko_shop', line_chat_enabled: true });
+  });
+});

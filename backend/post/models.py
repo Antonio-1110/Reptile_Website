@@ -43,7 +43,8 @@ class BasePost(models.Model):
     # Hidden by moderation (a staff action, or enough reports): only the owner and staff can see it.
     is_hidden = models.BooleanField(default=False, help_text='Hidden from everyone but the owner and staff')
     title = models.CharField(max_length=200)
-    description = models.TextField()
+    # Optional so the quick, photo-first listing flow can post with just photos, species, price and place.
+    description = models.TextField(blank=True)
     price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     location = models.CharField(max_length=5, choices=Locations.choices, default=Locations.OTH)
     contact_info = models.CharField(max_length=200)
@@ -52,6 +53,11 @@ class BasePost(models.Model):
     gallery = models.JSONField(default=list, help_text="All photo URLs, cover first")
     # Set by the photos action (post/photos.py); empty when the cover wasn't uploaded here.
     thumbnail = models.URLField(max_length=300, blank=True, help_text="Card-sized copy of the cover photo")
+    # Perceptual hash of each uploaded photo, by URL ({url: hex}), to catch the same photos posted again
+    # (post/duplicates.py). Seeded and older photos have none.
+    photo_hashes = models.JSONField(default=dict, blank=True)
+    # The seller said this isn't a repost even though it looked like one of their listings; for staff.
+    duplicate_confirmed = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
@@ -184,6 +190,26 @@ class LiveAnimalPost(BasePost):
                 name='live_animal_post_has_species_or_request',
             ),
         ]
+
+
+class LineChatReveal(models.Model):
+    """
+    A buyer opened "Message seller on LINE" on a listing, so was given the seller's LINE link. Kept so a
+    buyer can only collect a few sellers' LINE IDs a day (settings.LINE_CHAT_DAILY_SELLER_LIMIT): that's
+    what stops an account harvesting them, on top of the per-hour throttle.
+    """
+    viewer = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='line_chats_opened')
+    seller = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='line_chats_received')
+    live_animal_post = models.ForeignKey('LiveAnimalPost', on_delete=models.CASCADE, null=True, blank=True, related_name='line_chats')
+    equipment_post = models.ForeignKey('EquipmentPost', on_delete=models.CASCADE, null=True, blank=True, related_name='line_chats')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=['viewer', 'created_at'])]
+
+    @property
+    def post(self):
+        return self.live_animal_post or self.equipment_post
 
 
 class ContactRequest(models.Model):

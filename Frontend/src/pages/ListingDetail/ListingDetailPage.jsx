@@ -5,6 +5,7 @@ import AuctionHistoryCard from './components/AuctionHistoryCard';
 import BidPanel from './components/BidPanel';
 import BuyNowPanel from './components/BuyNowPanel';
 import ContactSellerPanel from './components/ContactSellerPanel';
+import MessageOnLineButton from './components/MessageOnLineButton';
 import ImageLightbox from './components/ImageLightbox';
 import OrderPanel from './components/OrderPanel';
 import SimilarListings from './components/SimilarListings';
@@ -15,6 +16,7 @@ import EmptyState from '../../components/ui/EmptyState';
 import Skeleton from '../../components/ui/Skeleton';
 import Toast from '../../components/ui/Toast';
 import FavoriteButton from '../../components/listings/FavoriteButton';
+import ShareToLineButton from '../../components/listings/ShareToLineButton';
 import { getListing, getSexKey, isLoggedIn, reportListing, sellerPagePath } from '../../api/listingsApi';
 import { getLocationLabel } from '../../constants/locations';
 import { getSpeciesLabel } from '../../constants/species';
@@ -282,7 +284,7 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                   )}
                   <div>
                     <dt>{t('auctions.detail.facts.deposit')}</dt>
-                    <dd>{money(auction.depositAmount)}</dd>
+                    <dd>{auction.paymentMode === 'direct' ? t('directAuctions.noDeposit') : money(auction.depositAmount)}</dd>
                   </div>
                 </dl>
 
@@ -316,8 +318,20 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                 {listing.status === 'reserved' && <p className="listing-detail-note">{t('listingDetail.reservedNote')}</p>}
                 {listing.status === 'sold'
                   ? <p className="listing-detail-note">{t('listingDetail.soldNote')}</p>
-                  : <ContactSellerPanel listingId={listingId} category={category} onToast={showToast} />}
+                  : (
+                    <>
+                      {listing.sellerLineChat && <MessageOnLineButton listingId={listingId} category={category} />}
+                      <ContactSellerPanel listingId={listingId} category={category} onToast={showToast} />
+                    </>
+                  )}
               </>
+            )}
+
+            {!listing.isHidden && !listing.speciesReview && listing.status !== 'sold' && (
+              <ShareToLineButton
+                className="listing-detail-share"
+                listing={{ id: listingId, category, title: listing.title, price: hasPrice ? listing.price : null, location: listing.location }}
+              />
             )}
 
             <Link

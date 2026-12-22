@@ -1,5 +1,5 @@
 const ANIMAL_FILTERS = [
-  ["sex"], ["lifeStages"], ["diets"], ["shippingMethods"], ["locations"],
+  ["species"], ["sex"], ["lifeStages"], ["diets"], ["shippingMethods"], ["locations"],
   ["minAgeYears", "maxAgeYears"], ["minWeight", "maxWeight"], ["minPostedDays", "maxPostedDays"],
   ["minPrice", "maxPrice"], ["minSize", "maxSize"],
 ];

@@ -538,3 +538,117 @@ class LegacyTokenAuthRetiredTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data['username'], 'jwt_user')
         self.assertIn('remaining_post_count', response.data)
+
+
+@override_settings(SMS_BACKEND='account.sms.LocMemSMSBackend', PHONE_CODE_RESEND_SECONDS=60)
+class PhoneVerificationTests(APITestCase):
+    def setUp(self):
+        from .sms import LocMemSMSBackend
+
+        LocMemSMSBackend.outbox.clear()
+        self.outbox = LocMemSMSBackend.outbox
+        self.account = Account.objects.create_user(username='bidder', email='bidder@example.com', password='pass1234')
+        self.client.force_authenticate(self.account)
+
+    def send(self, number='0912-345-678'):
+        return self.client.post(reverse('phone-send-code'), {'phone_number': number}, format='json')
+
+    def verify(self, code):
+        return self.client.post(reverse('phone-verify'), {'code': code}, format='json')
+
+    def sent_code(self):
+        import re
+
+        return re.search(r'\b(\d{6})\b', self.outbox[-1][1]).group(1)
+
+    def test_normalizes_taiwan_mobile_numbers(self):
+        from .phone import normalize_phone
+
+        for raw in ('0912345678', '0912 345 678', '0912-345-678', '+886 912 345 678', '886912345678'):
+            self.assertEqual(normalize_phone(raw), '0912345678', raw)
+        for raw in ('', '12345', '0212345678', '091234567', '+1 415 555 0100'):
+            self.assertIsNone(normalize_phone(raw), raw)
+
+    def test_code_is_texted_and_verifies_the_number(self):
+        response = self.send()
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data['phone_number'], '0912345678')
+        self.assertEqual(self.outbox[-1][0], '+886912345678')
+
+        response = self.verify(self.sent_code())
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertTrue(response.data['phone_verified'])
+        self.account.refresh_from_db()
+        self.assertEqual(self.account.phone_number, '0912345678')
+        self.assertTrue(self.account.phone_verified)
+
+    def test_code_is_not_stored_in_plain_text(self):
+        from .models import PhoneVerification
+
+        self.send()
+        verification = PhoneVerification.objects.get(account=self.account)
+        self.assertNotIn(self.sent_code(), verification.code_hash)
+
+    def test_invalid_number_is_refused(self):
+        response = self.send('12345')
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('phone_number', response.data)
+        self.assertEqual(self.outbox, [])
+
+    def test_wrong_codes_are_limited(self):
+        self.send()
+        code = self.sent_code()
+        wrong = '000000' if code != '000000' else '111111'
+        for _ in range(5):
+            self.assertEqual(self.verify(wrong).status_code, 400)
+        # Even the right code is refused now: a new one has to be sent.
+        response = self.verify(code)
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('code', response.data)
+        self.account.refresh_from_db()
+        self.assertFalse(self.account.phone_verified)
+
+    def test_expired_code_is_refused(self):
+        from .models import PhoneVerification
+
+        self.send()
+        PhoneVerification.objects.update(expires_at=timezone.now() - timedelta(seconds=1))
+        self.assertEqual(self.verify(self.sent_code()).status_code, 400)
+
+    def test_codes_cannot_be_resent_straight_away(self):
+        self.assertEqual(self.send().status_code, 200)
+        response = self.send()
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(len(self.outbox), 1)
+
+    def test_a_number_verified_on_another_account_is_refused(self):
+        other = Account.objects.create_user(username='other', email='other@example.com', password='pass1234')
+        other.phone_number = '0912345678'
+        other.phone_verified_at = timezone.now()
+        other.save()
+        response = self.send()
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('phone_number', response.data)
+        self.assertEqual(self.outbox, [])
+
+    def test_changing_the_number_in_the_profile_clears_verification(self):
+        self.send()
+        self.verify(self.sent_code())
+        response = self.client.patch(reverse('profile'), {'phone_number': '0987654321'}, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertFalse(response.data['phone_verified'])
+        # Saving the profile without touching the number keeps it verified.
+        self.send('0987654321')
+        self.verify(self.sent_code())
+        response = self.client.patch(reverse('profile'), {'bio': 'Hi', 'phone_number': '0987654321'}, format='json')
+        self.assertTrue(response.data['phone_verified'])
+
+    def test_verified_flag_cannot_be_set_through_the_profile(self):
+        response = self.client.patch(reverse('profile'), {'phone_verified': True, 'phone_number': '0912345678'}, format='json')
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.data['phone_verified'])
+
+    def test_requires_sign_in(self):
+        self.client.force_authenticate(None)
+        self.assertIn(self.send().status_code, (401, 403))
+        self.assertIn(self.verify('123456').status_code, (401, 403))

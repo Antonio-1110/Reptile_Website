@@ -8,6 +8,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 01:06+0800\n"
+"POT-Creation-Date: 2026-12-16 20:01+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,20 +18,63 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: account/serializers.py:153
+#: account/phone.py:52
+msgid "Enter a Taiwan mobile number, like 0912 345 678."
+msgstr "請輸入台灣手機號碼，例如 0912 345 678。"
+
+#: account/phone.py:54
+msgid "This number is already verified."
+msgstr "這個號碼已經驗證過了。"
+
+#: account/phone.py:56 account/phone.py:95
+msgid "This number is already verified on another account."
+msgstr "這個號碼已在另一個帳號完成驗證。"
+
+#: account/phone.py:64
+msgid "Please wait a minute before asking for another code."
+msgstr "請稍候一分鐘再索取新的驗證碼。"
+
+#: account/phone.py:71
+#, python-format
+msgid ""
+"Your Reptilian verification code is %(code)s. It expires in %(minutes)s "
+"minutes."
+msgstr "你的 Reptilian 驗證碼是 %(code)s，%(minutes)s 分鐘內有效。"
+
+#: account/phone.py:87
+msgid "This code has expired. Ask for a new one."
+msgstr "驗證碼已過期，請重新索取。"
+
+#: account/phone.py:89
+msgid "Too many wrong codes. Ask for a new one."
+msgstr "輸入錯誤次數過多，請重新索取驗證碼。"
+
+#: account/phone.py:93
+msgid "That code is not right. Check the text message and try again."
+msgstr "驗證碼不正確，請檢查簡訊後再試一次。"
+
+#: account/serializers.py:172
 #, python-format
 msgid "You can change your username again on %(date)s."
 msgstr "從 %(date)s 起，你才能再次變更使用者名稱。"
 
-#: account/serializers.py:157 authentication/serializers.py:26
+#: account/serializers.py:176 authentication/serializers.py:26
 msgid "Username already exists."
 msgstr "此使用者名稱已被使用。"
 
-#: account/serializers.py:164 authentication/serializers.py:31
+#: account/serializers.py:184
+msgid "Enter a LINE ID using letters, numbers, dots, dashes or underscores."
+msgstr "LINE ID 只能使用英文字母、數字、句點、連字號或底線。"
+
+#: account/serializers.py:193
+msgid "Add your LINE ID first."
+msgstr "請先填寫你的 LINE ID。"
+
+#: account/serializers.py:201 authentication/serializers.py:31
 msgid "Email already registered."
 msgstr "此電子郵件已經註冊過。"
 
-#: account/views.py:118
+#: account/views.py:140
 msgid ""
 "You can review a seller after contacting them about a listing or buying from "
 "them."
@@ -114,14 +158,14 @@ msgstr "競標得標付款"
 msgid "Seller bond"
 msgstr "賣家保證金"
 
-#: auction/notifications.py:25
+#: auction/notifications.py:26
 msgid ""
 "Only ever pay through Reptilian. Never send money directly to a seller: we "
 "can only protect payments made through us."
 msgstr ""
 "請只透過 Reptilian 付款，切勿直接匯款給賣家：我們只能保障透過本站完成的付款。"
 
-#: auction/notifications.py:41
+#: auction/notifications.py:42
 #, python-format
 msgid ""
 "Hand the animal over (or ship it) by %(handover_due)s, then mark it as "
@@ -131,7 +175,7 @@ msgstr ""
 "請在 %(handover_due)s 前交貨（或寄出），並在刊登頁面標記為已交貨。若屆時仍未"
 "交貨，買家將獲得全額退款，並會記錄在你的帳號上。"
 
-#: auction/notifications.py:42
+#: auction/notifications.py:43
 #, python-format
 msgid ""
 "Hand the item over (or ship it) by %(handover_due)s, then mark it as handed "
@@ -141,12 +185,12 @@ msgstr ""
 "請在 %(handover_due)s 前交貨（或寄出），並在刊登頁面標記為已交貨。若屆時仍未"
 "交貨，買家將獲得全額退款，並會記錄在你的帳號上。"
 
-#: auction/notifications.py:58
+#: auction/notifications.py:59
 #, python-format
 msgid "Another buyer is also buying \"%(title)s\""
 msgstr "另一位買家也正在購買「%(title)s」"
 
-#: auction/notifications.py:59
+#: auction/notifications.py:60
 #, python-format
 msgid ""
 "Another buyer has also started buying \"%(title)s\" at the buy-now price of "
@@ -156,12 +200,12 @@ msgstr ""
 "另一位買家也開始以直接購買價 %(price)s 購買「%(title)s」。誰先完成付款，誰就"
 "能買到。若他人比你先付款，你支付的任何款項都會全額退還。"
 
-#: auction/notifications.py:63
+#: auction/notifications.py:64
 #, python-format
 msgid "Several buyers are buying \"%(title)s\" at your buy-now price"
 msgstr "有多位買家正以你的直接購買價購買「%(title)s」"
 
-#: auction/notifications.py:66
+#: auction/notifications.py:67
 #, python-format
 msgid ""
 "%(count)s buyers are paying your buy-now price of %(price)s for "
@@ -174,7 +218,7 @@ msgstr ""
 "成付款者得標，競標隨即結束；之後才付款的人將全額退款。你不需要做任何事。若你"
 "有不只一隻相同的個體，可在成交後再聯繫其他買家。"
 
-#: auction/notifications.py:67
+#: auction/notifications.py:68
 #, python-format
 msgid ""
 "%(count)s buyers are paying your buy-now price of %(price)s for "
@@ -187,12 +231,12 @@ msgstr ""
 "成付款者得標，競標隨即結束；之後才付款的人將全額退款。你不需要做任何事。若你"
 "有不只一件相同的物品，可在成交後再聯繫其他買家。"
 
-#: auction/notifications.py:79
+#: auction/notifications.py:80
 #, python-format
 msgid "You bought \"%(title)s\""
 msgstr "你已購得「%(title)s」"
 
-#: auction/notifications.py:82
+#: auction/notifications.py:83
 #, python-format
 msgid ""
 "Your payment of %(paid)s for \"%(title)s\" has arrived, so the animal is "
@@ -202,7 +246,7 @@ msgstr ""
 "我們已收到你為「%(title)s」支付的 %(paid)s，這隻個體歸你所有，競標也已結束。"
 "我們會代為保管款項，直到你收到個體後才撥款給賣家。"
 
-#: auction/notifications.py:83
+#: auction/notifications.py:84
 #, python-format
 msgid ""
 "Your payment of %(paid)s for \"%(title)s\" has arrived, so the item is yours "
@@ -212,23 +256,23 @@ msgstr ""
 "我們已收到你為「%(title)s」支付的 %(paid)s，這件物品歸你所有，競標也已結束。"
 "我們會代為保管款項，直到你收到物品後才撥款給賣家。"
 
-#: auction/notifications.py:85
+#: auction/notifications.py:86
 #, python-format
 msgid ""
 "The seller has until %(handover_due)s to hand it over or ship it. If they "
 "don't, you get a full refund."
 msgstr "賣家必須在 %(handover_due)s 前交貨或寄出；若未完成，你將獲得全額退款。"
 
-#: auction/notifications.py:86 auction/notifications.py:146
+#: auction/notifications.py:87 auction/notifications.py:150
 msgid "The seller's contact details, to arrange the handover:"
 msgstr "賣家的聯絡方式（請與賣家安排交貨）："
 
-#: auction/notifications.py:90
+#: auction/notifications.py:91
 #, python-format
 msgid "\"%(title)s\" was bought at your buy-now price"
 msgstr "「%(title)s」已以你的直接購買價售出"
 
-#: auction/notifications.py:93
+#: auction/notifications.py:94
 #, python-format
 msgid ""
 "A buyer paid your buy-now price of %(paid)s for \"%(title)s\", so the "
@@ -238,7 +282,7 @@ msgstr ""
 "有買家以你的直接購買價 %(paid)s 購買了「%(title)s」，因此競標已結束，所有出價"
 "者的保證金將會退還。我們會代為保管款項，並在個體完成交貨後撥款給你。"
 
-#: auction/notifications.py:94
+#: auction/notifications.py:95
 #, python-format
 msgid ""
 "A buyer paid your buy-now price of %(paid)s for \"%(title)s\", so the "
@@ -248,16 +292,16 @@ msgstr ""
 "有買家以你的直接購買價 %(paid)s 購買了「%(title)s」，因此競標已結束，所有出價"
 "者的保證金將會退還。我們會代為保管款項，並在物品完成交貨後撥款給你。"
 
-#: auction/notifications.py:97 auction/notifications.py:156
+#: auction/notifications.py:98 auction/notifications.py:160
 msgid "The buyer's contact details, to arrange the handover:"
 msgstr "買家的聯絡方式（請與買家安排交貨）："
 
-#: auction/notifications.py:102
+#: auction/notifications.py:103
 #, python-format
 msgid "The auction for \"%(title)s\" has closed early"
 msgstr "「%(title)s」的競標已提前結束"
 
-#: auction/notifications.py:103
+#: auction/notifications.py:104
 #, python-format
 msgid ""
 "Another buyer paid the seller's buy-now price for \"%(title)s\", so the "
@@ -267,12 +311,12 @@ msgstr ""
 "另一位買家以賣家的直接購買價買下了「%(title)s」，因此競標已提前結束，所有出價"
 "皆無法得標。你的保證金 %(deposit)s 將會全額退還。"
 
-#: auction/notifications.py:107
+#: auction/notifications.py:108
 #, python-format
 msgid "\"%(title)s\" has been bought by someone else"
 msgstr "「%(title)s」已被其他買家買走"
 
-#: auction/notifications.py:108
+#: auction/notifications.py:109
 #, python-format
 msgid ""
 "Another buyer completed payment for \"%(title)s\" first, so it is no longer "
@@ -282,12 +326,12 @@ msgstr ""
 "另一位買家已先完成「%(title)s」的付款，因此已無法購買。若你仍完成付款，款項將"
 "全額退還給你。"
 
-#: auction/notifications.py:116 auction/notifications.py:186
+#: auction/notifications.py:117 auction/notifications.py:190
 #, python-format
 msgid "Your payment for \"%(title)s\" is being refunded"
 msgstr "你為「%(title)s」支付的款項將會退還"
 
-#: auction/notifications.py:117
+#: auction/notifications.py:118
 #, python-format
 msgid ""
 "Your payment of %(paid)s for \"%(title)s\" arrived after the auction had "
@@ -297,12 +341,12 @@ msgstr ""
 "你為「%(title)s」支付的 %(paid)s 在競標結束後才入帳（其他買家已先付款，或競標"
 "已結束），款項將全額退還給你。"
 
-#: auction/notifications.py:144
+#: auction/notifications.py:148 auction/notifications.py:346
 #, python-format
 msgid "You won \"%(title)s\""
 msgstr "你已得標「%(title)s」"
 
-#: auction/notifications.py:145
+#: auction/notifications.py:149
 #, python-format
 msgid ""
 "You won \"%(title)s\" with a bid of %(price)s. Please pay the remaining "
@@ -314,12 +358,12 @@ msgstr ""
 "剩餘的 %(balance)s（保證金會抵扣價款）。若未在期限內付款，保證金將不予退還，"
 "交易也會取消。"
 
-#: auction/notifications.py:150
+#: auction/notifications.py:154 auction/notifications.py:358
 #, python-format
 msgid "\"%(title)s\" sold for %(price)s"
 msgstr "「%(title)s」以 %(price)s 成交"
 
-#: auction/notifications.py:153
+#: auction/notifications.py:157
 #, python-format
 msgid ""
 "Your auction for \"%(title)s\" ended with a winning bid of %(price)s. The "
@@ -329,7 +373,7 @@ msgstr ""
 "你的「%(title)s」競標已結束，得標價為 %(price)s。得標者必須在 "
 "%(payment_due)s 前付清餘款；對方付款後我們會立即通知你，請在那之後才交貨。"
 
-#: auction/notifications.py:154
+#: auction/notifications.py:158
 #, python-format
 msgid ""
 "Your auction for \"%(title)s\" ended with a winning bid of %(price)s. The "
@@ -339,12 +383,12 @@ msgstr ""
 "你的「%(title)s」競標已結束，得標價為 %(price)s。得標者必須在 "
 "%(payment_due)s 前付清餘款；對方付款後我們會立即通知你，請在那之後才交貨。"
 
-#: auction/notifications.py:161
+#: auction/notifications.py:165
 #, python-format
 msgid "The auction for \"%(title)s\" has ended"
 msgstr "「%(title)s」的競標已結束"
 
-#: auction/notifications.py:162
+#: auction/notifications.py:166
 #, python-format
 msgid ""
 "The auction for \"%(title)s\" has ended and another bidder won. Your deposit "
@@ -353,24 +397,24 @@ msgstr ""
 "「%(title)s」的競標已結束，由其他出價者得標。你的保證金 %(deposit)s 將全額退"
 "還。"
 
-#: auction/notifications.py:169
+#: auction/notifications.py:173
 #, python-format
 msgid "Payment received for \"%(title)s\": please hand it over"
 msgstr "已收到「%(title)s」的款項：請交貨"
 
-#: auction/notifications.py:170
+#: auction/notifications.py:174
 #, python-format
 msgid ""
 "The buyer has paid the full price of %(price)s for \"%(title)s\", and we are "
 "holding it."
 msgstr "買家已付清「%(title)s」的全額 %(price)s，款項由我們代為保管。"
 
-#: auction/notifications.py:174
+#: auction/notifications.py:178
 #, python-format
 msgid "Payment received for \"%(title)s\""
 msgstr "已收到「%(title)s」的款項"
 
-#: auction/notifications.py:177
+#: auction/notifications.py:181
 #, python-format
 msgid ""
 "We have received your payment for \"%(title)s\" and are holding it until you "
@@ -380,7 +424,7 @@ msgstr ""
 "我們已收到你為「%(title)s」支付的款項，會代為保管直到你收到個體。賣家必須在 "
 "%(handover_due)s 前交貨或寄出；若未完成，你將獲得全額退款。"
 
-#: auction/notifications.py:178
+#: auction/notifications.py:182
 #, python-format
 msgid ""
 "We have received your payment for \"%(title)s\" and are holding it until you "
@@ -390,7 +434,7 @@ msgstr ""
 "我們已收到你為「%(title)s」支付的款項，會代為保管直到你收到物品。賣家必須在 "
 "%(handover_due)s 前交貨或寄出；若未完成，你將獲得全額退款。"
 
-#: auction/notifications.py:187
+#: auction/notifications.py:191
 #, python-format
 msgid ""
 "Your payment for \"%(title)s\" arrived after the deadline, when the sale had "
@@ -399,19 +443,19 @@ msgstr ""
 "你為「%(title)s」支付的款項在期限過後才入帳，當時交易已取消，款項將全額退還給"
 "你。"
 
-#: auction/notifications.py:194
+#: auction/notifications.py:198
 #, python-format
 msgid "\"%(title)s\" has been handed over: please confirm"
 msgstr "「%(title)s」已交貨：請確認"
 
-#: auction/notifications.py:195
+#: auction/notifications.py:199
 #, python-format
 msgid ""
 "The seller says \"%(title)s\" has been handed over or shipped. Their note: "
 "%(note)s"
 msgstr "賣家表示「%(title)s」已交貨或寄出。賣家備註：%(note)s"
 
-#: auction/notifications.py:198
+#: auction/notifications.py:202
 #, python-format
 msgid ""
 "Once you have the animal and it is healthy, confirm on the listing page by "
@@ -423,7 +467,7 @@ msgstr ""
 "該頁面回報問題，我們會在調查期間暫緩撥款。若屆時未收到任何回覆，交易即完成並"
 "撥款給賣家。"
 
-#: auction/notifications.py:199
+#: auction/notifications.py:203
 #, python-format
 msgid ""
 "Once you have the item and it is as described, confirm on the listing page "
@@ -435,59 +479,59 @@ msgstr ""
 "請改在該頁面回報問題，我們會在調查期間暫緩撥款。若屆時未收到任何回覆，交易即"
 "完成並撥款給賣家。"
 
-#: auction/notifications.py:207 auction/notifications.py:211
+#: auction/notifications.py:213 auction/notifications.py:217
 #, python-format
 msgid "Sale completed: \"%(title)s\""
 msgstr "交易完成：「%(title)s」"
 
-#: auction/notifications.py:208
+#: auction/notifications.py:214
 #, python-format
 msgid "The sale of \"%(title)s\" is complete. We will pay you %(payout)s."
 msgstr "「%(title)s」的交易已完成，我們將撥款 %(payout)s 給你。"
 
-#: auction/notifications.py:214
+#: auction/notifications.py:220
 #, python-format
 msgid "The sale of \"%(title)s\" is complete. Enjoy your new animal!"
 msgstr "「%(title)s」的交易已完成，祝你和新夥伴相處愉快！"
 
-#: auction/notifications.py:215
+#: auction/notifications.py:221
 #, python-format
 msgid "The sale of \"%(title)s\" is complete. Enjoy!"
 msgstr "「%(title)s」的交易已完成，祝你使用愉快！"
 
-#: auction/notifications.py:223
+#: auction/notifications.py:229
 #, python-format
 msgid "The buyer reported a problem with \"%(title)s\""
 msgstr "買家回報「%(title)s」有問題"
 
-#: auction/notifications.py:224
+#: auction/notifications.py:230
 #, python-format
 msgid "The buyer reported a problem with \"%(title)s\": %(problem)s"
 msgstr "買家回報「%(title)s」有問題：%(problem)s"
 
-#: auction/notifications.py:225
+#: auction/notifications.py:231
 msgid ""
 "We are holding the payment while our team looks into it, and may contact you."
 msgstr "調查期間我們會暫緩撥款，並可能與你聯繫。"
 
-#: auction/notifications.py:233
+#: auction/notifications.py:239
 #, python-format
 msgid "Order for \"%(title)s\" refunded"
 msgstr "「%(title)s」的訂單已退款"
 
-#: auction/notifications.py:234
+#: auction/notifications.py:240
 #, python-format
 msgid ""
 "After reviewing the problem reported with \"%(title)s\", we have refunded "
 "the buyer in full."
 msgstr "經審查「%(title)s」的問題回報後，我們已全額退款給買家。"
 
-#: auction/notifications.py:241
+#: auction/notifications.py:247 auction/notifications.py:377
 #, python-format
 msgid "Your purchase of \"%(title)s\" was cancelled"
 msgstr "你購買「%(title)s」的交易已取消"
 
-#: auction/notifications.py:242
+#: auction/notifications.py:248
 #, python-format
 msgid ""
 "We did not receive the rest of the payment for \"%(title)s\" by "
@@ -497,7 +541,7 @@ msgstr ""
 "我們在 %(payment_due)s 前未收到「%(title)s」的餘款，因此交易已取消，你的保證"
 "金 %(deposit)s 不予退還。"
 
-#: auction/notifications.py:255
+#: auction/notifications.py:261 auction/notifications.py:386
 #, python-format
 msgid ""
 "You can offer \"%(title)s\" to the next-highest bidder at their bid of "
@@ -507,7 +551,7 @@ msgstr ""
 "你可以將「%(title)s」以次高出價者的出價 %(runner_up)s 讓給對方：請到刊登頁面"
 "決定。若不想這麼做，個體仍歸你所有。"
 
-#: auction/notifications.py:256
+#: auction/notifications.py:262 auction/notifications.py:387
 #, python-format
 msgid ""
 "You can offer \"%(title)s\" to the next-highest bidder at their bid of "
@@ -517,39 +561,51 @@ msgstr ""
 "你可以將「%(title)s」以次高出價者的出價 %(runner_up)s 讓給對方：請到刊登頁面"
 "決定。若不想這麼做，物品仍歸你所有。"
 
-#: auction/notifications.py:261
+#: auction/notifications.py:267
 msgid "Nobody else bid on it, so you simply keep the animal."
 msgstr "沒有其他人出價，個體仍歸你所有。"
 
-#: auction/notifications.py:262
+#: auction/notifications.py:268
 msgid "Nobody else bid on it, so you simply keep the item."
 msgstr "沒有其他人出價，物品仍歸你所有。"
 
-#: auction/notifications.py:265
+#: auction/notifications.py:271
 #, python-format
 msgid "The winner of \"%(title)s\" did not pay"
 msgstr "「%(title)s」的得標者未付款"
 
-#: auction/notifications.py:268
+#: auction/notifications.py:274
 #, python-format
 msgid ""
 "The winner of \"%(title)s\" did not pay by the deadline, so the sale is "
 "cancelled. Do not hand the animal over."
 msgstr "「%(title)s」的得標者未在期限內付款，交易已取消。請勿交貨。"
 
-#: auction/notifications.py:269
+#: auction/notifications.py:275
 #, python-format
 msgid ""
 "The winner of \"%(title)s\" did not pay by the deadline, so the sale is "
 "cancelled. Do not hand the item over."
 msgstr "「%(title)s」的得標者未在期限內付款，交易已取消。請勿交貨。"
 
-#: auction/notifications.py:279
+#: auction/notifications.py:286 auction/notifications.py:291
 #, python-format
 msgid "\"%(title)s\" is offered to you"
 msgstr "賣家將「%(title)s」讓給你"
 
-#: auction/notifications.py:280
+#: auction/notifications.py:287
+#, python-format
+msgid ""
+"The winner of \"%(title)s\" did not pay, and the seller is offering it to "
+"you at your bid of %(price)s. To buy it, accept the offer on the listing "
+"page by %(payment_due)s; you then pay the seller directly. You are not "
+"obliged to: you can decline or simply let the offer lapse."
+msgstr ""
+"「%(title)s」的得標者沒有付款，賣家願意以你的出價 %(price)s 賣給你。若要購"
+"買，請在 %(payment_due)s 前到刊登頁面接受這個提議，之後直接付款給賣家。你沒有"
+"義務購買：可以婉拒，或讓提議自動失效。"
+
+#: auction/notifications.py:292
 #, python-format
 msgid ""
 "The winner of \"%(title)s\" did not pay, and the seller is offering it to "
@@ -561,31 +617,31 @@ msgstr ""
 "請在 %(payment_due)s 前到刊登頁面付款。你沒有義務購買，可以婉拒或讓邀請自動失"
 "效。"
 
-#: auction/notifications.py:288
+#: auction/notifications.py:300
 #, python-format
 msgid "Offer for \"%(title)s\" not taken up"
 msgstr "「%(title)s」的讓售邀請未被接受"
 
-#: auction/notifications.py:291
+#: auction/notifications.py:303
 #, python-format
 msgid ""
 "The next-highest bidder did not take up your offer for \"%(title)s\", so you "
 "keep the animal."
 msgstr "次高出價者沒有接受「%(title)s」的讓售邀請，個體仍歸你所有。"
 
-#: auction/notifications.py:292
+#: auction/notifications.py:304
 #, python-format
 msgid ""
 "The next-highest bidder did not take up your offer for \"%(title)s\", so you "
 "keep the item."
 msgstr "次高出價者沒有接受「%(title)s」的讓售邀請，物品仍歸你所有。"
 
-#: auction/notifications.py:300
+#: auction/notifications.py:312
 #, python-format
 msgid "Refund for \"%(title)s\""
 msgstr "「%(title)s」退款通知"
 
-#: auction/notifications.py:301
+#: auction/notifications.py:313
 #, python-format
 msgid ""
 "The seller did not hand over \"%(title)s\" by %(handover_due)s, so we are "
@@ -594,19 +650,19 @@ msgstr ""
 "賣家未在 %(handover_due)s 前交付「%(title)s」，我們將全額退還你支付的所有款"
 "項。"
 
-#: auction/notifications.py:306
+#: auction/notifications.py:318
 #, python-format
 msgid ""
 "Your seller bond of %(bond)s has been forfeited; post a new one to keep "
 "selling at auction."
 msgstr "你的賣家保證金 %(bond)s 已被沒收；若要繼續上架競標，請重新繳交。"
 
-#: auction/notifications.py:308
+#: auction/notifications.py:320
 #, python-format
 msgid "Sale of \"%(title)s\" cancelled: not handed over"
 msgstr "「%(title)s」交易取消：未交貨"
 
-#: auction/notifications.py:309
+#: auction/notifications.py:321
 #, python-format
 msgid ""
 "You did not mark \"%(title)s\" as handed over by %(handover_due)s, so the "
@@ -615,67 +671,187 @@ msgstr ""
 "你未在 %(handover_due)s 前將「%(title)s」標記為已交貨，因此買家已獲得全額退"
 "款，此事也已記錄在你的帳號上。"
 
-#: auction/orders.py:74
+#: auction/notifications.py:329
+#, python-format
+msgid ""
+"If the seller has not been paid by then, they can report it, and it counts "
+"as a strike on your account. %(limit)s strikes and you can no longer bid at "
+"auctions."
+msgstr ""
+"若賣家到時仍未收到款項，可以回報，這會在你的帳號記下一次違規。累積 %(limit)s "
+"次違規後，你將無法再參加競標出價。"
+
+#: auction/notifications.py:342
+#, python-format
+msgid "You won \"%(title)s\" with a bid of %(price)s."
+msgstr "你以 %(price)s 的出價得標「%(title)s」。"
+
+#: auction/notifications.py:343
+#, python-format
+msgid "You accepted the offer for \"%(title)s\" at %(price)s."
+msgstr "你已接受以 %(price)s 購買「%(title)s」的提議。"
+
+#: auction/notifications.py:346
+#, python-format
+msgid "You are buying \"%(title)s\""
+msgstr "你正在購買「%(title)s」"
+
+#: auction/notifications.py:347
+#, python-format
+msgid ""
+"Contact the seller to arrange payment and the handover, and pay them "
+"directly by %(payment_due)s."
+msgstr "請聯絡賣家安排付款與交貨，並在 %(payment_due)s 前直接付款給賣家。"
+
+#: auction/notifications.py:349
+msgid "The seller's contact details:"
+msgstr "賣家的聯絡資料："
+
+#: auction/notifications.py:354
+#, python-format
+msgid "Your auction for \"%(title)s\" ended with a winning bid of %(price)s."
+msgstr "你的「%(title)s」競標已結束，得標價為 %(price)s。"
+
+#: auction/notifications.py:355
+#, python-format
+msgid ""
+"The next-highest bidder accepted your offer for \"%(title)s\" at %(price)s."
+msgstr "次高出價者已接受你以 %(price)s 出售「%(title)s」的提議。"
+
+#: auction/notifications.py:359
+#, python-format
+msgid ""
+"The buyer pays you directly, by %(payment_due)s. When you have the money, "
+"tap \"Payment received\" on the listing page. If you have not been paid by "
+"then, you can report it there instead."
+msgstr ""
+"買家會在 %(payment_due)s 前直接付款給你。收到款項後，請在刊登頁面點「已收到款"
+"項」。若到時仍未收到，也可以在那裡回報未付款。"
+
+#: auction/notifications.py:360
+msgid "The buyer's contact details:"
+msgstr "買家的聯絡資料："
+
+#: auction/notifications.py:373
+#, python-format
+msgid ""
+"The seller reported that they were not paid for \"%(title)s\" by "
+"%(payment_due)s, so the sale is cancelled and a strike has been added to "
+"your account (%(strikes)s of %(limit)s)."
+msgstr ""
+"賣家回報在 %(payment_due)s 前沒有收到「%(title)s」的款項，因此這筆交易已取"
+"消，你的帳號記下一次違規（%(strikes)s／%(limit)s）。"
+
+#: auction/notifications.py:375
+msgid "You can no longer bid at auctions."
+msgstr "你已無法再參加競標出價。"
+
+#: auction/notifications.py:376
+#, python-format
+msgid ""
+"If you did pay, write to %(email)s with proof of payment and we will look "
+"into it."
+msgstr "如果你確實已付款，請附上付款證明寫信至 %(email)s，我們會協助查明。"
+
+#: auction/notifications.py:383
+#, python-format
+msgid "You can offer \"%(title)s\" to the next-highest bidder"
+msgstr "你可以將「%(title)s」提供給次高出價者"
+
+#: auction/orders.py:81
 msgid "Only the buyer can pay for this order."
 msgstr "只有買家可以支付這筆訂單。"
 
-#: auction/orders.py:76
+#: auction/orders.py:83
+msgid ""
+"Pay the seller directly for this order: it is not paid through Reptilian."
+msgstr "這筆訂單請直接付款給賣家，不經由 Reptilian 付款。"
+
+#: auction/orders.py:85 auction/orders.py:312
 msgid "This order is not waiting for payment."
 msgstr "這筆訂單目前不需要付款。"
 
-#: auction/orders.py:134
+#: auction/orders.py:143
 msgid "Only the seller can mark this order as handed over."
 msgstr "只有賣家可以將這筆訂單標記為已交貨。"
 
-#: auction/orders.py:136
+#: auction/orders.py:145
 msgid "This order is not waiting for the handover."
 msgstr "這筆訂單目前不在等待交貨。"
 
-#: auction/orders.py:152
+#: auction/orders.py:161
 msgid "Only the buyer can confirm this order."
 msgstr "只有買家可以確認這筆訂單。"
 
-#: auction/orders.py:154
+#: auction/orders.py:163
 msgid "This order is not waiting for your confirmation."
 msgstr "這筆訂單目前不需要你確認。"
 
-#: auction/orders.py:163
+#: auction/orders.py:172
 msgid "Please describe the problem."
 msgstr "請描述問題。"
 
-#: auction/orders.py:167
+#: auction/orders.py:176
 msgid "Only the buyer can report a problem with this order."
 msgstr "只有買家可以回報這筆訂單的問題。"
 
-#: auction/orders.py:169
+#: auction/orders.py:178
 msgid "A problem can only be reported before the sale is complete."
 msgstr "只能在交易完成前回報問題。"
 
-#: auction/orders.py:240
+#: auction/orders.py:262
 msgid "Only the seller can decide this."
 msgstr "只有賣家可以決定。"
 
-#: auction/orders.py:242
+#: auction/orders.py:264
 msgid "There is no runner-up decision to make for this order."
 msgstr "這筆訂單目前不需要決定是否讓給次高出價者。"
 
-#: auction/orders.py:245
+#: auction/orders.py:267
 msgid "Nobody else bid on this auction."
 msgstr "這場競標沒有其他人出價。"
 
-#: auction/orders.py:264
+#: auction/orders.py:290
+msgid "There is no offer to accept."
+msgstr "沒有可以接受的提議。"
+
+#: auction/orders.py:292
+msgid "Accept this offer by paying for it."
+msgstr "付款即可接受這個提議。"
+
+#: auction/orders.py:294
+#, python-format
+msgid ""
+"You can't buy at auction: sellers reported %(count)s auctions you won and "
+"didn't pay for."
+msgstr "你無法透過競標購買：賣家回報了 %(count)s 次你得標卻未付款的競標。"
+
+#: auction/orders.py:308
+msgid "Only the seller can do this."
+msgstr "只有賣家可以執行這個動作。"
+
+#: auction/orders.py:310
+msgid "Payment for this order goes through Reptilian."
+msgstr "這筆訂單的款項經由 Reptilian 支付。"
+
+#: auction/orders.py:336
+#, python-format
+msgid "You can report this once the payment deadline has passed (%(due)s)."
+msgstr "付款期限（%(due)s）過後才能回報。"
+
+#: auction/orders.py:354
 msgid "There is no offer to decline."
 msgstr "沒有可以婉拒的邀請。"
 
-#: auction/orders.py:397
+#: auction/orders.py:492
 msgid "Auctions are not available right now."
 msgstr "競標功能目前暫停開放。"
 
-#: auction/orders.py:412
+#: auction/orders.py:507
 msgid "A seller bond is not required right now."
 msgstr "目前不需要繳交賣家保證金。"
 
-#: auction/orders.py:414 auction/services.py:329 auction/views.py:23
+#: auction/orders.py:509 auction/services.py:415 auction/views.py:23
 msgid ""
 "Auctions are available to commercial accounts. Upgrade your account to start "
 "one."
@@ -703,75 +879,115 @@ msgstr "這則刊登的物種仍在審核中，刊登上架後才能開始競標
 msgid "This listing already has an active auction."
 msgstr "這則刊登已有進行中的競標。"
 
-#: auction/serializers.py:206
+#: auction/serializers.py:207
+msgid ""
+"Buy now is not available for auctions where the buyer pays the seller "
+"directly."
+msgstr "買家直接付款給賣家的競標無法使用直接購買。"
+
+#: auction/serializers.py:211
 msgid "The buy-now price must be higher than the starting price."
 msgstr "直接購買價必須高於起標價。"
 
-#: auction/serializers.py:213
+#: auction/serializers.py:218
 msgid "An auction can't start in the past."
 msgstr "競標開始時間不能早於現在。"
 
-#: auction/serializers.py:216
+#: auction/serializers.py:221
 #, python-format
 msgid "An auction must run for at least %(hours)s hours."
 msgstr "競標時間至少需要 %(hours)s 小時。"
 
-#: auction/serializers.py:220
+#: auction/serializers.py:225
 #, python-format
 msgid "An auction can run for at most %(days)s days."
 msgstr "競標時間最長為 %(days)s 天。"
 
-#: auction/services.py:62 auction/services.py:150
+#: auction/services.py:113
+msgid "Link your LINE account before bidding."
+msgstr "出價前請先連結你的 LINE 帳號。"
+
+#: auction/services.py:115
+msgid "Verify your phone number before bidding."
+msgstr "出價前請先驗證你的手機號碼。"
+
+#: auction/services.py:117
+#, python-format
+msgid ""
+"You can't bid: sellers reported %(count)s auctions you won and didn't pay "
+"for."
+msgstr "你無法出價：賣家回報了 %(count)s 次你得標卻未付款的競標。"
+
+#: auction/services.py:123
+#, python-format
+msgid ""
+"Until you have completed %(count)s purchases, you can bid up to %(amount)s."
+msgstr "在完成 %(count)s 筆購買之前，你的出價上限為 %(amount)s。"
+
+#: auction/services.py:129
+#, python-format
+msgid ""
+"Until you have completed %(count)s purchases, you can be in %(auctions)s "
+"auctions at a time (bidding, or won and not yet paid)."
+msgstr ""
+"在完成 %(count)s 筆購買之前，你同時最多只能參與 %(auctions)s 場競標（出價中，"
+"或已得標尚未付款）。"
+
+#: auction/services.py:142
+msgid "This auction takes no deposit."
+msgstr "這場競標不需要保證金。"
+
+#: auction/services.py:144 auction/services.py:232
 msgid "You can't bid on your own auction."
 msgstr "你不能對自己的競標出價。"
 
-#: auction/services.py:64
+#: auction/services.py:146
 msgid "This auction is no longer accepting bids."
 msgstr "此競標已停止接受出價。"
 
-#: auction/services.py:152
+#: auction/services.py:234
 msgid "This auction is not accepting bids right now."
 msgstr "此競標目前不接受出價。"
 
-#: auction/services.py:156
+#: auction/services.py:242
 msgid "Pay the deposit for this auction before bidding."
 msgstr "出價前請先支付此競標的保證金。"
 
-#: auction/services.py:160
+#: auction/services.py:246
 #, python-format
 msgid "Your bid must be at least %(amount)s."
 msgstr "你的出價至少須為 %(amount)s。"
 
-#: auction/services.py:185
+#: auction/services.py:271
 msgid "This auction has already closed."
 msgstr "此競標已結束。"
 
-#: auction/services.py:187
+#: auction/services.py:273
 msgid "An auction can't be cancelled once someone has bid."
 msgstr "已有人出價的競標無法取消。"
 
-#: auction/services.py:233
+#: auction/services.py:319
 msgid "You can't buy your own item."
 msgstr "你不能購買自己刊登的物品。"
 
-#: auction/services.py:233
+#: auction/services.py:319
 msgid "You can't buy your own animal."
 msgstr "你不能購買自己的個體。"
 
-#: auction/services.py:236
+#: auction/services.py:322
 msgid "The seller hasn't offered a buy-now price for this auction."
 msgstr "賣家沒有為這場競標提供直接購買價。"
 
-#: auction/services.py:238
+#: auction/services.py:324
 msgid "Buy now is no longer available for this auction."
 msgstr "這場競標已無法直接購買。"
 
-#: auction/services.py:331
+#: auction/services.py:417
 #, python-format
 msgid "Post the seller bond of %(amount)s before starting an auction."
 msgstr "開始競標前，請先繳交 %(amount)s 的賣家保證金。"
 
-#: auction/views.py:120
+#: auction/views.py:128
 msgid "Only the seller can cancel this auction."
 msgstr "只有賣家可以取消此競標。"
 
@@ -841,63 +1057,75 @@ msgstr ""
 "請先確認你的電子郵件地址：開啟我們寄給你的連結。你可以在任何頁面頂端要求重新"
 "寄送連結。"
 
-#: authentication/serializers.py:87
+#: authentication/serializers.py:94
 msgid "This link is invalid or has expired. Please ask for a new one."
 msgstr "這個連結無效或已過期，請重新申請。"
 
-#: authentication/serializers.py:123
+#: authentication/serializers.py:130
 msgid ""
 "Your account doesn't have a password yet. Ask for a link by email to set one."
 msgstr "你的帳號還沒有密碼。請索取電子郵件連結來設定密碼。"
 
-#: authentication/serializers.py:125
+#: authentication/serializers.py:132
 msgid "Your current password is incorrect."
 msgstr "目前的密碼不正確。"
 
-#: authentication/serializers.py:131
+#: authentication/serializers.py:138
 msgid "Choose a password different from your current one."
 msgstr "請選擇與目前不同的密碼。"
 
-#: authentication/views.py:65
+#: authentication/views.py:67
 msgid "Signing in with Google is not available."
 msgstr "目前無法使用 Google 登入。"
 
-#: authentication/views.py:71
+#: authentication/views.py:73
 msgid "Google couldn't confirm who you are. Please try again."
 msgstr "Google 無法確認你的身分，請再試一次。"
 
-#: authentication/views.py:74
+#: authentication/views.py:76 authentication/views.py:116
 msgid "This account has been disabled."
 msgstr "此帳號已停用。"
 
-#: authentication/views.py:114 authentication/views.py:119
+#: authentication/views.py:101
+msgid "Signing in with LINE is not available."
+msgstr "目前無法使用 LINE 登入。"
+
+#: authentication/views.py:109
+msgid "LINE couldn't confirm who you are. Please try again."
+msgstr "LINE 無法確認你的身分，請再試一次。"
+
+#: authentication/views.py:114
+msgid "That LINE account is already linked to another Reptilian account."
+msgstr "這個 LINE 帳號已連結到另一個 Reptilian 帳號。"
+
+#: authentication/views.py:158 authentication/views.py:163
 msgid "Your email address is confirmed."
 msgstr "你的電子郵件地址已確認。"
 
-#: authentication/views.py:131
+#: authentication/views.py:175
 msgid "Your email address is already confirmed."
 msgstr "你的電子郵件地址先前已確認。"
 
-#: authentication/views.py:133
+#: authentication/views.py:177
 #, python-format
 msgid "We've sent a new link to %(email)s."
 msgstr "我們已將新的連結寄到 %(email)s。"
 
-#: authentication/views.py:153
+#: authentication/views.py:197
 msgid ""
 "If an account uses that email address, we've sent it a link to choose a new "
 "password."
 msgstr "如果有帳號使用這個電子郵件地址，我們已寄出設定新密碼的連結。"
 
-#: authentication/views.py:176
+#: authentication/views.py:220
 msgid "Your password has been changed. You can sign in with it now."
 msgstr "你的密碼已變更，現在可以用新密碼登入。"
 
-#: authentication/views.py:199
+#: authentication/views.py:243
 msgid "Your password has been changed. Other devices have been signed out."
 msgstr "你的密碼已變更，其他裝置已登出。"
 
-#: common/exceptions.py:31
+#: common/exceptions.py:36
 msgid ""
 "This listing can't be deleted while its auction is running or someone's "
 "money for it is still held. Try again once the auction has ended and its "
@@ -906,7 +1134,7 @@ msgstr ""
 "這則刊登的拍賣仍在進行中，或仍有相關款項由平台保管，因此暫時無法刪除。請等拍"
 "賣結束、交易完成後再試一次。"
 
-#: common/exceptions.py:34
+#: common/exceptions.py:39
 msgid "This can't be deleted because other records still depend on it."
 msgstr "仍有其他資料與此項目相關，因此無法刪除。"
 
@@ -935,6 +1163,24 @@ msgid ""
 "Auctions: starting auctions, deposits, bids, buy now and the seller bond."
 msgstr "競標：發起競標、保證金、出價、直接購買與賣家保證金。"
 
+#: post/duplicates.py:111
+#, python-format
+msgid ""
+"You already have this listing: \"%(title)s\". Edit or renew that one "
+"instead, or confirm this is a different animal."
+msgstr ""
+"你已經有這則刊登：「%(title)s」。請改為編輯或更新那則刊登，或確認這是另一隻動"
+"物。"
+
+#: post/duplicates.py:113
+#, python-format
+msgid ""
+"These photos are already on your listing \"%(title)s\". Edit that one "
+"instead, or confirm this is a different animal."
+msgstr ""
+"這些照片已用在你的刊登「%(title)s」。請改為編輯那則刊登，或確認這是另一隻動"
+"物。"
+
 #: post/search_alerts.py:83
 #, python-format
 msgid "New listings match your saved search \"%(name)s\":"
@@ -956,49 +1202,49 @@ msgid "%(count)s new listing for \"%(name)s\""
 msgid_plural "%(count)s new listings for \"%(name)s\""
 msgstr[0] "「%(name)s」有 %(count)s 則新刊登"
 
-#: post/serializer.py:19
+#: post/serializer.py:20
 #, python-format
 msgid "Post limit reached. This account allows %(count)s posts."
 msgstr "已達刊登上限，此帳號最多可發布 %(count)s 則刊登。"
 
-#: post/serializer.py:32
+#: post/serializer.py:33
 msgid ""
 "This listing has a running auction. It can't be marked reserved or sold "
 "until the auction ends."
 msgstr "這則刊登正在競標中，競標結束前無法標記為保留或已售出。"
 
-#: post/serializer.py:71
+#: post/serializer.py:92
 #, python-format
 msgid "\"%(name)s\" is larger than 5 MB."
 msgstr "「%(name)s」超過 5 MB。"
 
-#: post/serializer.py:75
+#: post/serializer.py:96
 #, python-format
 msgid "\"%(name)s\" has too many pixels. Use a photo under 50 megapixels."
 msgstr "「%(name)s」的像素過多，請使用 5000 萬像素以下的照片。"
 
-#: post/serializer.py:83
+#: post/serializer.py:104
 msgid "Add at least one photo."
 msgstr "請至少加入一張照片。"
 
-#: post/serializer.py:85
+#: post/serializer.py:106
 msgid "Cover index is out of range."
 msgstr "封面照片索引超出範圍。"
 
-#: post/serializer.py:93
+#: post/serializer.py:114
 #, python-format
 msgid "Image limit exceeded. This account allows %(count)s images per post."
 msgstr "圖片數量超過上限，此帳號每則刊登最多可上傳 %(count)s 張圖片。"
 
-#: post/serializer.py:108
+#: post/serializer.py:129
 msgid "Photo order refers to a file that was not uploaded."
 msgstr "照片順序中包含未上傳的檔案。"
 
-#: post/serializer.py:111
+#: post/serializer.py:132
 msgid "Photo order refers to a photo this listing does not have."
 msgstr "照片順序中包含這則刊登沒有的照片。"
 
-#: post/serializer.py:113
+#: post/serializer.py:134
 msgid "Each photo must appear in the order exactly once."
 msgstr "每張照片在順序中只能出現一次。"
 
@@ -1010,36 +1256,36 @@ msgstr "請從清單選擇物種，或自行輸入，兩者擇一即可。"
 msgid "Choose a species."
 msgstr "請選擇物種。"
 
-#: post/serializer.py:258
+#: post/serializer.py:286
 msgid ""
 "This listing has a running auction, so its species can't be changed to one "
 "that still needs review."
 msgstr "這則刊登正在競標中，無法將物種改為尚待審核的物種。"
 
-#: post/serializer.py:272
+#: post/serializer.py:272 post/serializer.py:300
 #, python-format
 msgid ""
 "\"%(name)s\" isn't accepted as a species (%(note)s). Choose one from the "
 "list."
 msgstr "「%(name)s」未被接受為物種（%(note)s）。請從清單中選擇。"
 
-#: post/serializer.py:274
+#: post/serializer.py:274 post/serializer.py:302
 #, python-format
 msgid "\"%(name)s\" isn't accepted as a species. Choose one from the list."
 msgstr "「%(name)s」未被接受為物種。請從清單中選擇。"
 
-#: post/serializer.py:324
+#: post/serializer.py:324 post/serializer.py:352
 #, python-format
 msgid "This search has filters that can't be saved: %(names)s."
 msgstr "這個搜尋包含無法儲存的篩選條件：%(names)s。"
 
-#: post/serializer.py:333
+#: post/serializer.py:333 post/serializer.py:361
 #, python-format
 msgid ""
 "You can keep up to %(count)s saved searches. Delete one to save another."
 msgstr "你最多可儲存 %(count)s 個搜尋。請先刪除一個再儲存新的。"
 
-#: post/serializer.py:339
+#: post/serializer.py:339 post/serializer.py:367
 msgid "Marketplace search"
 msgstr "市集搜尋"
 
@@ -1082,48 +1328,64 @@ msgstr "請編輯刊登並從清單中選擇物種，即可上架：%(url)s"
 msgid "Choose a different species for your listing: %(title)s"
 msgstr "請為你的刊登選擇其他物種：%(title)s"
 
-#: post/views.py:54
+#: post/views.py:55
 #, python-format
 msgid "Price drop: %(title)s"
 msgstr "降價通知：%(title)s"
 
-#: post/views.py:55
+#: post/views.py:56
 #, python-format
 msgid "A listing you saved, \"%(title)s\", is now %(new)s (it was %(old)s)."
 msgstr "你收藏的「%(title)s」現在只要 %(new)s（原價 %(old)s）。"
 
-#: post/views.py:122
+#: post/views.py:123
 msgid "You can't contact yourself about your own listing."
 msgstr "你不能就自己的刊登聯絡自己。"
 
-#: post/views.py:127
+#: post/views.py:128 post/views.py:166
 msgid "This listing has been sold."
 msgstr "這則刊登已售出。"
 
-#: post/views.py:138
+#: post/views.py:139
 msgid ""
 "We've sent your contact details to the seller. They'll get in touch with you."
 msgstr "已將你的聯絡方式轉交給賣家，賣家會主動與你聯繫。"
 
-#: post/views.py:156
+#: post/views.py:164
+msgid "You can't message yourself about your own listing."
+msgstr "你不能就自己的刊登傳訊息給自己。"
+
+#: post/views.py:169
+msgid ""
+"This seller doesn't take LINE messages. Send them your contact details "
+"instead."
+msgstr "這位賣家不接受 LINE 訊息，請改為傳送你的聯絡方式給對方。"
+
+#: post/views.py:177
+msgid ""
+"You've messaged a lot of sellers today. Please try again tomorrow, or send "
+"your contact details instead."
+msgstr "你今天已聯絡了許多賣家。請明天再試，或改為傳送你的聯絡方式。"
+
+#: post/views.py:197
 msgid "You can't report your own listing."
 msgstr "你不能檢舉自己的刊登。"
 
-#: post/views.py:169
+#: post/views.py:210
 msgid ""
 "Thanks — we've received your report and our team will review this listing."
 msgstr "謝謝，我們已收到你的檢舉，團隊會審核這則刊登。"
 
-#: post/views.py:206
+#: post/views.py:247
 msgid "Send the photo order as a JSON list."
 msgstr "請以 JSON 陣列傳送照片順序。"
 
-#: post/views.py:217
+#: post/views.py:258
 #, python-format
 msgid "\"%(name)s\" could not be read as an image."
 msgstr "無法讀取「%(name)s」這張圖片。"
 
-#: post/views.py:401
+#: post/views.py:401 post/views.py:464
 msgid "Only the seller can mark an inquiry as replied."
 msgstr "只有賣家可以將詢問標記為已回覆。"
 

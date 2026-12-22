@@ -6,6 +6,7 @@ import { googleSignIn, login, register } from '../api/authApi';
 import PasswordRules from '../components/ui/PasswordRules';
 import { safeNextPath } from '../utils/nextPath';
 import GoogleSignInButton from './SignIn/GoogleSignInButton';
+import LineSignInButton from './SignIn/LineSignInButton';
 
 const getNextPath = () => safeNextPath(window.location.search);
 
@@ -149,6 +150,8 @@ export default function SignInPage() {
         </form>
 
         <GoogleSignInButton onCredential={handleGoogleCredential} disabled={submitting} />
+        {/* Google's block draws the "or" divider; without Google the LINE button brings its own. */}
+        <LineSignInButton next={getNextPath()} disabled={submitting} showDivider={!import.meta.env.VITE_GOOGLE_CLIENT_ID} />
 
         <p className="authAgree">
           <Trans i18nKey="legal.agreeNotice" components={{ terms: <Link to="/terms" />, privacy: <Link to="/privacy" /> }} />

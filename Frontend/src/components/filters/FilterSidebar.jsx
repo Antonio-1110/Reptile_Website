@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import IncludeExcludeFilter from "./IncludeExcludeFilter";
 import MultiSelectFilter from "./MultiSelectFilter";
 import RangeFilter from "./RangeFilter";
+import SpeciesFilter from "./SpeciesFilter";
 import CategorySwitch from "../ui/CategorySwitch";
 import { LOCATION_KEYS } from "../../constants/locations";
 import { EQUIPMENT_CATEGORIES, EQUIPMENT_CONDITIONS } from "../../constants/equipment";
@@ -81,6 +82,7 @@ export default function FilterSidebar({ category, onCategoryChange, filters, set
       ) : (
         <>
           <div className="filter-group">
+            <SpeciesFilter selectedValues={filters.species || []} onChange={(values) => updateFilter("species", values)} />
             <MultiSelectFilter title="filters.sex" options={sexOptions} selectedValues={filters.sex} onChange={(values) => updateFilter("sex", values)} />
             <MultiSelectFilter title="filters.lifeStage" options={lifeStageOptions} selectedValues={filters.lifeStages} onChange={(values) => updateFilter("lifeStages", values)} />
             <MultiSelectFilter title="filters.diet" options={dietOptions} selectedValues={filters.diets} onChange={(values) => updateFilter("diets", values)} />

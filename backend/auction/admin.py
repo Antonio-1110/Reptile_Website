@@ -1,9 +1,10 @@
 from django.conf import settings
 from django.contrib import admin
 from django.db.models import Count, Q
+from django.utils import timezone
 
 from . import orders, services
-from .models import AccountToReview, Auction, Bid, BuyNowPurchase, Deposit, Incident, Order, SellerBond
+from .models import AccountToReview, Auction, Bid, BiddingStrike, BuyNowPurchase, Deposit, Incident, Order, SellerBond
 
 
 class BidInline(admin.TabularInline):
@@ -16,9 +17,9 @@ class BidInline(admin.TabularInline):
 
 @admin.register(Auction)
 class AuctionAdmin(admin.ModelAdmin):
-    list_display = ('id', 'post', 'seller', 'status', 'starting_price', 'current_price', 'ends_at')
-    list_filter = ('status',)
-    readonly_fields = ('winning_bid', 'winning_purchase', 'deposit_amount', 'currency')
+    list_display = ('id', 'post', 'seller', 'status', 'payment_mode', 'starting_price', 'current_price', 'ends_at')
+    list_filter = ('status', 'payment_mode')
+    readonly_fields = ('winning_bid', 'winning_purchase', 'payment_mode', 'deposit_amount', 'currency')
     inlines = [BidInline]
 
 
@@ -65,6 +66,22 @@ class BuyNowPurchaseAdmin(admin.ModelAdmin):
     def mark_failed(self, request, queryset):
         for purchase in queryset.filter(status=BuyNowPurchase.Status.PENDING):
             services.fail_buy_now(purchase)
+
+
+@admin.register(BiddingStrike)
+class BiddingStrikeAdmin(admin.ModelAdmin):
+    """Unpaid wins reported by sellers of direct auctions. Clear one that turns out to be unfair (the
+    buyer shows they paid): cleared strikes no longer count toward the bidding block or the profile."""
+    list_display = ('id', 'account', 'auction', 'created_at', 'cleared_at')
+    list_filter = (('cleared_at', admin.EmptyFieldListFilter),)
+    search_fields = ('account__username',)
+    readonly_fields = ('account', 'order', 'auction', 'created_at', 'cleared_at')
+    fields = ('account', 'order', 'auction', 'created_at', 'cleared_at', 'cleared_reason')
+    actions = ['clear']
+
+    @admin.action(description='Clear the selected strikes')
+    def clear(self, request, queryset):
+        queryset.filter(cleared_at__isnull=True).update(cleared_at=timezone.now())
 
 
 @admin.register(Order)
