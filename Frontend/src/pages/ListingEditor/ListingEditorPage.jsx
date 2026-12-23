@@ -50,6 +50,7 @@ const initialFormData = {
   isClutch: false,
   wasClutch: false,
   clutch: [],
+  permitNumber: "", // only asked for species that need a permit (post/protected.py)
 };
 
 // API field → the form label it belongs to, so a server validation error says which field to fix.
@@ -71,6 +72,7 @@ const FIELD_LABEL_KEYS = {
   location: "createListing.logistics.location",
   shipping_methods: "createListing.logistics.shipping",
   clutch: "clutch.heading",
+  permit_number: "protectedSpecies.permitLabel",
 };
 
 // The listing's animals (API `clutch`) as editor rows, keeping each animal's id so saving updates it.
@@ -118,6 +120,8 @@ export default function ListingEditorPage({ editId = null, editCategory = null, 
   const [speciesList, setSpeciesList] = useState(null);
   // The listing's species review (API `species_review`), when it's waiting on one or was turned down.
   const [speciesReview, setSpeciesReview] = useState(null);
+  // The listing's permit check (species that need a permit): { status, note }.
+  const [permit, setPermit] = useState({ status: "", note: "" });
   // A repost of one of the seller's listings, stopped by the server: { message, duplicateOf }.
   const [duplicate, setDuplicate] = useState(null);
   const mediaRef = useRef(formData.media);
@@ -187,7 +191,9 @@ export default function ListingEditorPage({ editId = null, editCategory = null, 
           isClutch: Boolean(raw.clutch?.length),
           wasClutch: Boolean(raw.clutch?.length),
           clutch: clutchRows(raw.clutch),
+          permitNumber: raw.permit_number || "",
         }));
+        setPermit({ status: raw.permit_status || "", note: raw.permit_note || "" });
       })
       .catch((error) => setListingLoadError(toErrorState(error, "createListing.errors.loadForEdit")))
       .finally(() => setListingLoading(false));
@@ -273,6 +279,7 @@ export default function ListingEditorPage({ editId = null, editCategory = null, 
     }
   };
 
+
   // The new listing is saved but its photos looked like another listing's: the seller says it's a
   // different animal, so the same photos go up with the confirmation.
   const confirmCreatedPhotos = async () => {
@@ -313,6 +320,7 @@ export default function ListingEditorPage({ editId = null, editCategory = null, 
         setSpeciesReview(saved?.species_review || null);
         // Animals added in this edit now have ids; saving again must update them, not add them twice.
         if (saved?.clutch) setFormData((current) => ({ ...current, clutch: clutchRows(saved.clutch), wasClutch: saved.clutch.length > 0 }));
+        if (saved) setPermit({ status: saved.permit_status || "", note: saved.permit_note || "" });
         const photoError = await uploadPhotos(editId, confirmNotDuplicate);
         if (photoError) {
           setSubmitError([t("createListing.errors.photosOnEdit", { reason: photoError })]);
@@ -339,7 +347,7 @@ export default function ListingEditorPage({ editId = null, editCategory = null, 
       const photoDuplicate = Boolean(photoError) && photoDuplicateRef.current;
       // The API's category ("equipment"), not the form's "enclosure", so the links below reach the right page.
       const category = formData.category === "live_animal" ? "live_animal" : "equipment";
-      setCreated({ id: listing.id, category, title: listing.title, photoError, photoDuplicate, speciesReview: listing.species_review, price: formData.price === "" ? null : formData.price, location: formData.location, isRehoming: category === "live_animal" && formData.isRehoming });
+      setCreated({ id: listing.id, category, title: listing.title, photoError, photoDuplicate, permitStatus: listing.permit_status || "", speciesReview: listing.species_review, price: formData.price === "" ? null : formData.price, location: formData.location, isRehoming: category === "live_animal" && formData.isRehoming });
       window.scrollTo(0, 0);
       // The quota only feeds the notice for the next listing; failing to refresh it isn't worth an error.
       getCurrentProfile().then(setQuota).catch(() => {});
@@ -369,6 +377,12 @@ export default function ListingEditorPage({ editId = null, editCategory = null, 
             {speciesReview.status === "rejected" && speciesReview.note && <> {t("speciesReview.reason", { note: speciesReview.note })}</>}
           </p>
         )}
+        {isEditing && ["needed", "pending", "rejected"].includes(permit.status) && (
+          <p className="listing-editor-notice listing-editor-species-review" role="status">
+            {t(`protectedSpecies.status.${permit.status}`)}
+            {permit.status === "rejected" && permit.note && <> {t("speciesReview.reason", { note: permit.note })}</>}
+          </p>
+        )}
         {!isEditing && quota && <p className="listing-editor-notice">{t("createListing.quota", { remaining: quota.remaining_post_count, max: quota.max_post_count })}</p>}
         {!isEditing && quotaError && <p role="alert" className="listing-editor-notice listing-editor-notice--error">{errorText(t, quotaError)}</p>}
         {!isEditing && quota && quota.remaining_post_count === 0 && <p role="alert" className="listing-editor-notice listing-editor-notice--error">{t("createListing.quotaReached")}</p>}
@@ -384,12 +398,13 @@ export default function ListingEditorPage({ editId = null, editCategory = null, 
                 <Link to={editPath(created.id, created.category)}>{t("createListing.created.addPhotos")}</Link>
               </p>
             )}
+            {created.permitStatus === "pending" && <p className="listing-editor-species-review">{t("protectedSpecies.createdPending")}</p>}
             {created.photoDuplicate && (
               <button type="button" onClick={confirmCreatedPhotos} disabled={confirmingPhotos} className="listing-editor-confirm-photos">
                 {confirmingPhotos ? t("sellerTools.saving") : t("sellerTools.confirmPhotos")}
               </button>
             )}
-            {!created.speciesReview && <ShareToLineButton listing={created} />}
+            {!created.speciesReview && !created.permitStatus && <ShareToLineButton listing={created} />}
             <div className="listing-editor-created-actions">
               <Link to={listingPagePath(created.id, created.category)} className="listing-editor-created-primary">{t("createListing.created.view")}</Link>
               <Link to="/my-listings">{t("createListing.created.myListings")}</Link>

@@ -8,6 +8,7 @@ import { StaffState } from './StaffParts';
 const QUEUES = [
   ['reports', '/staff/reports'],
   ['species_requests', '/staff/species'],
+  ['permits', '/staff/permits', 'protectedSpecies.staff.queue'],
   ['applications', '/staff/applications'],
   ['payments', '/staff/money'],
   ['payouts', '/staff/money'],
@@ -44,11 +45,11 @@ export default function StaffDashboard() {
         <>
           <h2>{t('staff.dashboard.queues')}</h2>
           <ul className="staff-tiles">
-            {QUEUES.map(([key, to]) => (
+            {QUEUES.map(([key, to, labelKey]) => (
               <li key={key} className={data.queues[key] > 0 ? 'is-waiting' : undefined}>
                 <Link to={to}>
                   <strong>{data.queues[key]}</strong>
-                  <span>{t(`staff.dashboard.queue.${key}`)}</span>
+                  <span>{t(labelKey || `staff.dashboard.queue.${key}`)}</span>
                 </Link>
               </li>
             ))}

@@ -54,6 +54,7 @@ ACCESS = {
     'live-animal-report': {'POST': 'not_owner'},
     'live-animal-line-chat': {'POST': 'not_owner'},
     'live-animal-photos': {'POST': 'owner'},
+    'live-animal-share-photo': {'GET': 'public'},
     'live-animal-similar': {'GET': 'public'},
     'live-animal-facets': {'GET': 'public'},
     'equipment-list': {'GET': 'public', 'POST': 'signed_in'},
@@ -68,6 +69,7 @@ ACCESS = {
     'equipment-report': {'POST': 'not_owner'},
     'equipment-line-chat': {'POST': 'not_owner'},
     'equipment-photos': {'POST': 'owner'},
+    'equipment-share-photo': {'GET': 'public'},
     'equipment-similar': {'GET': 'public'},
     'equipment-facets': {'GET': 'public'},
     'gene-list': {'GET': 'public'},
@@ -178,6 +180,8 @@ ACCESS = {
     'staff-account-action': {'POST': 'staff'},
     'staff-species-requests': {'GET': 'staff'},
     'staff-species-request': {'POST': 'staff'},
+    'staff-permits': {'GET': 'staff'},
+    'staff-permit': {'POST': 'staff'},
     'staff-applications': {'GET': 'staff'},
     'staff-application': {'POST': 'staff'},
     'staff-money': {'GET': 'staff'},
@@ -187,6 +191,11 @@ ACCESS = {
     'staff-audit': {'GET': 'staff'},
     'staff-shill-flags': {'GET': 'staff'},
     'staff-shill-flag': {'POST': 'staff'},
+    'saved-reply-list': {'GET': 'signed_in', 'POST': 'signed_in'},
+    'saved-reply-detail': {'GET': 'owner', 'PUT': 'owner', 'PATCH': 'owner', 'DELETE': 'owner'},
+    'seller-away': {'GET': 'signed_in', 'PUT': 'signed_in'},
+    'seller-sales': {'GET': 'signed_in'},
+    'seller-sales-download': {'GET': 'signed_in'},
 }
 
 # Sign-in, registration and token endpoints are public by design; authentication/tests.py covers them.
@@ -273,6 +282,8 @@ class AccessFixtures(APITestCase):
         from hatches.models import HatchPlan, WaitlistSpot
         self.hatch_plan = HatchPlan.objects.create(account=self.owner, title='Pied x Pied', species=species, female='Pied', male='Pied')
         self.waitlist_spot = WaitlistSpot.objects.create(plan=self.hatch_plan, account=self.buyer)
+        from sellertools.models import SavedReply
+        self.saved_reply = SavedReply.objects.create(account=self.owner, title='Eating?', body='Yes, weekly on f/t mice.')
         from shop.models import BreedingAnimal
         self.breeding_animal = BreedingAnimal.objects.create(account=self.owner, name='Mango')
         from passports.models import Passport, PassportEntry
@@ -355,6 +366,8 @@ class AccessFixtures(APITestCase):
         if name.startswith('buyer-'):
             # Reviewing the owner as a buyer: the owner can't review themselves (not_owner).
             return self.owner
+        if name.startswith('saved-reply-'):
+            return self.saved_reply
         if name.startswith('gene-'):
             # The gene catalog is seeded by a migration.
             return Gene.objects.order_by('pk').first()
@@ -473,6 +486,11 @@ class PublicPrivacySweepTests(AccessFixtures):
                 with self.subTest(route=name, viewer=getattr(viewer, 'username', 'anonymous')):
                     response = self.call(viewer, 'GET', url)
                     self.assertEqual(response.status_code, 200)
+                    if not response['Content-Type'].startswith('application/json'):
+                        # A file (a share photo): only the secrets themselves can leak.
+                        for secret in secrets:
+                            self.assertNotIn(secret.encode(), response.content)
+                        continue
                     body = response.content.decode()
                     self.assertEqual(private_keys_in(json.loads(body)), [])
                     for secret in secrets:

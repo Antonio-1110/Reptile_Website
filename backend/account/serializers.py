@@ -70,11 +70,19 @@ class PublicSellerSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Account
-        fields = ['id', 'username', 'display_name', 'is_commercial', 'verified_seller', 'seller_rating', 'total_reviews', 'line_chat']
+        fields = ['id', 'username', 'display_name', 'is_commercial', 'verified_seller', 'seller_rating', 'total_reviews', 'line_chat', 'away']
         read_only_fields = fields
 
+    # Away mode (seller tools): {until, message} while the seller is away, else null.
+    away = serializers.SerializerMethodField()
+
     def get_line_chat(self, obj):
-        return bool(obj.line_chat_url)
+        return bool(obj.line_chat_url) and not obj.is_away
+
+    def get_away(self, obj):
+        if not obj.is_away:
+            return None
+        return {'until': obj.away_until.isoformat() if obj.away_until else None, 'message': obj.away_message}
 
 
 class SellerProfileSerializer(serializers.ModelSerializer):
@@ -101,9 +109,14 @@ class SellerProfileSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'username', 'display_name', 'account_type', 'is_commercial', 'verified_seller',
             'seller_rating', 'total_reviews', 'bio', 'member_since', 'live_animal_count', 'equipment_count',
-            'can_review', 'my_review', 'bidding_strikes', 'follower_count', 'is_following', 'shop', 'is_own',
+            'can_review', 'my_review', 'bidding_strikes', 'follower_count', 'is_following', 'shop', 'is_own', 'away',
         ]
         read_only_fields = fields
+
+    away = serializers.SerializerMethodField()
+
+    def get_away(self, obj):
+        return PublicSellerSerializer.get_away(self, obj)
 
     def _viewer(self):
         request = self.context.get('request')
@@ -184,7 +197,6 @@ class ProfileAccountSerializer(NoContactTextMixin, AccountSerializer):
     # The user's invite code and how many people joined with it.
     referral_code = serializers.SerializerMethodField()
     referral_count = serializers.SerializerMethodField()
-
     class Meta(AccountSerializer.Meta):
         fields = AccountSerializer.Meta.fields + [
             'first_name', 'last_name', 'phone_number', 'line_id', 'contact_email', 'instagram', 'facebook',

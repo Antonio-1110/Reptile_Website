@@ -133,6 +133,7 @@
 
 .inquiries-intro { margin: 8px 0; color: #cbd5e1; }
 .inquiries-intro a { color: #93c5fd; }
+.inquiries-video { margin: 8px 0; font-weight: 600; color: #fbbf24; }
 
 .inquiries-row dl {
   display: grid;
