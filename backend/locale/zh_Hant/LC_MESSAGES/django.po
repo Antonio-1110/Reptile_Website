@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 16:08+0800\n"
+"POT-Creation-Date: 2026-12-23 16:10+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1161,7 +1161,7 @@ msgstr "你的密碼已變更，現在可以用新密碼登入。"
 msgid "Your password has been changed. Other devices have been signed out."
 msgstr "你的密碼已變更，其他裝置已登出。"
 
-#: common/contact_text.py:81
+#: common/contact_text.py:84
 msgid ""
 "Remove the phone number, email, LINE ID or social link. Buyers contact you "
 "through Reptilian, which keeps your details away from scrapers."

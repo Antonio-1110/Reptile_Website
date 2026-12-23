@@ -20,6 +20,8 @@ class FindContactDetailsTests(APITestCase):
             'mail me: joe@gmail.com': ['email'], 'joe(at)gmail.com': ['email'],
             '加賴 abc123': ['line'], 'LINE ID: gecko': ['line'], 'line: geckofarm': ['line'],
             'https://line.me/ti/p/abc': ['line'], 'IG: geckofarm': ['social'], 'instagram.com/gecko': ['social'],
+            'IG @geckofarm': ['social'], 'instagram @geckofarm': ['social'], 'follow @geckofarm': ['social'],
+            '賴 @geckofarm': ['line', 'social'], 'line @abc123': ['line', 'social'],
         }
         for text, kinds in cases.items():
             with self.subTest(text=text):
@@ -28,7 +30,7 @@ class FindContactDetailsTests(APITestCase):
     def test_leaves_ordinary_listing_text_alone(self):
         for text in [
             'Line bred for 5 generations', 'Blood line: Pastel', 'NT$12000, hatched 2026-12-01', '20261223',
-            'Weight 120 g, 3 years', 'Price 4500 - 5000', 'Online only', '', None,
+            'Weight 120 g, 3 years', 'Price 4500 - 5000', 'Online only', '', None, 'Two @ NT$3000', 'a@b',
         ]:
             with self.subTest(text=text):
                 self.assertEqual(find_contact_details(text), [])

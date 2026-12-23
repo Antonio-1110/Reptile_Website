@@ -27,7 +27,7 @@ _LINE = [
     re.compile(r'(?:line\.me|lin\.ee|page\.line\.me)/', re.IGNORECASE),
     re.compile(r'\bline\s*id\b', re.IGNORECASE),
     re.compile(r'(?<!blood )\bline\s*[:：=]\s*@?[\w.-]{3,}', re.IGNORECASE),
-    re.compile(r'\bline\s*@\s*[\w.-]{3,}', re.IGNORECASE),
+    re.compile(r'(?:\bline|賴)\s*@\s*[\w.-]{3,}', re.IGNORECASE),
     re.compile(r'[加私密]\s*(?:line|賴|LINE)|賴\s*[:：]|官方帳號\s*[:：]', re.IGNORECASE),
 ]
 # Other messaging and social sites.
@@ -41,6 +41,9 @@ _SOCIAL = [
         re.IGNORECASE,
     ),
     re.compile(r'(?:微信|臉書|电报|電報)\s*[:：]', re.IGNORECASE),
+    # "@handle" on its own (3+ characters, not the middle of an email): how Instagram handles and LINE
+    # official account IDs are written, and listings have no other use for one.
+    re.compile(r'(?<![\w.@])@[a-z0-9_][\w.]{2,}', re.IGNORECASE),
 ]
 
 
