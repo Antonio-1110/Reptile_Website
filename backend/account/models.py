@@ -4,6 +4,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
+from django.utils import timezone
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import MinValueValidator, MaxValueValidator
 
@@ -63,6 +64,11 @@ class Account(AbstractUser):
     # No reward is attached yet. The code is made the first time the user opens their invite link.
     referral_code = models.CharField(max_length=12, unique=True, null=True, blank=True, editable=False)
     referred_by = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, blank=True, editable=False, related_name='referrals')
+    # Away mode (seller tools): while a seller is away (a holiday, an expo) their listings stay up but say
+    # so, and buyers can't send inquiries. `away_until` is the last day away; it ends by itself after it.
+    away_since = models.DateTimeField(null=True, blank=True, editable=False)
+    away_until = models.DateField(null=True, blank=True)
+    away_message = models.CharField(max_length=200, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -137,6 +143,13 @@ class Account(AbstractUser):
         # Official accounts are "@name"; personal LINE IDs are opened with a "~" prefix.
         handle = line_id if line_id.startswith('@') else f'~{line_id}'
         return f'https://line.me/R/ti/p/{quote(handle, safe="@~")}'
+
+    @property
+    def is_away(self):
+        """Whether away mode is on today (it ends by itself once `away_until` has passed)."""
+        if self.away_since is None:
+            return False
+        return self.away_until is None or self.away_until >= timezone.localdate()
 
     @property
     def line_linked(self):

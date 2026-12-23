@@ -25,19 +25,24 @@ describe('InquiriesPage', () => {
   });
 
   it("shows a received inquiry with the buyer's details and marks it replied", async () => {
-    const fetchMock = vi.fn(async (url, options) => (options?.method === 'POST'
-      ? json(inquiry({ replied_at: '2026-09-27T11:00:00Z' }))
-      : json({ results: [inquiry()], count: 1, next: null })));
+    const fetchMock = vi.fn(async (url, options) => {
+      if (String(url).includes('/seller-tools/saved-replies/')) return json([{ id: 1, title: 'Still here', body: 'Hi {buyer}' }]);
+      return options?.method === 'POST'
+        ? json(inquiry({ replied_at: '2026-09-27T11:00:00Z' }))
+        : json({ results: [inquiry()], count: 1, next: null });
+    });
+    const inquiryCalls = () => fetchMock.mock.calls.filter(([url]) => String(url).includes('/posts/inquiries'));
     vi.stubGlobal('fetch', fetchMock);
     render(<InquiriesPage />, at('/inquiries?role=seller'));
 
     expect(await screen.findByRole('link', { name: 'Pied ball python' })).toHaveAttribute('href', '/posts/3');
     expect(screen.getByText('0987654321')).toBeInTheDocument();
-    expect(new URL(fetchMock.mock.calls[0][0]).searchParams.get('role')).toBe('seller');
+    expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
+    expect(new URL(inquiryCalls()[0][0]).searchParams.get('role')).toBe('seller');
 
     fireEvent.click(screen.getByRole('button', { name: 'Mark as replied' }));
-    expect(await screen.findByRole('status')).toHaveTextContent("Marked as replied. The buyer sees it on their Inquiries page.");
-    expect(fetchMock.mock.calls[1][0]).toMatch(/\/posts\/inquiries\/7\/replied\/$/);
+    expect(await screen.findByText("Marked as replied. The buyer sees it on their Inquiries page.")).toHaveAttribute('role', 'status');
+    expect(inquiryCalls()[1][0]).toMatch(/\/posts\/inquiries\/7\/replied\/$/);
     expect(screen.queryByRole('button', { name: 'Mark as replied' })).not.toBeInTheDocument();
   });
 

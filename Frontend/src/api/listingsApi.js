@@ -47,6 +47,18 @@ function normalizeListing(item) {
     // `needs_renewal` is only filled in (true or false) for the listing's own seller.
     isOwn: typeof item.needs_renewal === "boolean",
     passport: item.passport || null, // the animal's public passport code, on the listing page only
+    // The price before a recent cut ("Price dropped"), or null.
+    priceWas: item.price_was ?? null,
+    video: item.video || "",
+    videoSeconds: item.video_seconds ?? null,
+    // Away mode: { until, message } while the seller is away (no inquiries), else null.
+    sellerAway: item.seller?.away || null,
+    // Species that need a permit or are on a CITES appendix: { rule, note, cites }, else null.
+    speciesTrade: item.species_trade || null,
+    // "", "needed", "pending", "approved" or "rejected"; the number and note only reach the seller.
+    permitStatus: item.permit_status || "",
+    permitNumber: item.permit_number || "",
+    permitNote: item.permit_note || "",
   };
 }
 
@@ -160,6 +172,8 @@ function buildLiveAnimalFields(formData) {
     diets: formData.diets,
     is_rehoming: Boolean(formData.isRehoming),
     rehoming_reason: formData.isRehoming ? formData.rehomingReason || "" : "",
+    // Only species that need one ask for it; the server ignores it for the rest.
+    permit_number: (formData.permitNumber || "").trim(),
   };
 }
 
@@ -219,6 +233,26 @@ export async function saveListingPhotos(id, category, items, { confirmNotDuplica
   });
   body.append("order", JSON.stringify(order));
   return requestWithAuth(`${listingEndpoint(category, id)}photos/`, { method: "POST", body });
+}
+
+// Sets the listing's one video (a File), replacing any it had; checked and stripped of its location
+// metadata on the server.
+export async function saveListingVideo(id, category, file) {
+  const body = new FormData();
+  body.append("video", file);
+  return requestWithAuth(`${listingEndpoint(category, id)}video/`, { method: "POST", body });
+}
+
+export async function deleteListingVideo(id, category) {
+  return requestWithAuth(`${listingEndpoint(category, id)}video/`, { method: "DELETE" });
+}
+
+// The cover photo as the share image draws it: through the API when it's one of ours, so the canvas
+// may read it; a linked photo (seeded listings) is loaded from where it is.
+export function sharePhotoUrl(listing, category = "live_animal") {
+  const photo = listing.image || "";
+  if (photo && !photo.includes("/media/")) return photo;
+  return `${API_URL}${listingEndpoint(category, listing.id)}share-photo/`;
 }
 
 // status: "available", "reserved" or "sold" (sold listings leave the marketplace but keep their page).
@@ -455,6 +489,7 @@ function normalizeSellerProfile(profile) {
     bannerUrl: shop.banner_url || "",
     story: shop.story || "",
     breedingAnimals: (shop.breeding_animals || []).map(normalizeBreedingAnimal),
+    away: profile.away || null,
   };
 }
 

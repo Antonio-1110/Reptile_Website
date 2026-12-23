@@ -49,6 +49,8 @@ const MyPassportsPage = React.lazy(() => import("./pages/Passports/MyPassportsPa
 const PassportPage = React.lazy(() => import("./pages/Passports/PassportPage"));
 const PassportFormPage = React.lazy(() => import("./pages/Passports/PassportFormPage"));
 const ClaimPassportPage = React.lazy(() => import("./pages/Passports/ClaimPassportPage"));
+const SellerToolsPage = React.lazy(() => import("./pages/SellerTools/SellerToolsPage"));
+const ComparePage = React.lazy(() => import("./pages/Compare/ComparePage"));
 import useFeature from "./hooks/useFeature";
 import { buildMarketplaceUrl, readMarketplaceCategory, readMarketplaceSearch } from "./utils/marketplaceSearch";
 
@@ -214,6 +216,8 @@ export default function App() {
         <Route path="/privacy" element={<LegalPage doc="privacy" />} />
         <Route path="/terms" element={<LegalPage doc="terms" />} />
         <Route path="/my-shop" element={<RequireSignIn><ShopEditorPage /></RequireSignIn>} />
+        <Route path="/seller-tools" element={<RequireSignIn><SellerToolsPage /></RequireSignIn>} />
+        <Route path="/compare" element={<ComparePage />} />
         {/* Shop link previews (/s/shops/…) are served by the backend in production; here they open the shop. */}
         <Route path="/s/shops/:username" element={<ShopShareRedirect />} />
         <Route path="/:handle" element={<ShopHandleRoute />} />

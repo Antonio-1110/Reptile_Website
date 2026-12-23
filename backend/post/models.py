@@ -56,6 +56,10 @@ class BasePost(models.Model):
     gallery = models.JSONField(default=list, help_text="All photo URLs, cover first")
     # Set by the photos action (post/photos.py); empty when the cover wasn't uploaded here.
     thumbnail = models.URLField(max_length=300, blank=True, help_text="Card-sized copy of the cover photo")
+    # One short clip (feeding, handling, a demo), stored with the photos so it goes with the listing
+    # (post/videos.py). Its length in seconds, read from the file, so the page can show it.
+    video = models.URLField(max_length=300, blank=True)
+    video_seconds = models.FloatField(null=True, blank=True, editable=False)
     # Perceptual hash of each uploaded photo, by URL ({url: hex}), to catch the same photos posted again
     # (post/duplicates.py). Seeded and older photos have none.
     photo_hashes = models.JSONField(default=dict, blank=True)
@@ -95,7 +99,27 @@ class BasePost(models.Model):
         super().save(*args, **kwargs)
 
 class Species(models.Model):
+    """
+    A species sellers can choose. `trade_rule` says whether it may be sold here at all (post/protected.py):
+    protected and banned species are refused, and some may only be listed with a permit staff checked.
+    """
+    class TradeRule(models.TextChoices):
+        ALLOWED = 'allowed', 'Can be listed'
+        PERMIT = 'permit', 'Needs a permit number, checked by staff before the listing shows'
+        PROHIBITED = 'prohibited', "Can't be listed"
+
+    class CitesAppendix(models.TextChoices):
+        NONE = '', 'Not listed'
+        I = 'I', 'Appendix I'
+        II = 'II', 'Appendix II'
+        III = 'III', 'Appendix III'
+
     name = models.CharField(max_length=100)
+    trade_rule = models.CharField(max_length=20, choices=TradeRule.choices, default=TradeRule.ALLOWED)
+    # Why, in a few words with the law or list behind it, shown to sellers who pick the species.
+    trade_rule_note = models.CharField(max_length=300, blank=True, help_text='The law or list behind the rule, shown to sellers, e.g. "野生動物保育法 第35條；陸域保育類 第I級"')
+    # For information on the listing page: international trade needs CITES papers, so buyers may ask for them.
+    cites_appendix = models.CharField(max_length=3, choices=CitesAppendix.choices, blank=True, default='')
 
     class Meta:
         ordering = ['name']
@@ -252,9 +276,25 @@ class LiveAnimalPost(BasePost):
     is_rehoming = models.BooleanField(default=False)
     rehoming_reason = models.CharField(max_length=20, choices=RehomingReason.choices, blank=True)
     
-    # Listings the public may see: not hidden by moderation, and with a reviewed species. The
-    # marketplace, search alerts and auctions all go by this.
-    PUBLISHED = models.Q(is_hidden=False, species__isnull=False, account__is_active=True)
+    # A species that needs a permit (Species.TradeRule.PERMIT): the listing waits until staff check the
+    # permit number its seller gave (post/protected.py).
+    class PermitStatus(models.TextChoices):
+        NOT_NEEDED = '', 'Not needed'
+        NEEDED = 'needed', 'Waiting for the seller to add a permit number'
+        PENDING = 'pending', 'Waiting for a staff check'
+        APPROVED = 'approved', 'Checked'
+        REJECTED = 'rejected', 'Turned down'
+
+    permit_number = models.CharField(max_length=80, blank=True)
+    permit_status = models.CharField(max_length=20, choices=PermitStatus.choices, blank=True, default='')
+    # Shown to the seller when the permit is turned down.
+    permit_note = models.CharField(max_length=500, blank=True)
+
+    # Listings the public may see: not hidden by moderation, with a reviewed species, and with a checked
+    # permit where the species needs one. The marketplace, search alerts and auctions all go by this.
+    PUBLISHED = models.Q(
+        is_hidden=False, species__isnull=False, account__is_active=True, permit_status__in=['', 'approved'],
+    )
 
     class Meta:
         verbose_name = 'Live Animal Post'

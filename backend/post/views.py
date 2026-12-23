@@ -9,7 +9,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.core.files.storage import default_storage
 from django.db import transaction
-from django.db.models import Count, Exists, F, OuterRef
+from django.db.models import Count, Exists, F, OuterRef, Subquery
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework.parsers import FormParser, MultiPartParser
@@ -25,7 +25,8 @@ from .serializer import (
 )
 from .filters import EquipmentPostFilter, LiveAnimalPostFilter
 from django.db.models import Q
-from . import duplicates, expiry, moderation, performance
+from . import duplicates, expiry, moderation, performance, protected
+from . import videos as listing_videos
 from . import photos as listing_photos
 from . import ranking
 from .models import CareSheet, LiveAnimalPost, EquipmentPost, Species, ContactRequest, Favorite, LineChatReveal, Report, SavedSearch
@@ -58,6 +59,33 @@ def notify_price_drop(post, old_price, favorite_field):
         _('Price drop: %(title)s') % values,
         _('A listing you saved, "%(title)s", is now %(new)s (it was %(old)s).') % values,
     ), link=listing_path(post))
+
+
+def away_message(seller):
+    """Why a buyer can't reach a seller who turned on away mode (seller tools)."""
+    if seller.away_until:
+        return _('This seller is away until %(date)s and not taking inquiries until then.') % {
+            'date': seller.away_until.isoformat(),
+        }
+    return _('This seller is away for now and not taking inquiries.')
+
+
+class PriceDropMixin:
+    """
+    Annotates `price_was`: the price before the listing's latest price change, when that change was in
+    the last PRICE_DROP_BADGE_DAYS days (from the market app's events). The serializer only shows it
+    when it was a cut, so cards and the listing page can say "Price dropped".
+    """
+    market_listing_type = None
+
+    def get_queryset(self):
+        from market.models import ListingEvent
+        since = timezone.now() - timedelta(days=settings.PRICE_DROP_BADGE_DAYS)
+        latest_change = ListingEvent.objects.filter(
+            kind=ListingEvent.Kind.PRICE_CHANGED, listing_type=self.market_listing_type,
+            listing_id=OuterRef('pk'), happened_at__gte=since, clutch_animal_id__isnull=True,
+        ).order_by('-happened_at', '-id').values('previous_price')[:1]
+        return super().get_queryset().annotate(price_was=Subquery(latest_change))
 
 
 class FavoritesMixin:
@@ -133,6 +161,8 @@ class ContactSellerMixin:
             return Response({'detail': _('This listing is no longer on the marketplace.')}, status=status.HTTP_400_BAD_REQUEST)
         if Block.exists_between(post.account_id, requester.id):
             return Response({'detail': _("You can't contact this seller.")}, status=status.HTTP_403_FORBIDDEN)
+        if post.account.is_away:
+            raise ValidationError({'detail': away_message(post.account)})
 
         requests = ContactRequest.objects.filter(requester=requester, **{self.contact_request_field: post})
         if request.method == 'GET':
@@ -175,6 +205,8 @@ class LineChatMixin:
             raise ValidationError({'detail': _('This listing is no longer on the marketplace.')})
         if Block.exists_between(seller.pk, viewer.pk):
             return Response({'detail': _("You can't contact this seller.")}, status=status.HTTP_403_FORBIDDEN)
+        if seller.is_away:
+            raise ValidationError({'detail': away_message(seller)})
         url = seller.line_chat_url
         if not url:
             raise ValidationError({'detail': _("This seller doesn't take LINE messages. Send them your contact details instead.")})
@@ -325,6 +357,80 @@ class ListingPhotosMixin:
         for url in urls:
             if url.startswith(media_prefix):
                 default_storage.delete(url[len(media_prefix):])
+
+
+class ListingVideoMixin:
+    """
+    Adds `/video/`: POST a short clip (multipart field `video`) to a listing, replacing any it had, or
+    DELETE it. Only the owner may (IsPostOwnerOrReadOnly); the file is checked and stripped of its
+    location metadata first (post/videos.py).
+    """
+
+    @action(detail=True, methods=['post', 'delete'], parser_classes=[MultiPartParser, FormParser])
+    def video(self, request, pk=None):
+        post = self.get_object()
+        if post.account_id != request.user.id:
+            raise PermissionDenied(_('Only the seller can do this.'))
+        previous = post.video
+        if request.method == 'DELETE':
+            post.video, post.video_seconds = '', None
+        else:
+            upload = request.FILES.get('video')
+            if upload is None:
+                raise ValidationError({'video': [_('Choose a video to upload.')]})
+            max_mb = settings.LISTING_VIDEO_MAX_MB
+            if upload.size > max_mb * 1024 * 1024:
+                raise ValidationError({'video': [_('Videos can be up to %(size)s MB.') % {'size': max_mb}]})
+            data = upload.read()
+            try:
+                seconds, extension = listing_videos.inspect(data)
+                data = listing_videos.without_metadata(data)
+            except listing_videos.VideoError:
+                raise ValidationError({'video': [_('Upload an MP4 or MOV video, as phones record them.')]})
+            max_seconds = settings.LISTING_VIDEO_MAX_SECONDS
+            if seconds > max_seconds + 0.5:
+                raise ValidationError({'video': [_('Videos can be up to %(seconds)s seconds long.') % {'seconds': max_seconds}]})
+            from django.core.files.base import ContentFile
+            name = default_storage.save(f'{listing_photos.photo_folder(post)}/video-{uuid.uuid4().hex}{extension}', ContentFile(data))
+            post.video = request.build_absolute_uri(default_storage.url(name))
+            post.video_seconds = round(seconds, 1)
+        post.save(update_fields=['video', 'video_seconds', 'updated_at'])
+        if previous and previous != post.video:
+            ListingPhotosMixin._delete_uploaded_photos(request, [previous])
+        return Response(self.get_serializer(post).data)
+
+
+class SharePhotoMixin:
+    """
+    `/share-photo/`: the listing's cover photo as a JPEG at most 1080 px wide, for the share image the
+    browser draws (photo, morph, price and a QR code). Served from here because a canvas can only read
+    the pixels of an image from a server that allows it, and the photo bucket doesn't need to. Only
+    photos stored by this app are read: anything else would let a request make the server fetch any URL.
+    """
+
+    @action(detail=True, methods=['get'], url_path='share-photo', permission_classes=[permissions.AllowAny])
+    def share_photo(self, request, pk=None):
+        from django.http import HttpResponse, Http404
+        from PIL import Image, ImageOps
+        post = self.get_object()
+        name = listing_photos.stored_name(post.image)
+        if not name:
+            # No photo of ours (none, or a linked one the browser loads itself): a plain square, so the
+            # share image still has its layout.
+            buffer = io.BytesIO()
+            Image.new('RGB', (1080, 1080), (231, 229, 228)).save(buffer, 'JPEG', quality=80)
+            return HttpResponse(buffer.getvalue(), content_type='image/jpeg')
+        try:
+            with default_storage.open(name) as stored, Image.open(stored) as image:
+                image = ImageOps.exif_transpose(image).convert('RGB')
+                image.thumbnail((1080, 1080))
+                buffer = io.BytesIO()
+                image.save(buffer, 'JPEG', quality=85)
+        except (OSError, ValueError, FileNotFoundError):
+            raise Http404
+        response = HttpResponse(buffer.getvalue(), content_type='image/jpeg')
+        response['Cache-Control'] = 'public, max-age=3600'
+        return response
 
 
 class MarketStatsMixin:
@@ -499,12 +605,14 @@ class OwnListingsMixin:
 
 class SpeciesViewSet(viewsets.ReadOnlyModelViewSet):
     """List all available species, each with how many public listings it has for sale."""
-    queryset = Species.objects.prefetch_related('aliases').annotate(
+    # Protected and banned species can't be listed (post/protected.py), so they aren't offered at all.
+    queryset = Species.objects.exclude(trade_rule=Species.TradeRule.PROHIBITED).prefetch_related('aliases').annotate(
         listing_count=Count('live_posts', filter=Q(
             live_posts__is_hidden=False, live_posts__account__is_active=True, live_posts__status=LiveAnimalPost.Status.AVAILABLE,
+            live_posts__permit_status__in=['', 'approved'],
         ), distinct=True),
         has_care_sheet=Exists(CareSheet.objects.filter(species=OuterRef('pk'), is_published=True)),
-    )
+    ).order_by('name')  # Meta.ordering is dropped from GROUP BY queries, and pages need a stable order
     serializer_class = SpeciesSerializer
     permission_classes = [permissions.AllowAny]
 
@@ -520,7 +628,7 @@ class SpeciesViewSet(viewsets.ReadOnlyModelViewSet):
                          'updated_at': sheet.updated_at, **data})
 
 
-class LiveAnimalViewSet(ListingFacetsMixin, MarketStatsMixin, HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, LineChatMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
+class LiveAnimalViewSet(PriceDropMixin, ListingFacetsMixin, MarketStatsMixin, HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, LineChatMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, ListingVideoMixin, SharePhotoMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
     queryset = LiveAnimalPost.objects.select_related('account', 'species', 'species_request').prefetch_related('clutch_animals')
     serializer_class = LiveAnimalPostSerializer
     published = LiveAnimalPost.PUBLISHED
@@ -545,7 +653,7 @@ class LiveAnimalViewSet(ListingFacetsMixin, MarketStatsMixin, HiddenListingsMixi
         serializer.save(account=self.request.user)
 
 
-class EquipmentViewSet(ListingFacetsMixin, MarketStatsMixin, HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, LineChatMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
+class EquipmentViewSet(PriceDropMixin, ListingFacetsMixin, MarketStatsMixin, HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, LineChatMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, ListingVideoMixin, SharePhotoMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
     queryset = EquipmentPost.objects.select_related('account').all()
     serializer_class = EquipmentPostSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly, HasVerifiedEmail, IsPostOwnerOrReadOnly]

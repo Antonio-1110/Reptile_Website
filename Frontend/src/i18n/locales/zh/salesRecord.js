@@ -1,0 +1,20 @@
+export default {
+  heading: "銷售紀錄",
+  lead: "你標記為已售出的刊登與同窩個體，由新到舊。",
+  loadError: "無法載入銷售紀錄。",
+  downloadError: "無法下載試算表，請再試一次。",
+  summary: "共 {{count}} 筆銷售。",
+  total: "有成交價的 {{count}} 筆合計 {{total}}。",
+  empty: "還沒有售出的刊登。可以在這裡標記已售出：",
+  myListings: "我的刊登",
+  animal: "個體 {{label}}",
+  priceHint: "填寫過成交價、或由拍賣成交的才會顯示「成交價」。刪除的刊登不會出現在紀錄中。",
+  download: "下載試算表（CSV）",
+  downloading: "下載中…",
+  columns: {
+    date: "售出日期",
+    listing: "刊登",
+    asking: "標價",
+    sold: "成交價",
+  },
+};

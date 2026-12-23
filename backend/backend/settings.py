@@ -110,6 +110,7 @@ INSTALLED_APPS = [
     'vets',
     'hatches',
     'shop',
+    'sellertools',
 ]
 
 MIDDLEWARE = [
@@ -332,6 +333,15 @@ BACKEND_URL = os.environ.get('DJANGO_BACKEND_URL', 'http://localhost:8000').rstr
 # People who saved a listing get at most one price-drop email per listing in this many hours, so a
 # seller can't mass-email them by lowering the price a little at a time.
 PRICE_DROP_EMAIL_HOURS = env_int('PRICE_DROP_EMAIL_HOURS', 24)
+# How long after a price cut cards and the listing page say "Price dropped" (post/views.PriceDropMixin).
+PRICE_DROP_BADGE_DAYS = env_int('PRICE_DROP_BADGE_DAYS', 14)
+# One short video per listing (post/videos.py). Every plan gets the same; storage and download cost
+# money, so keep these small.
+LISTING_VIDEO_MAX_MB = env_int('LISTING_VIDEO_MAX_MB', 20)
+LISTING_VIDEO_MAX_SECONDS = env_int('LISTING_VIDEO_MAX_SECONDS', 30)
+# Seller tools (sellertools app): how many saved replies a seller keeps, and how far ahead away mode may end.
+SAVED_REPLIES_MAX = env_int('SAVED_REPLIES_MAX', 30)
+AWAY_MAX_DAYS = env_int('AWAY_MAX_DAYS', 90)
 # Most notices (price drops, saved-search matches, species reviews) are alerts on the site, not emails.
 # An account gets one summary email once it has at least ALERT_DIGEST_MIN_UNREAD unread alerts and
 # the oldest has waited ALERT_DIGEST_MIN_DAYS (`manage.py send_alert_digests`). Alerts are deleted
@@ -418,6 +428,8 @@ CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
 CORS_ALLOW_CREDENTIALS = True
 # The staff page sends its second-step session token in its own header (staff/permissions.py).
 CORS_ALLOW_HEADERS = (*default_headers, 'x-staff-session')
+# The sales record download names its file (with the date) in this header; browsers hide it cross-origin otherwise.
+CORS_EXPOSE_HEADERS = ['Content-Disposition']
 
 # Rest Framework Configuration
 # Staff page (staff app): staff confirm a code from an authenticator app before using it, then stay

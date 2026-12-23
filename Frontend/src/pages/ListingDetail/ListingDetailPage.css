@@ -488,9 +488,43 @@
   gap: 1rem;
 }
 
+.listing-detail-share-row {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
 .listing-detail-share {
   width: 100%;
-  margin: 12px 0 0;
+  margin: 0;
+}
+
+.listing-detail-compare {
+  margin-top: 12px;
+}
+
+.listing-detail-price-was {
+  margin: 4px 0 0;
+  color: var(--color-accent-bright);
+  font-weight: 700;
+}
+
+.listing-detail-price-was s {
+  margin-left: 0.25rem;
+  color: var(--color-text-subtle);
+  font-weight: 400;
+}
+
+.listing-detail-trade {
+  font-size: 0.875rem;
+}
+
+.listing-detail-video video {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  border-radius: 8px;
+  background-color: #000;
 }
 
 /* --- Paper look (see .paper-theme in index.css) ---

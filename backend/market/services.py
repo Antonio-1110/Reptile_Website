@@ -55,7 +55,9 @@ def seller_kind(account):
 def is_published(post):
     if post.is_hidden:
         return False
-    return not isinstance(post, LiveAnimalPost) or post.species_id is not None
+    if not isinstance(post, LiveAnimalPost):
+        return True
+    return post.species_id is not None and post.permit_status in ('', 'approved')
 
 
 @best_effort

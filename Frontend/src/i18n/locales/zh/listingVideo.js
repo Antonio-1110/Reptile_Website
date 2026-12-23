@@ -1,0 +1,18 @@
+export default {
+  heading: "影片",
+  hint: "選填：一段 {{seconds}} 秒、{{size}} MB 以內的影片，例如餵食或上手的樣子。手機錄的 MP4 或 MOV 都可以。",
+  privacy: "影片中請勿出現或說出電話、LINE ID。手機存在檔案裡的拍攝地點，我們會自動移除。",
+  previewLabel: "影片預覽",
+  add: "加入影片",
+  replace: "換一段影片",
+  remove: "移除影片",
+  checking: "正在檢查影片…",
+  wrongType: "請選擇 MP4 或 MOV 影片。",
+  tooBig: "影片最大 {{size}} MB，請剪短或重錄較短的片段。",
+  tooLong: "影片最長 {{seconds}} 秒，請先剪短。",
+  saveError: "刊登已儲存，但影片沒有存成功：{{reason}}",
+  tryAgain: "再試一次",
+  detailHeading: "影片",
+  detailLabel: "{{title}}的影片",
+  length: "{{seconds}} 秒",
+};

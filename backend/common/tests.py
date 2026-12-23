@@ -107,5 +107,6 @@ class ApiConventionTests(APITestCase):
         self.assertEqual(set(data['seller']), {
             'id', 'username', 'display_name', 'is_commercial', 'verified_seller', 'seller_rating', 'total_reviews',
             'line_chat',  # a yes/no only; the LINE ID comes from the line-chat action
+            'away',  # away mode: the date they're back and their note, or null
         })
         self.assertFalse({'seller_id', 'seller_name', 'seller_rating'} & set(data))

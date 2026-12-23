@@ -23,6 +23,7 @@ from auction import orders as auction_orders
 from auction import services as auction_services
 from auction.models import BiddingStrike, BuyNowPurchase, Deposit, Incident, Order
 from features import switches
+from post import protected
 from post import species as species_catalog
 from post.models import ContactRequest, EquipmentPost, LiveAnimalPost, Report, Species, SpeciesRequest
 
@@ -155,6 +156,7 @@ class Dashboard(StaffView):
             'queues': {
                 'reports': Report.objects.filter(status=Report.Status.PENDING).count(),
                 'species_requests': SpeciesRequest.objects.filter(status=SpeciesRequest.Status.PENDING).count(),
+                'permits': LiveAnimalPost.objects.filter(permit_status=LiveAnimalPost.PermitStatus.PENDING).count(),
                 'applications': SellerApplication.objects.filter(status=SellerApplication.Status.PENDING).count(),
                 'payments': Deposit.objects.filter(status=Deposit.Status.PENDING).count()
                 + BuyNowPurchase.objects.filter(status=BuyNowPurchase.Status.PENDING).count()
@@ -358,6 +360,32 @@ class SpeciesRequestDecision(StaffView):
             raise ValidationError({'decision': [_('Choose new, existing or reject.')]})
         services.log(request.user, f'species.{decision}', f'{decision} species request "{item.name}" ({count} listing(s))', item, _reason(request))
         return Response({'listings': count})
+
+
+# --- Permits (species that need one: post/protected.py) ------------------------------------------
+
+class PermitQueue(StaffView):
+    def get(self, request):
+        pending = (
+            LiveAnimalPost.objects.filter(permit_status=LiveAnimalPost.PermitStatus.PENDING)
+            .select_related('account', 'species').order_by('updated_at')
+        )
+        return Response([
+            {**_listing_row(post), 'species': post.species.name if post.species else None,
+             'rule_note': post.species.trade_rule_note if post.species else '', 'permit_number': post.permit_number}
+            for post in pending
+        ])
+
+
+class PermitDecision(StaffView):
+    def post(self, request, pk):
+        post = get_object_or_404(LiveAnimalPost.objects.select_related('account'), pk=pk, permit_status=LiveAnimalPost.PermitStatus.PENDING)
+        decision = request.data.get('decision')
+        if decision not in ('approve', 'reject'):
+            raise ValidationError({'decision': [_('Choose approve or reject.')]})
+        protected.decide_permit(post, decision == 'approve', _reason(request))
+        services.log(request.user, f'permit.{decision}', f'{decision} permit "{post.permit_number}" on "{post.title}"', post, _reason(request))
+        return Response({'permit_status': post.permit_status})
 
 
 # --- Seller applications ---------------------------------------------------------------------------
