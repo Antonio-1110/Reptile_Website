@@ -11,6 +11,7 @@ export default function Footer() {
         <Link to="/sell-on-reptilian">{t('sellOnReptilian.footerLink')}</Link>
         <Link to="/tools/pairing-calculator">{t('pairing.footerLink')}</Link>
         <Link to="/wanted">{t('sellerTools.wanted.title')}</Link>
+        <Link to="/hatches">{t('hatches.title')}</Link>
         <Link to="/expos">{t('sellerTools.expos.title')}</Link>
         <Link to="/privacy">{t('legal.privacyLink')}</Link>
         <Link to="/terms">{t('legal.termsLink')}</Link>

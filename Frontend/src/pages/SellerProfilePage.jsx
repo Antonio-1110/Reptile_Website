@@ -13,6 +13,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import CategorySwitch from '../components/ui/CategorySwitch';
 import SellerSafetyActions from '../components/trust/SellerSafetyActions';
 import FollowSellerButton from '../components/follow/FollowSellerButton';
+import SellerHatchPlans from './Hatches/SellerHatchPlans';
 import { MARKETPLACE_CATEGORIES, readMarketplaceCategory } from '../utils/marketplaceSearch';
 
 // A seller's public page: who they are, their badges and rating, and their listings. No contact
@@ -122,6 +123,8 @@ export default function SellerProfilePage({ sellerId }) {
             }}
           />
         </div>
+
+        <SellerHatchPlans key={profile.id} sellerId={profile.id} />
 
         <div className="seller-columns">
           <section className="seller-listings" aria-labelledby="seller-listings-heading">

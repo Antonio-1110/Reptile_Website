@@ -1,0 +1,41 @@
+.hatch-parents {
+  margin: 0.25rem 0 0.5rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.hatch-queue-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+}
+
+.hatch-queue-position {
+  font-weight: 700;
+  min-width: 3.5rem;
+}
+
+dl.hatch-parents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+
+dl.hatch-parents div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+dl.hatch-parents dt {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+dl.hatch-parents dd {
+  margin: 0;
+}
+
+.seller-hatch-plans {
+  margin: 1.5rem 0;
+}
