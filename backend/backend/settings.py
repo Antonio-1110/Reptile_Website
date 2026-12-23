@@ -308,6 +308,8 @@ PLAN_COMMERCIAL_MAX_LISTINGS = env_int('PLAN_COMMERCIAL_MAX_LISTINGS', 20)
 PLAN_COMMERCIAL_MAX_PHOTOS = env_int('PLAN_COMMERCIAL_MAX_PHOTOS', 6)
 PLAN_PRO_MAX_LISTINGS = env_int('PLAN_PRO_MAX_LISTINGS', 200)
 PLAN_PRO_MAX_PHOTOS = env_int('PLAN_PRO_MAX_PHOTOS', 12)
+# Animals one clutch listing can hold (post/clutch.py); every plan gets the same, since a clutch is one listing.
+CLUTCH_MAX_ANIMALS = env_int('CLUTCH_MAX_ANIMALS', 30)
 # Bond a seller leaves with us before starting auctions, forfeited if they take a buyer's money and
 # never hand over. 0 turns the requirement off.
 SELLER_BOND_AMOUNT = env_decimal('SELLER_BOND_AMOUNT', '0')

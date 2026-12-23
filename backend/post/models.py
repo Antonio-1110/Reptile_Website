@@ -260,6 +260,37 @@ class LiveAnimalPost(BasePost):
         ]
 
 
+class ClutchAnimal(models.Model):
+    """
+    One animal of a clutch listing: a breeder lists a whole clutch (or a group of siblings) as one
+    listing, and each animal has its own sex, morph, price and status. A listing with clutch animals
+    takes its price (the lowest asking price still for sale) and status from them (post/clutch.py).
+    """
+    Status = BasePost.Status
+
+    post = models.ForeignKey(LiveAnimalPost, on_delete=models.CASCADE, related_name='clutch_animals')
+    position = models.PositiveSmallIntegerField(default=0)
+    # The seller's own name for the animal, e.g. "A", "#3" or "Red tail".
+    label = models.CharField(max_length=40, blank=True)
+    sex = models.CharField(max_length=20, choices=LiveAnimalPost.SexChoices.choices, default=LiveAnimalPost.SexChoices.UNSEXED)
+    genetics = models.CharField(max_length=300, blank=True, help_text="Genetic traits separated by '/', e.g. 'Pastel/Pied'")
+    price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    # Expired is the listing's state, never an animal's.
+    status = models.CharField(
+        max_length=20, default=BasePost.Status.AVAILABLE,
+        choices=[choice for choice in BasePost.Status.choices if choice[0] != BasePost.Status.EXPIRED],
+    )
+
+    class Meta:
+        verbose_name = 'Clutch animal'
+        verbose_name_plural = 'Clutch animals'
+        ordering = ['position', 'id']
+        indexes = [models.Index(fields=['post', 'status'], name='clutch_animal_post_status_idx')]
+
+    def __str__(self):
+        return self.label or f'Animal {self.position + 1}'
+
+
 class LineChatReveal(models.Model):
     """
     A buyer opened "Message seller on LINE" on a listing, so was given the seller's LINE link. Kept so a

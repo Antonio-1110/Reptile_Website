@@ -521,7 +521,7 @@ class SpeciesViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class LiveAnimalViewSet(ListingFacetsMixin, MarketStatsMixin, HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, LineChatMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
-    queryset = LiveAnimalPost.objects.select_related('account', 'species', 'species_request').all()
+    queryset = LiveAnimalPost.objects.select_related('account', 'species', 'species_request').prefetch_related('clutch_animals')
     serializer_class = LiveAnimalPostSerializer
     published = LiveAnimalPost.PUBLISHED
     permission_classes = [permissions.IsAuthenticatedOrReadOnly, HasVerifiedEmail, IsPostOwnerOrReadOnly]

@@ -3,9 +3,10 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework import serializers
+from . import clutch as clutch_listing
 from . import duplicates
 from . import species as species_catalog
-from .models import ContactRequest, EquipmentPost, LiveAnimalPost, SavedSearch, Species
+from .models import ClutchAnimal, ContactRequest, EquipmentPost, LiveAnimalPost, SavedSearch, Species
 from account.serializers import PublicSellerSerializer
 
 
@@ -195,7 +196,7 @@ class CompactListMixin:
     cards, so they leave out the long text and the full photo list that only the listing page shows.
     The viewsets ask for this through the `compact` context flag (CompactListingsMixin).
     """
-    LIST_OMITTED_FIELDS = ('description', 'guide_notes', 'gallery')
+    LIST_OMITTED_FIELDS = ('description', 'guide_notes', 'gallery', 'clutch')
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
@@ -239,7 +240,65 @@ class EquipmentPostSerializer(RenewalFlagMixin, DuplicateCheckMixin, CompactList
         return super().create(validated_data)
 
 
-class LiveAnimalPostSerializer(RenewalFlagMixin, DuplicateCheckMixin, CompactListMixin, FavoriteFlagMixin, OwnerOnlyContactInfoMixin, PostLimitSerializerMixin, PublicListingFieldsMixin, serializers.ModelSerializer):
+class ClutchAnimalSerializer(serializers.ModelSerializer):
+    """One animal of a clutch listing. On write, `id` names an animal the listing already has."""
+    id = serializers.IntegerField(required=False)
+    genes = serializers.SerializerMethodField()
+    price = serializers.DecimalField(max_digits=10, decimal_places=2, min_value=0, required=False, allow_null=True)
+
+    class Meta:
+        model = ClutchAnimal
+        fields = ['id', 'label', 'sex', 'genetics', 'genes', 'price', 'status']
+
+    def get_genes(self, obj):
+        return [gene.strip() for gene in obj.genetics.split('/') if gene.strip()]
+
+
+class ClutchFieldsMixin(serializers.Serializer):
+    """
+    `clutch`: the animals of a clutch listing, in order (an empty list for a single animal), and
+    `clutch_summary`: how many there are by status, which cards show. Writing `clutch` replaces the
+    animals (post/clutch.py); the listing's price and status then follow them.
+    """
+    clutch = ClutchAnimalSerializer(many=True, required=False, source='clutch_animals')
+    clutch_summary = serializers.SerializerMethodField()
+
+    def get_clutch_summary(self, obj):
+        return clutch_listing.summary(list(obj.clutch_animals.all()))
+
+    def validate_clutch(self, animals):
+        clutch_listing.check_animal_count(animals)
+        ids = [animal['id'] for animal in animals if animal.get('id')]
+        if len(ids) != len(set(ids)):
+            raise serializers.ValidationError(_('Each animal can only appear once.'))
+        return animals
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        if 'clutch_animals' in attrs and self.instance is not None:
+            from auction.models import Auction
+            if self.instance.auctions.filter(status=Auction.Status.ACTIVE).exists():
+                raise serializers.ValidationError({
+                    'clutch': [_("This listing has a running auction, so it can't be made into a clutch or have its clutch changed.")],
+                })
+        return attrs
+
+    def save_with_clutch(self, save, validated_data):
+        """Runs `save` (the ModelSerializer's create or update) and then writes the animals."""
+        animals = validated_data.pop('clutch_animals', None)
+        status = validated_data.get('status')
+        status_changed = self.instance is not None and status is not None and status != self.instance.status
+        post = save(validated_data)
+        if animals is not None:
+            clutch_listing.write_animals(post, animals)
+        elif status_changed and post.clutch_animals.exists():
+            clutch_listing.apply_listing_status(post, status)
+            clutch_listing.sync(post)
+        clutch_listing.forget_cached_animals(post)
+        return post
+
+
+class LiveAnimalPostSerializer(ClutchFieldsMixin, RenewalFlagMixin, DuplicateCheckMixin, CompactListMixin, FavoriteFlagMixin, OwnerOnlyContactInfoMixin, PostLimitSerializerMixin, PublicListingFieldsMixin, serializers.ModelSerializer):
     contact_info = ContactInfoField()
     # Null while the listing's species is under review (see species_review).
     species_name = serializers.CharField(source='species.name', read_only=True, allow_null=True)
@@ -265,10 +324,11 @@ class LiveAnimalPostSerializer(RenewalFlagMixin, DuplicateCheckMixin, CompactLis
             'age_years', 'weight_grams', 'size_cm', 'diets', 'shipping_methods',
             'image', 'gallery', 'thumbnail', 'guide_notes', 'created_at', 'updated_at',
             'seller', 'posted_days', 'is_favorite', 'confirm_not_duplicate', 'needs_renewal',
+            'clutch', 'clutch_summary',
         ]
         read_only_fields = [
             'id', 'created_at', 'updated_at', 'seller', 'is_hidden', 'species_name', 'species_review', 'genes',
-            'posted_days', 'is_favorite', 'image', 'gallery', 'thumbnail',
+            'posted_days', 'is_favorite', 'image', 'gallery', 'thumbnail', 'clutch_summary',
         ]
     
     def get_species_review(self, obj):
@@ -328,7 +388,7 @@ class LiveAnimalPostSerializer(RenewalFlagMixin, DuplicateCheckMixin, CompactLis
     def update(self, instance, validated_data):
         previous_request = instance.species_request
         self._save_species_request(validated_data)
-        post = super().update(instance, validated_data)
+        post = self.save_with_clutch(lambda data: super(LiveAnimalPostSerializer, self).update(instance, data), validated_data)
         if previous_request and previous_request != post.species_request:
             species_catalog.release(previous_request)
         return post
@@ -345,7 +405,7 @@ class LiveAnimalPostSerializer(RenewalFlagMixin, DuplicateCheckMixin, CompactLis
         validated_data['account'] = self.context['request'].user
         validated_data.setdefault('contact_info', '{}')
         self._save_species_request(validated_data)
-        return super().create(validated_data)
+        return self.save_with_clutch(lambda data: super(LiveAnimalPostSerializer, self).create(data), validated_data)
 
 
 class SavedSearchSerializer(serializers.ModelSerializer):

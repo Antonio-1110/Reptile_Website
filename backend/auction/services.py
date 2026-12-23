@@ -466,6 +466,8 @@ def relist(auction, seller, days=None):
     post = auction.post
     if post.status == post.Status.SOLD:
         raise AuctionError(_("A sold listing can't be auctioned."))
+    if auction.live_animal_post_id and post.clutch_animals.exists():
+        raise AuctionError(_("A clutch listing can't be auctioned. Auction one animal as its own listing."))
     listing = {'live_animal_post': post} if auction.live_animal_post_id else {'equipment_post': post}
     if Auction.objects.filter(status=Auction.Status.ACTIVE, **listing).exists():
         raise AuctionError(_('This listing already has an active auction.'))

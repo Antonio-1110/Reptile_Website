@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 03:27+0800\n"
+"POT-Creation-Date: 2026-12-23 15:09+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -875,7 +875,7 @@ msgstr "競標功能目前暫停開放。"
 msgid "A seller bond is not required right now."
 msgstr "目前不需要繳交賣家保證金。"
 
-#: auction/orders.py:511 auction/services.py:613 auction/views.py:26
+#: auction/orders.py:511 auction/services.py:615 auction/views.py:26
 msgid ""
 "Auctions are available to commercial accounts. Upgrade your account to start "
 "one."
@@ -893,44 +893,49 @@ msgstr "你只能將自己的刊登上架競標。"
 msgid "A sold listing can't be auctioned."
 msgstr "已售出的刊登無法競標。"
 
-#: auction/serializers.py:261
+#: auction/serializers.py:260 auction/services.py:470
+msgid ""
+"A clutch listing can't be auctioned. Auction one animal as its own listing."
+msgstr "整窩刊登無法競標。請把其中一隻另外刊登後再競標。"
+
+#: auction/serializers.py:263
 msgid ""
 "This listing's species is still being reviewed. It can be auctioned once "
 "it's published."
 msgstr "這則刊登的物種仍在審核中，刊登上架後才能開始競標。"
 
-#: auction/serializers.py:266 auction/services.py:471
+#: auction/serializers.py:268 auction/services.py:473
 msgid "This listing already has an active auction."
 msgstr "這則刊登已有進行中的競標。"
 
-#: auction/serializers.py:273
+#: auction/serializers.py:275
 msgid ""
 "Buy now is not available for auctions where the buyer pays the seller "
 "directly."
 msgstr "買家直接付款給賣家的競標無法使用直接購買。"
 
-#: auction/serializers.py:277
+#: auction/serializers.py:279
 msgid "The buy-now price must be higher than the starting price."
 msgstr "直接購買價必須高於起標價。"
 
-#: auction/serializers.py:282
+#: auction/serializers.py:284
 msgid "The reserve price must be higher than the starting price."
 msgstr "底價必須高於起標價。"
 
-#: auction/serializers.py:286
+#: auction/serializers.py:288
 msgid "The reserve price can't be higher than the buy-now price."
 msgstr "底價不能高於直購價。"
 
-#: auction/serializers.py:293
+#: auction/serializers.py:295
 msgid "An auction can't start in the past."
 msgstr "競標開始時間不能早於現在。"
 
-#: auction/serializers.py:296
+#: auction/serializers.py:298
 #, python-format
 msgid "An auction must run for at least %(hours)s hours."
 msgstr "競標時間至少需要 %(hours)s 小時。"
 
-#: auction/serializers.py:300
+#: auction/serializers.py:302
 #, python-format
 msgid "An auction can run for at most %(days)s days."
 msgstr "競標時間最長為 %(days)s 天。"
@@ -1030,23 +1035,23 @@ msgstr "只有賣家可以重新上架這場拍賣。"
 msgid "Only an auction that ended unsold can be relisted."
 msgstr "只有流標的拍賣可以重新上架。"
 
-#: auction/services.py:517
+#: auction/services.py:519
 msgid "You can't buy your own item."
 msgstr "你不能購買自己刊登的物品。"
 
-#: auction/services.py:517
+#: auction/services.py:519
 msgid "You can't buy your own animal."
 msgstr "你不能購買自己的個體。"
 
-#: auction/services.py:520
+#: auction/services.py:522
 msgid "The seller hasn't offered a buy-now price for this auction."
 msgstr "賣家沒有為這場競標提供直接購買價。"
 
-#: auction/services.py:522
+#: auction/services.py:524
 msgid "Buy now is no longer available for this auction."
 msgstr "這場競標已無法直接購買。"
 
-#: auction/services.py:615
+#: auction/services.py:617
 #, python-format
 msgid "Post the seller bond of %(amount)s before starting an auction."
 msgstr "開始競標前，請先繳交 %(amount)s 的賣家保證金。"
@@ -1253,9 +1258,28 @@ msgstr "每隻親代最多選 %(count)s 個基因。"
 msgid "Every gene must belong to the chosen species."
 msgstr "每個基因都必須屬於所選的物種。"
 
-#: genetics/views.py:27 post/serializer.py:291
+#: genetics/views.py:27 post/serializer.py:351
 msgid "Choose a species."
 msgstr "請選擇物種。"
+
+#: post/clutch.py:79
+msgid "A clutch needs at least 2 animals. List a single animal on its own."
+msgstr "整窩刊登至少要有 2 隻。只有一隻請用一般刊登。"
+
+#: post/clutch.py:81
+#, python-format
+msgid "A clutch listing can hold up to %(count)s animals."
+msgstr "一則整窩刊登最多可放 %(count)s 隻。"
+
+#: post/clutch.py:97
+#, python-format
+msgid "This clutch has no animal with id %(id)s."
+msgstr "這窩裡沒有編號 %(id)s 的個體。"
+
+#: post/clutch.py:130
+msgid ""
+"Every animal in this clutch is sold. Edit the clutch to put one back on sale."
+msgstr "這窩已全部售出。請編輯整窩內容，把要重新販售的個體改回可購買。"
 
 #: post/duplicates.py:111
 #, python-format
@@ -1326,90 +1350,100 @@ msgid "%(count)s new listing for \"%(name)s\""
 msgid_plural "%(count)s new listings for \"%(name)s\""
 msgstr[0] "「%(name)s」有 %(count)s 則新刊登"
 
-#: post/serializer.py:20
+#: post/serializer.py:21
 #, python-format
 msgid "Post limit reached. This account allows %(count)s posts."
 msgstr "已達刊登上限，此帳號最多可發布 %(count)s 則刊登。"
 
-#: post/serializer.py:31
+#: post/serializer.py:32
 msgid "A listing can't be set to expired."
 msgstr "刊登不能手動設為過期。"
 
-#: post/serializer.py:36
+#: post/serializer.py:37
 msgid ""
 "This listing has a running auction. It can't be marked reserved or sold "
 "until the auction ends."
 msgstr "這則刊登正在競標中，競標結束前無法標記為保留或已售出。"
 
-#: post/serializer.py:106
+#: post/serializer.py:107
 #, python-format
 msgid "\"%(name)s\" is larger than 5 MB."
 msgstr "「%(name)s」超過 5 MB。"
 
-#: post/serializer.py:110
+#: post/serializer.py:111
 #, python-format
 msgid "\"%(name)s\" has too many pixels. Use a photo under 50 megapixels."
 msgstr "「%(name)s」的像素過多，請使用 5000 萬像素以下的照片。"
 
-#: post/serializer.py:118
+#: post/serializer.py:119
 msgid "Add at least one photo."
 msgstr "請至少加入一張照片。"
 
-#: post/serializer.py:120
+#: post/serializer.py:121
 msgid "Cover index is out of range."
 msgstr "封面照片索引超出範圍。"
 
-#: post/serializer.py:128
+#: post/serializer.py:129
 #, python-format
 msgid "Image limit exceeded. This account allows %(count)s images per post."
 msgstr "圖片數量超過上限，此帳號每則刊登最多可上傳 %(count)s 張圖片。"
 
-#: post/serializer.py:143
+#: post/serializer.py:144
 msgid "Photo order refers to a file that was not uploaded."
 msgstr "照片順序中包含未上傳的檔案。"
 
-#: post/serializer.py:146
+#: post/serializer.py:147
 msgid "Photo order refers to a photo this listing does not have."
 msgstr "照片順序中包含這則刊登沒有的照片。"
 
-#: post/serializer.py:148
+#: post/serializer.py:149
 msgid "Each photo must appear in the order exactly once."
 msgstr "每張照片在順序中只能出現一次。"
 
-#: post/serializer.py:285
+#: post/serializer.py:273
+msgid "Each animal can only appear once."
+msgstr "每隻個體只能出現一次。"
+
+#: post/serializer.py:282
+msgid ""
+"This listing has a running auction, so it can't be made into a clutch or "
+"have its clutch changed."
+msgstr "這則刊登正在競標中，無法改成整窩刊登或修改整窩內容。"
+
+#: post/serializer.py:345
 msgid "Choose a species from the list or type one, not both."
 msgstr "請從清單選擇物種，或自行輸入，兩者擇一即可。"
 
-#: post/serializer.py:301
+#: post/serializer.py:361
 msgid ""
 "This listing has a running auction, so its species can't be changed to one "
 "that still needs review."
 msgstr "這則刊登正在競標中，無法將物種改為尚待審核的物種。"
 
-#: post/serializer.py:315
+#: post/serializer.py:375
 #, python-format
 msgid ""
 "\"%(name)s\" isn't accepted as a species (%(note)s). Choose one from the "
 "list."
 msgstr "「%(name)s」未被接受為物種（%(note)s）。請從清單中選擇。"
 
-#: post/serializer.py:317
+#: post/serializer.py:377
 #, python-format
 msgid "\"%(name)s\" isn't accepted as a species. Choose one from the list."
 msgstr "「%(name)s」未被接受為物種。請從清單中選擇。"
 
-#: post/serializer.py:367
+#: post/serializer.py:427
 #, python-format
 msgid "This search has filters that can't be saved: %(names)s."
 msgstr "這個搜尋包含無法儲存的篩選條件：%(names)s。"
 
-#: post/serializer.py:376
+#: post/serializer.py:436
 #, python-format
 msgid ""
 "You can keep up to %(count)s saved searches. Delete one to save another."
 msgstr "你最多可儲存 %(count)s 個搜尋。請先刪除一個再儲存新的。"
 
-#: post/serializer.py:382
+#: post/serializer.py:442
 msgid "Marketplace search"
 msgstr "市集搜尋"
 

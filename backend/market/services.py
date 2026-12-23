@@ -59,11 +59,14 @@ def is_published(post):
 
 
 @best_effort
-def record_listing_event(post, kind, *, previous_price=None, when=None, keep_links=True, backfilled=False):
+def record_listing_event(post, kind, *, previous_price=None, when=None, keep_links=True, backfilled=False,
+                         clutch_animal_id=None, **overrides):
     """
     Add an event for `post`, copying in its details as they are now. `keep_links=False` leaves out the
     seller and species: a delete can be part of deleting that account or species, and a row pointing at
     a row being deleted would fail the whole delete. The listing's earlier events still have them.
+    An event about one animal of a clutch listing passes `clutch_animal_id` and that animal's `price`
+    and `sex` as overrides.
     """
     is_live = isinstance(post, LiveAnimalPost)
     return ListingEvent.objects.create(
@@ -73,14 +76,15 @@ def record_listing_event(post, kind, *, previous_price=None, when=None, keep_lin
         listing_id=post.pk,
         species_id=post.species_id if is_live and keep_links else None,
         category='' if is_live else post.category,
-        price=post.price,
+        price=overrides.get('price', post.price),
         previous_price=previous_price,
-        sex=post.sex if is_live else '',
+        sex=overrides.get('sex', post.sex if is_live else ''),
         life_stage=post.life_stage if is_live else '',
         location=post.location,
         seller_id=post.account_id if keep_links else None,
         seller_kind=seller_kind(post.account) if keep_links else '',
         backfilled=backfilled,
+        clutch_animal_id=clutch_animal_id,
     )
 
 
