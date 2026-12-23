@@ -38,6 +38,7 @@ function normalizeListing(item) {
     postedDays: item.posted_days ?? 0,
     guideNotes: item.guide_notes || "",
     gallery: item.gallery || [],
+    passport: item.passport || null, // the animal's public passport code, on the listing page only
   };
 }
 

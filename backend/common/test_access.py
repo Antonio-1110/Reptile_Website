@@ -118,6 +118,14 @@ ACCESS = {
     'wanted-detail': {'GET': 'public', 'PUT': 'owner', 'PATCH': 'owner', 'DELETE': 'owner'},
     'wanted-mine': {'GET': 'signed_in'},
     'wanted-replies': {'GET': 'owner', 'POST': 'not_owner'},
+    'passport-list': {'GET': 'signed_in', 'POST': 'signed_in'},
+    'passport-detail': {'GET': 'public', 'PUT': 'owner', 'PATCH': 'owner', 'DELETE': 'owner'},
+    'passport-entries': {'POST': 'owner'},
+    'passport-entry': {'DELETE': 'owner'},
+    'passport-transfer': {'POST': 'owner', 'DELETE': 'owner'},
+    'passport-clutch': {'POST': 'signed_in'},
+    'passport-log': {'POST': 'signed_in'},
+    'passport-claim': {'GET': 'signed_in', 'POST': 'signed_in'},
     'site-banner': {'GET': 'public'},
     'site-expos': {'GET': 'public'},
     'staff-2fa': {'GET': 'staff'},
@@ -226,6 +234,11 @@ class AccessFixtures(APITestCase):
         self.alert = Alert.objects.create(account=self.owner, text={'en': {'title': 'Price drop', 'body': 'Cheaper now'}})
         from wanted.models import WantedAd
         self.wanted_ad = WantedAd.objects.create(account=self.owner, title='Wanted: a gecko')
+        from passports.models import Passport, PassportEntry
+        self.passport = Passport.objects.create(owner=self.owner, bred_by=self.owner, species=species, name='BP-01')
+        self.passport_entry = PassportEntry.objects.create(
+            passport=self.passport, kind='fed', date=timezone.localdate(), recorded_by=self.owner,
+        )
 
         # A second auction, won by the buyer, for the order routes.
         sold_listing = LiveAnimalPost.objects.create(
@@ -272,6 +285,8 @@ class AccessFixtures(APITestCase):
             return self.alert
         if name.startswith('wanted-'):
             return self.wanted_ad
+        if name.startswith('passport-'):
+            return self.passport
         if name.startswith('gene-'):
             # The gene catalog is seeded by a migration.
             return Gene.objects.order_by('pk').first()
@@ -281,6 +296,10 @@ class AccessFixtures(APITestCase):
         kwargs = {}
         if 'pk>' in path:
             kwargs['pk'] = self.object_for(name).pk
+        if '<code>' in path:
+            kwargs['code'] = self.object_for(name).code
+        if '<entry_id>' in path:
+            kwargs['entry_id'] = self.passport_entry.pk
         # Staff routes name a listing type, money kind or action in the path too.
         if '<str:kind>' in path:
             kwargs['kind'] = 'deposit' if 'money' in name else 'live_animal'
@@ -365,7 +384,8 @@ class PermissionSweepTests(AccessFixtures):
             response = self.call(user, 'GET', reverse('inquiry-detail', kwargs={'pk': self.inquiry.pk}))
             self.assertEqual(response.status_code, 200)
         # Deletes go last so the objects are still there for everything else.
-        checks = sorted(self.routes_with('owner'), key=lambda check: check[1] == 'DELETE')
+        # Deleting the whole object comes after deleting its parts (a passport's log line, say).
+        checks = sorted(self.routes_with('owner'), key=lambda check: (check[1] == 'DELETE', check[0].endswith('-detail')))
         for name, method, url in checks:
             with self.subTest(route=name, method=method):
                 self.assertNotIn(self.call(self.owner, method, url).status_code, REFUSED)

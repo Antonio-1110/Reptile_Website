@@ -224,6 +224,11 @@ export default function MyListingsPage() {
                       {t('myListings.startAuction')}
                     </Link>
                   ))}
+                  {listing.category === 'live_animal' && (
+                    <Link to={`/passports/new?listing=${listing.id}`} className="my-listings-auction">
+                      {t('passports.makeFromListing')}
+                    </Link>
+                  )}
                   {listing.needs_renewal && (
                     <button
                       type="button"

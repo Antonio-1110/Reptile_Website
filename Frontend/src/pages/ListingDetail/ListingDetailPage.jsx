@@ -377,6 +377,15 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
               )}
             </section>
 
+            {listing.passport && (
+              <section className="listing-detail-card listing-detail-section">
+                <h2>{t('passports.listingLink')}</h2>
+                <p>
+                  <Link to={`/passports/${listing.passport}`}>{t('passports.listingLinkHint')}</Link>
+                </p>
+              </section>
+            )}
+
             <section className="listing-detail-card listing-detail-section">
               <h2>{t('listingDetail.quickFacts')}</h2>
               <dl className="listing-detail-facts-list">

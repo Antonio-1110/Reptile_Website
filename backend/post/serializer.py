@@ -256,6 +256,8 @@ class LiveAnimalPostSerializer(RenewalFlagMixin, DuplicateCheckMixin, CompactLis
     
     # Convert genetics string to list on serialization
     genes = serializers.SerializerMethodField()
+    # The animal's public passport code (passports app), on the listing page only.
+    passport = serializers.SerializerMethodField()
     
     class Meta:
         model = LiveAnimalPost
@@ -264,13 +266,20 @@ class LiveAnimalPostSerializer(RenewalFlagMixin, DuplicateCheckMixin, CompactLis
             'species', 'species_name', 'requested_species', 'species_review', 'sex', 'genetics', 'genes', 'life_stage',
             'age_years', 'weight_grams', 'size_cm', 'diets', 'shipping_methods',
             'image', 'gallery', 'thumbnail', 'guide_notes', 'created_at', 'updated_at',
-            'seller', 'posted_days', 'is_favorite', 'confirm_not_duplicate', 'needs_renewal',
+            'seller', 'posted_days', 'is_favorite', 'confirm_not_duplicate', 'needs_renewal', 'passport',
         ]
         read_only_fields = [
-            'id', 'created_at', 'updated_at', 'seller', 'is_hidden', 'species_name', 'species_review', 'genes',
+            'id', 'created_at', 'updated_at', 'seller', 'is_hidden', 'species_name', 'species_review', 'genes', 'passport',
             'posted_days', 'is_favorite', 'image', 'gallery', 'thumbnail',
         ]
     
+    def get_passport(self, obj):
+        # Lists skip it (one query per card); the listing page needs it for its passport link.
+        if self.context.get('compact') or not obj.pk:
+            return None
+        passport = obj.passports.filter(is_public=True).order_by('created_at').only('code').first()
+        return passport.code if passport else None
+
     def get_species_review(self, obj):
         """The typed species waiting on staff ("pending") or turned down ("rejected", with the reason)."""
         species_request = obj.species_request

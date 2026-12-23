@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 03:27+0800\n"
+"POT-Creation-Date: 2026-12-23 15:06+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -867,15 +867,15 @@ msgstr "付款期限（%(due)s）過後才能回報。"
 msgid "There is no offer to decline."
 msgstr "沒有可以婉拒的邀請。"
 
-#: auction/orders.py:494
+#: auction/orders.py:497
 msgid "Auctions are not available right now."
 msgstr "競標功能目前暫停開放。"
 
-#: auction/orders.py:509
+#: auction/orders.py:512
 msgid "A seller bond is not required right now."
 msgstr "目前不需要繳交賣家保證金。"
 
-#: auction/orders.py:511 auction/services.py:613 auction/views.py:26
+#: auction/orders.py:514 auction/services.py:613 auction/views.py:26
 msgid ""
 "Auctions are available to commercial accounts. Upgrade your account to start "
 "one."
@@ -1253,9 +1253,103 @@ msgstr "每隻親代最多選 %(count)s 個基因。"
 msgid "Every gene must belong to the chosen species."
 msgstr "每個基因都必須屬於所選的物種。"
 
-#: genetics/views.py:27 post/serializer.py:291
+#: genetics/views.py:27 post/serializer.py:300
 msgid "Choose a species."
 msgstr "請選擇物種。"
+
+#: passports/serializers.py:17
+msgid "This date can't be in the future."
+msgstr "日期不能是未來。"
+
+#: passports/serializers.py:37
+msgid "Enter the weight in grams."
+msgstr "請輸入體重（公克）。"
+
+#: passports/serializers.py:67
+msgid "Log weights one animal at a time."
+msgstr "體重請逐隻記錄。"
+
+#: passports/serializers.py:195 passports/serializers.py:259
+msgid "Pick one of your own animals as a parent."
+msgstr "請從你自己的個體中選擇親代。"
+
+#: passports/serializers.py:197
+msgid "An animal can't be its own parent."
+msgstr "個體不能是自己的親代。"
+
+#: passports/serializers.py:199 passports/serializers.py:261
+msgid "The sire must be a male or unsexed animal."
+msgstr "父本必須是公的或未辨別性別的個體。"
+
+#: passports/serializers.py:199 passports/serializers.py:261
+msgid "The dam must be a female or unsexed animal."
+msgstr "母本必須是母的或未辨別性別的個體。"
+
+#: passports/serializers.py:212
+msgid "Pick one of your own listings."
+msgstr "請選擇一則你自己的刊登。"
+
+#: passports/serializers.py:217
+msgid "The sire and dam must be different animals."
+msgstr "父本與母本必須是不同的個體。"
+
+#: passports/services.py:22
+#, python-format
+msgid "You can keep up to %(count)s animal passports."
+msgstr "你最多可建立 %(count)s 張個體身分證。"
+
+#: passports/services.py:51
+msgid "Some of these animals are not yours, or no longer exist."
+msgstr "其中有些個體不是你的，或已不存在。"
+
+#: passports/services.py:61 passports/services.py:72
+msgid "Only the keeper can hand this passport over."
+msgstr "只有目前的飼主可以轉移這張身分證。"
+
+#: passports/services.py:80 passports/services.py:92
+msgid "This hand-over link has already been used or was cancelled."
+msgstr "此轉移連結已被使用或已取消。"
+
+#: passports/services.py:82
+msgid "This hand-over link has expired. Ask the seller for a new one."
+msgstr "此轉移連結已過期，請向賣家索取新的連結。"
+
+#: passports/services.py:95
+msgid "This passport is already yours."
+msgstr "這張身分證已經是你的了。"
+
+#: passports/services.py:101
+#, python-format
+msgid "%(buyer)s accepted the passport for %(animal)s"
+msgstr "%(buyer)s 已接收 %(animal)s 的身分證"
+
+#: passports/services.py:102
+msgid "Its log and your breeder credit go with it."
+msgstr "飼養紀錄與你的繁殖者署名會一併保留。"
+
+#: passports/services.py:122
+msgid "The animal passport is now yours"
+msgstr "這隻個體的身分證已轉移給你"
+
+#: passports/services.py:123
+msgid ""
+"Keep logging feedings and sheds on it. It stays with the animal if you ever "
+"sell it on."
+msgstr "之後可以繼續記錄餵食與蛻皮。日後轉售時，身分證會跟著個體一起轉移。"
+
+#: passports/views.py:58
+msgid "Sign in to see your animals."
+msgstr "請先登入以查看你的個體。"
+
+#: passports/views.py:79
+msgid ""
+"You can only delete lines you wrote. The breeder's and earlier keepers' "
+"records stay."
+msgstr "你只能刪除自己寫的紀錄，繁殖者與前任飼主的紀錄會保留。"
+
+#: passports/views.py:115
+msgid "This hand-over link is incomplete."
+msgstr "此轉移連結不完整。"
 
 #: post/duplicates.py:111
 #, python-format
@@ -1376,40 +1470,40 @@ msgstr "照片順序中包含這則刊登沒有的照片。"
 msgid "Each photo must appear in the order exactly once."
 msgstr "每張照片在順序中只能出現一次。"
 
-#: post/serializer.py:285
+#: post/serializer.py:294
 msgid "Choose a species from the list or type one, not both."
 msgstr "請從清單選擇物種，或自行輸入，兩者擇一即可。"
 
-#: post/serializer.py:301
+#: post/serializer.py:310
 msgid ""
 "This listing has a running auction, so its species can't be changed to one "
 "that still needs review."
 msgstr "這則刊登正在競標中，無法將物種改為尚待審核的物種。"
 
-#: post/serializer.py:315
+#: post/serializer.py:324
 #, python-format
 msgid ""
 "\"%(name)s\" isn't accepted as a species (%(note)s). Choose one from the "
 "list."
 msgstr "「%(name)s」未被接受為物種（%(note)s）。請從清單中選擇。"
 
-#: post/serializer.py:317
+#: post/serializer.py:326
 #, python-format
 msgid "\"%(name)s\" isn't accepted as a species. Choose one from the list."
 msgstr "「%(name)s」未被接受為物種。請從清單中選擇。"
 
-#: post/serializer.py:367
+#: post/serializer.py:376
 #, python-format
 msgid "This search has filters that can't be saved: %(names)s."
 msgstr "這個搜尋包含無法儲存的篩選條件：%(names)s。"
 
-#: post/serializer.py:376
+#: post/serializer.py:385
 #, python-format
 msgid ""
 "You can keep up to %(count)s saved searches. Delete one to save another."
 msgstr "你最多可儲存 %(count)s 個搜尋。請先刪除一個再儲存新的。"
 
-#: post/serializer.py:382
+#: post/serializer.py:391
 msgid "Marketplace search"
 msgstr "市集搜尋"
 

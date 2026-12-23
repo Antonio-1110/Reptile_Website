@@ -105,6 +105,7 @@ INSTALLED_APPS = [
     'applications',
     'genetics',
     'wanted',
+    'passports',
     'staff',
 ]
 
@@ -344,6 +345,9 @@ LISTING_EXPIRY_GRACE_DAYS = env_int('LISTING_EXPIRY_GRACE_DAYS', 14)
 FOLLOW_ALERT_HOURS = env_int('FOLLOW_ALERT_HOURS', 12)
 # Open wanted ads one buyer may have at a time (wanted app).
 WANTED_MAX_OPEN = env_int('WANTED_MAX_OPEN', 5)
+# Animal passports one account may keep, and how long a hand-over link to a buyer works (passports app).
+PASSPORT_MAX_PER_ACCOUNT = env_int('PASSPORT_MAX_PER_ACCOUNT', 1000)
+PASSPORT_TRANSFER_DAYS = env_int('PASSPORT_TRANSFER_DAYS', 14)
 
 
 # Static files (CSS, JavaScript, Images)
