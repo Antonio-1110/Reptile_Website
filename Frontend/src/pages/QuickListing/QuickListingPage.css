@@ -29,7 +29,7 @@
 
 .quick-listing-error {
   margin: 0.5rem 0;
-  color: #fca5a5;
+  color: var(--color-danger);
   font-size: 0.875rem;
 }
 
@@ -61,7 +61,7 @@
   height: 1.6rem;
   border-radius: 999px;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
   font-size: 0.85rem;
 }
 
@@ -219,7 +219,7 @@
 .quick-listing-chip[aria-checked="true"] {
   border-color: var(--color-accent);
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
 }
 
 .quick-listing-chip:focus-visible,
@@ -261,7 +261,7 @@
   border: 0;
   border-radius: 0.5rem;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -310,7 +310,7 @@
   padding: 0.6rem 1rem;
   border-radius: 0.5rem;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
   text-decoration: none;
   font-weight: 700;
 }

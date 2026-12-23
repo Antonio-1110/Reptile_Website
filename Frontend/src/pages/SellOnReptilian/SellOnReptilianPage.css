@@ -57,11 +57,12 @@
 
 .sell-primary {
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
 }
 
 .sell-primary:hover {
   background: var(--color-accent-strong);
+  color: var(--color-on-accent);
 }
 
 .sell-secondary {
@@ -132,7 +133,7 @@
 }
 
 .sell-plans-error {
-  color: #fca5a5;
+  color: var(--color-danger);
 }
 
 .sell-steps {

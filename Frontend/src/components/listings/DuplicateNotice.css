@@ -1,9 +1,9 @@
 .duplicate-notice {
   margin: 1rem 0;
   padding: 1rem;
-  border: 1px solid #b45309;
+  border: 1px solid var(--color-warning-border);
   border-radius: 0.6rem;
-  background: rgb(180 83 9 / 15%);
+  background: var(--color-warning-bg);
   color: var(--color-text);
 }
 
@@ -46,7 +46,7 @@
   padding: 0.45rem 0.9rem;
   border-radius: 0.5rem;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
   font-weight: 700;
   text-decoration: none;
 }

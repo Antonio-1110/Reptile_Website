@@ -1,69 +1,148 @@
 @import "tailwindcss";
 
-:root {
-  --color-page: #111827;
-  --color-surface: #1f2937;
-  --color-surface-muted: #374151;
-  --color-surface-deep: #111827;
-  --color-border: #4b5563;
-  --color-border-muted: #374151;
-  --color-text: #f3f4f6;
-  --color-text-muted: #d1d5db;
-  /* Contrast (WCAG AA): subtle ≥ 4.5:1 on surface-muted, faint ≥ 4.5:1 on surface, and light text on
-     accent / accent-strong ≥ 4.5:1. accent-bright is for borders, icons and dark text, not light text. */
-  --color-text-subtle: #a8afba;
-  --color-text-faint: #8f98a6;
-  --color-accent: #15803d;
-  --color-accent-strong: #166534;
-  --color-accent-bright: #22c55e;
-  --color-accent-hover: #4ade80;
-  --color-focus-ring: rgb(34 197 94 / 20%);
-  --color-overlay: rgb(0 0 0 / 30%);
-  /* Price highlight on listing labels: a marker stroke behind the price. */
-  --color-highlight: rgb(234 179 8 / 28%);
-  --font-label: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+/* Site looks. Visitors pick one (components/ui/ThemePicker, saved in this browser); kraft paper is the
+   default, so the page is drawn in it before the script runs. Every theme is light, and components
+   colour themselves only through these tokens, so a new theme is one more block here.
+   Contrast (WCAG AA) in every theme: text, text-muted and text-subtle ≥ 4.5:1 on page, surface and
+   surface-muted; text-faint ≥ 4.5:1 on surface; on-accent ≥ 4.5:1 on accent and accent-strong;
+   accent-bright and the status colours ≥ 4.5:1 on page and surface; border ≥ 3:1 on surface (inputs). */
+:root,
+:root[data-theme="kraft"] {
+  --color-page: #e6d5b8;
+  --color-surface: #f2e7d3;
+  --color-surface-muted: #dccaa9;
+  --color-surface-deep: #ecdfc8;
+  --color-border: #8c7a5c;
+  --color-border-muted: #d2bf9e;
+  --color-text: #271f16;
+  --color-text-muted: #3f352a;
+  --color-text-subtle: #4a4034;
+  --color-text-faint: #5f5345;
+  --color-accent: #3d3127;
+  --color-accent-strong: #2a2219;
+  --color-accent-bright: #166534;
+  --color-accent-hover: #14532d;
+  --color-on-accent: #faf6ef;
+  --color-focus-ring: rgb(61 49 39 / 28%);
+  --color-overlay: rgb(39 31 22 / 18%);
+  --font-body: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Newsreader Variable", "Noto Sans TC Variable", ui-serif, Georgia, serif;
+  --theme-color: #e6d5b8;
 }
 
-/* The "paper" look: pale lichen paper and forest-green ink, with listings drawn as the labels keepers
-   stick on deli cups at an expo. Pages opt in with the paper-theme class (App.jsx), which re-points the
-   shared colour tokens, so components that already use the tokens follow without changes. Pages that
-   still hard-code dark colours stay on the dark tokens until they're converted. */
-.paper-theme {
-  --color-page: #eef0e6;
-  --color-surface: #fbfbf6;
-  --color-surface-muted: #e3e6d9;
-  --color-surface-deep: #f5f6ef;
-  --color-border: #878e7a;
-  --color-border-muted: #d2d6c6;
-  --color-text: #1e2a22;
-  --color-text-muted: #39443b;
-  /* Contrast (WCAG AA): subtle ≥ 4.5:1 on surface-muted, faint ≥ 4.5:1 on surface; light text on accent
-     and accent-strong ≥ 7:1. In this theme accent-bright is dark enough for text on paper. */
-  --color-text-subtle: #535b4e;
-  --color-text-faint: #5d6557;
-  --color-accent: #3f5b3a;
-  --color-accent-strong: #2e4530;
-  --color-accent-bright: #3f5b3a;
-  --color-accent-hover: #2e4530;
-  --color-focus-ring: rgb(63 91 58 / 28%);
-  --color-overlay: rgb(30 42 34 / 16%);
-  /* Leopard-gecko sulfur, used only as the marker stroke behind prices. */
-  --color-highlight: #ecc94b;
+:root[data-theme="soft"] {
+  --color-page: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1f2f4;
+  --color-surface-deep: #f9fafb;
+  --color-border: #8b919b;
+  --color-border-muted: #e5e7eb;
+  --color-text: #111827;
+  --color-text-muted: #374151;
+  --color-text-subtle: #4b5563;
+  --color-text-faint: #5b6472;
+  --color-accent: #15803d;
+  --color-accent-strong: #166534;
+  --color-accent-bright: #15803d;
+  --color-accent-hover: #166534;
+  --color-on-accent: #ffffff;
+  --color-focus-ring: rgb(21 128 61 / 25%);
+  --color-overlay: rgb(17 24 39 / 16%);
+  --font-body: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-body);
+  --theme-color: #ffffff;
+}
 
+:root[data-theme="stone"] {
+  --color-page: #fafaf9;
+  --color-surface: #ffffff;
+  --color-surface-muted: #efeeeb;
+  --color-surface-deep: #f5f5f3;
+  --color-border: #8d8781;
+  --color-border-muted: #e7e5e4;
+  --color-text: #1c1917;
+  --color-text-muted: #44403c;
+  --color-text-subtle: #57534e;
+  --color-text-faint: #6b655f;
+  --color-accent: #292524;
+  --color-accent-strong: #0c0a09;
+  --color-accent-bright: #166534;
+  --color-accent-hover: #14532d;
+  --color-on-accent: #fafaf9;
+  --color-focus-ring: rgb(41 37 36 / 24%);
+  --color-overlay: rgb(28 25 23 / 16%);
+  --font-body: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Newsreader Variable", "Noto Sans TC Variable", ui-serif, Georgia, serif;
+  --theme-color: #fafaf9;
+}
+
+:root[data-theme="slate"] {
+  --color-page: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-muted: #eaeff4;
+  --color-surface-deep: #f1f5f9;
+  --color-border: #8792a2;
+  --color-border-muted: #e2e8f0;
+  --color-text: #0f172a;
+  --color-text-muted: #334155;
+  --color-text-subtle: #475569;
+  --color-text-faint: #5f6e82;
+  --color-accent: #166534;
+  --color-accent-strong: #14532d;
+  --color-accent-bright: #166534;
+  --color-accent-hover: #14532d;
+  --color-on-accent: #ffffff;
+  --color-focus-ring: rgb(22 101 52 / 24%);
+  --color-overlay: rgb(15 23 42 / 16%);
+  --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-body);
+  --theme-color: #f8fafc;
+}
+
+/* Shared by every theme: status colours (dark enough for text on any of the light pages, with tinted
+   backgrounds that pick up the page colour underneath) and the label font names. */
+:root {
+  --color-danger: #b91c1c;
+  --color-danger-strong: #b91c1c;
+  --color-danger-bg: rgb(185 28 28 / 9%);
+  --color-danger-border: rgb(185 28 28 / 45%);
+  --color-warning: #8a4b08;
+  --color-warning-bg: rgb(217 119 6 / 14%);
+  --color-warning-border: rgb(180 83 9 / 45%);
+  --color-info: #1e40af;
+  --color-info-strong: #1d4ed8;
+  --color-info-bg: rgb(29 78 216 / 9%);
+  --color-info-border: rgb(29 78 216 / 40%);
+  --color-success: #166534;
+  --color-success-bg: rgb(22 101 52 / 10%);
+  --color-success-border: rgb(22 101 52 / 40%);
+  /* The paper redesign's marker stroke behind prices; the calmer looks leave prices unmarked. */
+  --color-highlight: transparent;
+  /* Labels and headings that used the condensed expo-label face now take the theme's heading font. */
+  --font-label: var(--font-heading);
+}
+
+/* Every page is drawn in the chosen theme (the class name is kept from the paper redesign, whose
+   component styles hang off it). */
+.paper-theme {
   min-height: 100vh;
   color: var(--color-text);
   background-color: var(--color-page);
 }
 
-/* English body copy in Archivo at its normal width; the condensed widths are kept for labels and
-   headings. Chinese keeps Noto Sans TC (below), whose glyphs Archivo doesn't have. */
-html:lang(en) .paper-theme {
-  font-family: var(--font-label);
+/* English pages use the theme's body font; Chinese keeps Noto Sans TC (below), which the theme fonts
+   don't cover. */
+html:lang(en) {
+  font-family: var(--font-body);
 }
 
-/* Chinese pages use Noto Sans TC (思源黑體), served from the site in small unicode-range slices, so
-   every device draws Taiwan glyph shapes the same way; English pages keep the system font and never
-   download it. */
+/* Chinese pages use Noto Sans TC (思源黑體) for body text and headings alike, served from the site in
+   small unicode-range slices, so every device draws Taiwan glyph shapes the same way; English pages
+   never download it. */
+:root:lang(zh-Hant) {
+  --font-heading: "Noto Sans TC Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
 html:lang(zh-Hant) {
   font-family: "Noto Sans TC Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";

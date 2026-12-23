@@ -34,7 +34,7 @@
 }
 
 .seller-application-status.is-declined {
-  border-color: #b45309;
+  border-color: var(--color-warning-border);
 }
 
 .seller-application-field {
@@ -49,7 +49,7 @@
 }
 
 .seller-application-required {
-  color: #f87171;
+  color: var(--color-danger);
 }
 
 .seller-application-field input,
@@ -74,7 +74,7 @@
 .seller-application-field-error,
 .seller-application-error {
   margin: 0;
-  color: #fca5a5;
+  color: var(--color-danger);
 }
 
 .seller-application-actions {
@@ -95,11 +95,12 @@
 .seller-application-submit {
   border: 0;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
 }
 
 .seller-application-submit:hover:not(:disabled) {
   background: var(--color-accent-strong);
+  color: var(--color-on-accent);
 }
 
 .seller-application-cancel {

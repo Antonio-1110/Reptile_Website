@@ -27,3 +27,9 @@
   color: var(--color-text);
   text-decoration: underline;
 }
+
+.site-footer-theme {
+  flex-basis: 100%;
+  display: flex;
+  justify-content: center;
+}

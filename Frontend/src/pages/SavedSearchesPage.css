@@ -2,7 +2,7 @@
   min-height: 100vh;
   padding: 24px 16px 48px;
   color: var(--color-text);
-  background: #0b1220;
+  background: var(--color-surface-deep);
 }
 
 .saved-searches-page--center {
@@ -13,7 +13,7 @@
 }
 
 .saved-searches-page--center a,
-.saved-searches-empty a { color: #93c5fd; }
+.saved-searches-empty a { color: var(--color-info); }
 
 .saved-searches-inner {
   display: grid;
@@ -25,7 +25,7 @@
 .saved-searches-inner h1 { margin: 0; font-size: 1.75rem; }
 .saved-searches-subtitle,
 .saved-searches-status { margin: 0; color: var(--color-text-muted); }
-.saved-searches-error { margin: 0; color: #f87171; }
+.saved-searches-error { margin: 0; color: var(--color-danger); }
 
 .saved-searches-empty {
   padding: 32px;
@@ -86,9 +86,9 @@
 .saved-searches-list button:focus-visible,
 .saved-searches-actions a:focus-visible { outline: 2px solid var(--color-accent-bright); outline-offset: 2px; }
 
-.saved-searches-list .saved-searches-delete { border-color: #7f1d1d; color: #fca5a5; }
-.saved-searches-list .saved-searches-delete:hover:not(:disabled) { border-color: #fca5a5; }
-.saved-searches-list .saved-searches-delete:focus-visible { outline-color: #fca5a5; }
+.saved-searches-list .saved-searches-delete { border-color: var(--color-danger-border); color: var(--color-danger); }
+.saved-searches-list .saved-searches-delete:hover:not(:disabled) { border-color: var(--color-danger-border); }
+.saved-searches-list .saved-searches-delete:focus-visible { outline-color: var(--color-danger-border); }
 
 .saved-searches-rename {
   display: flex;

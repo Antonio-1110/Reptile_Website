@@ -4,9 +4,10 @@ import { BrowserRouter } from 'react-router'
 import { initSentry, rootErrorOptions } from './sentry.js'
 import App from './App.jsx'
 import './i18n'
-// Archivo with its width axis: condensed for listing labels and headings, normal for body copy.
-import '@fontsource-variable/archivo/wdth.css'
+import { applyTheme, readStoredTheme } from './theme/theme.js'
 
+// Before the first render, so pages are drawn in the visitor's saved look.
+applyTheme(readStoredTheme())
 initSentry()
 
 const root = createRoot(document.getElementById('root'), rootErrorOptions())

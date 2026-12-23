@@ -11,6 +11,7 @@ import LineSignInButton from "./SignIn/LineSignInButton";
 import PhoneVerificationSection from "./AccountSettings/PhoneVerificationSection";
 import InviteSection from "./AccountSettings/InviteSection";
 import { lineLoginEnabled } from "../utils/lineLogin";
+import ThemePicker from "../components/ui/ThemePicker";
 
 // Form field → the profile API field whose validation errors belong under it.
 const FIELD_ERROR_KEYS = {
@@ -258,6 +259,10 @@ function AccountSettingsPage() {
               {fieldError("facebook")}
             </label>
           </div>
+        </section>
+
+        <section className="account-settings-section">
+          <ThemePicker />
         </section>
 
         <section className="account-settings-section">

@@ -1,7 +1,7 @@
 .my-orders-page {
   min-height: 100vh;
-  color: #e5ebf7;
-  background: #0b1220;
+  color: var(--color-text);
+  background: var(--color-surface-deep);
 }
 
 .my-orders-inner {
@@ -17,7 +17,7 @@
 
 .my-orders-subtitle {
   margin: 0 0 20px;
-  color: #94a3b8;
+  color: var(--color-text-faint);
   font-size: 14px;
 }
 
@@ -26,13 +26,13 @@
   place-content: center;
   gap: 16px;
   min-height: 100vh;
-  color: #f8fafc;
-  background: #0b1220;
+  color: var(--color-text);
+  background: var(--color-surface-deep);
   text-align: center;
 }
 
 .my-orders-signed-out h1 { margin: 0; }
-.my-orders-signed-out a { color: #93c5fd; }
+.my-orders-signed-out a { color: var(--color-info); }
 
 .my-orders-tabs {
   display: flex;
@@ -44,33 +44,33 @@
 .my-orders-tab {
   min-height: 40px;
   padding: 8px 16px;
-  border: 1px solid #1f2937;
+  border: 1px solid var(--color-border-muted);
   border-radius: 999px;
-  color: #cbd5e1;
-  background: #111827;
+  color: var(--color-text-muted);
+  background: var(--color-surface-deep);
   font-weight: 600;
   cursor: pointer;
 }
 
 .my-orders-tab.is-selected {
-  border-color: #22c55e;
-  color: #08111f;
-  background: #4ade80;
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+  background: var(--color-accent);
 }
 
 .my-orders-tab:focus-visible,
 .my-orders-more:focus-visible,
 .my-orders-row a:focus-visible {
-  outline: 2px solid #f8fafc;
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
-.my-orders-status { color: #94a3b8; }
-.my-orders-error { color: #f87171; }
+.my-orders-status { color: var(--color-text-faint); }
+.my-orders-error { color: var(--color-danger); }
 
 .my-orders-retry {
   border: 0;
-  color: #93c5fd;
+  color: var(--color-info);
   background: none;
   text-decoration: underline;
   cursor: pointer;
@@ -78,15 +78,15 @@
 
 .my-orders-empty {
   padding: 32px;
-  border: 1px solid #1f2937;
+  border: 1px solid var(--color-border-muted);
   border-radius: 16px;
-  color: #94a3b8;
-  background: #111827;
+  color: var(--color-text-faint);
+  background: var(--color-surface-deep);
   text-align: center;
 }
 
 .my-orders-empty p { margin: 0 0 12px; }
-.my-orders-empty a { color: #93c5fd; }
+.my-orders-empty a { color: var(--color-info); }
 
 .my-orders-list {
   display: grid;
@@ -104,12 +104,12 @@
   justify-content: space-between;
   gap: 16px;
   padding: 18px;
-  border: 1px solid #1f2937;
+  border: 1px solid var(--color-border-muted);
   border-radius: 16px;
-  background: #111827;
+  background: var(--color-surface-deep);
 }
 
-.my-orders-row.needs-action { border-color: #f59e0b; }
+.my-orders-row.needs-action { border-color: var(--color-warning-border); }
 
 .my-orders-row-main {
   flex: 1 1 320px;
@@ -133,8 +133,8 @@
   text-transform: uppercase;
 }
 
-.my-orders-role { color: #93c5fd; background: #1e293b; }
-.my-orders-action { color: #1c1400; background: #fbbf24; }
+.my-orders-role { color: var(--color-info); background: var(--color-surface); }
+.my-orders-action { color: var(--color-warning); background: var(--color-warning-bg); }
 
 .my-orders-row h2 {
   margin: 0 0 4px;
@@ -149,11 +149,11 @@
 
 .my-orders-row h2 a:hover { text-decoration: underline; }
 
-.my-orders-state { margin: 0; color: #e2e8f0; }
+.my-orders-state { margin: 0; color: var(--color-text); }
 
 .my-orders-deadline {
   margin: 4px 0 0;
-  color: #fbbf24;
+  color: var(--color-warning);
   font-size: 14px;
 }
 
@@ -165,14 +165,14 @@
   text-align: right;
 }
 
-.my-orders-row-side strong { color: #4ade80; font-size: 18px; }
-.my-orders-row-side span { color: #94a3b8; font-size: 13px; }
+.my-orders-row-side strong { color: var(--color-success); font-size: 18px; }
+.my-orders-row-side span { color: var(--color-text-faint); font-size: 13px; }
 
 .my-orders-open {
   padding: 8px 14px;
   border-radius: 999px;
-  color: #08111f;
-  background: #60a5fa;
+  color: var(--color-on-accent);
+  background: var(--color-info-strong);
   font-weight: 700;
   text-decoration: none;
 }
@@ -181,10 +181,10 @@
   display: block;
   margin: 20px auto 0;
   padding: 10px 18px;
-  border: 1px solid #334155;
+  border: 1px solid var(--color-border-muted);
   border-radius: 999px;
-  color: #e5ebf7;
-  background: #111827;
+  color: var(--color-text);
+  background: var(--color-surface-deep);
   cursor: pointer;
 }
 

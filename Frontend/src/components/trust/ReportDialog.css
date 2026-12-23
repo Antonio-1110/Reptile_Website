@@ -66,11 +66,11 @@
 }
 
 .report-dialog-error {
-  color: #f87171;
+  color: var(--color-danger);
 }
 
 .paper-theme .report-dialog-error {
-  color: #b91c1c;
+  color: var(--color-danger);
 }
 
 .report-dialog-actions {
@@ -99,5 +99,5 @@
 .report-dialog-button.is-primary {
   border-color: var(--color-accent);
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
 }

@@ -1,25 +1,25 @@
 .media-dropzone {
   display: block;
   padding: 1.5rem;
-  border: 1px dashed oklch(44.6% 0.03 256.802);
+  border: 1px dashed var(--color-border);
   border-radius: 0.5rem;
-  background-color: oklch(27.8% 0.033 256.848);
+  background-color: var(--color-surface);
   text-align: center;
   cursor: pointer;
 }
 
 .media-dropzone:hover {
-  border-color: oklch(72.3% 0.219 149.579);
+  border-color: var(--color-accent);
 }
 
 .media-dropzone.is-disabled {
-  border-color: oklch(44.6% 0.03 256.802);
+  border-color: var(--color-border);
   opacity: 0.5;
   cursor: not-allowed;
 }
 
 .media-dropzone-text {
-  color: oklch(87.2% 0.01 258.338);
+  color: var(--color-text-muted);
   font-size: 0.875rem;
   line-height: calc(1.25 / 0.875);
 }
@@ -50,12 +50,12 @@
 .media-frame {
   position: relative;
   overflow: hidden;
-  border: 2px solid oklch(37.3% 0.034 259.733);
+  border: 2px solid var(--color-border-muted);
   border-radius: 0.5rem;
 }
 
 .media-frame.is-cover {
-  border-color: oklch(72.3% 0.219 149.579);
+  border-color: var(--color-accent);
 }
 
 .media-preview {
@@ -77,31 +77,32 @@
 }
 
 .media-remove:hover {
-  background-color: oklch(57.7% 0.245 27.325);
+  background-color: var(--color-danger-strong);
+  color: var(--color-on-accent);
 }
 
 .media-cover-option {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: oklch(87.2% 0.01 258.338);
+  color: var(--color-text-muted);
   font-size: 0.875rem;
   line-height: calc(1.25 / 0.875);
 }
 
 .media-cover-radio {
-  accent-color: oklch(72.3% 0.219 149.579);
+  accent-color: var(--color-accent);
 }
 
 .media-recrop {
-  color: oklch(79.2% 0.209 151.711);
+  color: var(--color-accent-bright);
   font-size: 0.75rem;
   line-height: calc(1 / 0.75);
   text-decoration-line: underline;
 }
 
 .media-recrop:hover {
-  color: oklch(87.1% 0.15 154.449);
+  color: var(--color-accent-bright);
 }
 
 @media (min-width: 40rem) {
@@ -112,7 +113,7 @@
 
 /* The file input is visually hidden inside the label, so show its keyboard focus on the dropzone. */
 .media-dropzone:focus-within {
-  outline: 2px solid oklch(72.3% 0.219 149.579);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -136,7 +137,8 @@
 }
 
 .media-move button:hover:not(:disabled) {
-  background-color: oklch(52.7% 0.154 150.069);
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .media-move button:disabled {
@@ -146,6 +148,6 @@
 
 .media-move button:focus-visible,
 .media-remove:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--color-accent);
   outline-offset: 1px;
 }

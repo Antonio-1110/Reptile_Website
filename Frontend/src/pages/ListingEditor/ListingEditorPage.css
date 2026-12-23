@@ -1,23 +1,23 @@
 .listing-editor-page {
   min-height: 100vh;
   padding: 2rem 1rem;
-  color: oklch(96.7% 0.003 264.542);
-  background-color: oklch(21% 0.034 264.665);
+  color: var(--color-text);
+  background-color: var(--color-surface);
 }
 
 .listing-editor-card {
   max-width: 64rem;
   margin-inline: auto;
   padding: 1.5rem;
-  border: 1px solid oklch(27.8% 0.033 256.848);
+  border: 1px solid var(--color-border-muted);
   border-radius: 0.75rem;
-  background-color: oklch(21% 0.034 264.665);
+  background-color: var(--color-surface);
   box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
 }
 
 .listing-editor-title {
   margin-bottom: 0.5rem;
-  color: oklch(72.3% 0.219 149.579);
+  color: var(--color-accent-bright);
   font-size: 1.5rem;
   font-weight: 700;
   line-height: calc(2 / 1.5);
@@ -33,20 +33,20 @@
 
 .listing-editor-subtitle {
   margin-bottom: 2rem;
-  color: oklch(70.7% 0.022 261.325);
+  color: var(--color-text-faint);
 }
 
 .listing-editor-notice {
   margin-bottom: 1.5rem;
-  color: oklch(70.7% 0.022 261.325);
+  color: var(--color-text-faint);
 }
 
 .listing-editor-notice--error {
-  color: oklch(70.4% 0.191 22.216);
+  color: var(--color-danger);
 }
 
 .listing-editor-loading {
-  color: oklch(70.7% 0.022 261.325);
+  color: var(--color-text-faint);
 }
 
 .listing-editor-form > :where(:not(:last-child)) {
@@ -65,8 +65,8 @@
   width: 100%;
   padding-block: 0.75rem;
   border-radius: 0.5rem;
-  color: #fff;
-  background-color: oklch(62.7% 0.194 149.214);
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
   font-weight: 700;
   transition-property: color, background-color, border-color, opacity, box-shadow;
   transition-duration: 150ms;
@@ -74,7 +74,8 @@
 }
 
 .listing-editor-submit:hover {
-  background-color: oklch(72.3% 0.219 149.579);
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .listing-editor-submit:disabled {
@@ -87,11 +88,11 @@
 }
 
 .listing-editor-result--error {
-  color: oklch(70.4% 0.191 22.216);
+  color: var(--color-danger);
 }
 
 .listing-editor-result--success {
-  color: oklch(79.2% 0.209 151.711);
+  color: var(--color-accent-bright);
 }
 
 .listing-editor-result--success a,
@@ -103,16 +104,16 @@
 
 .listing-editor-hint {
   margin-top: -1.25rem;
-  color: oklch(70.7% 0.022 261.325);
+  color: var(--color-text-faint);
 }
 
 .listing-editor-created {
   display: grid;
   gap: 1rem;
   padding: 1.5rem;
-  border: 1px solid oklch(62.7% 0.194 149.214 / 50%);
+  border: 1px solid var(--color-success-border);
   border-radius: 0.75rem;
-  background-color: oklch(62.7% 0.194 149.214 / 10%);
+  background-color: var(--color-success-bg);
 }
 
 .listing-editor-created h2 {
@@ -128,7 +129,7 @@
 
 .listing-editor-created-actions > * {
   padding: 0.6rem 1rem;
-  border: 1px solid oklch(44.6% 0.03 256.802);
+  border: 1px solid var(--color-border);
   border-radius: 0.5rem;
   color: inherit;
   font-weight: 600;
@@ -137,14 +138,14 @@
 
 .listing-editor-created-actions > .listing-editor-created-primary {
   border-color: transparent;
-  color: #fff;
-  background-color: oklch(52.7% 0.154 150.069);
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
 }
 
 .listing-editor-confirm-photos {
   justify-self: start;
   padding: 0.6rem 1rem;
-  border: 1px solid oklch(44.6% 0.03 256.802);
+  border: 1px solid var(--color-border);
   border-radius: 0.5rem;
   color: inherit;
   background: transparent;
@@ -171,11 +172,11 @@
 
 .category-switch-section {
   padding-bottom: 1.5rem;
-  border-bottom: 1px solid oklch(37.3% 0.034 259.733);
+  border-bottom: 1px solid var(--color-border-muted);
 }
 
 .listing-editor-species-review {
-  color: #fbbf24;
+  color: var(--color-warning);
 }
 
 .listing-editor-created .share-line-button {

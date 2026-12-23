@@ -10,7 +10,7 @@
 
 .account-settings-kicker {
   margin: 0;
-  color: #8ab4ff;
+  color: var(--color-info);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -19,7 +19,7 @@
 
 .account-settings-title {
   margin: 8px 0 0;
-  color: #f3f4f6;
+  color: var(--color-text);
   font-size: 32px;
 }
 
@@ -27,9 +27,9 @@
   display: grid;
   gap: 20px;
   padding: 24px;
-  border: 1px solid #2d3748;
+  border: 1px solid var(--color-border-muted);
   border-radius: 18px;
-  background: #111827;
+  background: var(--color-surface-deep);
 }
 
 .account-settings-section {
@@ -39,7 +39,7 @@
 
 .account-settings-section-title {
   margin: 0;
-  color: #f9fafb;
+  color: var(--color-text);
   font-size: 20px;
 }
 
@@ -52,16 +52,16 @@
 .account-settings-field {
   display: grid;
   gap: 8px;
-  color: #d1d5db;
+  color: var(--color-text-muted);
 }
 
 .account-settings-input {
   width: 100%;
   padding: 12px 14px;
-  border: 1px solid #334155;
+  border: 1px solid var(--color-border-muted);
   border-radius: 10px;
-  color: #e2e8f0;
-  background: #0f172a;
+  color: var(--color-text);
+  background: var(--color-surface-deep);
   font-size: 15px;
 }
 
@@ -72,14 +72,14 @@
 
 .account-settings-identity {
   padding: 16px;
-  border: 1px solid #334155;
+  border: 1px solid var(--color-border-muted);
   border-radius: 12px;
-  background: #0f172a;
+  background: var(--color-surface-deep);
 }
 
 .account-settings-identity-label {
   margin: 0 0 6px;
-  color: #93c5fd;
+  color: var(--color-info);
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -87,7 +87,7 @@
 
 .account-settings-identity-tag {
   margin: 0;
-  color: #f8fafc;
+  color: var(--color-text);
   font-size: 22px;
   font-weight: 700;
   /* Usernames have no spaces, so a long one would otherwise widen the page on a phone. */
@@ -96,7 +96,7 @@
 
 .account-settings-identity-note {
   margin: 10px 0 0;
-  color: #cbd5e1;
+  color: var(--color-text-muted);
   font-size: 14px;
 }
 
@@ -112,24 +112,24 @@
   padding: 12px 20px;
   border: 0;
   border-radius: 12px;
-  color: #08111f;
-  background: #60a5fa;
+  color: var(--color-on-accent);
+  background: var(--color-info-strong);
   font-weight: 700;
   cursor: pointer;
 }
 
 .account-settings-saved {
-  color: #86efac;
+  color: var(--color-success);
 }
 
 .account-settings-loading,
 .account-settings-error,
 .account-settings-field-error {
-  color: #fca5a5;
+  color: var(--color-danger);
 }
 
 .account-settings-loading {
-  color: #cbd5e1;
+  color: var(--color-text-muted);
 }
 
 .account-settings-field-error {
@@ -151,14 +151,14 @@
 .account-settings-plan {
   margin: 0;
   padding: 10px 0 2px;
-  color: #f8fafc;
+  color: var(--color-text);
   font-weight: 600;
 }
 
 .account-settings-plan-limits,
 .account-settings-hint {
   margin: 0;
-  color: #94a3b8;
+  color: var(--color-text-faint);
   font-size: 13px;
   font-weight: 400;
 }
@@ -167,7 +167,7 @@
 .account-settings-security-link {
   justify-self: start;
   margin-top: 4px;
-  color: #93c5fd;
+  color: var(--color-info);
   font-size: 13px;
   font-weight: 600;
   text-decoration: underline;
@@ -176,7 +176,7 @@
 
 .account-settings-upgrade-link:hover,
 .account-settings-security-link:hover {
-  color: #bfdbfe;
+  color: var(--color-info);
 }
 
 .account-settings-checkbox {

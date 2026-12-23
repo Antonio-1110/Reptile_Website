@@ -38,20 +38,20 @@
   left: 0.6rem;
   padding: 0.2rem 0.55rem;
   border-radius: 4px;
-  color: #1c1400;
-  background: #fbbf24;
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
   font-size: 0.8rem;
   font-weight: 700;
 }
 
 .card-status--sold {
-  color: #fff;
-  background: #b91c1c;
+  color: var(--color-on-accent);
+  background: var(--color-danger-strong);
 }
 
 .card-status--expired {
-  color: #fff;
-  background: #4b5563;
+  color: var(--color-text);
+  background: var(--color-surface-muted);
 }
 
 .card-title-link {

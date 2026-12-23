@@ -46,7 +46,8 @@
   color: var(--color-accent-hover);
 }
 
-.paper-theme .tool-card a {
+/* Filled buttons inside a card keep their own text colour. */
+.paper-theme .tool-card a:not(.tool-primary, .shop-share-button) {
   color: var(--color-accent);
 }
 
@@ -98,7 +99,7 @@
 
 .tool-error {
   margin: 0;
-  color: #f87171;
+  color: var(--color-danger);
 }
 
 .tool-success {
@@ -136,7 +137,7 @@
 .tool-page button[type="submit"],
 .tool-page .tool-primary {
   border-color: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
   background: var(--color-accent);
 }
 

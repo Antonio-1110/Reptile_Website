@@ -132,10 +132,6 @@ function ScrollToTopOnPathChange() {
   return null;
 }
 
-// Pages redrawn in the paper look (see .paper-theme in index.css). The rest keep the dark look until
-// their hard-coded colours are moved onto the shared tokens.
-const PAPER_PATHS = [/^\/$/, /^\/marketplace$/, /^\/(posts|equipment)\/\d+$/, /^\/rehoming$/];
-
 export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -150,10 +146,9 @@ export default function App() {
     navigate(buildMarketplaceUrl(term, tags, category), { replace: onMarketplace });
   };
 
-  const paper = PAPER_PATHS.some((pattern) => pattern.test(location.pathname));
-
   return (
-    <div className={paper ? "paper-theme" : undefined}>
+    // Every page is drawn in the visitor's chosen look (index.css, theme/theme.js).
+    <div className="paper-theme">
       <ScrollToTopOnPathChange />
       <Header
         // Remount when the committed search changes so the search box reflects it (e.g. after "Clear all filters").
