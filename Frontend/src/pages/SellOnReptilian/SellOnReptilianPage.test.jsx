@@ -29,7 +29,7 @@ describe('SellOnReptilianPage', () => {
   it('invites visitors without an account to register first', async () => {
     renderPage();
     await screen.findByText('Up to 5 listings');
-    expect(screen.getAllByRole('link', { name: 'Create a free account' })[0]).toHaveAttribute('href', '/signin?mode=register');
+    expect(screen.getAllByRole('link', { name: 'Create a free account' })[0]).toHaveAttribute('href', '/signin?mode=register&next=/sell');
     expect(screen.getByRole('link', { name: 'Apply for a Commercial account' })).toHaveAttribute('href', '/upgrade?apply=commercial');
   });
 

@@ -372,6 +372,7 @@ export async function getSellerProfile(id) {
     myReview: profile.my_review ? normalizeReview(profile.my_review) : null,
     followerCount: profile.follower_count || 0,
     isFollowing: Boolean(profile.is_following),
+    isMe: Boolean(profile.is_me),
   };
 }
 

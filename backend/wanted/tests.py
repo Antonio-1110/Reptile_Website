@@ -78,3 +78,14 @@ class WantedAdTests(APITestCase):
         Block.objects.all().delete()
         WantedAd.objects.update(status='closed')
         self.assertEqual(self.client.post(url, {'message': 'hi'}, format='json').status_code, 400)
+
+    def test_an_ad_untouched_for_two_months_leaves_the_list_until_edited(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        ad_id = self.post_ad().data['id']
+        WantedAd.objects.filter(pk=ad_id).update(updated_at=timezone.now() - timedelta(days=61))
+        listed = self.client.get(reverse('wanted-list')).data
+        self.assertEqual(len(listed['results'] if isinstance(listed, dict) else listed), 0)
+        self.client.patch(reverse('wanted-detail', args=[ad_id]), {'status': 'open'}, format='json')
+        listed = self.client.get(reverse('wanted-list')).data
+        self.assertEqual(len(listed['results'] if isinstance(listed, dict) else listed), 1)

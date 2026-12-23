@@ -116,6 +116,11 @@ export default {
     copied: "已複製",
     count: "已有 {{count}} 人透過你的連結加入。",
   },
+  confirmPhotos: "這是另一隻動物，照樣加入這些照片",
+  ownPage: {
+    body: "這是買家看到的你的公開賣家頁面。",
+    edit: "編輯自我介紹與聯絡設定",
+  },
   recent: {
     heading: "最近瀏覽",
     clear: "清除",

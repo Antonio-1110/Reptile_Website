@@ -87,13 +87,15 @@ class SellerProfileSerializer(serializers.ModelSerializer):
     bidding_strikes = serializers.SerializerMethodField()
     follower_count = serializers.SerializerMethodField()
     is_following = serializers.SerializerMethodField()
+    # The viewer is looking at their own page: the page offers editing instead of reviewing.
+    is_me = serializers.SerializerMethodField()
 
     class Meta:
         model = Account
         fields = [
             'id', 'username', 'display_name', 'account_type', 'is_commercial', 'verified_seller',
             'seller_rating', 'total_reviews', 'bio', 'member_since', 'live_animal_count', 'equipment_count',
-            'can_review', 'my_review', 'bidding_strikes', 'follower_count', 'is_following',
+            'can_review', 'my_review', 'bidding_strikes', 'follower_count', 'is_following', 'is_me',
         ]
         read_only_fields = fields
 
@@ -105,6 +107,10 @@ class SellerProfileSerializer(serializers.ModelSerializer):
         from auction.models import BiddingStrike
 
         return BiddingStrike.active_count(seller)
+
+    def get_is_me(self, seller):
+        viewer = self._viewer()
+        return bool(viewer and viewer.is_authenticated and viewer.pk == seller.pk)
 
     def get_follower_count(self, seller):
         return seller.followers.count()

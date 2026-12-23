@@ -94,7 +94,7 @@ describe('BasicDetailsSection required fields', () => {
   it('marks the fields a listing needs with an asterisk that stays out of their names', () => {
     render(<Editor />);
     const fields = [
-      screen.getByRole('textbox', { name: 'Listing Title' }),
+      screen.getByRole('textbox', { name: 'Listing title' }),
       screen.getByRole('spinbutton', { name: 'Price' }),
       input(),
     ];

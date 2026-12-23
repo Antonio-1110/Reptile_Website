@@ -120,6 +120,11 @@ export default {
     count_one: "{{count}} person joined with your link.",
     count_other: "{{count}} people joined with your link.",
   },
+  confirmPhotos: "It's a different animal: add these photos",
+  ownPage: {
+    body: "This is your public seller page, as buyers see it.",
+    edit: "Edit your bio and contact settings",
+  },
   recent: {
     heading: "Recently viewed",
     clear: "Clear",

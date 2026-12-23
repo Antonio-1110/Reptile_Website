@@ -14,7 +14,7 @@ test('seller lists an animal with a photo; a buyer views it and contacts the sel
   await expect(page.getByText(/of 5 listing slots remaining/)).toBeVisible();
   await page.locator('.media-file-input').setInputFiles(PNG);
   await expect(page.locator('.media-item')).toHaveCount(1);
-  await page.getByLabel('Listing Title').fill(title);
+  await page.getByLabel('Listing title').fill(title);
   await page.getByLabel('Description').fill('Eats frozen/thawed, handled weekly. End-to-end test listing.');
   await page.getByLabel('Price').fill('4200');
   await page.getByLabel('Species').fill('Ball');

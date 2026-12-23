@@ -11,7 +11,7 @@ test('a listing with an unlisted species waits for review and only its seller se
   const species = `Northern Blue-tongued Skink ${Date.now()}`;
 
   await signIn(page, 'tina_turtles', '/postinput');
-  await page.getByLabel('Listing Title').fill(title);
+  await page.getByLabel('Listing title').fill(title);
   await page.getByLabel('Description').fill('Captive bred. End-to-end test listing.');
   await page.getByLabel('Price').fill('6000');
   await page.getByLabel('Species').fill(species);

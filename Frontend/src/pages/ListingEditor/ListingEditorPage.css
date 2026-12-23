@@ -141,6 +141,18 @@
   background-color: oklch(52.7% 0.154 150.069);
 }
 
+.listing-editor-confirm-photos {
+  justify-self: start;
+  padding: 0.6rem 1rem;
+  border: 1px solid oklch(44.6% 0.03 256.802);
+  border-radius: 0.5rem;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 @media (min-width: 40rem) {
   .listing-editor-page {
     padding-inline: 1.5rem;
