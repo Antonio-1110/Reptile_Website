@@ -15,3 +15,8 @@
   margin-top: 0.25rem;
   accent-color: oklch(72.3% 0.219 149.579);
 }
+
+.logistics-trades {
+  display: grid;
+  gap: 0.5rem;
+}

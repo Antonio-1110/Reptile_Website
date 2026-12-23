@@ -1,0 +1,435 @@
+/* Offers and deals pages (OffersPage, DealPage) and the "Reserve for this buyer" box on Inquiries. */
+.deals-page {
+  min-height: 100vh;
+  color: #e5ebf7;
+  background: #0b1220;
+}
+
+.deals-inner {
+  display: grid;
+  gap: 16px;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+.deals-inner h1 {
+  margin: 0;
+  font-size: 26px;
+  overflow-wrap: anywhere;
+}
+
+.deals-inner h1 a,
+.deals-card h2 a {
+  color: inherit;
+}
+
+.deals-muted {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.deals-note {
+  margin: 12px 0 0;
+  color: #cbd5e1;
+}
+
+.deals-error {
+  margin: 6px 0 0;
+  color: #f87171;
+  font-size: 14px;
+}
+
+.deals-warning {
+  color: #fbbf24;
+}
+
+.deals-prewrap {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.deals-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.deals-tab {
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid #1f2937;
+  border-radius: 999px;
+  color: #cbd5e1;
+  background: #111827;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.deals-tab.is-selected {
+  border-color: #22c55e;
+  color: #08111f;
+  background: #4ade80;
+}
+
+.deals-list,
+.deals-history,
+.deals-messages,
+.deals-ticks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deals-list {
+  display: grid;
+  gap: 14px;
+}
+
+.deals-card {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid #1f2937;
+  border-radius: 16px;
+  background: #111827;
+}
+
+.deals-card.needs-action {
+  border-color: #22c55e;
+}
+
+.deals-card h2 {
+  margin: 0;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.deals-card h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.deals-card p {
+  margin: 0;
+}
+
+.deals-card-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: start;
+}
+
+.deals-card-head:not(:has(.deals-thumb)) {
+  grid-template-columns: 1fr auto;
+}
+
+.deals-thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.deals-status {
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: #cbd5e1;
+  background: #1f2937;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.deals-status--pending,
+.deals-status--reserved {
+  color: #052e16;
+  background: #4ade80;
+}
+
+.deals-status--accepted,
+.deals-status--completed {
+  color: #dbeafe;
+  background: #1d4ed8;
+}
+
+.deals-offer-amount {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.deals-history {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.deals-history q {
+  display: block;
+  margin-top: 2px;
+  color: #cbd5e1;
+  overflow-wrap: anywhere;
+}
+
+.deals-buyer-record {
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.deals-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.deals-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  justify-self: start;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid #22c55e;
+  border-radius: 10px;
+  color: #052e16;
+  background: #4ade80;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.deals-button.is-quiet {
+  border-color: #334155;
+  color: #e2e8f0;
+  background: transparent;
+}
+
+.deals-button.is-danger {
+  border-color: #b91c1c;
+  color: #fecaca;
+  background: transparent;
+}
+
+.deals-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.deals-button:focus-visible,
+.deals-tab:focus-visible,
+.deals-link-button:focus-visible,
+.deals-form input:focus-visible,
+.deals-form select:focus-visible,
+.deals-form textarea:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.deals-link-button {
+  padding: 0;
+  border: none;
+  color: #93c5fd;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.deals-form {
+  display: grid;
+  gap: 10px;
+}
+
+.deals-form label {
+  display: grid;
+  gap: 6px;
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.deals-form small {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.deals-form input[type="text"],
+.deals-form input[type="number"],
+.deals-form input[type="datetime-local"],
+.deals-form select,
+.deals-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  color: #e2e8f0;
+  background: #020617;
+  font: inherit;
+  color-scheme: dark;
+}
+
+.deals-form .deals-check,
+.deals-check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.deals-check input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.15rem;
+  accent-color: #22c55e;
+}
+
+.deals-checklist,
+.deals-stars {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.deals-stars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.deals-stars legend {
+  margin-bottom: 6px;
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.deals-form .deals-stars label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.deals-handover-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.deals-ticks {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.deals-ticks .is-ticked span[aria-hidden] {
+  color: #4ade80;
+}
+
+.deals-ticks .is-unticked {
+  color: #94a3b8;
+}
+
+.deals-messages {
+  display: grid;
+  gap: 10px;
+}
+
+.deals-messages li {
+  max-width: 85%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #0f172a;
+}
+
+.deals-messages li.is-mine {
+  justify-self: end;
+  background: #14532d;
+}
+
+.deals-contact {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #1f2937;
+}
+
+.deals-contact dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.deals-contact dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.deals-contact dt {
+  color: #94a3b8;
+}
+
+.deals-contact dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.deals-meetup {
+  display: grid;
+  gap: 4px;
+}
+
+.deals-empty {
+  display: grid;
+  gap: 8px;
+  padding: 24px;
+  border: 1px dashed #334155;
+  border-radius: 16px;
+  color: #cbd5e1;
+  text-align: center;
+}
+
+.deals-empty a {
+  color: #93c5fd;
+}
+
+.deals-reserve {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+@media (max-width: 560px) {
+  .deals-card-head {
+    grid-template-columns: auto 1fr;
+  }
+
+  .deals-card-head .deals-status {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .deals-messages li {
+    max-width: 100%;
+  }
+}
+
+.deals-buyer-reviews {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deals-buyer-reviews p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

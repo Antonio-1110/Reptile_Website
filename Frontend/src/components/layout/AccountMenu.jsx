@@ -5,6 +5,7 @@ import { Link, useLocation } from 'react-router';
 import { getUnreadAlertCount } from '../../api/alertsApi';
 import { getMe } from '../../api/authApi';
 import { getWaitingInquiryCount } from '../../api/listingsApi';
+import { DEALS_CHANGED, getDealSummary } from '../../api/dealsApi';
 import useFeature from '../../hooks/useFeature';
 
 // Fired by the Inquiries page after the seller marks one replied, so the count here drops at once.
@@ -25,6 +26,8 @@ export default function AccountMenu({ onSignOut }) {
   const { pathname } = useLocation();
   const [waiting, setWaiting] = useState(0);
   const [unreadAlerts, setUnreadAlerts] = useState(0);
+  // Offers waiting on the user's answer plus reserved deals (deals app).
+  const [dealsWaiting, setDealsWaiting] = useState(0);
   const [isStaff, setIsStaff] = useState(false);
 
   // Staff get a link to the staff page; the server refuses everyone else whatever the menu shows.
@@ -44,14 +47,20 @@ export default function AccountMenu({ onSignOut }) {
     const refreshAlerts = () => getUnreadAlertCount()
       .then((count) => active && setUnreadAlerts(count))
       .catch(() => {});
+    const refreshDeals = () => getDealSummary()
+      .then((summary) => active && setDealsWaiting(summary.total))
+      .catch(() => {});
     refreshInquiries();
     refreshAlerts();
+    refreshDeals();
     window.addEventListener(INQUIRIES_CHANGED, refreshInquiries);
     window.addEventListener(ALERTS_CHANGED, refreshAlerts);
+    window.addEventListener(DEALS_CHANGED, refreshDeals);
     return () => {
       active = false;
       window.removeEventListener(INQUIRIES_CHANGED, refreshInquiries);
       window.removeEventListener(ALERTS_CHANGED, refreshAlerts);
+      window.removeEventListener(DEALS_CHANGED, refreshDeals);
     };
   }, [pathname]);
 
@@ -89,6 +98,7 @@ export default function AccountMenu({ onSignOut }) {
     ['/passports', t('passports.menu')],
     auctionsOn && ['/orders', t('myOrders.title')],
     ['/inquiries', t('inquiries.title')],
+    ['/offers', t('deals.title')],
     ['/saved', t('accountMenu.savedListings')],
     ['/saved-searches', t('savedSearches.title')],
     ['/following', t('sellerTools.following.title')],
@@ -110,13 +120,14 @@ export default function AccountMenu({ onSignOut }) {
         onClick={() => setOpen((value) => !value)}
       >
         {t('accountMenu.toggle')}
-        {waiting + unreadAlerts > 0 && (
+        {waiting + unreadAlerts + dealsWaiting > 0 && (
           <span className="accountMenuBadge">
-            <span aria-hidden="true">{waiting + unreadAlerts}</span>
+            <span aria-hidden="true">{waiting + unreadAlerts + dealsWaiting}</span>
             <span className="accountMenuSr">
               {[
                 waiting > 0 && t('inquiries.waitingCount', { count: waiting }),
                 unreadAlerts > 0 && t('alerts.unreadCount', { count: unreadAlerts }),
+                dealsWaiting > 0 && t('deals.waitingCount', { count: dealsWaiting }),
               ].filter(Boolean).join(', ')}
             </span>
           </span>
@@ -132,6 +143,12 @@ export default function AccountMenu({ onSignOut }) {
                 <span className="accountMenuBadge">
                   <span aria-hidden="true">{waiting}</span>
                   <span className="accountMenuSr">{t('inquiries.waitingCount', { count: waiting })}</span>
+                </span>
+              )}
+              {to === '/offers' && dealsWaiting > 0 && (
+                <span className="accountMenuBadge">
+                  <span aria-hidden="true">{dealsWaiting}</span>
+                  <span className="accountMenuSr">{t('deals.waitingCount', { count: dealsWaiting })}</span>
                 </span>
               )}
               {to === '/alerts' && unreadAlerts > 0 && (

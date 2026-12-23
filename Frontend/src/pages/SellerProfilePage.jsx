@@ -7,6 +7,7 @@ import ListingCard from '../components/listings/ListingCard';
 import ListingGrid from '../components/listings/ListingGrid';
 import { getListingsPage, getSellerProfile, getSellerProfileByUsername } from '../api/listingsApi';
 import { SellerReviewForm, SellerReviewList } from './SellerReviews';
+import BuyerReviewsSection from './Deals/BuyerReviewsSection';
 import { intlLocale } from '../utils/auctionFormat';
 import { errorText, toErrorState } from '../utils/errorState';
 import { Link, useLocation, useNavigate } from 'react-router';
@@ -211,6 +212,7 @@ export default function SellerProfilePage({ sellerId = null, username = null }) 
             )}
           </section>
           <SellerReviewList sellerId={profile.id} totalReviews={profile.totalReviews} version={reviewsVersion} />
+          <BuyerReviewsSection accountId={profile.id} />
         </div>
       </div>
     </div>

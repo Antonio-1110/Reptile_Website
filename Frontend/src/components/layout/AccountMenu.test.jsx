@@ -8,6 +8,7 @@ import { getUnreadAlertCount } from '../../api/alertsApi';
 
 vi.mock('../../api/listingsApi', () => ({ getWaitingInquiryCount: vi.fn(() => Promise.resolve(0)) }));
 vi.mock('../../api/alertsApi', () => ({ getUnreadAlertCount: vi.fn(() => Promise.resolve(0)) }));
+vi.mock('../../api/dealsApi', () => ({ DEALS_CHANGED: 'deals-changed', getDealSummary: vi.fn(() => Promise.resolve({ total: 0 })) }));
 
 const openMenu = () => fireEvent.click(screen.getByRole('button', { name: /My account/ }));
 
@@ -18,7 +19,7 @@ describe('AccountMenu', () => {
     openMenu();
     expect(screen.getByRole('button', { name: /My account/ })).toHaveAttribute('aria-expanded', 'true');
     const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
-    expect(hrefs).toEqual(['/alerts', '/my-listings', '/my-shop', '/passports', '/orders', '/inquiries', '/saved', '/saved-searches', '/following', '/wanted', '/hatches', '/rehoming', '/settings']);
+    expect(hrefs).toEqual(['/alerts', '/my-listings', '/my-shop', '/passports', '/orders', '/inquiries', '/offers', '/saved', '/saved-searches', '/following', '/wanted', '/hatches', '/rehoming', '/settings']);
   });
 
   it('leaves out My orders while auctions are switched off', () => {

@@ -47,6 +47,9 @@ function normalizeListing(item) {
     // `needs_renewal` is only filled in (true or false) for the listing's own seller.
     isOwn: typeof item.needs_renewal === "boolean",
     passport: item.passport || null, // the animal's public passport code, on the listing page only
+    // Swaps: the seller would take a trade, and says what for (public text, no contact details).
+    openToTrades: Boolean(item.open_to_trades),
+    tradeWants: item.trade_wants || "",
   };
 }
 
@@ -180,6 +183,9 @@ function buildListingPayload(formData) {
     }),
     location: getLocationCode(formData.location) || formData.location,
     shipping_methods: formData.shippingMethods,
+    // A rehoming is free, so there's nothing to swap for.
+    open_to_trades: Boolean(formData.openToTrades) && !(formData.category === "live_animal" && formData.isRehoming),
+    trade_wants: formData.openToTrades ? (formData.tradeWants || "").trim() : "",
     ...(formData.category === "live_animal" ? buildLiveAnimalFields(formData) : buildEquipmentFields(formData)),
     // The seller said it isn't a repost of one of their listings (see DuplicateNotice).
     ...(formData.confirmNotDuplicate ? { confirm_not_duplicate: true } : {}),

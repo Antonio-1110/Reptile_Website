@@ -8,6 +8,8 @@ import ClutchAnimals from './components/ClutchAnimals';
 import ContactSellerPanel from './components/ContactSellerPanel';
 import MessageOnLineButton from './components/MessageOnLineButton';
 import ImageLightbox from './components/ImageLightbox';
+import ListingQuestions from './components/ListingQuestions';
+import MakeOfferPanel from './components/MakeOfferPanel';
 import OrderPanel from './components/OrderPanel';
 import SimilarListings from './components/SimilarListings';
 import useListingAuction from './useListingAuction';
@@ -354,12 +356,22 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                   </p>
                 )}
                 {listing.status === 'reserved' && <p className="listing-detail-note">{t('listingDetail.reservedNote')}</p>}
+                {listing.openToTrades && listing.status !== 'sold' && (
+                  <p className="listing-detail-note listing-detail-trades">
+                    <strong>{t('deals.trades.badge')}</strong>
+                    {listing.tradeWants && <> {t('deals.trades.sellerWants', { wants: listing.tradeWants })}</>}
+                  </p>
+                )}
                 {listing.status === 'sold' || listing.status === 'expired'
                   ? <p className="listing-detail-note">{t(listing.status !== 'sold' ? 'sellerTools.expiredNote' : listing.isRehoming ? 'rehoming.adoptedNote' : 'listingDetail.soldNote')}</p>
                   : (
                     <>
                       {listing.sellerLineChat && <MessageOnLineButton listingId={listingId} category={category} />}
                       <ContactSellerPanel listingId={listingId} category={category} onToast={showToast} />
+                      {/* Offers are for priced sales; a rehoming is free and the seller picks an adopter from inquiries. */}
+                      {!listing.isOwn && !listing.isRehoming && listing.status === 'available' && (
+                        <MakeOfferPanel listing={listing} category={category} onToast={showToast} />
+                      )}
                     </>
                   )}
               </>
@@ -409,6 +421,10 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                 </div>
               )}
             </section>
+
+            {!listing.isHidden && !listing.speciesReview && (
+              <ListingQuestions listing={listing} category={category} className="listing-detail-card listing-detail-section" />
+            )}
 
             {listing.passport && (
               <section className="listing-detail-card listing-detail-section">

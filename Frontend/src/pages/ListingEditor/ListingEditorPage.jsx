@@ -38,6 +38,8 @@ const initialFormData = {
   diets: [],
   isRehoming: false, // a free adoption (the rehoming section); live animals only
   rehomingReason: "",
+  openToTrades: false, // swaps: the seller would take a trade
+  tradeWants: "",
   equipmentCategory: DEFAULT_EQUIPMENT_CATEGORY,
   condition: String(DEFAULT_EQUIPMENT_CONDITION),
   location: "",
@@ -174,6 +176,8 @@ export default function ListingEditorPage({ editId = null, editCategory = null, 
           diets: raw.diets || [],
           isRehoming: Boolean(raw.is_rehoming),
           rehomingReason: raw.rehoming_reason || "",
+          openToTrades: Boolean(raw.open_to_trades),
+          tradeWants: raw.trade_wants || "",
           equipmentCategory: raw.category || DEFAULT_EQUIPMENT_CATEGORY,
           condition: String(raw.condition ?? DEFAULT_EQUIPMENT_CONDITION),
           location: getLocationKey(raw.location),

@@ -1,0 +1,39 @@
+.make-offer-open {
+  flex: 1;
+}
+
+.make-offer {
+  display: grid;
+  gap: 12px;
+}
+
+.make-offer-field {
+  display: grid;
+  gap: 6px;
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.make-offer-field small {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.make-offer-field input,
+.make-offer-field select,
+.make-offer-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  color: #e2e8f0;
+  background: #020617;
+  font: inherit;
+}
+
+.make-offer-field input:focus-visible,
+.make-offer-field select:focus-visible,
+.make-offer-field textarea:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 1px;
+}

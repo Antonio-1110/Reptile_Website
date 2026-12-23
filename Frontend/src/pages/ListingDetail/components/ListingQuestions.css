@@ -1,0 +1,122 @@
+.listing-questions h2 {
+  margin: 0 0 12px;
+}
+
+.listing-questions-list {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.listing-questions-item {
+  padding-bottom: 14px;
+  border-bottom: 1px solid #1e293b;
+}
+
+.listing-questions-item.is-hidden {
+  opacity: 0.6;
+}
+
+.listing-questions-q,
+.listing-questions-a {
+  margin: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.listing-questions-q {
+  color: #e2e8f0;
+  font-weight: 700;
+}
+
+.listing-questions-a {
+  margin-top: 6px;
+  color: #cbd5e1;
+}
+
+.listing-questions-q span,
+.listing-questions-a span {
+  display: inline-block;
+  min-width: 1.4em;
+  color: #4ade80;
+  font-weight: 800;
+}
+
+.listing-questions-meta,
+.listing-questions-muted {
+  margin: 4px 0 0;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.listing-questions-error {
+  margin: 6px 0 0;
+  color: #f87171;
+  font-size: 13px;
+}
+
+.listing-questions-owner,
+.listing-questions-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.listing-questions-form label {
+  color: #cbd5e1;
+  font-weight: 700;
+}
+
+.listing-questions-form small {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.listing-questions-owner textarea,
+.listing-questions-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  color: #e2e8f0;
+  background: #020617;
+  font: inherit;
+}
+
+.listing-questions-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.listing-questions-actions button,
+.listing-questions-form button {
+  justify-self: start;
+  padding: 8px 14px;
+  border: 1px solid #22c55e;
+  border-radius: 10px;
+  color: #052e16;
+  background: #4ade80;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.listing-questions-actions button.is-quiet {
+  border-color: #334155;
+  color: #cbd5e1;
+  background: transparent;
+}
+
+.listing-questions-actions button:focus-visible,
+.listing-questions-form button:focus-visible,
+.listing-questions textarea:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.listing-questions-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

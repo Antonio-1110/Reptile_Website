@@ -7,6 +7,7 @@ import { INQUIRIES_CHANGED } from '../../components/layout/AccountMenu';
 import { formatDateTime } from '../../utils/auctionFormat';
 import { errorText, toErrorState } from '../../utils/errorState';
 import ContactLines from '../ListingDetail/components/ContactLines';
+import ReserveForBuyer from '../Deals/ReserveForBuyer';
 
 const TABS = ['seller', 'buyer'];
 
@@ -131,6 +132,7 @@ export default function InquiriesPage() {
                       ) : (
                         <p className="inquiries-state is-done">{t('inquiries.repliedSeller', { date: date(inquiry.repliedAt) })}</p>
                       )}
+                      <ReserveForBuyer inquiry={inquiry} />
                     </>
                   ) : (
                     <>

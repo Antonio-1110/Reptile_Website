@@ -561,3 +561,12 @@ html:lang(zh-Hant) .paper-theme .listing-detail-section h2 { font-family: inheri
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
+
+/* "Open to swaps" and what the seller would take. */
+.listing-detail-trades strong {
+  color: #4ade80;
+}
+
+.listing-detail-trades {
+  overflow-wrap: anywhere;
+}

@@ -10,6 +10,8 @@ import MyListingsPage from "./pages/MyListingsPage";
 import ExpoLabelsPage from "./pages/ExpoLabels/ExpoLabelsPage";
 import MyOrdersPage from "./pages/MyOrdersPage";
 import InquiriesPage from "./pages/Inquiries/InquiriesPage";
+import OffersPage from "./pages/Deals/OffersPage";
+import DealPage from "./pages/Deals/DealPage";
 import AlertsPage from "./pages/Alerts/AlertsPage";
 import SellerProfilePage from "./pages/SellerProfilePage";
 import SavedSearchesPage from "./pages/SavedSearchesPage";
@@ -183,6 +185,8 @@ export default function App() {
         <Route path="/my-listings/labels" element={<RequireSignIn><ExpoLabelsPage /></RequireSignIn>} />
         <Route path="/orders" element={<RequireFeature name="auctions"><MyOrdersPage /></RequireFeature>} />
         <Route path="/inquiries" element={<InquiriesPage />} />
+        <Route path="/offers" element={<OffersPage />} />
+        <Route path="/deals/:id" element={<RequireSignIn><WithNumericId render={(id) => <DealPage key={id} dealId={id} />} /></RequireSignIn>} />
         <Route path="/alerts" element={<AlertsPage />} />
         <Route path="/saved-searches" element={<SavedSearchesPage />} />
         <Route path="/saved" element={<SavedListingsPage />} />
