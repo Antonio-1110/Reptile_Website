@@ -46,6 +46,7 @@ function normalizeListing(item) {
     clutchSummary: item.clutch_summary || null,
     // `needs_renewal` is only filled in (true or false) for the listing's own seller.
     isOwn: typeof item.needs_renewal === "boolean",
+    passport: item.passport || null, // the animal's public passport code, on the listing page only
   };
 }
 

@@ -1,0 +1,337 @@
+/* Animal passports: the keeper's list, the passport page and its print view. */
+.passport-hint {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.passport-fieldset {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 10px;
+}
+
+.passport-fieldset legend {
+  padding: 0 4px;
+  font-weight: 700;
+}
+
+.tool-form .passport-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.tool-form .passport-check input {
+  width: auto;
+  margin-top: 4px;
+}
+
+/* My animals */
+.passport-list-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+}
+
+.passport-search {
+  display: grid;
+  flex: 1 1 220px;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.passport-search input {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  color: var(--color-text);
+  background: var(--color-surface-deep);
+  font: inherit;
+  font-weight: 400;
+}
+
+.passport-row {
+  grid-template-columns: auto 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.passport-row.is-selected {
+  border-color: var(--color-accent);
+}
+
+.passport-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+}
+
+.passport-row-photo {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: var(--color-surface-muted);
+  object-fit: cover;
+}
+
+.passport-row-body {
+  min-width: 0;
+}
+
+.passport-row-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.passport-row-fed {
+  color: var(--color-text-muted);
+  font-size: 14px;
+  text-align: right;
+}
+
+@media (max-width: 560px) {
+  .passport-row {
+    grid-template-columns: auto 40px minmax(0, 1fr);
+  }
+
+  .passport-row-photo {
+    width: 40px;
+    height: 40px;
+  }
+
+  .passport-row-fed {
+    grid-column: 3;
+    text-align: left;
+  }
+}
+
+/* The passport page */
+.passport-card {
+  gap: 16px;
+}
+
+.passport-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.passport-head > .passport-qr {
+  flex: none;
+}
+
+.passport-photo {
+  width: 120px;
+  height: 120px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.passport-head-text {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 6px;
+  min-width: 0;
+}
+
+.passport-head-text h1 {
+  overflow-wrap: anywhere;
+}
+
+.passport-kicker {
+  color: var(--color-accent-hover);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.passport-bred-by {
+  font-weight: 600;
+}
+
+.passport-qr {
+  display: block;
+  border-radius: 6px;
+}
+
+@media (max-width: 560px) {
+  .passport-head {
+    flex-wrap: wrap;
+  }
+
+  .passport-photo {
+    flex-basis: 100%;
+    width: 100%;
+    height: auto;
+    max-height: 260px;
+  }
+}
+
+.passport-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.passport-facts dt,
+.passport-label {
+  display: block;
+  color: var(--color-text-subtle);
+  font-size: 13px;
+}
+
+.passport-facts dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.passport-parents {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.passport-parent {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 10px;
+}
+
+.passport-pre {
+  white-space: pre-line;
+}
+
+.passport-entries,
+.passport-offspring {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.passport-entry {
+  display: grid;
+  grid-template-columns: 11em 7em minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--color-border-muted);
+}
+
+.passport-entry-kind {
+  font-weight: 700;
+}
+
+.passport-entry-refused .passport-entry-kind {
+  color: #f87171;
+}
+
+.passport-entry-detail {
+  overflow-wrap: anywhere;
+}
+
+.passport-entry-by {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 560px) {
+  .passport-entry {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .passport-entry-detail,
+  .passport-entry-by {
+    grid-column: 1 / -1;
+  }
+}
+
+.tool-page .passport-link-button {
+  min-height: 0;
+  padding: 2px 6px;
+  border: 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  text-decoration: underline;
+}
+
+.passport-offspring li {
+  padding: 6px 0;
+  border-top: 1px solid var(--color-border-muted);
+}
+
+.passport-hand-over {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.passport-hand-over-body {
+  display: grid;
+  flex: 1 1 240px;
+  gap: 8px;
+  min-width: 0;
+}
+
+.passport-hand-over-body input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  color: var(--color-text);
+  background: var(--color-surface-deep);
+  font: inherit;
+  font-size: 14px;
+}
+
+/* Printing gives a plain black-on-white card with the QR code, for the tub or the expo table. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .passport-page,
+  .passport-page * {
+    visibility: visible;
+  }
+
+  .passport-page {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+    color: #000;
+    background: #fff;
+  }
+
+  .passport-page .tool-card {
+    border-color: #000;
+    color: #000;
+    background: #fff;
+  }
+
+  .passport-page a {
+    color: #000;
+  }
+
+  .passport-no-print,
+  .passport-page .passport-no-print * {
+    display: none;
+  }
+}

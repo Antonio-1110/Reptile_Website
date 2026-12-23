@@ -86,6 +86,7 @@ export default function AccountMenu({ onSignOut }) {
     ['/alerts', t('alerts.title')],
     ['/my-listings', t('navigation.myListings')],
     ['/my-shop', t('shop.menuItem')],
+    ['/passports', t('passports.menu')],
     auctionsOn && ['/orders', t('myOrders.title')],
     ['/inquiries', t('inquiries.title')],
     ['/saved', t('accountMenu.savedListings')],

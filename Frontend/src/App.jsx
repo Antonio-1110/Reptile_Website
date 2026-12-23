@@ -45,6 +45,10 @@ const ExposPage = React.lazy(() => import("./pages/Expos/ExposPage"));
 const VetsPage = React.lazy(() => import("./pages/Vets/VetsPage"));
 const FollowingPage = React.lazy(() => import("./pages/Following/FollowingPage"));
 const ShopEditorPage = React.lazy(() => import("./pages/ShopEditor/ShopEditorPage"));
+const MyPassportsPage = React.lazy(() => import("./pages/Passports/MyPassportsPage"));
+const PassportPage = React.lazy(() => import("./pages/Passports/PassportPage"));
+const PassportFormPage = React.lazy(() => import("./pages/Passports/PassportFormPage"));
+const ClaimPassportPage = React.lazy(() => import("./pages/Passports/ClaimPassportPage"));
 import useFeature from "./hooks/useFeature";
 import { buildMarketplaceUrl, readMarketplaceCategory, readMarketplaceSearch } from "./utils/marketplaceSearch";
 
@@ -70,6 +74,20 @@ function RequireFeature({ name, children }) {
 function RemountOnQuery({ children }) {
   const { search } = useLocation();
   return <React.Fragment key={search}>{children}</React.Fragment>;
+}
+
+// Passport codes are capitals and digits (passports/models.py); keyed so moving between animals
+// (a parent, an offspring) starts from a clean page.
+function WithPassportCode({ render }) {
+  const { code } = useParams();
+  if (!/^[0-9A-Za-z]{6,12}$/.test(code)) return <HomePage />;
+  const upper = code.toUpperCase();
+  return <React.Fragment key={upper}>{render(upper)}</React.Fragment>;
+}
+
+function ClaimPassportRoute() {
+  const { token } = useParams();
+  return <ClaimPassportPage key={token} token={token} />;
 }
 
 // Numeric ids only; anything else falls through to the home page, as unknown paths do.
@@ -187,6 +205,12 @@ export default function App() {
         <Route path="/expos" element={<ExposPage />} />
         <Route path="/vets" element={<VetsPage />} />
         <Route path="/following" element={<RequireSignIn><FollowingPage /></RequireSignIn>} />
+        <Route path="/passports" element={<RequireSignIn><MyPassportsPage /></RequireSignIn>} />
+        <Route path="/passports/new" element={<RequireSignIn><RemountOnQuery><PassportFormPage /></RemountOnQuery></RequireSignIn>} />
+        <Route path="/passports/clutch" element={<RequireSignIn><PassportFormPage mode="clutch" /></RequireSignIn>} />
+        <Route path="/passports/claim/:token" element={<ClaimPassportRoute />} />
+        <Route path="/passports/:code/edit" element={<RequireSignIn><WithPassportCode render={(code) => <PassportFormPage code={code} />} /></RequireSignIn>} />
+        <Route path="/passports/:code" element={<WithPassportCode render={(code) => <PassportPage code={code} />} />} />
         <Route path="/privacy" element={<LegalPage doc="privacy" />} />
         <Route path="/terms" element={<LegalPage doc="terms" />} />
         <Route path="/my-shop" element={<RequireSignIn><ShopEditorPage /></RequireSignIn>} />

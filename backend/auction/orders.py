@@ -444,6 +444,9 @@ def _complete(order):
     post.status = post.Status.SOLD
     post.save(update_fields=['status', 'updated_at'])
     market.record_sale_price(post, order.auction.sold_price)
+    if order.auction.live_animal_post_id:
+        from passports.services import hand_over_for_sale
+        hand_over_for_sale(post, order.buyer)
     transaction.on_commit(lambda: notifications.order_completed(order))
 
 

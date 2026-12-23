@@ -105,6 +105,7 @@ INSTALLED_APPS = [
     'applications',
     'genetics',
     'wanted',
+    'passports',
     'staff',
     'vets',
     'hatches',
@@ -353,6 +354,9 @@ WANTED_MAX_OPEN = env_int('WANTED_MAX_OPEN', 5)
 WANTED_LIST_DAYS = env_int('WANTED_LIST_DAYS', 60)
 # Hatch waitlists (hatches app) one breeder may have open (not closed) at a time.
 HATCH_PLAN_MAX_OPEN = env_int('HATCH_PLAN_MAX_OPEN', 10)
+# Animal passports one account may keep, and how long a hand-over link to a buyer works (passports app).
+PASSPORT_MAX_PER_ACCOUNT = env_int('PASSPORT_MAX_PER_ACCOUNT', 1000)
+PASSPORT_TRANSFER_DAYS = env_int('PASSPORT_TRANSFER_DAYS', 14)
 
 
 # Static files (CSS, JavaScript, Images)
