@@ -1,0 +1,21 @@
+/* Wider than the other tool pages: the animals are shown as marketplace cards. */
+.rehoming-page-inner {
+  max-width: 1180px;
+}
+
+.rehoming-page-inner > .tool-page-lead,
+.rehoming-page-inner > .tool-card {
+  max-width: 760px;
+}
+
+.rehoming-guidelines {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.rehoming-more {
+  justify-content: center;
+  margin-top: 16px;
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Reptilian 台灣爬蟲市集",
+  "short_name": "Reptilian",
+  "description": "台灣爬蟲市集：買賣爬蟲、兩棲與飼養用品。Buy and sell reptiles and supplies in Taiwan.",
+  "lang": "zh-Hant-TW",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#111827",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "市集 Marketplace", "url": "/marketplace" },
+    { "name": "刊登 Sell", "url": "/sell" },
+    { "name": "徵求 Wanted", "url": "/wanted" }
+  ]
+}

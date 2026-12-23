@@ -19,6 +19,46 @@
   --color-accent-hover: #4ade80;
   --color-focus-ring: rgb(34 197 94 / 20%);
   --color-overlay: rgb(0 0 0 / 30%);
+  /* Price highlight on listing labels: a marker stroke behind the price. */
+  --color-highlight: rgb(234 179 8 / 28%);
+  --font-label: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* The "paper" look: pale lichen paper and forest-green ink, with listings drawn as the labels keepers
+   stick on deli cups at an expo. Pages opt in with the paper-theme class (App.jsx), which re-points the
+   shared colour tokens, so components that already use the tokens follow without changes. Pages that
+   still hard-code dark colours stay on the dark tokens until they're converted. */
+.paper-theme {
+  --color-page: #eef0e6;
+  --color-surface: #fbfbf6;
+  --color-surface-muted: #e3e6d9;
+  --color-surface-deep: #f5f6ef;
+  --color-border: #878e7a;
+  --color-border-muted: #d2d6c6;
+  --color-text: #1e2a22;
+  --color-text-muted: #39443b;
+  /* Contrast (WCAG AA): subtle ≥ 4.5:1 on surface-muted, faint ≥ 4.5:1 on surface; light text on accent
+     and accent-strong ≥ 7:1. In this theme accent-bright is dark enough for text on paper. */
+  --color-text-subtle: #535b4e;
+  --color-text-faint: #5d6557;
+  --color-accent: #3f5b3a;
+  --color-accent-strong: #2e4530;
+  --color-accent-bright: #3f5b3a;
+  --color-accent-hover: #2e4530;
+  --color-focus-ring: rgb(63 91 58 / 28%);
+  --color-overlay: rgb(30 42 34 / 16%);
+  /* Leopard-gecko sulfur, used only as the marker stroke behind prices. */
+  --color-highlight: #ecc94b;
+
+  min-height: 100vh;
+  color: var(--color-text);
+  background-color: var(--color-page);
+}
+
+/* English body copy in Archivo at its normal width; the condensed widths are kept for labels and
+   headings. Chinese keeps Noto Sans TC (below), whose glyphs Archivo doesn't have. */
+html:lang(en) .paper-theme {
+  font-family: var(--font-label);
 }
 
 /* Chinese pages use Noto Sans TC (思源黑體), served from the site in small unicode-range slices, so
@@ -41,3 +81,6 @@ body {
   background-color: var(--color-page);
   color: var(--color-text);
 }
+
+/* Placeholder while a page loaded on demand arrives, so the footer doesn't jump up. */
+.page-loading { min-height: 70vh; }

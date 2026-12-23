@@ -21,12 +21,14 @@ class AccountAdmin(UserAdmin):
     list_filter = UserAdmin.list_filter + ('account_type', 'is_paid_account', 'email_verified')
     fieldsets = UserAdmin.fieldsets + (
         # Until plans can be paid for online, staff grant Commercial (and Pro, with "paid account") to
-        # sellers who ask by email. Nobody can change these on their own account.
+        # sellers who apply (admin: Seller applications) or ask by email. Nobody can change these on
+        # their own account.
         ('Plan', {'fields': ('account_type', 'is_paid_account')}),
         # Lets staff confirm an address by hand for someone who can't receive the link.
-        ('Email', {'fields': ('email_verified', 'google_id')}),
+        ('Email', {'fields': ('email_verified', 'google_id', 'line_user_id', 'phone_verified_at')}),
+        ('Invites', {'fields': ('referral_code', 'referred_by')}),
     )
-    readonly_fields = ('google_id',)
+    readonly_fields = ('google_id', 'line_user_id', 'phone_verified_at', 'referral_code', 'referred_by')
     inlines = [UsernameChangeInline]
     # Search finds accounts by a name they gave up, too.
     search_fields = UserAdmin.search_fields + ('username_changes__old_username',)

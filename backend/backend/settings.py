@@ -14,6 +14,8 @@ import os
 import sys
 from pathlib import Path
 
+from corsheaders.defaults import default_headers
+
 import dj_database_url
 from datetime import date, timedelta
 from decimal import Decimal
@@ -99,6 +101,15 @@ INSTALLED_APPS = [
     'auction',
     'features',
     'alerts',
+    'market',
+    'applications',
+    'genetics',
+    'wanted',
+    'passports',
+    'staff',
+    'vets',
+    'hatches',
+    'shop',
 ]
 
 MIDDLEWARE = [
@@ -217,6 +228,8 @@ EMAIL_TIMEOUT = 10  # a stuck mail server shouldn't hold a web request forever
 DEFAULT_FROM_EMAIL = os.environ.get('DJANGO_DEFAULT_FROM_EMAIL', 'no-reply@reptile-marketplace.local')
 # Staff addresses that get alerts (e.g. a buyer reporting a problem with an order), comma-separated.
 ADMINS = [('Staff', address) for address in env_list('DJANGO_ADMINS')]
+# Where users can write to us (named in emails, e.g. to dispute a strike); same as the frontend's SUPPORT_EMAIL.
+SUPPORT_EMAIL = os.environ.get('DJANGO_SUPPORT_EMAIL', 'support@reptilian.app')
 
 # Auctions (see auction/)
 AUCTION_CURRENCY = 'TWD'
@@ -231,6 +244,10 @@ AUCTION_MAX_DURATION_DAYS = env_int('AUCTION_MAX_DURATION_DAYS', 14)
 # AUCTION_EXTEND_BY_MINUTES from that bid, so others get a chance to answer it. 0 turns it off.
 AUCTION_EXTEND_WINDOW_MINUTES = env_int('AUCTION_EXTEND_WINDOW_MINUTES', 5)
 AUCTION_EXTEND_BY_MINUTES = env_int('AUCTION_EXTEND_BY_MINUTES', 5)
+# Watchers are told once when an auction they follow is this close to its end (close_auctions sends it).
+AUCTION_ENDING_SOON_MINUTES = env_int('AUCTION_ENDING_SOON_MINUTES', 60)
+# Shill-bid review (auction/shill.py): a bidder-seller pair scoring this much or more is flagged for staff.
+SHILL_FLAG_SCORE = env_int('SHILL_FLAG_SCORE', 60)
 # Where deposits, buy-now and order payments and seller bonds go; see auction/payments.py. Set
 # AUCTION_PAYMENT_GATEWAY=auction.ecpay.ECPayGateway to take card payments through ECPay. Otherwise, in
 # DEBUG payments count as paid instantly so the flows can be tried locally, and in production staff
@@ -260,6 +277,18 @@ ORDER_RUNNER_UP_OFFER_HOURS = env_int('ORDER_RUNNER_UP_OFFER_HOURS', 48)
 ORDER_HANDOVER_DAYS = env_int('ORDER_HANDOVER_DAYS', 5)
 # Days the buyer then has to confirm it arrived intact (or report a problem) before the sale completes.
 ORDER_CONFIRM_DAYS = env_int('ORDER_CONFIRM_DAYS', 3)
+# No-deposit ("direct") auctions: while AUCTION_DEPOSITS_REQUIRED is off, new auctions take no deposits
+# and the winner pays the seller directly (Auction.PaymentMode). Sellers are protected instead by who may
+# bid: a linked LINE account and a verified phone, fewer than BIDDING_STRIKE_LIMIT unpaid wins, and
+# limits for new bidders until they have NEW_BIDDER_PAYMENTS_REQUIRED completed purchases.
+AUCTION_DEPOSITS_REQUIRED = env_bool('AUCTION_DEPOSITS_REQUIRED', False)
+# Unpaid wins (reported by the seller after ORDER_PAYMENT_HOURS) that stop an account from bidding.
+BIDDING_STRIKE_LIMIT = env_int('BIDDING_STRIKE_LIMIT', 2)
+NEW_BIDDER_PAYMENTS_REQUIRED = env_int('NEW_BIDDER_PAYMENTS_REQUIRED', 3)
+# Until then: the highest bid they may place (in AUCTION_CURRENCY), and how many auctions they may be in
+# at once (auctions they're bidding on plus wins they haven't paid for yet).
+NEW_BIDDER_MAX_BID = env_decimal('NEW_BIDDER_MAX_BID', '3000')
+NEW_BIDDER_MAX_ACTIVE_AUCTIONS = env_int('NEW_BIDDER_MAX_ACTIVE_AUCTIONS', 2)
 # Marketplace fee taken from the seller's payout on an auction sale, as a share of the price, by plan
 # (Commercial or Commercial Pro). No cap: card processing costs grow with the price too. Each auction
 # keeps the rate it started with (Auction.fee_rate), so a change only affects new auctions.
@@ -283,6 +312,8 @@ PLAN_COMMERCIAL_MAX_LISTINGS = env_int('PLAN_COMMERCIAL_MAX_LISTINGS', 20)
 PLAN_COMMERCIAL_MAX_PHOTOS = env_int('PLAN_COMMERCIAL_MAX_PHOTOS', 6)
 PLAN_PRO_MAX_LISTINGS = env_int('PLAN_PRO_MAX_LISTINGS', 200)
 PLAN_PRO_MAX_PHOTOS = env_int('PLAN_PRO_MAX_PHOTOS', 12)
+# Animals one clutch listing can hold (post/clutch.py); every plan gets the same, since a clutch is one listing.
+CLUTCH_MAX_ANIMALS = env_int('CLUTCH_MAX_ANIMALS', 30)
 # Bond a seller leaves with us before starting auctions, forfeited if they take a buyer's money and
 # never hand over. 0 turns the requirement off.
 SELLER_BOND_AMOUNT = env_decimal('SELLER_BOND_AMOUNT', '0')
@@ -308,6 +339,24 @@ PRICE_DROP_EMAIL_HOURS = env_int('PRICE_DROP_EMAIL_HOURS', 24)
 ALERT_DIGEST_MIN_UNREAD = env_int('ALERT_DIGEST_MIN_UNREAD', 5)
 ALERT_DIGEST_MIN_DAYS = env_int('ALERT_DIGEST_MIN_DAYS', 3)
 ALERT_RETENTION_DAYS = env_int('ALERT_RETENTION_DAYS', 90)
+# Market statistics (the `market` app) tag listings by these accounts as the site's own stock, so trends
+# can be read with or without them. Comma-separated usernames.
+MARKET_HOUSE_USERNAMES = set(env_list('MARKET_HOUSE_USERNAMES'))
+# Stale listings (post/expiry.py, `manage.py expire_listings` daily): sellers are asked to renew a listing
+# untouched for this many days, and it leaves the marketplace if they don't within the grace period.
+LISTING_EXPIRE_DAYS = env_int('LISTING_EXPIRE_DAYS', 60)
+LISTING_EXPIRY_GRACE_DAYS = env_int('LISTING_EXPIRY_GRACE_DAYS', 14)
+# Followers get at most one "new listing" alert per seller in this many hours (account/follows.py).
+FOLLOW_ALERT_HOURS = env_int('FOLLOW_ALERT_HOURS', 12)
+# Open wanted ads one buyer may have at a time (wanted app).
+WANTED_MAX_OPEN = env_int('WANTED_MAX_OPEN', 5)
+# Open wanted ads drop off the public list after this many days without an edit.
+WANTED_LIST_DAYS = env_int('WANTED_LIST_DAYS', 60)
+# Hatch waitlists (hatches app) one breeder may have open (not closed) at a time.
+HATCH_PLAN_MAX_OPEN = env_int('HATCH_PLAN_MAX_OPEN', 10)
+# Animal passports one account may keep, and how long a hand-over link to a buyer works (passports app).
+PASSPORT_MAX_PER_ACCOUNT = env_int('PASSPORT_MAX_PER_ACCOUNT', 1000)
+PASSPORT_TRANSFER_DAYS = env_int('PASSPORT_TRANSFER_DAYS', 14)
 
 
 # Static files (CSS, JavaScript, Images)
@@ -367,8 +416,15 @@ CORS_ALLOWED_ORIGINS = env_list(
 CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
 
 CORS_ALLOW_CREDENTIALS = True
+# The staff page sends its second-step session token in its own header (staff/permissions.py).
+CORS_ALLOW_HEADERS = (*default_headers, 'x-staff-session')
 
 # Rest Framework Configuration
+# Staff page (staff app): staff confirm a code from an authenticator app before using it, then stay
+# signed in to it for this many hours. Turning the code off is only for local development.
+STAFF_REQUIRE_2FA = os.environ.get('DJANGO_STAFF_REQUIRE_2FA', '1') == '1'
+STAFF_SESSION_HOURS = int(os.environ.get('DJANGO_STAFF_SESSION_HOURS', '8'))
+
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
@@ -401,9 +457,12 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {
         'auth': os.environ.get('DJANGO_THROTTLE_AUTH', '10/minute'),          # login, register
         'contact': os.environ.get('DJANGO_THROTTLE_CONTACT', '20/hour'),      # "contact seller"
+        'line_chat': os.environ.get('DJANGO_THROTTLE_LINE_CHAT', '20/hour'),  # "message seller on LINE"
         'report': os.environ.get('DJANGO_THROTTLE_REPORT', '20/hour'),        # report a listing
         'payments': os.environ.get('DJANGO_THROTTLE_PAYMENTS', '30/hour'),    # deposits, buy now, order payments
         'email': os.environ.get('DJANGO_THROTTLE_EMAIL', '5/hour'),           # password reset, new verification link
+        'sms': os.environ.get('DJANGO_THROTTLE_SMS', '5/hour'),               # phone verification codes
+        'search_suggest': os.environ.get('DJANGO_THROTTLE_SEARCH_SUGGEST', '120/minute'),  # search box type-ahead
     },
 }
 
@@ -438,10 +497,30 @@ LOGIN_LOCKOUT_MINUTES = env_int('LOGIN_LOCKOUT_MINUTES', 15)
 # for as long, so a name buyers know isn't quickly handed to someone else (account/usernames.py). 0 turns
 # both off.
 USERNAME_CHANGE_DAYS = env_int('USERNAME_CHANGE_DAYS', 30)
+# How many breeding animals a seller's shop page can show (shop app).
+SHOP_MAX_BREEDING_ANIMALS = env_int('SHOP_MAX_BREEDING_ANIMALS', 24)
 
+# Text messages (phone verification codes; account/sms.py). The console backend only logs the message,
+# for local development: set SMS_BACKEND to a real provider's backend before turning auctions on in
+# production, or nobody can verify a phone (and so bid).
+SMS_BACKEND = os.environ.get('DJANGO_SMS_BACKEND', 'account.sms.ConsoleSMSBackend')
+# A phone verification code expires after this many minutes, or after PHONE_CODE_MAX_ATTEMPTS wrong tries.
+PHONE_CODE_MINUTES = env_int('PHONE_CODE_MINUTES', 10)
+PHONE_CODE_MAX_ATTEMPTS = env_int('PHONE_CODE_MAX_ATTEMPTS', 5)
+# Seconds before another code can be sent to the same account (texts cost money; this also stops spam).
+PHONE_CODE_RESEND_SECONDS = env_int('PHONE_CODE_RESEND_SECONDS', 60)
 # The OAuth client ID from Google Cloud Console (not a secret: the browser sees it too). Empty turns
 # Google sign-in off. The frontend needs the same value as VITE_GOOGLE_CLIENT_ID.
 GOOGLE_CLIENT_ID = os.environ.get('DJANGO_GOOGLE_CLIENT_ID', '').strip()
+# How many different sellers' LINE links one account may open in 24 hours ("Message seller on LINE").
+# Real buyers rarely message more than a handful a day; a scraper needs thousands.
+LINE_CHAT_DAILY_SELLER_LIMIT = env_int('LINE_CHAT_DAILY_SELLER_LIMIT', 15)
+# LINE Login channel (LINE Developers console → LINE Login channel → Basic settings). Both empty turns
+# LINE sign-in off. The channel ID isn't secret (the frontend needs it too, as VITE_LINE_CHANNEL_ID); the
+# channel secret is, and signs the ID tokens LINE issues. Register the site's /auth/line/callback page as
+# the channel's callback URL.
+LINE_CHANNEL_ID = os.environ.get('DJANGO_LINE_CHANNEL_ID', '').strip()
+LINE_CHANNEL_SECRET = os.environ.get('DJANGO_LINE_CHANNEL_SECRET', '').strip()
 
 # SimpleJWT Configuration
 SIMPLE_JWT = {

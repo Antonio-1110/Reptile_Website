@@ -30,6 +30,7 @@ Django apps in `backend/`:
 - `alerts/` — site alerts (`/api/v1/alerts/`); `alerts.services.notify()` is how the backend tells a user something, emailing only urgent ones right away
 - `common/` — dev-only auth bypass middleware
 - `features/` — feature switches staff flip in the admin (`/api/v1/features/`); `auctions` starts off
+- `market/` — market statistics (listing events, daily view counts, search demand per distinct searcher); recorded by signals and best effort, staff-only, totals only
 - `backend/` — settings and root URLs
 
 Per-app detail: [README.md](../README.md), [backend/README.md](../backend/README.md),
@@ -65,6 +66,7 @@ cd backend
 ../.venv/bin/python manage.py send_search_alerts       # alert users to new listings matching their saved searches
 ../.venv/bin/python manage.py send_alert_digests       # email a summary of unread alerts that have piled up
 ../.venv/bin/python manage.py make_thumbnails          # card-sized copies of cover photos uploaded before they existed
+../.venv/bin/python manage.py backfill_market_events  # once: market history for listings from before recording began
 ../.venv/bin/python manage.py makemessages -l zh_Hant  # after adding translatable strings
 ../.venv/bin/python manage.py compilemessages         # .mo isn't committed; start-dev.sh and tests run this
 ../.venv/bin/python manage.py check --deploy           # production settings audit
@@ -114,8 +116,16 @@ These are invariants. If a task seems to require breaking one, stop and ask the 
   The two sides of a sale see each other's details only through their order
   (`OrderSerializer.counterpart`, gated by `orders.CONTACT_STATUSES`). `Account.contact_details()` is
   the one source for what gets shared.
-- All money goes through the platform (deposits, buy-now payments) via the gateway in
-  `auction/payments.py`; never add a flow where a buyer pays a seller directly.
+- The one exception is "Message seller on LINE", and only for sellers who opt in (`line_chat_enabled`):
+  `POST …/<id>/line-chat/` returns the seller's LINE link to a signed-in, email-verified buyer, rate
+  limited per hour and per day (`LINE_CHAT_DAILY_SELLER_LIMIT`). The LINE ID itself never appears in
+  listing JSON; `PublicSellerSerializer` only says whether the button applies (`line_chat`).
+- Money the platform takes (deposits, buy-now payments, seller bonds) goes through the gateway in
+  `auction/payments.py`. The only flow where a buyer pays a seller directly is a *direct* auction
+  (`Auction.PaymentMode.DIRECT`, what new auctions get while `AUCTION_DEPOSITS_REQUIRED` is off): no
+  deposit, no buy-now, no fee, and sellers are protected by the bidding rules in
+  `auction/services.bidding_status` (LINE linked, verified phone, strikes, new-bidder limits). Don't add
+  other direct-payment flows.
 - Only a listing's owner may modify it (`IsPostOwnerOrReadOnly`). New write actions must keep that.
 
 **Secrets and local data never enter git.**
@@ -145,11 +155,11 @@ These are invariants. If a task seems to require breaking one, stop and ask the 
 | Base path | What | Auth |
 | --- | --- | --- |
 | `/api/v1/auth/` | `register/`, `login/` (JWT pair; username or email), `google/`, `refresh/`, `logout/`, `me/`, `verify-email/`, `password-reset/`, `password-change/` | JWT |
-| `/api/v1/account/` | `profile/` (quota info used by the listing editor), `plans/` | profile: JWT; plans: public |
+| `/api/v1/account/` | `profile/` (quota info used by the listing editor), `plans/`, `phone/send-code/`, `phone/verify/` | profile, phone: JWT; plans: public |
 | `/api/v1/posts/live-animals/`, `/api/v1/posts/equipment/` | CRUD, `mine/`, `<id>/contact/`, `<id>/report/`, `<id>/photos/`, `<id>/similar/` | read: public; write: owner |
 | `/api/v1/posts/species/` | species lookup | public |
 | `/api/v1/sellers/<id>/` | seller's public profile (no contact details) | public |
-| `/api/v1/auctions/` | auctions, deposits, bids, `orders/` | read: public; write: authenticated |
+| `/api/v1/auctions/` | auctions, deposits, bids, `bidding-status/`, `orders/` (direct auctions add `accept/`, `payment-received/`, `report-non-payment/`) | read: public; write: authenticated |
 | `/api/v1/alerts/` | the user's site alerts, `unread-count/`, `read-all/`, `<id>/read/` | JWT (own alerts only) |
 
 API conventions (keep new endpoints to them): everything under `/api/v1/`, plural kebab-case URL
@@ -401,6 +411,10 @@ Apply these whenever you build or review a feature — they're the common gaps i
   admin). The backend checks it in `auction/orders.check_auctions_enabled`; auction tests turn it on in
   `setUp` (`set_enabled('auctions', True)`), and the frontend tests start with every switch on
   (`test/setup.js`, `setFeatures`).
+- New auctions are *direct* (no deposit) unless `AUCTION_DEPOSITS_REQUIRED=1`; seeded demo auctions and
+  ORM-created ones default to deposits (`payment_mode='platform'`). `auction/tests.py` forces deposits on;
+  `auction/test_direct.py` covers direct mode. Bidding in one needs LINE linked and a verified phone:
+  locally the SMS code is only printed to the backend log (`SMS_BACKEND` defaults to the console backend).
 - Rate limits are off in tests (dummy cache; see `CACHES` in settings); `common/tests.py` shows how to
   test them. Locally, logging in more than 10 times a minute (e.g. a browser-automation script) gets
   `429` responses.

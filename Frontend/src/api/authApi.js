@@ -47,7 +47,7 @@ async function parseError(response) {
   const body = await response.json().catch(() => ({}));
   const fields = {};
   Object.entries(body).forEach(([key, value]) => {
-    if (key !== "detail" && key !== "code" && key !== "messages") {
+    if (key !== "detail" && key !== "code" && key !== "messages" && key !== "duplicate_of") {
       fields[key] = Array.isArray(value) ? value.join(" ") : String(value);
     }
   });
@@ -57,6 +57,8 @@ async function parseError(response) {
   const error = new Error(message);
   error.status = response.status;
   error.fields = fields;
+  // A repost of one of the seller's listings (backend post/duplicates.py): { id, category, title }.
+  if (Array.isArray(body.duplicate_of) && body.duplicate_of[0]) error.duplicateOf = body.duplicate_of[0];
   return error;
 }
 
@@ -138,8 +140,19 @@ export async function googleSignIn(credential) {
   return Boolean(tokens.created);
 }
 
-export async function register({ username, email, password }) {
-  await postJson("/register/", { username, email, password });
+// Finishes LINE Login with the code LINE handed back. Signed in, it links LINE to the current account
+// (the JWT goes along); signed out, it signs in or creates an account. Resolves to {created, linked}.
+export async function lineSignIn({ code, redirectUri, nonce }) {
+  const payload = { code, redirect_uri: redirectUri, nonce };
+  const tokens = isLoggedIn()
+    ? await authFetch("/auth/line/", { method: "POST", body: JSON.stringify(payload) })
+    : await postJson("/line/", payload);
+  writeTokens(tokens);
+  return { created: Boolean(tokens.created), linked: Boolean(tokens.linked) };
+}
+
+export async function register({ username, email, password, referralCode = "" }) {
+  await postJson("/register/", { username, email, password, ...(referralCode ? { referral_code: referralCode } : {}) });
   try {
     await login(username, password);
   } catch (error) {

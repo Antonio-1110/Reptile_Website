@@ -7,6 +7,10 @@ import EmptyState from "../components/ui/EmptyState";
 import { formatDate } from "../utils/auctionFormat";
 import { errorText, toErrorState } from "../utils/errorState";
 import { Link } from "react-router";
+import LineSignInButton from "./SignIn/LineSignInButton";
+import PhoneVerificationSection from "./AccountSettings/PhoneVerificationSection";
+import InviteSection from "./AccountSettings/InviteSection";
+import { lineLoginEnabled } from "../utils/lineLogin";
 
 // Form field → the profile API field whose validation errors belong under it.
 const FIELD_ERROR_KEYS = {
@@ -14,6 +18,7 @@ const FIELD_ERROR_KEYS = {
   displayName: "first_name",
   phoneNumber: "phone_number",
   lineId: "line_id",
+  lineChatEnabled: "line_chat_enabled",
   contactEmail: "contact_email",
   instagram: "instagram",
   facebook: "facebook",
@@ -26,6 +31,7 @@ function toForm(profile) {
     displayName: profile.display_name || "",
     phoneNumber: profile.phone_number || "",
     lineId: profile.line_id || "",
+    lineChatEnabled: Boolean(profile.line_chat_enabled),
     contactEmail: profile.contact_email || "",
     instagram: profile.instagram || "",
     facebook: profile.facebook || "",
@@ -55,6 +61,12 @@ function AccountSettingsPage() {
 
   useEffect(loadProfile, []);
 
+  // Links like /settings#phone (from an auction's bid checklist) land on that section once it's rendered.
+  const loaded = Boolean(form);
+  useEffect(() => {
+    if (loaded && window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView?.();
+  }, [loaded]);
+
   const updateField = (field, value) => {
     setForm((current) => ({ ...current, [field]: value }));
     setSavedMessage("");
@@ -71,6 +83,7 @@ function AccountSettingsPage() {
       username: form.username.trim(),
       phone_number: form.phoneNumber.trim(),
       line_id: form.lineId.trim(),
+      line_chat_enabled: form.lineChatEnabled,
       contact_email: form.contactEmail.trim(),
       instagram: form.instagram.trim(),
       facebook: form.facebook.trim(),
@@ -211,6 +224,19 @@ function AccountSettingsPage() {
             </label>
           </div>
 
+          <label className="account-settings-checkbox">
+            <input
+              type="checkbox"
+              checked={form.lineChatEnabled}
+              onChange={(event) => updateField("lineChatEnabled", event.target.checked)}
+              disabled={!form.lineId.trim()}
+              aria-describedby="line-chat-help"
+            />
+            <span>{t("lineChat.settingLabel")}</span>
+          </label>
+          <p id="line-chat-help" className="account-settings-plan-limits">{t("lineChat.settingHelp")}</p>
+          {fieldError("lineChatEnabled")}
+
           <div className="account-settings-row">
             <label className="account-settings-field">
               {t("accountSettings.contactEmail")}
@@ -245,6 +271,31 @@ function AccountSettingsPage() {
             </Link>
           </div>
         </section>
+
+        {lineLoginEnabled() && (
+          <section className="account-settings-section">
+            <h2 className="account-settings-section-title">{t("lineLogin.sectionTitle")}</h2>
+            {profile.line_linked ? (
+              <p className="account-settings-plan-limits">{t("lineLogin.linked")}</p>
+            ) : (
+              <div className="account-settings-field">
+                <p className="account-settings-plan-limits">{t("lineLogin.notLinked")}</p>
+                <LineSignInButton link next="/settings" label={t("lineLogin.link")} />
+              </div>
+            )}
+          </section>
+        )}
+
+        <PhoneVerificationSection
+          profile={profile}
+          onVerified={(updated) => {
+            // Only the phone changed: keep any other edits the user hasn't saved yet.
+            setProfile(updated);
+            setForm((current) => ({ ...current, phoneNumber: updated.phone_number || "" }));
+          }}
+        />
+
+        <InviteSection profile={profile} />
 
         {isCommercial && (
           <section className="account-settings-section">

@@ -15,10 +15,14 @@ function normalizeListing(item) {
     ...item,
     // A listing waiting on a species review (only its owner sees it) shows the name as typed.
     species: item.species_name || item.species_review?.name,
+    // The species' id, for its page and care sheet (/species/:id).
+    speciesId: typeof item.species === "number" ? item.species : null,
     speciesReview: item.species_review || null,
     seller: item.seller?.display_name || item.seller?.username,
     sellerTag: item.seller?.username,
     sellerId: item.seller?.id,
+    // Whether the seller takes LINE messages; the LINE link itself comes from openLineChat.
+    sellerLineChat: Boolean(item.seller?.line_chat),
     // The seller's rating, from the same reviews their page lists.
     rating: item.seller?.seller_rating ?? 0,
     reviewCount: item.seller?.total_reviews ?? 0,
@@ -33,8 +37,21 @@ function normalizeListing(item) {
     isHidden: Boolean(item.is_hidden), // hidden by moderation; only its owner (and staff) ever see it
     postedDays: item.posted_days ?? 0,
     guideNotes: item.guide_notes || "",
+    // A free adoption (the rehoming section): no price, and "sold" means adopted.
+    isRehoming: Boolean(item.is_rehoming),
+    rehomingReason: item.rehoming_reason || "",
     gallery: item.gallery || [],
+    // A clutch listing's animals (only on the listing itself) and their counts by status (also on cards).
+    clutch: (item.clutch || []).map(normalizeClutchAnimal),
+    clutchSummary: item.clutch_summary || null,
+    // `needs_renewal` is only filled in (true or false) for the listing's own seller.
+    isOwn: typeof item.needs_renewal === "boolean",
+    passport: item.passport || null, // the animal's public passport code, on the listing page only
   };
+}
+
+function normalizeClutchAnimal(animal) {
+  return { ...animal, genes: animal.genes || [], price: animal.price ?? null };
 }
 
 // Equipment has no species, sex or genes; `kind` tells the card which layout to use (the API's own
@@ -113,16 +130,36 @@ function listingEndpoint(category, id) {
 
 // A species picked from the list is sent by id; anything typed is sent as written, and the server
 // either recognises it (a species name or alias) or holds the listing for a species review.
+// The editor's clutch rows → the API's `clutch`. A row loaded from the listing keeps its `id`, so the
+// server updates that animal rather than replacing it.
+export function buildClutchPayload(rows) {
+  return rows.map((row) => ({
+    ...(row.id ? { id: row.id } : {}),
+    label: row.label.trim(),
+    sex: sexCodes[row.sex] || row.sex,
+    genetics: row.genetics.trim(),
+    price: row.price === "" || row.price == null ? null : Number(row.price),
+    status: row.status,
+  }));
+}
+
 function buildLiveAnimalFields(formData) {
+  // A rehoming is one free animal, never a clutch.
+  const isClutch = Boolean(formData.isClutch) && !formData.isRehoming;
   return {
     ...(formData.speciesId ? { species: formData.speciesId } : { requested_species: formData.species.trim() }),
-    sex: sexCodes[formData.sex] || formData.sex,
+    // A clutch's sex is per animal, and an empty list turns a clutch back into a single animal.
+    sex: isClutch ? "unsexed" : (sexCodes[formData.sex] || formData.sex),
+    // Only sent for a clutch, or to turn one back into a single animal (`wasClutch`: it had animals when loaded).
+    ...(isClutch ? { clutch: buildClutchPayload(formData.clutch || []) } : formData.wasClutch ? { clutch: [] } : {}),
     genetics: formData.genetics.trim(),
     life_stage: formData.lifeStage,
     age_years: formData.ageYears === "" ? null : Number(formData.ageYears),
     weight_grams: formData.weight === "" ? null : Number(formData.weight),
     size_cm: formData.size === "" ? null : Number(formData.size),
     diets: formData.diets,
+    is_rehoming: Boolean(formData.isRehoming),
+    rehoming_reason: formData.isRehoming ? formData.rehomingReason || "" : "",
   };
 }
 
@@ -137,10 +174,15 @@ function buildListingPayload(formData) {
   return {
     title: formData.title.trim(),
     description: formData.description.trim(),
-    price: formData.price === "" ? null : Number(formData.price),
+    // A rehoming is free (the server stores 0 and refuses any other price); a clutch listing's price is worked out from its animals.
+    ...(formData.category === "live_animal" && formData.isClutch && !formData.isRehoming ? {} : {
+      price: formData.price === "" || (formData.category === "live_animal" && formData.isRehoming) ? null : Number(formData.price),
+    }),
     location: getLocationCode(formData.location) || formData.location,
     shipping_methods: formData.shippingMethods,
     ...(formData.category === "live_animal" ? buildLiveAnimalFields(formData) : buildEquipmentFields(formData)),
+    // The seller said it isn't a repost of one of their listings (see DuplicateNotice).
+    ...(formData.confirmNotDuplicate ? { confirm_not_duplicate: true } : {}),
   };
 }
 
@@ -165,8 +207,9 @@ export async function updateListing(id, formData) {
 
 // Sets a listing's photos to `items`, cover first: { url } keeps one of its current photos, { file }
 // uploads a new one. Current photos left out are removed (see ListingPhotoUploadSerializer).
-export async function saveListingPhotos(id, category, items) {
+export async function saveListingPhotos(id, category, items, { confirmNotDuplicate = false } = {}) {
   const body = new FormData();
+  if (confirmNotDuplicate) body.append("confirm_not_duplicate", "true");
   let uploads = 0;
   const order = items.map((item) => {
     if (item.url) return item.url;
@@ -181,6 +224,21 @@ export async function saveListingPhotos(id, category, items) {
 // status: "available", "reserved" or "sold" (sold listings leave the marketplace but keep their page).
 export async function updateListingStatus(id, category, status) {
   return requestWithAuth(listingEndpoint(category, id), { method: "PATCH", body: JSON.stringify({ status }) });
+}
+
+// Changes one animal's status in a clutch listing. The API replaces the whole clutch, so every animal
+// is sent back as it is (`animals` are the listing's normalized `clutch`). Returns the updated listing.
+export async function updateClutchAnimalStatus(id, animals, animalId, status) {
+  const clutch = animals.map((animal) => ({
+    id: animal.id,
+    label: animal.label,
+    sex: animal.sex,
+    genetics: animal.genetics,
+    price: animal.price,
+    status: animal.id === animalId ? status : animal.status,
+  }));
+  const item = await requestWithAuth(listingEndpoint("live_animal", id), { method: "PATCH", body: JSON.stringify({ clutch }) });
+  return normalizeListing(item);
 }
 
 export async function deleteListing(id, category) {
@@ -203,12 +261,15 @@ export async function getMyListings() {
 
 // Marketplace sidebar state → query params understood by backend/post/filters.py. Only the filters
 // that exist for the chosen category are sent; the others keep their values for switching back.
-function buildListingParams({ category = "live_animal", search = "", tags = [], filters = {}, seller = null }) {
+function buildListingParams({ category = "live_animal", search = "", tags = [], filters = {}, seller = null, staffPick = false, rehoming = false }) {
   const params = new URLSearchParams();
   const set = (key, value) => {
     if (value !== "" && value != null) params.set(key, value);
   };
   set("seller", seller);
+  if (staffPick) params.set("staff_pick", "true");
+  // Only free adoptions (the rehoming section).
+  if (rehoming && category !== "equipment") params.set("rehoming", "true");
   const setList = (key, values) => {
     if (values?.length) params.set(key, values.join(","));
   };
@@ -227,7 +288,9 @@ function buildListingParams({ category = "live_animal", search = "", tags = [], 
     setList("condition", filters.conditions);
   } else {
     // Species and morph tags from the header only mean something for animals.
-    set("species_name", tags.find((tag) => tag.type === "species")?.value);
+    // The header's species tag and the sidebar's species filter both narrow by species (any of them).
+    const speciesNames = [tags.find((tag) => tag.type === "species")?.value, ...(filters.species || [])].filter(Boolean);
+    setList("species_name", [...new Set(speciesNames)]);
     setList("genes", tags.filter((tag) => tag.type === "morph").map((tag) => tag.value));
     setList("sex", filters.sex);
     setIncludeExclude("life_stage", filters.lifeStages, filters.includeLifeStages);
@@ -289,7 +352,10 @@ export function parseListingQuery(queryString) {
     filters[name] = list(exclude ? `${key}_exclude` : key).map(toUiValue).filter(Boolean);
     filters[includeName] = !exclude;
   });
-  const species = params.get("species_name");
+  // One species opens as the header tag (as the header saves it); several go to the sidebar filter.
+  const speciesNames = list("species_name");
+  const species = speciesNames.length === 1 ? speciesNames[0] : null;
+  if (speciesNames.length > 1) filters.species = speciesNames;
   return {
     search: params.get("search") || "",
     tags: [
@@ -336,10 +402,37 @@ export async function getListingsPage({ page = 1, ordering = "", ...query } = {}
   };
 }
 
-// A seller's public profile (/api/v1/sellers/<id>/): name, badges, rating, bio, listing counts.
+// A seller's public profile (/api/v1/sellers/<id>/): name, badges, rating, bio, listing counts, and
+// their shop page (banner, story, breeding animals).
 export async function getSellerProfile(id) {
-  // Sent with the viewer's token when signed in, so can_review / my_review are theirs.
-  const profile = isLoggedIn() ? await requestWithAuth(`/sellers/${id}/`, { method: "GET" }) : await request(`/sellers/${id}/`);
+  return normalizeSellerProfile(await readSellerProfile(`/sellers/${id}/`));
+}
+
+// The same, found by username for short shop links (/@name). A name the seller recently gave up still
+// finds them; the result's `username` is their current one.
+export async function getSellerProfileByUsername(username) {
+  return normalizeSellerProfile(await readSellerProfile(`/sellers/by-username/${encodeURIComponent(username)}/`));
+}
+
+// Sent with the viewer's token when signed in, so can_review / my_review / is_own are theirs.
+function readSellerProfile(path) {
+  return isLoggedIn() ? requestWithAuth(path, { method: "GET" }) : request(path);
+}
+
+export function normalizeBreedingAnimal(animal) {
+  return {
+    id: animal.id,
+    name: animal.name,
+    species: animal.species || "",
+    morph: animal.morph || "",
+    sex: animal.sex || "unknown",
+    note: animal.note || "",
+    photoUrl: animal.photo_url || "",
+  };
+}
+
+function normalizeSellerProfile(profile) {
+  const shop = profile.shop || {};
   return {
     id: profile.id,
     username: profile.username,
@@ -348,12 +441,20 @@ export async function getSellerProfile(id) {
     verified: profile.verified_seller,
     rating: profile.seller_rating,
     totalReviews: profile.total_reviews,
+    // Auction wins they didn't pay for, as reported by sellers (a count only).
+    biddingStrikes: profile.bidding_strikes || 0,
     bio: profile.bio || "",
     memberSince: new Date(profile.member_since),
     liveAnimalCount: profile.live_animal_count,
     equipmentCount: profile.equipment_count,
     canReview: Boolean(profile.can_review),
     myReview: profile.my_review ? normalizeReview(profile.my_review) : null,
+    followerCount: profile.follower_count || 0,
+    isFollowing: Boolean(profile.is_following),
+    isOwn: Boolean(profile.is_own),
+    bannerUrl: shop.banner_url || "",
+    story: shop.story || "",
+    breedingAnimals: (shop.breeding_animals || []).map(normalizeBreedingAnimal),
   };
 }
 
@@ -426,8 +527,14 @@ export async function requestSellerContact(id, category = "live_animal") {
   return requestWithAuth(`${listingEndpoint(category, id)}contact/`, { method: "POST" });
 }
 
-export async function reportListing(id, category = "live_animal") {
-  return requestWithAuth(`${listingEndpoint(category, id)}report/`, { method: "POST" });
+// "Message seller on LINE": the seller's LINE link, for signed-in buyers only (rate-limited server-side).
+export async function openLineChat(id, category = "live_animal") {
+  const { line_url: lineUrl } = await requestWithAuth(`${listingEndpoint(category, id)}line-chat/`, { method: "POST" });
+  return lineUrl;
+}
+
+export async function reportListing(id, category = "live_animal", { reason = "other", details = "" } = {}) {
+  return requestWithAuth(`${listingEndpoint(category, id)}report/`, { method: "POST", body: JSON.stringify({ reason, details }) });
 }
 
 // Where a listing's public page is: animals at /posts/:id, equipment at /equipment/:id.
@@ -469,4 +576,25 @@ export async function markInquiryReplied(id) {
 export async function getWaitingInquiryCount() {
   const payload = await requestWithAuth("/posts/inquiries/waiting/", { method: "GET" });
   return payload.count;
+}
+
+// How many listings each sidebar option would show for the current search and filters
+// (`<type>/facets/`). Location codes come back as the UI's location keys; species by catalog name.
+export async function getListingFacets(query) {
+  const isEquipment = query.category === "equipment";
+  const params = buildListingParams(query);
+  const payload = await request(`${listingEndpoint(isEquipment ? "equipment" : "live_animal")}facets/?${params}`);
+  const location = {};
+  Object.entries(payload.location || {}).forEach(([code, count]) => {
+    const key = getLocationKey(code);
+    if (key) location[key] = (location[key] || 0) + count;
+  });
+  return { ...payload, location };
+}
+
+// Type-ahead for the header search box: { species: [{ id, name, matched }], genes: [{ name, matched }],
+// didYouMean } (backend/post/search.py).
+export async function getSearchSuggestions(text) {
+  const payload = await request(`/posts/search-suggestions/?q=${encodeURIComponent(text)}`);
+  return { species: payload.species || [], genes: payload.genes || [], didYouMean: payload.did_you_mean || null };
 }

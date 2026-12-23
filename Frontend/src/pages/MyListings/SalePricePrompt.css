@@ -1,0 +1,61 @@
+.sale-price-prompt {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: rgba(22, 163, 74, 0.08);
+}
+
+.sale-price-prompt label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.sale-price-prompt input {
+  max-width: 12rem;
+}
+
+.sale-price-prompt-hint {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.sale-price-prompt-error {
+  margin: 0;
+  color: #f87171;
+}
+
+.sale-price-prompt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sale-price-prompt-actions button {
+  padding: 8px 14px;
+  border: 1px solid var(--color-accent);
+  border-radius: 10px;
+  color: #fff;
+  background: var(--color-accent);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.sale-price-prompt-actions .sale-price-prompt-skip {
+  border-color: var(--color-border);
+  color: var(--color-text);
+  background: transparent;
+}
+
+.sale-price-prompt input {
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-text);
+  background: var(--color-surface-deep);
+  font: inherit;
+}

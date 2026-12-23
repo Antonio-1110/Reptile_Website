@@ -27,7 +27,7 @@ export default {
   instagram: "Instagram",
   facebook: "Facebook",
   facebookPlaceholder: "粉絲專頁名稱或連結",
-  loading: "正在載入您的帳號…",
+  loading: "正在載入你的帳號…",
   loadError: "無法載入帳號設定。",
   saveError: "無法儲存帳號設定。",
   fixErrors: "請修正標示的欄位。",

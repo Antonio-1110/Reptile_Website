@@ -7,6 +7,8 @@ from django.conf import settings
 from django.core.mail import mail_admins
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from rest_framework.exceptions import ValidationError
 
 from .models import Report
 
@@ -45,3 +47,14 @@ def review_reports(reports, status, staff_user, note=''):
     if note:
         fields['staff_note'] = note
     return reports.filter(status=Report.Status.PENDING).update(**fields)
+
+
+def read_report(data):
+    """The (reason, details) a report request gives; reason defaults to "other". Raises if unknown."""
+    reason = str(data.get('reason') or Report.Reason.OTHER)
+    if reason not in Report.Reason.values:
+        raise ValidationError({'reason': [_('Choose a reason from the list.')]})
+    details = str(data.get('details') or '').strip()
+    if len(details) > 1000:
+        raise ValidationError({'details': [_('Keep the details under 1000 characters.')]})
+    return reason, details

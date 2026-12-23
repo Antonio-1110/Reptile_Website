@@ -14,7 +14,9 @@ describe('ListingCard', () => {
     expect(screen.getByRole('img', { name: animal.title })).toHaveAttribute('src', animal.image);
     expect(screen.getByText('Pastel')).toBeInTheDocument();
     expect(screen.getByText('Pied')).toBeInTheDocument();
-    expect(screen.getByText('$9000.00')).toBeInTheDocument();
+    expect(screen.getByText('NT$9,000')).toBeInTheDocument();
+    // Sex in keeper notation (0.1 is a female), with the word beside it.
+    expect(screen.getByText('0.1')).toBeInTheDocument();
     expect(screen.getByText(/Taipei City/)).toBeInTheDocument();
     expect(screen.getAllByRole('link').some((link) => link.getAttribute('href') === '/posts/12')).toBe(true);
     expect(screen.getByRole('link', { name: 'apex_exotics' })).toBeInTheDocument();
@@ -23,5 +25,13 @@ describe('ListingCard', () => {
   it('shows the small copy of the cover photo when the listing has one', () => {
     render(<ListingCard animal={{ ...animal, thumbnail: 'https://example.com/p.thumb.webp' }} />, { wrapper: MemoryRouter });
     expect(screen.getByRole('img', { name: animal.title })).toHaveAttribute('src', 'https://example.com/p.thumb.webp');
+  });
+
+  it('shows a clutch as a starting price and how many animals are left', () => {
+    const clutch = { ...animal, price: '2500.00', clutchSummary: { count: 5, available: 3, reserved: 1, sold: 1 } };
+    render(<ListingCard animal={clutch} />, { wrapper: MemoryRouter });
+    expect(screen.getByText('From NT$2,500')).toBeInTheDocument();
+    expect(screen.getByText('3 of 5 available')).toBeInTheDocument();
+    expect(screen.queryByText('0.1')).not.toBeInTheDocument();
   });
 });

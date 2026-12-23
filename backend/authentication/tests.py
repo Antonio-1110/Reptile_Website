@@ -661,12 +661,12 @@ class GoogleSignInTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.data['created'])
         account = Account.objects.get(email='keeper@gmail.com')
-        self.assertEqual(account.username, 'keeper')
+        self.assertRegex(account.username, r'^keeper\d{6}$')
         self.assertTrue(account.email_verified)
         self.assertFalse(account.has_usable_password())
         self.assertEqual(account.google_id, '1234567890')
         me = self.client.get(reverse('jwt-me'), HTTP_AUTHORIZATION=f"Bearer {response.data['access']}")
-        self.assertEqual(me.data['username'], 'keeper')
+        self.assertEqual(me.data['username'], account.username)
 
     def test_signing_in_again_uses_the_same_account(self):
         self.sign_in()
@@ -676,12 +676,13 @@ class GoogleSignInTests(APITestCase):
         self.assertEqual(Account.objects.filter(google_id='1234567890').count(), 1)
         self.assertFalse(Account.objects.filter(email='renamed@gmail.com').exists())
 
-    def test_a_taken_username_gets_a_number(self):
+    def test_the_new_username_does_not_give_away_the_email_address(self):
         Account.objects.create_user(username='keeper', email='other@example.com', password='pass12345')
 
         self.sign_in()
 
-        self.assertEqual(Account.objects.get(email='keeper@gmail.com').username, 'keeper2')
+        username = Account.objects.get(email='keeper@gmail.com').username
+        self.assertRegex(username, r'^keeper\d{6}$')
 
     def test_an_existing_account_with_the_address_is_signed_in_and_keeps_its_password(self):
         account = Account.objects.create_user(username='olduser', email='Keeper@Gmail.com', password='pass12345')
@@ -772,3 +773,138 @@ class GoogleSignInTests(APITestCase):
         self.assertEqual(chosen.status_code, 200)
         self.assertEqual(Account.objects.get(google_id='1234567890').username, 'gecko_fan')
 
+
+
+LINE_CHANNEL_ID = '1650000000'
+LINE_SECRET = 'line-channel-secret-for-tests-only-32b'
+
+
+@override_settings(LINE_CHANNEL_ID=LINE_CHANNEL_ID, LINE_CHANNEL_SECRET=LINE_SECRET)
+class LineSignInTests(APITestCase):
+    """LINE's token endpoint is stubbed; ID tokens are signed here with the channel secret, as LINE does."""
+
+    def setUp(self):
+        from unittest import mock
+
+        self.claims = {}
+        patcher = mock.patch('authentication.line.exchange_code', side_effect=lambda code, uri: {
+            'id_token': self.line_token(**self.claims),
+        })
+        self.exchange = patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def line_token(self, secret=LINE_SECRET, **claims):
+        import time
+
+        import jwt
+
+        now = int(time.time())
+        payload = {
+            'iss': 'https://access.line.me', 'aud': LINE_CHANNEL_ID, 'sub': 'U1234567890abcdef',
+            'name': 'Gecko Mei', 'nonce': 'nonce-1', 'iat': now, 'exp': now + 600,
+        }
+        payload.update(claims)
+        return jwt.encode(payload, secret, algorithm='HS256')
+
+    def sign_in(self, nonce='nonce-1', **claims):
+        self.claims = claims
+        return self.client.post(reverse('line-sign-in'), {
+            'code': 'one-time-code', 'redirect_uri': 'https://reptilian.app/auth/line/callback', 'nonce': nonce,
+        })
+
+    def test_a_new_line_user_gets_an_account_without_a_password(self):
+        response = self.sign_in()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.data['created'])
+        self.assertFalse(response.data['linked'])
+        account = Account.objects.get(line_user_id='U1234567890abcdef')
+        self.assertEqual(account.username, 'Gecko_Mei')
+        self.assertFalse(account.has_usable_password())
+        self.assertTrue(account.email_verified)
+        me = self.client.get(reverse('jwt-me'), HTTP_AUTHORIZATION=f"Bearer {response.data['access']}")
+        self.assertTrue(me.data['line_linked'])
+        self.assertNotIn('line_user_id', me.data)
+        self.exchange.assert_called_once_with('one-time-code', 'https://reptilian.app/auth/line/callback')
+
+    def test_signing_in_again_uses_the_same_account(self):
+        self.sign_in()
+        response = self.sign_in(name='Renamed')
+
+        self.assertFalse(response.data['created'])
+        self.assertEqual(Account.objects.filter(line_user_id='U1234567890abcdef').count(), 1)
+
+    def test_a_shared_email_never_takes_over_an_existing_account(self):
+        existing = Account.objects.create_user(username='mei', email='mei@example.com', password='pass12345')
+
+        response = self.sign_in(email='MEI@example.com')
+
+        self.assertTrue(response.data['created'])
+        existing.refresh_from_db()
+        self.assertIsNone(existing.line_user_id)
+        self.assertEqual(Account.objects.get(line_user_id='U1234567890abcdef').email, '')
+
+    def test_an_unused_shared_email_is_kept(self):
+        self.sign_in(email='new@example.com')
+
+        self.assertEqual(Account.objects.get(line_user_id='U1234567890abcdef').email, 'new@example.com')
+
+    def test_a_signed_in_member_links_line_to_their_account(self):
+        member = Account.objects.create_user(username='member', email='m@example.com', password='pass12345')
+        self.client.force_authenticate(member)
+
+        response = self.sign_in()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.data['linked'])
+        self.assertFalse(response.data['created'])
+        member.refresh_from_db()
+        self.assertEqual(member.line_user_id, 'U1234567890abcdef')
+        self.assertTrue(member.check_password('pass12345'))
+
+    def test_a_line_account_linked_to_someone_else_cannot_be_linked_again(self):
+        Account.objects.create_user(username='first', email='f@example.com', line_user_id='U1234567890abcdef')
+        member = Account.objects.create_user(username='member', email='m@example.com', password='pass12345')
+        self.client.force_authenticate(member)
+
+        response = self.sign_in()
+
+        self.assertEqual(response.status_code, 400)
+        member.refresh_from_db()
+        self.assertIsNone(member.line_user_id)
+
+    def test_a_token_for_another_sign_in_is_refused(self):
+        response = self.sign_in(nonce='nonce-from-another-tab')
+
+        self.assertEqual(response.status_code, 401)
+        self.assertFalse(Account.objects.filter(line_user_id='U1234567890abcdef').exists())
+
+    def test_a_token_for_another_channel_is_refused(self):
+        self.assertEqual(self.sign_in(aud='9999999999').status_code, 401)
+
+    def test_a_token_signed_with_another_secret_is_refused(self):
+        self.assertEqual(self.sign_in(secret='not-the-channel-secret-at-all-000').status_code, 401)
+
+    def test_an_expired_token_is_refused(self):
+        import time
+
+        self.assertEqual(self.sign_in(exp=int(time.time()) - 10).status_code, 401)
+
+    def test_a_failed_code_exchange_is_refused(self):
+        from authentication.line import LineLoginError
+
+        self.exchange.side_effect = LineLoginError('invalid_grant')
+
+        self.assertEqual(self.sign_in().status_code, 401)
+
+    def test_a_disabled_account_is_refused(self):
+        Account.objects.create_user(username='gone', email='g@example.com', line_user_id='U1234567890abcdef', is_active=False)
+
+        self.assertEqual(self.sign_in().status_code, 401)
+
+    @override_settings(LINE_CHANNEL_ID='', LINE_CHANNEL_SECRET='')
+    def test_line_sign_in_is_off_without_a_channel(self):
+        response = self.sign_in()
+
+        self.assertEqual(response.status_code, 400)
+        self.exchange.assert_not_called()

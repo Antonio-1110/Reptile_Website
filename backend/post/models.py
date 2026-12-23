@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 from account.models import Account
 
 # Create your models here.
@@ -37,13 +38,16 @@ class BasePost(models.Model):
         AVAILABLE = 'available', 'Available'
         RESERVED = 'reserved', 'Reserved'
         SOLD = 'sold', 'Sold'
+        # Not renewed in time (post/expiry.py): off the marketplace, like sold, until the seller renews it.
+        EXPIRED = 'expired', 'Expired'
 
     account = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='%(class)s_posts')
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.AVAILABLE)
     # Hidden by moderation (a staff action, or enough reports): only the owner and staff can see it.
     is_hidden = models.BooleanField(default=False, help_text='Hidden from everyone but the owner and staff')
     title = models.CharField(max_length=200)
-    description = models.TextField()
+    # Optional so the quick, photo-first listing flow can post with just photos, species, price and place.
+    description = models.TextField(blank=True)
     price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     location = models.CharField(max_length=5, choices=Locations.choices, default=Locations.OTH)
     contact_info = models.CharField(max_length=200)
@@ -52,11 +56,43 @@ class BasePost(models.Model):
     gallery = models.JSONField(default=list, help_text="All photo URLs, cover first")
     # Set by the photos action (post/photos.py); empty when the cover wasn't uploaded here.
     thumbnail = models.URLField(max_length=300, blank=True, help_text="Card-sized copy of the cover photo")
+    # Perceptual hash of each uploaded photo, by URL ({url: hex}), to catch the same photos posted again
+    # (post/duplicates.py). Seeded and older photos have none.
+    photo_hashes = models.JSONField(default=dict, blank=True)
+    # The seller said this isn't a repost even though it looked like one of their listings; for staff.
+    duplicate_confirmed = models.BooleanField(default=False)
+    # Picked by staff for the home page's "Staff picks" row (staff page).
+    is_staff_pick = models.BooleanField(default=False)
+    # When the seller last confirmed it's still for sale (renewing it); null means since it was posted.
+    renewed_at = models.DateTimeField(null=True, blank=True, editable=False)
+    # When the seller was asked to renew it; it expires if they don't within the grace period.
+    expiry_warned_at = models.DateTimeField(null=True, blank=True, editable=False)
+    # Search tokens (post/search.py), rebuilt on every save: title, species names and genes in
+    # `search_title`, the description in `search_body`. Postgres indexes them as one text vector.
+    search_title = models.TextField(blank=True, default='', editable=False)
+    search_body = models.TextField(blank=True, default='', editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    
+
+    SEARCH_SOURCE_FIELDS = {'title', 'description', 'genetics', 'species', 'category'}
+
     class Meta:
         abstract = True
+
+    def save(self, *args, **kwargs):
+        from . import search
+        self.search_title, self.search_body = search.listing_document(self)
+        update_fields = kwargs.get('update_fields')
+        if update_fields is not None and self.SEARCH_SOURCE_FIELDS & set(update_fields):
+            kwargs['update_fields'] = {*update_fields, 'search_title', 'search_body'}
+        # Putting an expired listing back on sale counts as renewing it.
+        if self.pk and self.status != self.Status.EXPIRED:
+            previous = type(self).objects.filter(pk=self.pk).values_list('status', flat=True).first()
+            if previous == self.Status.EXPIRED:
+                self.renewed_at, self.expiry_warned_at = timezone.now(), None
+                if update_fields is not None:
+                    kwargs['update_fields'] = {*kwargs['update_fields'], 'renewed_at', 'expiry_warned_at'}
+        super().save(*args, **kwargs)
 
 class Species(models.Model):
     name = models.CharField(max_length=100)
@@ -66,6 +102,38 @@ class Species(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class CareSheet(models.Model):
+    """
+    A species' care sheet (#51), in both languages, written or checked by a keeper staff trust and
+    credited on the page. Staff write it in the admin; it shows once published. Listings of the
+    species link to it.
+    """
+    species = models.OneToOneField(Species, on_delete=models.CASCADE, related_name='care_sheet')
+    summary_en = models.TextField(blank=True)
+    summary_zh = models.TextField(blank=True)
+    temperature_en = models.CharField(max_length=200, blank=True, help_text='e.g. Warm side 31-33 °C, cool side 24-27 °C')
+    temperature_zh = models.CharField(max_length=200, blank=True)
+    humidity_en = models.CharField(max_length=200, blank=True)
+    humidity_zh = models.CharField(max_length=200, blank=True)
+    diet_en = models.TextField(blank=True)
+    diet_zh = models.TextField(blank=True)
+    enclosure_en = models.TextField(blank=True)
+    enclosure_zh = models.TextField(blank=True)
+    lifespan_en = models.CharField(max_length=100, blank=True)
+    lifespan_zh = models.CharField(max_length=100, blank=True)
+    adult_size_en = models.CharField(max_length=100, blank=True)
+    adult_size_zh = models.CharField(max_length=100, blank=True)
+    # Who wrote or checked it (a breeder's name or shop), shown as the credit line.
+    written_by = models.CharField(max_length=120, blank=True)
+    is_published = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    TEXT_FIELDS = ('summary', 'temperature', 'humidity', 'diet', 'enclosure', 'lifespan', 'adult_size')
+
+    def __str__(self):
+        return f'Care sheet: {self.species}'
 
 
 class SpeciesAlias(models.Model):
@@ -139,6 +207,8 @@ class EquipmentPost(BasePost):
     class Meta:
         verbose_name = 'Equipment Post'
         verbose_name_plural = 'Equipment Posts'
+        # The marketplace's usual query: published, not sold, newest first.
+        indexes = [models.Index(fields=['is_hidden', 'status', '-created_at'], name='equipment_market_idx')]
 
 
 class LiveAnimalPost(BasePost):
@@ -152,6 +222,15 @@ class LiveAnimalPost(BasePost):
         JUVENILE = 'juvenile', 'Juvenile'
         SUB_ADULT = 'subAdult', 'Sub-Adult'
         ADULT = 'adult', 'Adult'
+
+    # Why an owner is rehoming the animal (shown on the listing so adopters know what to expect).
+    class RehomingReason(models.TextChoices):
+        MOVING = 'moving', 'Moving or travelling'
+        TIME = 'time', 'No longer has the time'
+        HEALTH = 'health', 'Allergies or health'
+        COST = 'cost', 'Can no longer afford its care'
+        HOUSEHOLD = 'household', 'Family or landlord'
+        OTHER = 'other', 'Something else'
     
     # Exactly one of these is set: a listing whose species is still under review (or was rejected)
     # has no species yet and stays unpublished; approving the request moves it to `species`.
@@ -167,14 +246,23 @@ class LiveAnimalPost(BasePost):
     size_cm = models.FloatField(null=True, blank=True, help_text="Size/Length in centimeters")
     diets = models.JSONField(default=list, help_text="List of diets: ['live', 'frozenThawed', 'pellets']")
     guide_notes = models.TextField(blank=True)
+    # A free adoption rather than a sale (the rehoming section): an owner who can't keep the animal any
+    # more gives it to a new home. Always free, so the price is 0 (a database rule) and it can't be
+    # auctioned; the seller still picks who adopts it through the usual inquiries.
+    is_rehoming = models.BooleanField(default=False)
+    rehoming_reason = models.CharField(max_length=20, choices=RehomingReason.choices, blank=True)
     
     # Listings the public may see: not hidden by moderation, and with a reviewed species. The
     # marketplace, search alerts and auctions all go by this.
-    PUBLISHED = models.Q(is_hidden=False, species__isnull=False)
+    PUBLISHED = models.Q(is_hidden=False, species__isnull=False, account__is_active=True)
 
     class Meta:
         verbose_name = 'Live Animal Post'
         verbose_name_plural = 'Live Animal Posts'
+        indexes = [
+            models.Index(fields=['is_hidden', 'status', '-created_at'], name='animal_market_idx'),
+            models.Index(fields=['species', 'status'], name='animal_species_status_idx'),
+        ]
         constraints = [
             models.CheckConstraint(
                 condition=(
@@ -183,7 +271,62 @@ class LiveAnimalPost(BasePost):
                 ),
                 name='live_animal_post_has_species_or_request',
             ),
+            models.CheckConstraint(
+                condition=models.Q(is_rehoming=False) | models.Q(price__isnull=True) | models.Q(price=0),
+                name='rehoming_listing_is_free',
+            ),
         ]
+
+
+class ClutchAnimal(models.Model):
+    """
+    One animal of a clutch listing: a breeder lists a whole clutch (or a group of siblings) as one
+    listing, and each animal has its own sex, morph, price and status. A listing with clutch animals
+    takes its price (the lowest asking price still for sale) and status from them (post/clutch.py).
+    """
+    Status = BasePost.Status
+
+    post = models.ForeignKey(LiveAnimalPost, on_delete=models.CASCADE, related_name='clutch_animals')
+    position = models.PositiveSmallIntegerField(default=0)
+    # The seller's own name for the animal, e.g. "A", "#3" or "Red tail".
+    label = models.CharField(max_length=40, blank=True)
+    sex = models.CharField(max_length=20, choices=LiveAnimalPost.SexChoices.choices, default=LiveAnimalPost.SexChoices.UNSEXED)
+    genetics = models.CharField(max_length=300, blank=True, help_text="Genetic traits separated by '/', e.g. 'Pastel/Pied'")
+    price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    # Expired is the listing's state, never an animal's.
+    status = models.CharField(
+        max_length=20, default=BasePost.Status.AVAILABLE,
+        choices=[choice for choice in BasePost.Status.choices if choice[0] != BasePost.Status.EXPIRED],
+    )
+
+    class Meta:
+        verbose_name = 'Clutch animal'
+        verbose_name_plural = 'Clutch animals'
+        ordering = ['position', 'id']
+        indexes = [models.Index(fields=['post', 'status'], name='clutch_animal_post_status_idx')]
+
+    def __str__(self):
+        return self.label or f'Animal {self.position + 1}'
+
+
+class LineChatReveal(models.Model):
+    """
+    A buyer opened "Message seller on LINE" on a listing, so was given the seller's LINE link. Kept so a
+    buyer can only collect a few sellers' LINE IDs a day (settings.LINE_CHAT_DAILY_SELLER_LIMIT): that's
+    what stops an account harvesting them, on top of the per-hour throttle.
+    """
+    viewer = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='line_chats_opened')
+    seller = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='line_chats_received')
+    live_animal_post = models.ForeignKey('LiveAnimalPost', on_delete=models.CASCADE, null=True, blank=True, related_name='line_chats')
+    equipment_post = models.ForeignKey('EquipmentPost', on_delete=models.CASCADE, null=True, blank=True, related_name='line_chats')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=['viewer', 'created_at'])]
+
+    @property
+    def post(self):
+        return self.live_animal_post or self.equipment_post
 
 
 class ContactRequest(models.Model):
@@ -209,15 +352,28 @@ class ContactRequest(models.Model):
 
 
 class Report(models.Model):
-    """Records a user flagging a listing for manual moderation review."""
+    """Records a user flagging a listing, or an account, for manual moderation review."""
     class Status(models.TextChoices):
         PENDING = 'pending', 'Pending review'
         RESOLVED = 'resolved', 'Resolved (action taken)'
         DISMISSED = 'dismissed', 'Dismissed (nothing wrong)'
 
+    class Reason(models.TextChoices):
+        SCAM = 'scam', 'Scam or fraud'
+        PROTECTED_SPECIES = 'protected_species', 'Protected or illegal animal'
+        WELFARE = 'welfare', 'Animal welfare concern'
+        WRONG_INFO = 'wrong_info', 'Wrong or misleading details'
+        SPAM = 'spam', 'Spam or repeated listing'
+        ABUSE = 'abuse', 'Harassment or abuse'
+        OTHER = 'other', 'Something else'
+
     reporter = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='reports_filed')
+    # What is reported: exactly one of a listing (the pair of FKs) or an account.
     live_animal_post = models.ForeignKey(LiveAnimalPost, on_delete=models.CASCADE, null=True, blank=True, related_name='reports')
     equipment_post = models.ForeignKey(EquipmentPost, on_delete=models.CASCADE, null=True, blank=True, related_name='reports')
+    reported_account = models.ForeignKey(Account, on_delete=models.CASCADE, null=True, blank=True, related_name='reports_received')
+    reason = models.CharField(max_length=30, choices=Reason.choices, default=Reason.OTHER)
+    details = models.TextField(blank=True, max_length=1000)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
     reviewed_by = models.ForeignKey(Account, on_delete=models.SET_NULL, null=True, blank=True, related_name='reports_reviewed')
     reviewed_at = models.DateTimeField(null=True, blank=True)

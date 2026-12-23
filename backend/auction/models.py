@@ -26,8 +26,15 @@ def cascade_unless_money_held(collector, field, sub_objs, using):
 class Auction(models.Model):
     """
     A timed auction on one of the seller's listings. Only commercial accounts may start one
-    (`Account.can_start_auction`); anyone else may bid once they have a held `Deposit`.
+    (`Account.can_start_auction`). How bidders qualify and how the winner pays depends on payment_mode.
     """
+    class PaymentMode(models.TextChoices):
+        # Bidders pay us a deposit first, and all money goes through us (orders.py).
+        PLATFORM = 'platform', 'Deposits, paid through Reptilian'
+        # No deposits and no money through us: the winner pays the seller directly. Bidders qualify by
+        # who they are instead (services.bidding_status), and unpaid wins cost them strikes.
+        DIRECT = 'direct', 'No deposit, buyer pays the seller'
+
     class Status(models.TextChoices):
         ACTIVE = 'active', 'Active'
         ENDED = 'ended', 'Ended'
@@ -41,6 +48,13 @@ class Auction(models.Model):
     # Optional: the seller agrees in advance to sell at this price. The first buyer to pay it in full
     # gets the animal and the auction closes (see services.start_buy_now).
     buy_now_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    # The lowest price the seller will sell at. Bidders only learn whether it has been met, never the
+    # number; an auction that ends below it ends unsold.
+    reserve_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    # The auction this one relists (an unsold auction run again).
+    relisted_from = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, blank=True, related_name='relists')
+    # A keyed hash of where the seller started it from (auction/shill.py), never the address itself.
+    client_hash = models.CharField(max_length=64, blank=True, editable=False)
     # Fixed when the auction is created from the platform policy in settings, so changing the policy
     # later never changes what bidders on an existing auction owe.
     deposit_amount = models.DecimalField(max_digits=10, decimal_places=2)
@@ -51,6 +65,9 @@ class Auction(models.Model):
     starts_at = models.DateTimeField()
     ends_at = models.DateTimeField()
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.ACTIVE)
+    # Fixed when the auction is created (from settings.AUCTION_DEPOSITS_REQUIRED). The model default keeps
+    # auctions from before direct mode existed on deposits.
+    payment_mode = models.CharField(max_length=20, choices=PaymentMode.choices, default=PaymentMode.PLATFORM)
     winning_bid = models.OneToOneField('Bid', on_delete=models.SET_NULL, null=True, blank=True, related_name='won_auction')
     # Set instead of winning_bid when the auction closed because someone paid the buy-now price.
     winning_purchase = models.OneToOneField('BuyNowPurchase', on_delete=models.SET_NULL, null=True, blank=True, related_name='won_auction')
@@ -87,6 +104,10 @@ class Auction(models.Model):
         return self.live_animal_post or self.equipment_post
 
     @property
+    def is_direct(self):
+        return self.payment_mode == self.PaymentMode.DIRECT
+
+    @property
     def is_open(self):
         now = timezone.now()
         return self.status == self.Status.ACTIVE and self.starts_at <= now < self.ends_at
@@ -95,6 +116,14 @@ class Auction(models.Model):
     def highest_bid(self):
         # Every accepted bid beats the previous one, so the highest bid is also the latest.
         return self.bids.order_by('-amount', 'created_at').first()
+
+    @property
+    def reserve_met(self):
+        """None without a reserve; otherwise whether the top bid reaches it."""
+        if self.reserve_price is None:
+            return None
+        current = self.current_price
+        return current is not None and current >= self.reserve_price
 
     @property
     def current_price(self):
@@ -183,9 +212,14 @@ class Bid(models.Model):
     auction = models.ForeignKey(Auction, on_delete=models.CASCADE, related_name='bids')
     bidder = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='bids')
     amount = models.DecimalField(max_digits=10, decimal_places=2)
-    # The held deposit that allowed this bid. RESTRICT (not PROTECT) so a deposit can't be deleted on
-    # its own while bids point at it, yet deleting the whole auction (or its listing) still cascades.
-    deposit = models.ForeignKey(Deposit, on_delete=models.RESTRICT, related_name='bids')
+    # The held deposit that allowed this bid (none in a direct auction). RESTRICT (not PROTECT) so a
+    # deposit can't be deleted on its own while bids point at it, yet deleting the whole auction (or its
+    # listing) still cascades.
+    deposit = models.ForeignKey(Deposit, on_delete=models.RESTRICT, null=True, blank=True, related_name='bids')
+    # Placed automatically from the bidder's maximum bid (MaxBid), not typed in.
+    is_automatic = models.BooleanField(default=False)
+    # A keyed hash of where the bid came from (auction/shill.py), never the address itself.
+    client_hash = models.CharField(max_length=64, blank=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -195,6 +229,35 @@ class Bid(models.Model):
 
     def __str__(self):
         return f'{self.bidder} · {self.amount}'
+
+
+class MaxBid(models.Model):
+    """
+    The most a bidder is willing to pay. The site bids for them, one increment at a time, only as far
+    as it takes to keep them ahead (services.place_bid). Nobody else ever sees the amount.
+    """
+    auction = models.ForeignKey(Auction, on_delete=models.CASCADE, related_name='max_bids')
+    bidder = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='max_bids')
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['auction', 'bidder'], name='one_max_bid_per_bidder_per_auction')]
+
+    def __str__(self):
+        return f'{self.bidder} · up to {self.amount}'
+
+
+class AuctionWatch(models.Model):
+    """An account following an auction: it shows in their watch list and they're told before it ends."""
+    auction = models.ForeignKey(Auction, on_delete=models.CASCADE, related_name='watches')
+    account = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='auction_watches')
+    ending_alert_sent_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['auction', 'account'], name='one_watch_per_account_per_auction')]
 
 
 class BuyNowPurchase(models.Model):
@@ -345,6 +408,9 @@ class Order(models.Model):
 
     def holds_money(self):
         """Money stays held or owed until the sale falls through, or completes and the seller is paid out."""
+        if self.auction.is_direct:
+            # We never hold the money; keep the records only while the sale is still being settled.
+            return self.status in (self.Status.AWAITING_PAYMENT, self.Status.OFFERED)
         if self.status == self.Status.COMPLETED:
             return self.paid_out_at is None
         return self.status not in (
@@ -415,9 +481,62 @@ class Incident(models.Model):
         return f'{self.account} · {self.get_kind_display()}'
 
 
+class BiddingStrike(models.Model):
+    """
+    A winner who didn't pay, as reported by the seller of a direct auction once the payment deadline had
+    passed (orders.report_non_payment). settings.BIDDING_STRIKE_LIMIT strikes stop the account bidding.
+    Shown as a count on the account's public profile. Staff can clear a strike that was unfair.
+    """
+    account = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='bidding_strikes')
+    order = models.OneToOneField(Order, on_delete=models.SET_NULL, null=True, blank=True, related_name='strike')
+    auction = models.ForeignKey(Auction, on_delete=models.SET_NULL, null=True, blank=True, related_name='strikes')
+    created_at = models.DateTimeField(auto_now_add=True)
+    cleared_at = models.DateTimeField(null=True, blank=True)
+    cleared_reason = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        verbose_name = 'Bidding strike'
+        verbose_name_plural = 'Bidding strikes'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.account} · {self.created_at:%Y-%m-%d}' + (' (cleared)' if self.cleared_at else '')
+
+    @classmethod
+    def active_count(cls, account):
+        return cls.objects.filter(account=account, cleared_at__isnull=True).count()
+
+
 class AccountToReview(Account):
     """Admin-only view of accounts with incidents (see AccountToReviewAdmin); no table of its own."""
     class Meta:
         proxy = True
         verbose_name = 'Account to review'
         verbose_name_plural = 'Accounts to review'
+
+
+class ShillFlag(models.Model):
+    """
+    A bidder whose bidding on one seller's auctions looks like it could be the seller bidding up their own
+    price from a second account (issue #104). Raised automatically (auction/shill.py); staff decide on the
+    staff page. Nothing is blocked automatically: a flag is a reason to look, not proof.
+    """
+    class Status(models.TextChoices):
+        OPEN = 'open', 'Open'
+        DISMISSED = 'dismissed', 'Dismissed (looks fine)'
+        CONFIRMED = 'confirmed', 'Confirmed (staff acted)'
+
+    bidder = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='shill_flags')
+    seller = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='shill_flags_as_seller')
+    auction = models.ForeignKey(Auction, on_delete=models.SET_NULL, null=True, blank=True, related_name='shill_flags')
+    # The signals that fired with their values, e.g. {"shared_device": true, "seller_share": 90}, and the score.
+    signals = models.JSONField(default=list)
+    score = models.PositiveIntegerField(default=0)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.OPEN)
+    reviewed_by = models.ForeignKey(Account, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['bidder', 'seller'], name='shill_flag_unique_pair')]

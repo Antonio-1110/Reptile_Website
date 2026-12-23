@@ -54,5 +54,8 @@ describe('countActiveFilters', () => {
     expect(countActiveFilters('live_animal', filters)).toBe(1);
     expect(countActiveFilters('equipment', filters)).toBe(1);
     expect(countActiveFilters('equipment', noFilters)).toBe(0);
+    // Species only narrow animal listings.
+    expect(countActiveFilters('live_animal', { ...noFilters, species: ['Ball Pythons'] })).toBe(1);
+    expect(countActiveFilters('equipment', { ...noFilters, species: ['Ball Pythons'] })).toBe(0);
   });
 });

@@ -5,12 +5,14 @@ import "./BasicDetailsSection.css";
 import { LISTING_LIMITS } from "../../../constants/listingLimits";
 import { EQUIPMENT_CATEGORIES, EQUIPMENT_CONDITIONS } from "../../../constants/equipment";
 import { getSpeciesLabel, matchSpecies } from "../../../constants/species";
+import { REHOMING_REASONS } from "../../../constants/rehoming";
 import RequiredMark from "./RequiredMark";
 
 // The category (live animal vs equipment) is chosen by CategorySwitch at the top of the form.
 // `speciesList` is null until the species list loads (or if it can't): typing still works, the server
 // matches the name itself.
-export default function BasicDetailsSection({ formData, onChange, onSpeciesChange, speciesList }) {
+// `priceFromClutch`: a clutch listing's price comes from its animals, so it has no price field here.
+export default function BasicDetailsSection({ formData, onChange, onSpeciesChange, speciesList, priceFromClutch = false }) {
   const { t } = useTranslation();
   const [speciesMenuOpen, setSpeciesMenuOpen] = useState(false);
   // The option the arrow keys have highlighted (-1: none); focus stays in the input throughout.
@@ -76,14 +78,40 @@ export default function BasicDetailsSection({ formData, onChange, onSpeciesChang
         <input id="listing-title" type="text" name="title" value={formData.title} onChange={onChange} maxLength={LISTING_LIMITS.titleLength} className="listing-form-input listing-form-input--fixed" placeholder={t("createListing.basic.titlePlaceholder")} required />
       </div>
       <div>
-        <label htmlFor="listing-description" className="listing-form-label">{t("createListing.basic.description")}<RequiredMark /></label>
-        <textarea id="listing-description" name="description" value={formData.description} onChange={onChange} maxLength={LISTING_LIMITS.descriptionLength} className="listing-form-input listing-form-input--fixed basic-details-description" placeholder={t("createListing.basic.descriptionPlaceholder")} required />
+        <label htmlFor="listing-description" className="listing-form-label">{t("createListing.basic.description")}</label>
+        <textarea id="listing-description" name="description" value={formData.description} onChange={onChange} maxLength={LISTING_LIMITS.descriptionLength} className="listing-form-input listing-form-input--fixed basic-details-description" placeholder={t("createListing.basic.descriptionPlaceholder")} />
       </div>
-      <div className="listing-form-grid listing-form-grid--2">
-        <div>
-          <label htmlFor="listing-price" className="listing-form-label">{t("createListing.basic.price")}<RequiredMark /></label>
-          <input id="listing-price" type="number" name="price" min="0" max={LISTING_LIMITS.price} value={formData.price} onChange={onChange} className="listing-form-input listing-form-input--fixed" placeholder={t("createListing.basic.pricePlaceholder")} required />
+      {/* A free adoption is one animal, so a clutch listing has no rehoming option. */}
+      {formData.category === "live_animal" && !priceFromClutch && (
+        <div className="basic-details-rehoming">
+          <label className="listing-form-check-card basic-details-rehoming-toggle">
+            <input type="checkbox" name="isRehoming" checked={formData.isRehoming} onChange={onChange} className="listing-form-checkbox" aria-describedby="listing-rehoming-hint" />
+            <span>{t("rehoming.form.toggle")}</span>
+          </label>
+          <p id="listing-rehoming-hint" className="listing-form-hint">{t("rehoming.form.hint")}</p>
         </div>
+      )}
+      <div className="listing-form-grid listing-form-grid--2">
+        {priceFromClutch ? (
+          <div>
+            <p className="listing-form-label">{t("createListing.basic.price")}</p>
+            <p className="listing-form-hint">{t("clutch.priceFromAnimals")}</p>
+          </div>
+        ) : formData.category === "live_animal" && formData.isRehoming ? (
+          // A rehoming is free (the server stores no price), so it asks why instead of how much.
+          <div>
+            <label htmlFor="listing-rehoming-reason" className="listing-form-label">{t("rehoming.form.reason")}</label>
+            <select id="listing-rehoming-reason" name="rehomingReason" value={formData.rehomingReason} onChange={onChange} className="listing-form-input listing-form-input--fixed">
+              <option value="">{t("rehoming.form.reasonPlaceholder")}</option>
+              {REHOMING_REASONS.map((key) => <option key={key} value={key}>{t(`rehoming.reasons.${key}`)}</option>)}
+            </select>
+          </div>
+        ) : (
+          <div>
+            <label htmlFor="listing-price" className="listing-form-label">{t("createListing.basic.price")}<RequiredMark /></label>
+            <input id="listing-price" type="number" name="price" min="0" max={LISTING_LIMITS.price} value={formData.price} onChange={onChange} className="listing-form-input listing-form-input--fixed" placeholder={t("createListing.basic.pricePlaceholder")} required />
+          </div>
+        )}
         {formData.category === "live_animal" && (
           <div>
             <label htmlFor="listing-species" className="listing-form-label">{t("createListing.basic.species")}<RequiredMark /></label>

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createListing, getListingsPage, updateListing, getSexKey, listingQueryString, parseListingQuery } from './listingsApi';
+import { createListing, getListingsPage, saveListingPhotos, updateListing, getSexKey, listingQueryString, parseListingQuery } from './listingsApi';
 
 // A fetch stand-in that records the URL and answers with one page of API results.
 function mockFetch(results = [], { next = null, count = results.length } = {}) {
@@ -13,6 +13,28 @@ const requestedParams = (fetchMock) => new URL(fetchMock.mock.calls[0][0]).searc
 describe('getListingsPage: marketplace filters → API query', () => {
   beforeEach(() => mockFetch());
   afterEach(() => vi.unstubAllGlobals());
+
+  it('sends the sidebar species together with the header species tag', async () => {
+    const fetchMock = mockFetch();
+    await getListingsPage({
+      tags: [{ type: 'species', value: 'Ball Pythons' }],
+      filters: { species: ['Leopard Geckos', 'Ball Pythons'] },
+    });
+    expect(requestedParams(fetchMock).get('species_name')).toBe('Ball Pythons,Leopard Geckos');
+  });
+
+  it('leaves species out of equipment searches', async () => {
+    const fetchMock = mockFetch();
+    await getListingsPage({ category: 'equipment', filters: { species: ['Leopard Geckos'] } });
+    expect(requestedParams(fetchMock).has('species_name')).toBe(false);
+  });
+
+  it('opens a saved search with one species as the header tag and several in the sidebar', () => {
+    expect(parseListingQuery('species_name=Ball%20Pythons').tags).toEqual([{ type: 'species', value: 'Ball Pythons' }]);
+    const several = parseListingQuery('species_name=Ball%20Pythons,Leopard%20Geckos');
+    expect(several.tags).toEqual([]);
+    expect(several.filters.species).toEqual(['Ball Pythons', 'Leopard Geckos']);
+  });
 
   it('sends only the filters that are set, with backend names and codes', async () => {
     const fetchMock = mockFetch();
@@ -107,6 +129,20 @@ describe('createListing: species', () => {
     expect(body).not.toHaveProperty('requested_species');
   });
 
+  it('says the seller confirmed it is not a repost only when they did', async () => {
+    expect(await sentBody({ speciesId: 3 })).not.toHaveProperty('confirm_not_duplicate');
+    expect((await sentBody({ speciesId: 3, confirmNotDuplicate: true })).confirm_not_duplicate).toBe(true);
+  });
+
+  it('passes the confirmation along with the photos', async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: 1 }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    await saveListingPhotos(1, 'live_animal', [{ url: 'https://x/a.jpg' }], { confirmNotDuplicate: true });
+    expect(fetchMock.mock.calls[0][1].body.get('confirm_not_duplicate')).toBe('true');
+    await saveListingPhotos(1, 'live_animal', [{ url: 'https://x/a.jpg' }]);
+    expect(fetchMock.mock.calls[1][1].body.has('confirm_not_duplicate')).toBe(false);
+  });
+
   it('sends a typed species as written, for the server to match or review', async () => {
     const body = await sentBody({ species: ' Blue Tongue Skink ', speciesId: null });
     expect(body.requested_species).toBe('Blue Tongue Skink');
@@ -135,10 +171,37 @@ describe('createListing and updateListing: the fields sent', () => {
     expect(method).toBe('POST');
     expect(url).toMatch(/\/posts\/live-animals\/$/);
     expect(Object.keys(body).sort()).toEqual([
-      'age_years', 'description', 'diets', 'genetics', 'life_stage', 'location', 'price', 'sex', 'shipping_methods',
-      'size_cm', 'species', 'title', 'weight_grams',
+      'age_years', 'description', 'diets', 'genetics', 'is_rehoming', 'life_stage', 'location', 'price', 'rehoming_reason',
+      'sex', 'shipping_methods', 'size_cm', 'species', 'title', 'weight_grams',
     ]);
     expect(body).toMatchObject({ sex: '0.1', genetics: 'Pied', age_years: 2, weight_grams: 1500, size_cm: null, price: null });
+  });
+
+  it('sends a clutch instead of a price and sex, keeping the ids of animals it already had', async () => {
+    const form = {
+      ...common, price: '9999', category: 'live_animal', species: 'Ball Pythons', speciesId: 3, sex: 'female', genetics: '',
+      lifeStage: 'hatchling', ageYears: '', weight: '', size: '', diets: [], isClutch: true,
+      clutch: [
+        { key: 'a', id: 11, label: ' A ', sex: 'male', genetics: 'Pied ', price: '4500', status: 'sold' },
+        { key: 'b', id: null, label: '', sex: 'unsexed', genetics: '', price: '', status: 'available' },
+      ],
+    };
+    const { body } = await sent(() => updateListing(5, form));
+    expect(body).not.toHaveProperty('price');
+    expect(body.sex).toBe('unsexed');
+    expect(body.clutch).toEqual([
+      { id: 11, label: 'A', sex: '1.0', genetics: 'Pied', price: 4500, status: 'sold' },
+      { label: '', sex: 'unsexed', genetics: '', price: null, status: 'available' },
+    ]);
+  });
+
+  it('empties the clutch only when switching a clutch listing back to a single animal', async () => {
+    const form = {
+      ...common, category: 'live_animal', species: 'Ball Pythons', speciesId: 3, sex: 'male', genetics: '',
+      lifeStage: 'adult', ageYears: '', weight: '', size: '', diets: [], isClutch: false, clutch: [],
+    };
+    expect((await sent(() => updateListing(5, form))).body).not.toHaveProperty('clutch');
+    expect((await sent(() => updateListing(5, { ...form, wasClutch: true }))).body.clutch).toEqual([]);
   });
 
   it('sends equipment edits to the equipment endpoint with its own fields', async () => {

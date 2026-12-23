@@ -4,7 +4,9 @@ import useListingTranslation from './useListingTranslation';
 import AuctionHistoryCard from './components/AuctionHistoryCard';
 import BidPanel from './components/BidPanel';
 import BuyNowPanel from './components/BuyNowPanel';
+import ClutchAnimals from './components/ClutchAnimals';
 import ContactSellerPanel from './components/ContactSellerPanel';
+import MessageOnLineButton from './components/MessageOnLineButton';
 import ImageLightbox from './components/ImageLightbox';
 import OrderPanel from './components/OrderPanel';
 import SimilarListings from './components/SimilarListings';
@@ -15,7 +17,9 @@ import EmptyState from '../../components/ui/EmptyState';
 import Skeleton from '../../components/ui/Skeleton';
 import Toast from '../../components/ui/Toast';
 import FavoriteButton from '../../components/listings/FavoriteButton';
+import ShareToLineButton from '../../components/listings/ShareToLineButton';
 import { getListing, getSexKey, isLoggedIn, reportListing, sellerPagePath } from '../../api/listingsApi';
+import ReportDialog from '../../components/trust/ReportDialog';
 import { getLocationLabel } from '../../constants/locations';
 import { getSpeciesLabel } from '../../constants/species';
 import useNow from '../../hooks/useNow';
@@ -24,6 +28,7 @@ import { formatMoney, getHeadlinePrice } from '../../utils/auctionFormat';
 import { errorText } from '../../utils/errorState';
 import { buildMarketplaceUrl } from '../../utils/marketplaceSearch';
 import { Link } from 'react-router';
+import { rememberViewed } from '../../utils/recentlyViewed';
 import useFeature from '../../hooks/useFeature';
 
 // The one page for a listing (an animal at /posts/:id, equipment at /equipment/:id), whether it's for
@@ -41,6 +46,7 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
   const [selectedImage, setSelectedImage] = useState(null);
   const [reported, setReported] = useState(false);
   const [reportLoading, setReportLoading] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const [expandedImage, setExpandedImage] = useState(null);
   const toastTimerRef = useRef(null);
@@ -60,6 +66,7 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
   useEffect(() => {
     getListing(listingId, category).then((loadedListing) => {
       setListing(loadedListing);
+      rememberViewed(loadedListing, category);
       setSelectedImage(loadedListing.image);
     }).catch((error) => setLoadError(error.status === 404 ? 'notFound' : 'failed'));
   }, [listingId, category, loadAttempt]);
@@ -114,18 +121,22 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
     );
   }
 
-  const handleReportListing = async () => {
+  const handleReportListing = () => {
     if (!isLoggedIn()) {
       showToast(t('listingDetail.toasts.loginToReport'), 'error');
       return;
     }
+    setReportOpen(true);
+  };
+
+  // Errors stay in the dialog (it rethrows them); success closes it and thanks the reporter.
+  const submitReport = async (report) => {
     setReportLoading(true);
     try {
-      await reportListing(listingId, category);
+      await reportListing(listingId, category, report);
       setReported(true);
+      setReportOpen(false);
       showToast(t('listingDetail.toasts.reportThanks'));
-    } catch (error) {
-      showToast(error.message || t('listingDetail.toasts.reportError'), 'error');
     } finally {
       setReportLoading(false);
     }
@@ -139,7 +150,8 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
   const showAuction = Boolean(auction) && ((isRunning && auctionsOn) || soldInAuction);
   const endedWithoutSale = Boolean(auction) && phase === 'ended' && !soldInAuction;
   const money = (amount) => formatMoney(amount, auction?.currency || 'TWD', language);
-  const hasPrice = listing.price != null && listing.price !== '';
+  const hasPrice = !listing.isRehoming && listing.price != null && listing.price !== '';
+  const isClutch = !isEquipment && listing.clutch.length > 0;
   const headline = showAuction && getHeadlinePrice(auction, phase);
 
   const orMissing = (value, format) => (value == null || value === '' ? t('listingDetail.notProvided') : format(value));
@@ -153,9 +165,13 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
       [t('createListing.equipment.condition'), equipmentCondition],
     ] : [
       [t('listingDetail.age'), orMissing(listing.ageYears, (value) => t('listingDetail.ageValue', { value }))],
-      [t('listingDetail.sex'), t(`createListing.sex.${getSexKey(listing.sex)}`)],
+      // A clutch's sexes are in its table of animals.
+      isClutch
+        ? [t('clutch.clutchFact'), t('clutch.clutchFactValue', { count: listing.clutch.length })]
+        : [t('listingDetail.sex'), t(`createListing.sex.${getSexKey(listing.sex)}`)],
       [t('listingDetail.size'), orMissing(listing.size, (value) => t('listingDetail.sizeValue', { value }))],
       [t('listingDetail.weight'), orMissing(listing.weight, (value) => t('listingDetail.weightValue', { value }))],
+      ...(listing.isRehoming && listing.rehomingReason ? [[t('rehoming.reasonLabel'), t(`rehoming.reasons.${listing.rehomingReason}`)]] : []),
     ]),
     [t('listingDetail.shipping'), listing.shippingMethods.length
       ? listing.shippingMethods.map((method) => t(`createListing.shipping.${method}`)).join(t('listingDetail.listSeparator'))
@@ -204,7 +220,11 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
           <aside className="listing-detail-card listing-detail-summary">
             <div className="listing-detail-summary-top">
               <span className={`listing-detail-kicker${showAuction ? ' listing-detail-kicker--auction' : ` listing-detail-kicker--${listing.status}`}`}>
-                {showAuction ? t('auctions.detail.kicker') : t(listing.status === 'available' ? 'listingDetail.forSale' : `listingStatus.${listing.status}`)}
+                {showAuction ? t('auctions.detail.kicker') : t(
+                  listing.isRehoming && listing.status === 'available' ? 'rehoming.upForAdoption'
+                    : listing.isRehoming && listing.status === 'sold' ? 'rehoming.adopted'
+                      : listing.status === 'available' ? 'listingDetail.forSale' : `listingStatus.${listing.status}`,
+                )}
               </span>
               <div className="listing-detail-summary-actions">
                 {/* The seller's rating (not the listing's), worded like their page so the two always agree. */}
@@ -222,6 +242,9 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                 >
                   {reported ? t('listingDetail.reported') : t('listingDetail.report')}
                 </button>
+                {reportOpen && (
+                  <ReportDialog title={t('reportDialog.listingTitle')} onSubmit={submitReport} onClose={() => setReportOpen(false)} />
+                )}
               </div>
             </div>
 
@@ -240,7 +263,9 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                 <>{equipmentType} · {equipmentCondition}</>
               ) : (
                 <>
-                  {getSpeciesLabel(t, listing.species)}
+                  {listing.speciesId
+                    ? <Link to={`/species/${listing.speciesId}`} className="listing-detail-species-link">{getSpeciesLabel(t, listing.species)}</Link>
+                    : getSpeciesLabel(t, listing.species)}
                   {listing.lifeStage && <> · {t(`createListing.lifeStages.${listing.lifeStage}`)}</>}
                 </>
               )}
@@ -282,7 +307,7 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                   )}
                   <div>
                     <dt>{t('auctions.detail.facts.deposit')}</dt>
-                    <dd>{money(auction.depositAmount)}</dd>
+                    <dd>{auction.paymentMode === 'direct' ? t('directAuctions.noDeposit') : money(auction.depositAmount)}</dd>
                   </div>
                 </dl>
 
@@ -307,17 +332,44 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
               </>
             ) : (
               <>
-                {hasPrice && <div className="listing-detail-price">{money(listing.price)}</div>}
+                {hasPrice && (
+                  <div className="listing-detail-price">
+                    {isClutch ? t('clutch.fromPrice', { price: money(listing.price) }) : money(listing.price)}
+                  </div>
+                )}
+                {isClutch && (
+                  <p className="listing-detail-note">
+                    {t('clutch.available', { available: listing.clutchSummary.available, count: listing.clutchSummary.count })}
+                  </p>
+                )}
+                {listing.isRehoming && (
+                  <>
+                    <div className="listing-detail-price">{t('rehoming.free')}</div>
+                    {listing.status !== 'sold' && <p className="listing-detail-note">{t('rehoming.detailNote')}</p>}
+                  </>
+                )}
                 {endedWithoutSale && (
                   <p className="listing-detail-note">
                     {t(auction.saleFellThrough ? 'listingDetail.saleFellThrough' : 'listingDetail.auctionEndedNoBids')}
                   </p>
                 )}
                 {listing.status === 'reserved' && <p className="listing-detail-note">{t('listingDetail.reservedNote')}</p>}
-                {listing.status === 'sold'
-                  ? <p className="listing-detail-note">{t('listingDetail.soldNote')}</p>
-                  : <ContactSellerPanel listingId={listingId} category={category} onToast={showToast} />}
+                {listing.status === 'sold' || listing.status === 'expired'
+                  ? <p className="listing-detail-note">{t(listing.status !== 'sold' ? 'sellerTools.expiredNote' : listing.isRehoming ? 'rehoming.adoptedNote' : 'listingDetail.soldNote')}</p>
+                  : (
+                    <>
+                      {listing.sellerLineChat && <MessageOnLineButton listingId={listingId} category={category} />}
+                      <ContactSellerPanel listingId={listingId} category={category} onToast={showToast} />
+                    </>
+                  )}
               </>
+            )}
+
+            {!listing.isHidden && !listing.speciesReview && listing.status !== 'sold' && listing.status !== 'expired' && (
+              <ShareToLineButton
+                className="listing-detail-share"
+                listing={{ id: listingId, category, title: listing.title, price: hasPrice ? listing.price : null, location: listing.location, isRehoming: listing.isRehoming }}
+              />
             )}
 
             <Link
@@ -339,6 +391,14 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
               />
             )}
 
+            {isClutch && (
+              <ClutchAnimals
+                listing={listing}
+                onListingChange={setListing}
+                className="listing-detail-card listing-detail-section"
+              />
+            )}
+
             <section className="listing-detail-card listing-detail-section listing-detail-about">
               <h2>{t('listingDetail.about')}</h2>
               <p>{listing.description}</p>
@@ -349,6 +409,15 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                 </div>
               )}
             </section>
+
+            {listing.passport && (
+              <section className="listing-detail-card listing-detail-section">
+                <h2>{t('passports.listingLink')}</h2>
+                <p>
+                  <Link to={`/passports/${listing.passport}`}>{t('passports.listingLinkHint')}</Link>
+                </p>
+              </section>
+            )}
 
             <section className="listing-detail-card listing-detail-section">
               <h2>{t('listingDetail.quickFacts')}</h2>

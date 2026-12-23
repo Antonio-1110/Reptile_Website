@@ -1,0 +1,48 @@
+export default {
+  tabs: { endingSoon: "Ending soon", watching: "Watching" },
+  empty: {
+    endingSoon: "No auctions end in the next 24 hours.",
+    watching: "You aren't watching any auctions yet. Open one and choose \"Watch this auction\".",
+  },
+  maxBid: {
+    toggle: "Bid automatically up to a maximum",
+    label: "Your maximum",
+    hint: "We bid for you, one step at a time, only as much as it takes to keep you ahead. Nobody else sees your maximum.",
+    enter: "Enter your maximum.",
+    belowBid: "Your maximum must be at least your bid.",
+    confirmPrompt: "Bid {{amount}} now, and up to {{max}} automatically?",
+    placedToast: "Bid placed: {{amount}}, up to {{max}} automatically.",
+    yours: "Your maximum: {{amount}}. We'll bid for you up to it.",
+  },
+  outbidAtOnce: "Another bidder's maximum is higher, so you were outbid straight away. You can bid again.",
+  reserve: {
+    met: "Reserve met: the highest bid wins.",
+    notMet: "The seller's reserve price hasn't been met yet.",
+    sellerMet: "Your reserve of {{amount}} has been met.",
+    sellerNotMet: "Your reserve: {{amount}} (not met yet).",
+    ended: "Bidding ended below the seller's reserve price, so it didn't sell.",
+    endedSeller: "Bidding ended below your reserve price, so it didn't sell. You can relist it.",
+  },
+  watchers_one: "{{count}} person is watching this auction.",
+  watchers_other: "{{count}} people are watching this auction.",
+  watch: {
+    start: "Watch this auction",
+    stop: "Stop watching",
+    note: "We'll let you know an hour before it ends.",
+    error: "Couldn't update your watch list. Try again.",
+  },
+  relist: {
+    button: "Relist this auction",
+    done: "Relisted: the auction is running again.",
+  },
+  stats: {
+    heading: "Your auctions",
+    summary: "{{sold}} of {{ended}} finished auctions sold ({{rate}}), {{total}} in total.",
+    overStart: "On average they sold for {{ratio}} the starting price.",
+    active_one: "{{count}} running now",
+    active_other: "{{count}} running now",
+  },
+  reservePrice: "Reserve price",
+  reserveHint: "Optional. The lowest price you'll sell at. Bidders only see whether it's been met; below it the auction ends unsold.",
+  reserveError: "The reserve must be higher than the starting price.",
+};

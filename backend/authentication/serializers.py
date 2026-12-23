@@ -6,6 +6,7 @@ from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from account.usernames import username_taken
+from common.contact_text import reject_contact_details
 
 from .emails import email_verification_token, password_reset_token, user_from_uid
 
@@ -15,13 +16,17 @@ Account = get_user_model()
 class RegisterSerializer(serializers.ModelSerializer):
     """Creates a new Account with a securely hashed password (via create_user)."""
     password = serializers.CharField(write_only=True)
+    # From an invite link; an unknown code is ignored rather than refusing the sign-up.
+    referral_code = serializers.CharField(write_only=True, required=False, allow_blank=True, max_length=12)
 
     class Meta:
         model = Account
-        fields = ['id', 'username', 'email', 'password']
+        fields = ['id', 'username', 'email', 'password', 'referral_code']
         extra_kwargs = {'email': {'required': True}}
 
     def validate_username(self, value):
+        # Usernames are public on every listing, so they can't carry a phone number or email.
+        reject_contact_details(value)
         if username_taken(value):
             raise serializers.ValidationError(_('Username already exists.'))
         return value
@@ -42,11 +47,14 @@ class RegisterSerializer(serializers.ModelSerializer):
         return value
 
     def create(self, validated_data):
+        code = (validated_data.get('referral_code') or '').strip().lower()
+        referrer = Account.objects.filter(referral_code=code, is_active=True).first() if code else None
         return Account.objects.create_user(
             username=validated_data['username'],
             email=validated_data['email'],
             password=validated_data['password'],
             email_verified=False,
+            referred_by=referrer,
         )
 
 
@@ -68,10 +76,17 @@ class GoogleSignInSerializer(serializers.Serializer):
     credential = serializers.CharField()
 
 
+class LineSignInSerializer(serializers.Serializer):
+    """What LINE's authorize page handed back to the callback page, plus the nonce the browser made."""
+    code = serializers.CharField(max_length=512)
+    redirect_uri = serializers.URLField(max_length=500)
+    nonce = serializers.CharField(max_length=128)
+
+
 class MeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Account
-        fields = ['id', 'username', 'email', 'email_verified', 'verified_seller']
+        fields = ['id', 'username', 'email', 'email_verified', 'verified_seller', 'line_linked', 'is_staff']
         read_only_fields = fields
 
 

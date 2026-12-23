@@ -22,5 +22,5 @@ export default {
   deleted: "\"{{title}}\" was deleted.",
   loadError: "Unable to load your listings.",
   deleteError: "Unable to delete this listing right now.",
-  categories: { live_animal: "Live Animal", equipment: "Equipment" },
+  categories: { live_animal: "Live animal", equipment: "Equipment" },
 };

@@ -16,10 +16,10 @@ from account.models import Account
 from .models import BasePost, EquipmentPost, LiveAnimalPost
 
 # Pages anyone can see that don't depend on a listing; the private ones are in Frontend/public/robots.txt.
-STATIC_PAGES = ('/', '/marketplace', '/auctions')
+STATIC_PAGES = ('/', '/marketplace', '/auctions', '/sell-on-reptilian', '/vets')
 
 # Sold listings keep their page (see BasePost.Status) but are left out: nobody searching can buy them.
-FOR_SALE = ~Q(status=BasePost.Status.SOLD)
+FOR_SALE = ~Q(status__in=[BasePost.Status.SOLD, BasePost.Status.EXPIRED])
 
 
 def _url(path, lastmod=None):
@@ -33,7 +33,7 @@ def _url(path, lastmod=None):
 @cache_page(60 * 60)
 def sitemap(request):
     live_animals = LiveAnimalPost.objects.filter(LiveAnimalPost.PUBLISHED, FOR_SALE)
-    equipment = EquipmentPost.objects.filter(is_hidden=False).filter(FOR_SALE)
+    equipment = EquipmentPost.objects.filter(is_hidden=False, account__is_active=True).filter(FOR_SALE)
     sellers = Account.objects.filter(
         Q(id__in=live_animals.values('account')) | Q(id__in=equipment.values('account'))
     )

@@ -17,6 +17,7 @@ from alerts.models import Alert
 from auction import services
 from auction.models import Auction, Order
 from features.switches import set_enabled
+from genetics.models import Gene
 from post.models import ContactRequest, EquipmentPost, LiveAnimalPost, SavedSearch, Species
 
 # Who may call a route with a method:
@@ -25,32 +26,57 @@ from post.models import ContactRequest, EquipmentPost, LiveAnimalPost, SavedSear
 #   owner      only the object's owner; anyone else is refused or can't see it
 #   not_owner  any signed-in account except the owner (contacting, reporting, bidding on your own thing)
 #   party      only the buyer or seller of an order or inquiry
+#   staff      only staff accounts that confirmed their sign-in code (staff page)
 ACCESS = {
     'profile': {'GET': 'signed_in', 'PUT': 'signed_in', 'PATCH': 'signed_in'},
     'account-plans': {'GET': 'public'},
+    'seller-application': {'GET': 'signed_in', 'POST': 'signed_in'},
+    'phone-send-code': {'POST': 'signed_in'},
+    'phone-verify': {'POST': 'signed_in'},
     'seller-profile': {'GET': 'public'},
     'seller-reviews': {'GET': 'public', 'POST': 'not_owner', 'DELETE': 'signed_in'},
+    'seller-by-username': {'GET': 'public'},
+    'shop': {'GET': 'signed_in', 'PATCH': 'signed_in'},
+    'shop-banner': {'POST': 'signed_in', 'DELETE': 'signed_in'},
+    'shop-animals': {'GET': 'signed_in', 'POST': 'signed_in'},
+    'shop-animals-order': {'POST': 'signed_in'},
+    'shop-animal-detail': {'PATCH': 'owner', 'DELETE': 'owner'},
 
     'live-animal-list': {'GET': 'public', 'POST': 'signed_in'},
     'live-animal-detail': {'GET': 'public', 'PUT': 'owner', 'PATCH': 'owner', 'DELETE': 'owner'},
     'live-animal-mine': {'GET': 'signed_in'},
+    'live-animal-performance': {'GET': 'signed_in'},
+    'live-animal-renew': {'POST': 'owner'},
+    'live-animal-sale-price': {'POST': 'owner'},
     'live-animal-favorites': {'GET': 'signed_in'},
     'live-animal-favorite': {'POST': 'signed_in', 'DELETE': 'signed_in'},
     'live-animal-contact': {'GET': 'not_owner', 'POST': 'not_owner'},
     'live-animal-report': {'POST': 'not_owner'},
+    'live-animal-line-chat': {'POST': 'not_owner'},
     'live-animal-photos': {'POST': 'owner'},
     'live-animal-similar': {'GET': 'public'},
+    'live-animal-facets': {'GET': 'public'},
     'equipment-list': {'GET': 'public', 'POST': 'signed_in'},
     'equipment-detail': {'GET': 'public', 'PUT': 'owner', 'PATCH': 'owner', 'DELETE': 'owner'},
     'equipment-mine': {'GET': 'signed_in'},
+    'equipment-performance': {'GET': 'signed_in'},
+    'equipment-renew': {'POST': 'owner'},
+    'equipment-sale-price': {'POST': 'owner'},
     'equipment-favorites': {'GET': 'signed_in'},
     'equipment-favorite': {'POST': 'signed_in', 'DELETE': 'signed_in'},
     'equipment-contact': {'GET': 'not_owner', 'POST': 'not_owner'},
     'equipment-report': {'POST': 'not_owner'},
+    'equipment-line-chat': {'POST': 'not_owner'},
     'equipment-photos': {'POST': 'owner'},
     'equipment-similar': {'GET': 'public'},
+    'equipment-facets': {'GET': 'public'},
+    'gene-list': {'GET': 'public'},
+    'gene-detail': {'GET': 'public'},
+    'genetics-pairing': {'POST': 'public'},
+    'search-suggestions': {'GET': 'public'},
     'species-list': {'GET': 'public'},
     'species-detail': {'GET': 'public'},
+    'species-care': {'GET': 'public'},
     'saved-search-list': {'GET': 'signed_in', 'POST': 'signed_in'},
     'saved-search-detail': {'GET': 'owner', 'PATCH': 'owner', 'DELETE': 'owner'},
     'inquiry-list': {'GET': 'signed_in'},
@@ -62,6 +88,7 @@ ACCESS = {
     'auction-detail': {'GET': 'public'},
     'auction-mine': {'GET': 'signed_in'},
     'auction-rules': {'GET': 'public'},
+    'auction-bidding-status': {'GET': 'signed_in'},
     'auction-seller-bond': {'GET': 'signed_in', 'POST': 'signed_in'},
     'auction-bids': {'GET': 'public', 'POST': 'not_owner'},
     'auction-deposit': {'POST': 'not_owner'},
@@ -75,12 +102,69 @@ ACCESS = {
     'order-report-problem': {'POST': 'party'},
     'order-runner-up': {'POST': 'party'},
     'order-decline': {'POST': 'party'},
+    'order-accept': {'POST': 'party'},
+    'order-payment-received': {'POST': 'party'},
+    'order-report-non-payment': {'POST': 'party'},
 
     'features': {'GET': 'public'},
     'alert-list': {'GET': 'signed_in'},
     'alert-unread-count': {'GET': 'signed_in'},
     'alert-read-all': {'POST': 'signed_in'},
     'alert-read': {'POST': 'owner'},
+    'auction-watch': {'POST': 'signed_in', 'DELETE': 'signed_in'},
+    'auction-watching': {'GET': 'signed_in'},
+    'auction-relist': {'POST': 'owner'},
+    'auction-stats': {'GET': 'signed_in'},
+    'account-blocks': {'GET': 'signed_in', 'POST': 'signed_in'},
+    'account-block': {'DELETE': 'signed_in'},
+    'account-following': {'GET': 'signed_in'},
+    'seller-report': {'POST': 'not_owner'},
+    'seller-follow': {'POST': 'not_owner', 'DELETE': 'signed_in'},
+    'wanted-list': {'GET': 'public', 'POST': 'signed_in'},
+    'wanted-detail': {'GET': 'public', 'PUT': 'owner', 'PATCH': 'owner', 'DELETE': 'owner'},
+    'wanted-mine': {'GET': 'signed_in'},
+    'wanted-replies': {'GET': 'owner', 'POST': 'not_owner'},
+    'hatch-plan-list': {'GET': 'public', 'POST': 'signed_in'},
+    'hatch-plan-detail': {'GET': 'public', 'PUT': 'owner', 'PATCH': 'owner', 'DELETE': 'owner'},
+    'hatch-plan-mine': {'GET': 'signed_in'},
+    'hatch-plan-joined': {'GET': 'signed_in'},
+    'hatch-plan-waitlist': {'GET': 'owner', 'POST': 'not_owner', 'DELETE': 'not_owner'},
+    'waitlist-spot-offer': {'POST': 'owner'},
+    'waitlist-spot-remove': {'POST': 'owner'},
+    'passport-list': {'GET': 'signed_in', 'POST': 'signed_in'},
+    'passport-detail': {'GET': 'public', 'PUT': 'owner', 'PATCH': 'owner', 'DELETE': 'owner'},
+    'passport-entries': {'POST': 'owner'},
+    'passport-entry': {'DELETE': 'owner'},
+    'passport-transfer': {'POST': 'owner', 'DELETE': 'owner'},
+    'passport-clutch': {'POST': 'signed_in'},
+    'passport-log': {'POST': 'signed_in'},
+    'passport-claim': {'GET': 'signed_in', 'POST': 'signed_in'},
+    'site-banner': {'GET': 'public'},
+    'site-expos': {'GET': 'public'},
+    'vet-clinics': {'GET': 'public'},
+    'staff-2fa': {'GET': 'staff'},
+    'staff-2fa-setup': {'POST': 'staff'},
+    'staff-2fa-verify': {'POST': 'staff'},
+    'staff-dashboard': {'GET': 'staff'},
+    'staff-reports': {'GET': 'staff'},
+    'staff-moderate-listing': {'POST': 'staff'},
+    'staff-dismiss-account-reports': {'POST': 'staff'},
+    'staff-listings': {'GET': 'staff'},
+    'staff-listing-action': {'POST': 'staff'},
+    'staff-accounts': {'GET': 'staff'},
+    'staff-account': {'GET': 'staff'},
+    'staff-account-action': {'POST': 'staff'},
+    'staff-species-requests': {'GET': 'staff'},
+    'staff-species-request': {'POST': 'staff'},
+    'staff-applications': {'GET': 'staff'},
+    'staff-application': {'POST': 'staff'},
+    'staff-money': {'GET': 'staff'},
+    'staff-money-action': {'POST': 'staff'},
+    'staff-banner': {'GET': 'staff', 'PUT': 'staff'},
+    'staff-switches': {'GET': 'staff', 'PUT': 'staff'},
+    'staff-audit': {'GET': 'staff'},
+    'staff-shill-flags': {'GET': 'staff'},
+    'staff-shill-flag': {'POST': 'staff'},
 }
 
 # Sign-in, registration and token endpoints are public by design; authentication/tests.py covers them.
@@ -90,6 +174,7 @@ EXEMPT_NAMES = {'api-root'}
 # Never in a public response (AGENTS.md §3, Privacy).
 PRIVATE_KEYS = {
     'contact_info', 'email', 'phone_number', 'personal_id', 'line_id', 'contact_email', 'instagram', 'facebook',
+    'line_url', 'line_user_id',
 }
 
 REFUSED = (401, 403, 404)
@@ -141,11 +226,13 @@ class AccessFixtures(APITestCase):
         self.owner = self.make_account(
             'owner', account_type='commercial', is_paid_account=True, phone_number='0912345678',
             personal_id='A123456789', line_id='owner-line', contact_email='owner-contact@example.com',
-            instagram='@owner_ig', facebook='owner.fb',
+            instagram='@owner_ig', facebook='owner.fb', line_chat_enabled=True,
         )
         self.buyer = self.make_account('buyer')
         self.stranger = self.make_account('stranger')
         self.species = species = Species.objects.create(name='Ball Pythons')
+        from post.models import CareSheet
+        CareSheet.objects.create(species=species, summary_en='Calm', is_published=True)
         self.live_post = LiveAnimalPost.objects.create(
             account=self.owner, species=species, title='Pied Ball Python', description='Healthy animal',
             contact_info='{"line": "owner-line"}',
@@ -159,6 +246,18 @@ class AccessFixtures(APITestCase):
         self.auction = self.make_auction(live_animal_post=self.live_post, buy_now_price=Decimal('9000.00'))
         self.inquiry = ContactRequest.objects.create(requester=self.buyer, live_animal_post=self.live_post)
         self.alert = Alert.objects.create(account=self.owner, text={'en': {'title': 'Price drop', 'body': 'Cheaper now'}})
+        from wanted.models import WantedAd
+        self.wanted_ad = WantedAd.objects.create(account=self.owner, title='Wanted: a gecko')
+        from hatches.models import HatchPlan, WaitlistSpot
+        self.hatch_plan = HatchPlan.objects.create(account=self.owner, title='Pied x Pied', species=species, female='Pied', male='Pied')
+        self.waitlist_spot = WaitlistSpot.objects.create(plan=self.hatch_plan, account=self.buyer)
+        from shop.models import BreedingAnimal
+        self.breeding_animal = BreedingAnimal.objects.create(account=self.owner, name='Mango')
+        from passports.models import Passport, PassportEntry
+        self.passport = Passport.objects.create(owner=self.owner, bred_by=self.owner, species=species, name='BP-01')
+        self.passport_entry = PassportEntry.objects.create(
+            passport=self.passport, kind='fed', date=timezone.localdate(), recorded_by=self.owner,
+        )
 
         # A second auction, won by the buyer, for the order routes.
         sold_listing = LiveAnimalPost.objects.create(
@@ -203,10 +302,37 @@ class AccessFixtures(APITestCase):
             return self.owner
         if name.startswith('alert-'):
             return self.alert
+        if name.startswith('wanted-'):
+            return self.wanted_ad
+        if name.startswith('hatch-plan-'):
+            return self.hatch_plan
+        if name.startswith('waitlist-spot-'):
+            return self.waitlist_spot
+        if name.startswith('shop-animal'):
+            return self.breeding_animal
+        if name.startswith('passport-'):
+            return self.passport
+        if name.startswith('gene-'):
+            # The gene catalog is seeded by a migration.
+            return Gene.objects.order_by('pk').first()
         return self.auction
 
     def url_for(self, name, path):
-        return reverse(name, kwargs={'pk': self.object_for(name).pk}) if 'pk>' in path else reverse(name)
+        kwargs = {}
+        if 'pk>' in path:
+            kwargs['pk'] = self.object_for(name).pk
+        if '<code>' in path:
+            kwargs['code'] = self.object_for(name).code
+        if '<entry_id>' in path:
+            kwargs['entry_id'] = self.passport_entry.pk
+        # Staff routes name a listing type, money kind or action in the path too.
+        if '<str:username>' in path:
+            kwargs['username'] = self.object_for(name).username
+        if '<str:kind>' in path:
+            kwargs['kind'] = 'deposit' if 'money' in name else 'live_animal'
+        if '<str:action>' in path:
+            kwargs['action'] = {'staff-listing-action': 'hide', 'staff-account-action': 'suspend'}.get(name, 'mark-paid')
+        return reverse(name, kwargs=kwargs)
 
     def call(self, user, method, url):
         self.client.force_authenticate(user)
@@ -239,6 +365,17 @@ class PermissionSweepTests(AccessFixtures):
             for method in sorted(methods):
                 if ACCESS.get(name, {}).get(method) in rules:
                     yield name, method, self.url_for(name, path)
+
+    def test_only_staff_with_a_confirmed_code_reach_the_staff_api(self):
+        staff = self.make_account('staffer', is_staff=True)
+        open_to_any_staff = {'staff-2fa', 'staff-2fa-setup', 'staff-2fa-verify'}
+        for name, method, url in self.routes_with('staff'):
+            with self.subTest(route=name, method=method):
+                self.assertIn(self.call(None, method, url).status_code, (401, 403))
+                self.assertEqual(self.call(self.stranger, method, url).status_code, 403)
+                if name not in open_to_any_staff:
+                    # Staff, but without the second sign-in step.
+                    self.assertEqual(self.call(staff, method, url).status_code, 403)
 
     def test_anonymous_visitors_cannot_write_or_read_private_data(self):
         for name, method, url in self.routes_with('signed_in', 'owner', 'not_owner', 'party'):
@@ -274,7 +411,8 @@ class PermissionSweepTests(AccessFixtures):
             response = self.call(user, 'GET', reverse('inquiry-detail', kwargs={'pk': self.inquiry.pk}))
             self.assertEqual(response.status_code, 200)
         # Deletes go last so the objects are still there for everything else.
-        checks = sorted(self.routes_with('owner'), key=lambda check: check[1] == 'DELETE')
+        # Deleting the whole object comes after deleting its parts (a passport's log line, say).
+        checks = sorted(self.routes_with('owner'), key=lambda check: (check[1] == 'DELETE', check[0].endswith('-detail')))
         for name, method, url in checks:
             with self.subTest(route=name, method=method):
                 self.assertNotIn(self.call(self.owner, method, url).status_code, REFUSED)

@@ -7,10 +7,13 @@ import { isLoggedIn, logout } from '../../api/authApi';
 import { getSpeciesLabel } from '../../constants/species';
 import { Link, useLocation } from 'react-router';
 import useFeature from '../../hooks/useFeature';
+import useDebouncedValue from '../../hooks/useDebouncedValue';
+import { getSearchSuggestions } from '../../api/listingsApi';
 
 // The narrowest search bar worth putting beside the logo and links; below this it gets its own row.
 const MIN_ONE_ROW_SEARCH_WIDTH = 360;
 
+// Offered while the suggestion service can't be reached (and in tests without a server).
 const SEARCH_OPTIONS = [
   { type: 'species', value: 'Ball Pythons' },
   { type: 'species', value: 'Crested Geckos' },
@@ -82,10 +85,32 @@ function Header({ searchTerm = '', setSearchTerm, selectedSearchTags = [], setSe
   // Species tags keep the backend name as their value but are shown (and matched) in the UI language.
   const tagLabel = (tag) => (tag.type === 'species' ? getSpeciesLabel(t, tag.value) : tag.value);
   const query = draftTerm.trim().toLowerCase();
-  const suggestions = query ? SEARCH_OPTIONS.filter((option) => (
+  // Species and genes from the server (any name they go by, close spellings too), debounced so
+  // typing doesn't send a request per key. null: not loaded, use the built-in list.
+  const debouncedQuery = useDebouncedValue(query, 200);
+  const [serverOptions, setServerOptions] = useState(null);
+  useEffect(() => {
+    if (!debouncedQuery) {
+      setServerOptions(null);
+      return undefined;
+    }
+    let cancelled = false;
+    getSearchSuggestions(debouncedQuery)
+      .then((result) => {
+        if (cancelled) return;
+        setServerOptions([
+          ...result.species.map((item) => ({ type: 'species', value: item.name })),
+          ...result.genes.map((item) => ({ type: 'morph', value: item.name })),
+        ]);
+      })
+      .catch(() => !cancelled && setServerOptions(null));
+    return () => { cancelled = true; };
+  }, [debouncedQuery]);
+  const localOptions = SEARCH_OPTIONS.filter((option) => (
     [option.value, tagLabel(option)].some((text) => text.toLowerCase().includes(query))
-    && !draftTags.some((tag) => tag.value === option.value)
-  )) : [];
+  ));
+  const suggestions = query ? (serverOptions && debouncedQuery === query && serverOptions.length ? serverOptions : localOptions)
+    .filter((option) => !draftTags.some((tag) => tag.value === option.value)) : [];
   const commitSearch = () => {
     if (onSearch) onSearch(draftTerm, draftTags);
     else {
@@ -164,12 +189,12 @@ function Header({ searchTerm = '', setSearchTerm, selectedSearchTags = [], setSe
         <button type="button" className="headerLink">{t('navigation.community')}</button>
         {isLoggedIn() ? (
           <>
-            <Link to="/postinput" className="headerLink headerPostLink">{t('navigation.postListing')}</Link>
+            <Link to="/sell" className="headerLink headerPostLink">{t('navigation.postListing')}</Link>
             <AccountMenu onSignOut={handleSignOut} />
           </>
         ) : (
           <>
-            <Link to="/postinput" className="headerLink headerPostLink">{t('navigation.postListing')}</Link>
+            <Link to="/sell" className="headerLink headerPostLink">{t('navigation.postListing')}</Link>
             <Link to={signInHref} className="headerButton">{t('navigation.signIn')}</Link>
           </>
         )}

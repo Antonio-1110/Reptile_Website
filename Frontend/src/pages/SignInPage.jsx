@@ -3,9 +3,11 @@ import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { googleSignIn, login, register } from '../api/authApi';
+import { readReferralCode, rememberReferralCode } from '../utils/referral';
 import PasswordRules from '../components/ui/PasswordRules';
 import { safeNextPath } from '../utils/nextPath';
 import GoogleSignInButton from './SignIn/GoogleSignInButton';
+import LineSignInButton from './SignIn/LineSignInButton';
 
 const getNextPath = () => safeNextPath(window.location.search);
 
@@ -26,9 +28,10 @@ function splitFieldErrors(fields) {
 
 export default function SignInPage() {
   const { t } = useTranslation();
-  const [mode, setMode] = useState(() => (
-    new URLSearchParams(window.location.search).get('mode') === 'register' ? 'register' : 'signin'
-  ));
+  const [mode, setMode] = useState(() => {
+    rememberReferralCode();
+    return new URLSearchParams(window.location.search).get('mode') === 'register' ? 'register' : 'signin';
+  });
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -60,7 +63,7 @@ export default function SignInPage() {
     setErrors({});
     try {
       if (isRegister) {
-        await register({ username: form.username.trim(), email: form.email.trim(), password: form.password });
+        await register({ username: form.username.trim(), email: form.email.trim(), password: form.password, referralCode: readReferralCode() });
       } else {
         await login(form.username.trim(), form.password);
       }
@@ -149,6 +152,8 @@ export default function SignInPage() {
         </form>
 
         <GoogleSignInButton onCredential={handleGoogleCredential} disabled={submitting} />
+        {/* Google's block draws the "or" divider; without Google the LINE button brings its own. */}
+        <LineSignInButton next={getNextPath()} disabled={submitting} showDivider={!import.meta.env.VITE_GOOGLE_CLIENT_ID} />
 
         <p className="authAgree">
           <Trans i18nKey="legal.agreeNotice" components={{ terms: <Link to="/terms" />, privacy: <Link to="/privacy" /> }} />

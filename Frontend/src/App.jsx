@@ -7,6 +7,7 @@ import ListingEditorPage from "./pages/ListingEditor/ListingEditorPage";
 import AccountSettingsPage from "./pages/AccountSettingsPage";
 import ListingDetailPage from "./pages/ListingDetail/ListingDetailPage";
 import MyListingsPage from "./pages/MyListingsPage";
+import ExpoLabelsPage from "./pages/ExpoLabels/ExpoLabelsPage";
 import MyOrdersPage from "./pages/MyOrdersPage";
 import InquiriesPage from "./pages/Inquiries/InquiriesPage";
 import AlertsPage from "./pages/Alerts/AlertsPage";
@@ -18,15 +19,36 @@ import StartAuctionPage from "./pages/Auctions/StartAuctionPage";
 import AuctionRedirectPage from "./pages/Auctions/AuctionRedirectPage";
 import SignInPage from "./pages/SignInPage";
 import UpgradePage from "./pages/UpgradePage";
+import SellOnReptilianPage from "./pages/SellOnReptilian/SellOnReptilianPage";
 import ForgotPasswordPage from "./pages/AccountEmail/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/AccountEmail/ResetPasswordPage";
 import VerifyEmailPage from "./pages/AccountEmail/VerifyEmailPage";
 import EmailVerificationBanner from "./components/layout/EmailVerificationBanner";
+import SiteBanner from "./components/layout/SiteBanner";
 import Footer from "./components/layout/Footer";
 import LegalPage from "./pages/Legal/LegalPage";
 import ChooseUsernamePage from "./pages/ChooseUsername/ChooseUsernamePage";
 import ChangePasswordPage from "./pages/ChangePassword/ChangePasswordPage";
+import LineCallbackPage from "./pages/LineCallback/LineCallbackPage";
+import QuickListingPage from "./pages/QuickListing/QuickListingPage";
 import { isLoggedIn } from "./api/authApi";
+// Pages most visitors never open are loaded on demand, so they don't grow the first download.
+const PairingCalculatorPage = React.lazy(() => import("./pages/PairingCalculator/PairingCalculatorPage"));
+const StaffPage = React.lazy(() => import("./pages/Staff/StaffPage"));
+const WantedPage = React.lazy(() => import("./pages/Wanted/WantedPage"));
+const WantedDetailPage = React.lazy(() => import("./pages/Wanted/WantedDetailPage"));
+const HatchesPage = React.lazy(() => import("./pages/Hatches/HatchesPage"));
+const HatchPlanDetailPage = React.lazy(() => import("./pages/Hatches/HatchPlanDetailPage"));
+const RehomingPage = React.lazy(() => import("./pages/Rehoming/RehomingPage"));
+const SpeciesPage = React.lazy(() => import("./pages/Species/SpeciesPage"));
+const ExposPage = React.lazy(() => import("./pages/Expos/ExposPage"));
+const VetsPage = React.lazy(() => import("./pages/Vets/VetsPage"));
+const FollowingPage = React.lazy(() => import("./pages/Following/FollowingPage"));
+const ShopEditorPage = React.lazy(() => import("./pages/ShopEditor/ShopEditorPage"));
+const MyPassportsPage = React.lazy(() => import("./pages/Passports/MyPassportsPage"));
+const PassportPage = React.lazy(() => import("./pages/Passports/PassportPage"));
+const PassportFormPage = React.lazy(() => import("./pages/Passports/PassportFormPage"));
+const ClaimPassportPage = React.lazy(() => import("./pages/Passports/ClaimPassportPage"));
 import useFeature from "./hooks/useFeature";
 import { buildMarketplaceUrl, readMarketplaceCategory, readMarketplaceSearch } from "./utils/marketplaceSearch";
 
@@ -54,12 +76,40 @@ function RemountOnQuery({ children }) {
   return <React.Fragment key={search}>{children}</React.Fragment>;
 }
 
+// Passport codes are capitals and digits (passports/models.py); keyed so moving between animals
+// (a parent, an offspring) starts from a clean page.
+function WithPassportCode({ render }) {
+  const { code } = useParams();
+  if (!/^[0-9A-Za-z]{6,12}$/.test(code)) return <HomePage />;
+  const upper = code.toUpperCase();
+  return <React.Fragment key={upper}>{render(upper)}</React.Fragment>;
+}
+
+function ClaimPassportRoute() {
+  const { token } = useParams();
+  return <ClaimPassportPage key={token} token={token} />;
+}
+
 // Numeric ids only; anything else falls through to the home page, as unknown paths do.
 // Keyed by id so moving between two listings (or sellers) starts from a clean page.
 function WithNumericId({ render }) {
   const { id } = useParams();
   if (!/^\d+$/.test(id)) return <HomePage />;
   return <React.Fragment key={id}>{render(Number(id))}</React.Fragment>;
+}
+
+// Short shop links: /@name opens that seller's shop page. Any other one-segment path falls through to
+// the home page, as unknown paths do.
+function ShopHandleRoute() {
+  const { handle } = useParams();
+  if (!handle.startsWith("@") || handle.length < 2) return <HomePage />;
+  const username = handle.slice(1);
+  return <SellerProfilePage key={username.toLowerCase()} username={username} />;
+}
+
+function ShopShareRedirect() {
+  const { username } = useParams();
+  return <Navigate to={`/@${encodeURIComponent(username)}`} replace />;
 }
 
 function StartAuctionRoute() {
@@ -69,7 +119,7 @@ function StartAuctionRoute() {
 
 function ListingEditorRoute() {
   const [params] = useSearchParams();
-  return <ListingEditorPage editId={params.get("edit")} editCategory={params.get("category")} />;
+  return <ListingEditorPage editId={params.get("edit")} editCategory={params.get("category")} startRehoming={params.get("rehoming") === "1"} />;
 }
 
 // Client-side navigation keeps the scroll position, so a new page starts at the top. Only the path
@@ -81,6 +131,10 @@ function ScrollToTopOnPathChange() {
   }, [pathname]);
   return null;
 }
+
+// Pages redrawn in the paper look (see .paper-theme in index.css). The rest keep the dark look until
+// their hard-coded colours are moved onto the shared tokens.
+const PAPER_PATHS = [/^\/$/, /^\/marketplace$/, /^\/(posts|equipment)\/\d+$/, /^\/rehoming$/];
 
 export default function App() {
   const location = useLocation();
@@ -96,8 +150,10 @@ export default function App() {
     navigate(buildMarketplaceUrl(term, tags, category), { replace: onMarketplace });
   };
 
+  const paper = PAPER_PATHS.some((pattern) => pattern.test(location.pathname));
+
   return (
-    <>
+    <div className={paper ? "paper-theme" : undefined}>
       <ScrollToTopOnPathChange />
       <Header
         // Remount when the committed search changes so the search box reflects it (e.g. after "Clear all filters").
@@ -106,17 +162,25 @@ export default function App() {
         onSearch={handleHeaderSearch}
         selectedSearchTags={search.tags}
       />
+      <SiteBanner />
       {location.pathname !== "/verify-email" && <EmailVerificationBanner />}
+      <React.Suspense fallback={<div className="page-loading" aria-busy="true" />}>
       <Routes>
         <Route path="/posts/:id" element={<WithNumericId render={(id) => <ListingDetailPage listingId={id} />} />} />
         <Route path="/equipment/:id" element={<WithNumericId render={(id) => <ListingDetailPage listingId={id} category="equipment" />} />} />
+        {/* Shared links (/s/…) are previews served by the backend in production (vercel.json); here they just open the listing. */}
+        <Route path="/s/posts/:id" element={<WithNumericId render={(id) => <Navigate to={`/posts/${id}`} replace />} />} />
+        <Route path="/s/equipment/:id" element={<WithNumericId render={(id) => <Navigate to={`/equipment/${id}`} replace />} />} />
         <Route path="/sellers/:id" element={<WithNumericId render={(id) => <SellerProfilePage sellerId={id} />} />} />
         <Route path="/auctions" element={<RequireFeature name="auctions"><AuctionsPage /></RequireFeature>} />
         <Route path="/auctions/new" element={<RequireFeature name="auctions"><RequireSignIn><RemountOnQuery><StartAuctionRoute /></RemountOnQuery></RequireSignIn></RequireFeature>} />
         <Route path="/auctions/:id" element={<WithNumericId render={(id) => <AuctionRedirectPage auctionId={id} />} />} />
+        <Route path="/sell" element={<RequireSignIn><QuickListingPage /></RequireSignIn>} />
         <Route path="/postinput" element={<RequireSignIn><RemountOnQuery><ListingEditorRoute /></RemountOnQuery></RequireSignIn>} />
         <Route path="/signin" element={<RemountOnQuery><SignInPage /></RemountOnQuery>} />
+        <Route path="/auth/line/callback" element={<LineCallbackPage />} />
         <Route path="/my-listings" element={<MyListingsPage />} />
+        <Route path="/my-listings/labels" element={<RequireSignIn><ExpoLabelsPage /></RequireSignIn>} />
         <Route path="/orders" element={<RequireFeature name="auctions"><MyOrdersPage /></RequireFeature>} />
         <Route path="/inquiries" element={<InquiriesPage />} />
         <Route path="/alerts" element={<AlertsPage />} />
@@ -124,17 +188,40 @@ export default function App() {
         <Route path="/saved" element={<SavedListingsPage />} />
         <Route path="/settings" element={<RequireSignIn><AccountSettingsPage /></RequireSignIn>} />
         <Route path="/upgrade" element={<RequireSignIn><UpgradePage /></RequireSignIn>} />
+        <Route path="/sell-on-reptilian" element={<SellOnReptilianPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/choose-username" element={<RequireSignIn><ChooseUsernamePage /></RequireSignIn>} />
         <Route path="/settings/password" element={<RequireSignIn><ChangePasswordPage /></RequireSignIn>} />
+        <Route path="/tools/pairing-calculator" element={<PairingCalculatorPage />} />
+        <Route path="/staff/*" element={<StaffPage />} />
+        <Route path="/wanted" element={<WantedPage />} />
+        <Route path="/wanted/:id" element={<WithNumericId render={(id) => <WantedDetailPage key={id} adId={id} />} />} />
+        <Route path="/hatches" element={<HatchesPage />} />
+        <Route path="/hatches/:id" element={<WithNumericId render={(id) => <HatchPlanDetailPage key={id} planId={id} />} />} />
+        <Route path="/rehoming" element={<RehomingPage />} />
+        <Route path="/species/:id" element={<WithNumericId render={(id) => <SpeciesPage key={id} speciesId={id} />} />} />
+        <Route path="/expos" element={<ExposPage />} />
+        <Route path="/vets" element={<VetsPage />} />
+        <Route path="/following" element={<RequireSignIn><FollowingPage /></RequireSignIn>} />
+        <Route path="/passports" element={<RequireSignIn><MyPassportsPage /></RequireSignIn>} />
+        <Route path="/passports/new" element={<RequireSignIn><RemountOnQuery><PassportFormPage /></RemountOnQuery></RequireSignIn>} />
+        <Route path="/passports/clutch" element={<RequireSignIn><PassportFormPage mode="clutch" /></RequireSignIn>} />
+        <Route path="/passports/claim/:token" element={<ClaimPassportRoute />} />
+        <Route path="/passports/:code/edit" element={<RequireSignIn><WithPassportCode render={(code) => <PassportFormPage code={code} />} /></RequireSignIn>} />
+        <Route path="/passports/:code" element={<WithPassportCode render={(code) => <PassportPage code={code} />} />} />
         <Route path="/privacy" element={<LegalPage doc="privacy" />} />
         <Route path="/terms" element={<LegalPage doc="terms" />} />
+        <Route path="/my-shop" element={<RequireSignIn><ShopEditorPage /></RequireSignIn>} />
+        {/* Shop link previews (/s/shops/…) are served by the backend in production; here they open the shop. */}
+        <Route path="/s/shops/:username" element={<ShopShareRedirect />} />
+        <Route path="/:handle" element={<ShopHandleRoute />} />
         <Route path="/marketplace" element={<MarketplacePage searchTerm={search.term} searchTags={search.tags} onClearSearch={() => handleHeaderSearch("", [])} />} />
         <Route path="*" element={<HomePage />} />
       </Routes>
+      </React.Suspense>
       <Footer />
-    </>
+    </div>
   );
 }

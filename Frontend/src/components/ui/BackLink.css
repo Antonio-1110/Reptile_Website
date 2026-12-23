@@ -19,3 +19,5 @@
 
 .back-link:hover { border-color: var(--color-accent-bright); color: var(--color-accent-hover); }
 .back-link:focus-visible { outline: 2px solid var(--color-accent-bright); outline-offset: 2px; }
+
+.paper-theme .back-link { border-radius: 8px; }

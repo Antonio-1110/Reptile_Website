@@ -1,0 +1,42 @@
+.lineSignInButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  max-width: 400px;
+  min-height: 44px;
+  margin: 0.75rem auto 0;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  /* LINE's brand green; white text on it passes WCAG AA for large/bold text. */
+  background: #06c755;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lineSignInButton:hover:not(:disabled) {
+  background: #05b34c;
+}
+
+.lineSignInButton:focus-visible {
+  outline: 3px solid var(--color-focus, #1a73e8);
+  outline-offset: 2px;
+}
+
+.lineSignInButton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.lineSignInMark {
+  padding: 0.1rem 0.35rem;
+  border-radius: 6px;
+  background: #fff;
+  color: #06c755;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}

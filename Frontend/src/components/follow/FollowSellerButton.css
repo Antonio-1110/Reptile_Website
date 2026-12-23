@@ -1,0 +1,38 @@
+.follow-seller {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 12px 0;
+}
+
+.follow-seller-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--color-accent);
+  background: var(--color-accent);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.follow-seller-button--on {
+  background: transparent;
+  color: var(--color-text);
+}
+
+.follow-seller-count,
+.follow-seller-hint {
+  color: var(--color-text-subtle);
+  font-size: 14px;
+}
+
+.follow-seller-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: #f87171;
+}

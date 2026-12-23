@@ -1,5 +1,5 @@
 export default {
-  title: "升級您的賣家帳號",
+  title: "升級你的賣家帳號",
   subtitle: "商業帳號可刊登更多動物、上傳更多照片，並可舉辦拍賣。",
   subtitleNoAuctions: "商業帳號可刊登更多動物、上傳更多照片。",
   back: "返回帳號設定",
@@ -28,11 +28,5 @@ export default {
     noAuctions: "無拍賣功能",
     auctionFeeFree: "拍賣成交目前免手續費（0%）",
     auctionFee: "拍賣成交手續費 {{percent}}",
-  },
-  checkout: {
-    title: "改用{{plan}}",
-    body: "目前尚未開放線上付款，方案由我們手動變更。請用帳號登記的電子郵件寫信給我們，並附上您的使用者名稱（{{username}}）。方案變更完成後，我們會回信通知您。",
-    email: "寄信至 <email>{{email}}</email>",
-    subject: "將 {{username}} 改為{{plan}}",
   },
 };

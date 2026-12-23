@@ -40,3 +40,7 @@
 .language-option.is-active {
   color: oklch(79.2% 0.209 151.711);
 }
+
+.paper-theme .language-option { color: var(--color-text-subtle); }
+.paper-theme .language-option:hover { color: var(--color-text); }
+.paper-theme .language-option.is-active { color: var(--color-accent); font-weight: 700; }

@@ -7,13 +7,17 @@ import Toast from '../components/ui/Toast';
 import { errorText, toErrorState } from '../utils/errorState';
 import { deleteListing, getCurrentProfile, getMyListings, isLoggedIn, updateListingStatus } from '../api/listingsApi';
 import { getMyAuctions } from '../api/auctionsApi';
+import AuctionStats from '../components/auctions/AuctionStats';
 import { Link } from 'react-router';
+import { formatMoney } from '../utils/auctionFormat';
 import useFeature from '../hooks/useFeature';
+import { getListingPerformance, renewListing } from '../api/sellerToolsApi';
+import SalePricePrompt from './MyListings/SalePricePrompt';
 
 const STATUSES = ['available', 'reserved', 'sold'];
 
 export default function MyListingsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const auctionsOn = useFeature('auctions');
   const [listings, setListings] = useState(null);
   const [error, setError] = useState(null);
@@ -24,6 +28,11 @@ export default function MyListingsPage() {
   // Not critical, so a failure just hides the buttons.
   const [canAuction, setCanAuction] = useState(false);
   const [runningAuctions, setRunningAuctions] = useState(new Set());
+  // Views, saves and inquiries per listing ("live_animal-12" → row); null until loaded or if it fails.
+  const [performance, setPerformance] = useState(null);
+  const [renewingKey, setRenewingKey] = useState(null);
+  // The listing just marked sold, asked what it went for.
+  const [salePriceKey, setSalePriceKey] = useState(null);
 
   const loadListings = () => {
     setError(null);
@@ -36,6 +45,7 @@ export default function MyListingsPage() {
   useEffect(() => {
     loadListings();
     if (!isLoggedIn()) return;
+    getListingPerformance().then(setPerformance).catch(() => setPerformance(null));
     getCurrentProfile()
       .then((profile) => {
         setCanAuction(Boolean(profile.can_start_auction));
@@ -46,6 +56,24 @@ export default function MyListingsPage() {
       })
       .catch(() => setCanAuction(false));
   }, []);
+
+  const handleRenew = async (listing) => {
+    const key = `${listing.category}-${listing.id}`;
+    setRenewingKey(key);
+    try {
+      const renewed = await renewListing(listing.id, listing.category);
+      setListings((current) => current.map((item) => (
+        item.id === listing.id && item.category === listing.category
+          ? { ...item, status: renewed.status, needs_renewal: false }
+          : item
+      )));
+      setToast({ tone: 'success', message: t('sellerTools.renewed', { title: listing.title }) });
+    } catch (renewError) {
+      setToast({ tone: 'error', message: renewError.message || t('sellerTools.renewError') });
+    } finally {
+      setRenewingKey(null);
+    }
+  };
 
   const handleDelete = async (listing) => {
     if (!window.confirm(t('myListings.confirmDelete', { title: listing.title }))) return;
@@ -65,11 +93,17 @@ export default function MyListingsPage() {
     const key = `${listing.category}-${listing.id}`;
     setSavingStatusKey(key);
     try {
-      await updateListingStatus(listing.id, listing.category, status);
+      const updated = await updateListingStatus(listing.id, listing.category, status);
+      // A clutch listing's status and price follow its animals, so take them from the server.
+      const changes = updated?.clutch_summary
+        ? { status: updated.status, price: updated.price, clutch_summary: updated.clutch_summary }
+        : { status };
       setListings((current) => current.map((item) => (
-        item.id === listing.id && item.category === listing.category ? { ...item, status } : item
+        item.id === listing.id && item.category === listing.category ? { ...item, ...changes } : item
       )));
-      setToast({ tone: 'success', message: t('myListings.statusSaved', { title: listing.title, status: t(`listingStatus.${status}`) }) });
+      setToast({ tone: 'success', message: t('myListings.statusSaved', { title: listing.title, status: t(`listingStatus.${changes.status}`) }) });
+      // One sale price can't describe a whole clutch of differently priced animals.
+      setSalePriceKey(status === 'sold' && !updated?.clutch_summary ? `${listing.category}-${listing.id}` : null);
     } catch (statusError) {
       setToast({ tone: 'error', message: statusError.message || t('myListings.statusError') });
     } finally {
@@ -98,11 +132,14 @@ export default function MyListingsPage() {
           </div>
           <div className="my-listings-header-links">
             {auctionsOn && <Link to="/orders" className="my-listings-orders">{t('myListings.orders')}</Link>}
-            <Link to="/postinput" className="my-listings-new">
+            {listings?.length > 0 && <Link to="/my-listings/labels" className="my-listings-labels">{t('expoLabels.open')}</Link>}
+            <Link to="/sell" className="my-listings-new">
               {t('myListings.newListing')}
             </Link>
           </div>
         </div>
+
+        {auctionsOn && canAuction && <AuctionStats />}
 
         {error && (
           <EmptyState
@@ -130,7 +167,7 @@ export default function MyListingsPage() {
             title={t('myListings.empty')}
             actions={(
               <>
-                <Link to="/postinput" className="empty-state-primary">{t('myListings.emptyAction')}</Link>
+                <Link to="/sell" className="empty-state-primary">{t('myListings.emptyAction')}</Link>
                 <Link to="/marketplace">{t('myListings.browseAction')}</Link>
               </>
             )}
@@ -159,16 +196,60 @@ export default function MyListingsPage() {
                       </span>
                     )}
                   </div>
-                  <p className="my-listings-price">${listing.price ?? '—'}</p>
+                  <p className="my-listings-price">{listing.price == null || listing.price === '' ? '—' : formatMoney(listing.price, 'TWD', i18n.resolvedLanguage)}</p>
+                  {listing.clutch_summary && (
+                    <p className="my-listings-performance">
+                      {t('clutch.available', { available: listing.clutch_summary.available, count: listing.clutch_summary.count })}
+                    </p>
+                  )}
+                  {listing.needs_renewal && (
+                    <p className="my-listings-renewal" role="note">
+                      {t(listing.status === 'expired' ? 'sellerTools.expiredHint' : 'sellerTools.renewHint')}
+                    </p>
+                  )}
+                  {performance?.byKey[`${listing.category}-${listing.id}`] && (
+                    <p className="my-listings-performance">
+                      {t('sellerTools.performance', {
+                        days: performance.days,
+                        views: performance.byKey[`${listing.category}-${listing.id}`].views,
+                        saves: performance.byKey[`${listing.category}-${listing.id}`].saves,
+                        inquiries: performance.byKey[`${listing.category}-${listing.id}`].inquiries,
+                      })}
+                    </p>
+                  )}
+                  {salePriceKey === `${listing.category}-${listing.id}` && (
+                    <SalePricePrompt
+                      listing={listing}
+                      onDone={(saved) => {
+                        setSalePriceKey(null);
+                        if (saved) setToast({ tone: 'success', message: t('sellerTools.salePrice.saved') });
+                      }}
+                    />
+                  )}
                 </div>
                 <div className="my-listings-actions">
-                  {canAuction && auctionsOn && (runningAuctions.has(`${listing.category}-${listing.id}`) ? (
+                  {canAuction && auctionsOn && !listing.clutch_summary && (runningAuctions.has(`${listing.category}-${listing.id}`) ? (
                     <span className="my-listings-auction-running">{t('myListings.auctionRunning')}</span>
                   ) : (
                     <Link to={`/auctions/new?listing=${listing.id}&category=${listing.category}`} className="my-listings-auction">
                       {t('myListings.startAuction')}
                     </Link>
                   ))}
+                  {listing.category === 'live_animal' && (
+                    <Link to={`/passports/new?listing=${listing.id}`} className="my-listings-auction">
+                      {t('passports.makeFromListing')}
+                    </Link>
+                  )}
+                  {listing.needs_renewal && (
+                    <button
+                      type="button"
+                      className="my-listings-renew"
+                      onClick={() => handleRenew(listing)}
+                      disabled={renewingKey === `${listing.category}-${listing.id}`}
+                    >
+                      {renewingKey === `${listing.category}-${listing.id}` ? t('sellerTools.renewing') : t('sellerTools.renew')}
+                    </button>
+                  )}
                   <label className="my-listings-status-picker">
                     <span>{t('myListings.status')}</span>
                     <select
@@ -177,6 +258,7 @@ export default function MyListingsPage() {
                       onChange={(event) => handleStatusChange(listing, event.target.value)}
                     >
                       {STATUSES.map((status) => <option key={status} value={status}>{t(`listingStatus.${status}`)}</option>)}
+                      {listing.status === 'expired' && <option value="expired" disabled>{t('listingStatus.expired')}</option>}
                     </select>
                   </label>
                   <Link to={`/postinput?edit=${listing.id}&category=${listing.category}`} className="my-listings-edit">

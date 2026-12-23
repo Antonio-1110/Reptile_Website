@@ -1,0 +1,16 @@
+.site-banner {
+  padding: 10px 16px;
+  background: var(--color-accent-strong);
+  color: #fff;
+  text-align: center;
+}
+
+.site-banner.is-warning {
+  background: #92400e;
+}
+
+.site-banner p {
+  max-width: 960px;
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+}

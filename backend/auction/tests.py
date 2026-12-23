@@ -26,6 +26,9 @@ def make_account(username, **fields):
     return Account.objects.create_user(username=username, email=f'{username}@example.com', password='pass1234', **fields)
 
 
+# These tests are about auctions with deposits, where all money goes through us; DirectAuctionTests
+# (test_direct.py) covers the no-deposit mode that new auctions get by default.
+@override_settings(AUCTION_DEPOSITS_REQUIRED=True)
 class AuctionTestCase(APITestCase):
     def setUp(self):
         # Auctions start switched off (features app); these tests are about how they work when on.
@@ -178,8 +181,9 @@ class StartAuctionTests(AuctionTestCase):
             )
             self.create_auction(live_animal_post=listing)
         self.client.force_authenticate(self.buyer)
-        # page count, auctions with their listings, their orders (sale_fell_through), the viewer's deposits and purchases
-        with self.assertNumQueries(5):
+        # any auction due to settle, page count, auctions with their listings, their orders
+        # (sale_fell_through), the viewer's deposits, purchases, maximum bids and watches
+        with self.assertNumQueries(8):
             self.client.get(reverse('auction-list'))
 
 

@@ -2,6 +2,7 @@
 Alerts (each also emailed right away) about auction sales: buy-now races, auction results and every
 step of an order. services.py and orders.py send these once the database change has committed.
 """
+from django.conf import settings
 from django.core.mail import mail_admins
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -138,6 +139,9 @@ def _order_values(order):
 
 def auction_won(order, losing_deposits):
     """An auction ended with a winner: the winner pays the rest, the seller waits, the others get refunds."""
+    if order.auction.is_direct:
+        direct_sale_agreed(order)
+        return
     values = _order_values(order)
     seller, buyer = order.auction.seller, order.buyer
     _send([buyer], order.auction, lambda: (
@@ -203,10 +207,12 @@ def order_handed_over(order):
 
 def order_completed(order):
     values = _order_values(order)
-    _send([order.auction.seller], order.auction, lambda: (
-        _('Sale completed: "%(title)s"') % values,
-        _('The sale of "%(title)s" is complete. We will pay you %(payout)s.') % values,
-    ))
+    # In a direct auction the seller marked the payment as received themselves: only the buyer needs telling.
+    if not order.auction.is_direct:
+        _send([order.auction.seller], order.auction, lambda: (
+            _('Sale completed: "%(title)s"') % values,
+            _('The sale of "%(title)s" is complete. We will pay you %(payout)s.') % values,
+        ))
     _send([order.buyer], order.auction, lambda: (
         _('Sale completed: "%(title)s"') % values,
         _for_listing(
@@ -275,6 +281,12 @@ def buyer_defaulted(order, runner_up):
 
 def runner_up_offered(order):
     values = _order_values(order)
+    if order.auction.is_direct:
+        _send([order.buyer], order.auction, lambda: (
+            _('"%(title)s" is offered to you') % values,
+            _('The winner of "%(title)s" did not pay, and the seller is offering it to you at your bid of %(price)s. To buy it, accept the offer on the listing page by %(payment_due)s; you then pay the seller directly. You are not obliged to: you can decline or simply let the offer lapse.') % values,
+        ))
+        return
     _send([order.buyer], order.auction, lambda: (
         _('"%(title)s" is offered to you') % values,
         _('The winner of "%(title)s" did not pay, and the seller is offering it to you at your bid of %(price)s. To buy it, pay on the listing page by %(payment_due)s. You are not obliged to: you can decline or simply let the offer lapse.') % values
@@ -309,3 +321,69 @@ def seller_defaulted(order, bond):
         _('You did not mark "%(title)s" as handed over by %(handover_due)s, so the buyer has been refunded in full and this has been recorded on your account.') % values
         + penalty,
     ))
+
+
+# --- Direct auctions (no deposit; the buyer pays the seller) --------------------------------------
+
+def _strike_warning():
+    return _('If the seller has not been paid by then, they can report it, and it counts as a strike on your account. %(limit)s strikes and you can no longer bid at auctions.') % {
+        'limit': settings.BIDDING_STRIKE_LIMIT,
+    }
+
+
+def direct_sale_agreed(order):
+    """A direct auction's winner (or a runner-up who accepted the seller's offer) now owes the seller the price."""
+    values = _order_values(order)
+    seller, buyer = order.auction.seller, order.buyer
+    won = order.source == order.Source.BID
+
+    def buyer_message():
+        intro = (
+            _('You won "%(title)s" with a bid of %(price)s.') if won
+            else _('You accepted the offer for "%(title)s" at %(price)s.')
+        ) % values
+        return (
+            (_('You won "%(title)s"') if won else _('You are buying "%(title)s"')) % values,
+            intro + ' ' + _('Contact the seller to arrange payment and the handover, and pay them directly by %(payment_due)s.') % values
+            + '\n\n' + _strike_warning()
+            + '\n\n' + _("The seller's contact details:") + '\n' + contact_lines(seller.contact_details()),
+        )
+
+    def seller_message():
+        intro = (
+            _('Your auction for "%(title)s" ended with a winning bid of %(price)s.') if won
+            else _('The next-highest bidder accepted your offer for "%(title)s" at %(price)s.')
+        ) % values
+        return (
+            _('"%(title)s" sold for %(price)s') % values,
+            intro + ' ' + _('The buyer pays you directly, by %(payment_due)s. When you have the money, tap "Payment received" on the listing page. If you have not been paid by then, you can report it there instead.') % values
+            + '\n\n' + _("The buyer's contact details:") + '\n' + contact_lines(buyer.contact_details()),
+        )
+
+    _send([buyer], order.auction, buyer_message)
+    _send([seller], order.auction, seller_message)
+
+
+def non_payment_reported(order, runner_up, strikes):
+    """The seller of a direct auction reported that the buyer didn't pay: a strike, and the runner-up choice."""
+    values = {**_order_values(order), 'strikes': strikes, 'limit': settings.BIDDING_STRIKE_LIMIT}
+    auction = order.auction
+
+    def buyer_message():
+        message = _('The seller reported that they were not paid for "%(title)s" by %(payment_due)s, so the sale is cancelled and a strike has been added to your account (%(strikes)s of %(limit)s).') % values
+        if strikes >= settings.BIDDING_STRIKE_LIMIT:
+            message += ' ' + _('You can no longer bid at auctions.')
+        message += '\n\n' + _('If you did pay, write to %(email)s with proof of payment and we will look into it.') % {'email': settings.SUPPORT_EMAIL}
+        return (_('Your purchase of "%(title)s" was cancelled') % values, message)
+
+    _send([order.buyer], auction, buyer_message)
+    if runner_up is not None:
+        offer_values = {**values, 'runner_up': format_money(runner_up.amount, order.currency)}
+        _send([auction.seller], auction, lambda: (
+            _('You can offer "%(title)s" to the next-highest bidder') % offer_values,
+            _for_listing(
+                auction,
+                _('You can offer "%(title)s" to the next-highest bidder at their bid of %(runner_up)s: open the listing page to decide. If you don\'t want to, you keep the animal.'),
+                _('You can offer "%(title)s" to the next-highest bidder at their bid of %(runner_up)s: open the listing page to decide. If you don\'t want to, you keep the item.'),
+            ) % offer_values,
+        ))

@@ -1,10 +1,10 @@
 from datetime import timedelta
 
 import django_filters
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 
-from .models import EquipmentPost, LiveAnimalPost
+from .models import ClutchAnimal, EquipmentPost, LiveAnimalPost
 
 
 class CommaListFilter(django_filters.BaseInFilter, django_filters.CharFilter):
@@ -32,6 +32,8 @@ class ListingFilter(django_filters.FilterSet):
 
     status = CommaListFilter(field_name='status', lookup_expr='in')
     seller = django_filters.NumberFilter(field_name='account')  # a seller's page lists their listings
+    # Listings staff marked as a pick (staff page), for the home page's "Staff picks" row.
+    staff_pick = django_filters.BooleanFilter(field_name='is_staff_pick')
     location = CommaListFilter(field_name='location', lookup_expr='in')
     location_exclude = CommaListFilter(field_name='location', lookup_expr='in', exclude=True)
     price_min = django_filters.NumberFilter(field_name='price', lookup_expr='gte')
@@ -59,11 +61,14 @@ class ListingFilter(django_filters.FilterSet):
 
 
 class LiveAnimalPostFilter(ListingFilter):
-    sex = CommaListFilter(field_name='sex', lookup_expr='in')
+    sex = CommaListFilter(method='filter_sex')
     life_stage = CommaListFilter(field_name='life_stage', lookup_expr='in')
     life_stage_exclude = CommaListFilter(field_name='life_stage', lookup_expr='in', exclude=True)
-    species_name = django_filters.CharFilter(field_name='species__name', lookup_expr='iexact')
+    # `species_name=Leopard Geckos,Ball Pythons`: any of these species (by catalog name, any case).
+    species_name = CommaListFilter(method='filter_species_names')
     genes = django_filters.CharFilter(method='filter_genes')
+    # `rehoming=true`: only free adoptions (the rehoming section); `false`: only animals for sale.
+    rehoming = django_filters.BooleanFilter(field_name='is_rehoming')
 
     size_min = django_filters.NumberFilter(field_name='size_cm', lookup_expr='gte')
     size_max = django_filters.NumberFilter(field_name='size_cm', lookup_expr='lte')
@@ -81,11 +86,38 @@ class LiveAnimalPostFilter(ListingFilter):
 
     JSON_FIELDS = {**ListingFilter.JSON_FIELDS, 'diets': 'diets', 'diets_exclude': 'diets'}
 
+    def filter_species_names(self, queryset, name, values):
+        query = Q()
+        for value in filter(None, (part.strip() for part in values)):
+            query |= Q(species__name__iexact=value)
+        return queryset.filter(query) if query else queryset
+
+    @staticmethod
+    def _clutch_animals(**lookups):
+        return ClutchAnimal.objects.filter(post=OuterRef('pk'), **lookups)
+
+    def filter_sex(self, queryset, name, values):
+        # A clutch listing matches by the animals still for sale, not by its own (unused) sex.
+        values = [value for value in values if value]
+        if not values:
+            return queryset
+        return queryset.filter(
+            Q(sex__in=values) & ~Exists(self._clutch_animals())
+            | Exists(self._clutch_animals(sex__in=values, status=ClutchAnimal.Status.AVAILABLE))
+        )
+
     def filter_genes(self, queryset, name, value):
-        # `genes=Pastel,Pied` → the listing must carry every one of the traits.
-        for gene in filter(None, (part.strip() for part in value.split(','))):
-            queryset = queryset.filter(genetics__icontains=gene)
-        return queryset
+        # `genes=Pastel,Pied` → the listing (or, in a clutch, one animal still for sale) must carry
+        # every one of the traits.
+        genes = [part.strip() for part in value.split(',') if part.strip()]
+        if not genes:
+            return queryset
+        own = Q()
+        animal = self._clutch_animals(status=ClutchAnimal.Status.AVAILABLE)
+        for gene in genes:
+            own &= Q(genetics__icontains=gene)
+            animal = animal.filter(genetics__icontains=gene)
+        return queryset.filter(own | Exists(animal))
 
 
 class EquipmentPostFilter(ListingFilter):

@@ -21,12 +21,12 @@ export default {
           "Profile details you choose to add: your name, phone number, LINE ID, contact email, Instagram, Facebook and a short bio.",
           "What you post: listings, photos, the county you list from, auctions, bids, reviews and reports.",
           "What you do on the site: the sellers you contact, your saved listings and saved searches, and your deposits, payments and orders.",
-          "Technical data: your IP address (used to limit repeated sign-in attempts and to investigate abuse) and the sign-in and language settings your browser keeps.",
+          "Technical data: your IP address (used to limit repeated sign-in attempts and to investigate abuse) and the sign-in and language settings your browser keeps. When you bid or start an auction we also keep a one-way code made from your IP address and browser, which can't be turned back into either, so staff can spot one person bidding on their own auction from a second account.",
         ],
       },
       {
         heading: "Why we use it",
-        paragraphs: ["We use your data to run your account and show your listings, to put buyers and sellers in touch, to run auctions and handle payments and orders, to send you the emails you need (confirming your email address, resetting your password, order updates and the alerts you ask for), to keep the marketplace safe from scams and abuse, and to meet our legal obligations.", "We don't sell your data, show ads, or use tracking or analytics services."],
+        paragraphs: ["We use your data to run your account and show your listings, to put buyers and sellers in touch, to run auctions and handle payments and orders, to send you the emails you need (confirming your email address, resetting your password, order updates and the alerts you ask for), to keep the marketplace safe from scams and abuse, and to meet our legal obligations.", "We also count listing views, searches, saved listings, inquiries and sales to work out market statistics, such as how many people are looking for a species and what it sells for. These statistics only ever show totals, never who searched, viewed or bought, and we keep no record of which visitor viewed which listing.", "We don't sell your data, show ads, or use outside tracking or analytics services."],
       },
       {
         heading: "Who can see it",
@@ -49,7 +49,7 @@ export default {
       },
       {
         heading: "Browser storage",
-        paragraphs: ["The site stores your sign-in tokens and your language choice in your browser's local storage. It doesn't use advertising or tracking cookies. If you use Google sign-in, Google's sign-in button may set Google's own cookies."],
+        paragraphs: ["The site stores your sign-in tokens, your language choice and the listings you viewed recently in your browser's local storage; the list of viewed listings never leaves your browser. It doesn't use advertising or tracking cookies. If you use Google sign-in, Google's sign-in button may set Google's own cookies."],
       },
       {
         heading: "Keeping it safe",

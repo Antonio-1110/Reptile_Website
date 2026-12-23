@@ -44,3 +44,12 @@
   margin-top: 0.375rem;
   color: #fbbf24;
 }
+
+.basic-details-rehoming {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.basic-details-rehoming-toggle {
+  justify-self: start;
+}

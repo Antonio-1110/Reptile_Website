@@ -1,0 +1,17 @@
+.auction-stats {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.auction-stats h2 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+
+.auction-stats p {
+  margin: 2px 0;
+  color: var(--color-text-muted);
+}

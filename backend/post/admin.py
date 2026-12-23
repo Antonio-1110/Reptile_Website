@@ -3,9 +3,10 @@ from django.contrib import admin, messages
 from django.db.models import Count, Q
 from django.utils import timezone
 
+from . import clutch
 from . import moderation
 from . import species as species_catalog
-from .models import Species, SpeciesAlias, SpeciesRequest, LiveAnimalPost, EquipmentPost, ContactRequest, Favorite, Report
+from .models import CareSheet, ClutchAnimal, Species, SpeciesAlias, SpeciesRequest, LiveAnimalPost, EquipmentPost, ContactRequest, Favorite, Report
 
 
 class SpeciesAliasInline(admin.TabularInline):
@@ -13,11 +14,17 @@ class SpeciesAliasInline(admin.TabularInline):
     extra = 1
 
 
+class CareSheetInline(admin.StackedInline):
+    model = CareSheet
+    extra = 0
+    max_num = 1
+
+
 @admin.register(Species)
 class SpeciesAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'alias_names')
     search_fields = ('name', 'aliases__name')
-    inlines = (SpeciesAliasInline,)
+    inlines = (SpeciesAliasInline, CareSheetInline)
 
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related('aliases')
@@ -125,8 +132,8 @@ class SpeciesRequestAdmin(admin.ModelAdmin):
 
 class ListingAdmin(admin.ModelAdmin):
     """Shared by both listing types: hidden listings and their open reports, with hide/unhide actions."""
-    list_display = ('id', 'title', 'account', 'is_hidden', 'pending_reports', 'created_at')
-    list_filter = ('is_hidden',)
+    list_display = ('id', 'title', 'account', 'is_hidden', 'pending_reports', 'duplicate_confirmed', 'created_at')
+    list_filter = ('is_hidden', 'duplicate_confirmed')
     search_fields = ('title', 'account__username')
     actions = ('hide_listings', 'unhide_listings')
 
@@ -150,7 +157,22 @@ class ListingAdmin(admin.ModelAdmin):
             moderation.set_hidden(listing, False)
 
 
-admin.site.register(LiveAnimalPost, ListingAdmin)
+class ClutchAnimalInline(admin.TabularInline):
+    model = ClutchAnimal
+    extra = 0
+    fields = ('position', 'label', 'sex', 'genetics', 'price', 'status')
+
+
+class LiveAnimalPostAdmin(ListingAdmin):
+    inlines = (ClutchAnimalInline,)
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        # The listing's price and status follow its animals, also when staff edit them here.
+        clutch.sync(form.instance)
+
+
+admin.site.register(LiveAnimalPost, LiveAnimalPostAdmin)
 admin.site.register(EquipmentPost, ListingAdmin)
 
 

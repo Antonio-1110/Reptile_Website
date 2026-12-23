@@ -58,6 +58,7 @@
 }
 
 .seller-badge--verified { color: #052e16; background: #4ade80; }
+.seller-badge--warning { color: #431407; background: #fdba74; }
 .seller-since { margin: 12px 0 0; color: var(--color-text-muted); font-size: 0.9rem; }
 .seller-bio { margin: 12px 0 0; line-height: 1.6; white-space: pre-line; }
 
@@ -119,4 +120,62 @@
 @media (min-width: 900px) {
   .seller-top { grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); }
   .seller-columns { grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); }
+}
+
+/* Shop page extras (shop app): banner, story and breeding animals. */
+.shop-banner {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 2;
+  border-radius: 16px;
+  object-fit: cover;
+  background: var(--color-surface-muted);
+}
+
+@media (min-width: 768px) {
+  .shop-banner { aspect-ratio: 4 / 1; }
+}
+
+.shop-edit-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin-top: 16px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--color-accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.shop-edit-link:hover { background: var(--color-accent-strong); }
+.shop-edit-link:focus-visible { outline: 2px solid var(--color-accent-bright); outline-offset: 2px; }
+
+.shop-story,
+.shop-breeding {
+  padding: 24px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+
+.shop-story h2,
+.shop-breeding h2 { margin: 0 0 12px; font-size: 1.25rem; }
+.shop-story p { max-width: 72ch; margin: 0; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
+.shop-breeding-intro { margin: -4px 0 16px; color: var(--color-text-muted); font-size: 0.9rem; }
+
+.shop-breeding-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 480px) {
+  .shop-story,
+  .shop-breeding { padding: 16px; }
+  .shop-breeding-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 }

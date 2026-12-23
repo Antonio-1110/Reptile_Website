@@ -2,6 +2,11 @@
 Auction rules in one place, so the API, the admin, management commands and (later) payment webhooks
 all behave the same way. Anything that moves money goes through the configured payment gateway, and
 all money (deposits, buy-now payments) is collected and held by the platform.
+
+Direct auctions (Auction.PaymentMode.DIRECT, the default while settings.AUCTION_DEPOSITS_REQUIRED is off)
+take no money at all: the winner pays the seller. Instead of a deposit, a bidder has to qualify
+(bidding_status): LINE linked, a verified phone, fewer than BIDDING_STRIKE_LIMIT strikes, and the
+new-bidder limits until they have completed a few purchases.
 """
 import logging
 from datetime import timedelta
@@ -15,7 +20,7 @@ from django.utils.translation import gettext as _
 from common.money import format_money
 from . import notifications, orders
 from .errors import AuctionError
-from .models import Auction, Bid, BuyNowPurchase, Deposit, Incident
+from .models import Auction, AuctionWatch, Bid, BiddingStrike, BuyNowPurchase, Deposit, Incident, MaxBid, Order
 from .payments import get_payment_gateway, resume_payment
 
 logger = logging.getLogger(__name__)
@@ -52,12 +57,95 @@ def deposit_amount_for(starting_price):
     return max(rate_amount, settings.AUCTION_MIN_DEPOSIT)
 
 
+def new_auction_payment_mode():
+    """The payment mode an auction created now gets (it keeps it until it's settled)."""
+    return Auction.PaymentMode.PLATFORM if settings.AUCTION_DEPOSITS_REQUIRED else Auction.PaymentMode.DIRECT
+
+
+# --- Who may bid in a direct auction -------------------------------------------------------------
+
+def completed_purchases(account):
+    """Auction purchases the account has completed (paid for, as the seller confirmed or the sale finished)."""
+    return Order.objects.filter(buyer=account, status=Order.Status.COMPLETED).count()
+
+
+def active_commitments(account, exclude_auction=None):
+    """
+    Direct auctions the account is in right now: still bidding on, or won and not paid for yet. Deposit
+    auctions don't count: the deposit already protects their sellers.
+    """
+    direct = Auction.PaymentMode.DIRECT
+    bidding = set(
+        Bid.objects.filter(bidder=account, auction__status=Auction.Status.ACTIVE, auction__payment_mode=direct)
+        .values_list('auction_id', flat=True).distinct()
+    )
+    unpaid = set(
+        Order.objects.filter(buyer=account, status=Order.Status.AWAITING_PAYMENT, auction__payment_mode=direct)
+        .values_list('auction_id', flat=True)
+    )
+    auctions = bidding | unpaid
+    auctions.discard(getattr(exclude_auction, 'pk', None))
+    return len(auctions)
+
+
+def bidding_status(account):
+    """
+    Everything that decides whether the account may bid in a direct auction, for the bid panel's
+    checklist and for check_can_bid (the same numbers, so the page never promises what the API refuses).
+    """
+    strikes = BiddingStrike.active_count(account)
+    payments = completed_purchases(account)
+    is_new = payments < settings.NEW_BIDDER_PAYMENTS_REQUIRED
+    return {
+        'line_linked': account.line_linked,
+        'phone_verified': account.phone_verified,
+        'strikes': strikes,
+        'strike_limit': settings.BIDDING_STRIKE_LIMIT,
+        'blocked': strikes >= settings.BIDDING_STRIKE_LIMIT,
+        'completed_payments': payments,
+        'payments_required': settings.NEW_BIDDER_PAYMENTS_REQUIRED,
+        'new_bidder': is_new,
+        'max_bid': str(settings.NEW_BIDDER_MAX_BID) if is_new else None,
+        'max_active_auctions': settings.NEW_BIDDER_MAX_ACTIVE_AUCTIONS if is_new else None,
+        'active_auctions': active_commitments(account),
+        'payment_hours': settings.ORDER_PAYMENT_HOURS,
+        'currency': settings.AUCTION_CURRENCY,
+    }
+
+
+def check_can_bid(auction, account, amount=None):
+    """Refuse a bid in a direct auction from someone who doesn't qualify (see bidding_status)."""
+    if not account.line_linked:
+        raise AuctionError(_('Link your LINE account before bidding.'))
+    if not account.phone_verified:
+        raise AuctionError(_('Verify your phone number before bidding.'))
+    if BiddingStrike.active_count(account) >= settings.BIDDING_STRIKE_LIMIT:
+        raise AuctionError(_("You can't bid: sellers reported %(count)s auctions you won and didn't pay for.") % {
+            'count': BiddingStrike.active_count(account),
+        })
+    if completed_purchases(account) >= settings.NEW_BIDDER_PAYMENTS_REQUIRED:
+        return
+    if amount is not None and amount > settings.NEW_BIDDER_MAX_BID:
+        raise AuctionError(_('Until you have completed %(count)s purchases, you can bid up to %(amount)s.') % {
+            'count': settings.NEW_BIDDER_PAYMENTS_REQUIRED,
+            'amount': format_money(settings.NEW_BIDDER_MAX_BID, auction.currency),
+        })
+    already_in = auction.bids.filter(bidder=account).exists()
+    if not already_in and active_commitments(account, exclude_auction=auction) >= settings.NEW_BIDDER_MAX_ACTIVE_AUCTIONS:
+        raise AuctionError(_('Until you have completed %(count)s purchases, you can be in %(auctions)s auctions at a time (bidding, or won and not yet paid).') % {
+            'count': settings.NEW_BIDDER_PAYMENTS_REQUIRED,
+            'auctions': settings.NEW_BIDDER_MAX_ACTIVE_AUCTIONS,
+        })
+
+
 def request_deposit(auction, account):
     """
     Start (or restart, after a failed payment) the bidder's deposit for this auction.
     Returns (deposit, client_data); client_data tells the frontend how to pay, if payment is needed.
     """
     orders.check_auctions_enabled()
+    if auction.is_direct:
+        raise AuctionError(_('This auction takes no deposit.'))
     if auction.seller_id == account.id:
         raise AuctionError(_("You can't bid on your own auction."))
     if auction.status != Auction.Status.ACTIVE or timezone.now() >= auction.ends_at:
@@ -139,9 +227,16 @@ def capture_deposit(deposit):
     return deposit
 
 
-def place_bid(auction, bidder, amount):
+def place_bid(auction, bidder, amount, max_amount=None, client_hash=''):
+    """
+    Bid `amount` now, optionally with a maximum: the site then bids for the bidder, one increment at a
+    time, only as far as it takes to keep them ahead (eBay-style proxy bidding), and up to the reserve
+    if that's within their maximum. Returns the bidder's own bid; afterwards other bidders' maximums
+    may already have answered it (check auction.highest_bid).
+    """
     orders.check_auctions_enabled()
     amount = Decimal(amount)
+    max_amount = Decimal(max_amount) if max_amount not in (None, '') else None
     with transaction.atomic():
         # Lock the auction so two simultaneous bids can't both beat the same current price.
         auction = Auction.objects.select_for_update().get(pk=auction.pk)
@@ -150,18 +245,105 @@ def place_bid(auction, bidder, amount):
             raise AuctionError(_("You can't bid on your own auction."))
         if not auction.is_open:
             raise AuctionError(_('This auction is not accepting bids right now.'))
+        if max_amount is not None and max_amount < amount:
+            raise AuctionError(_('Your maximum bid must be at least your bid.'))
 
-        deposit = Deposit.objects.filter(auction=auction, account=bidder, status=Deposit.Status.HELD).first()
-        if deposit is None:
-            raise AuctionError(_('Pay the deposit for this auction before bidding.'))
+        if auction.is_direct:
+            deposit = None
+            # The new-bidder cap applies to everything the site might bid for them.
+            check_can_bid(auction, bidder, max_amount or amount)
+        else:
+            deposit = Deposit.objects.filter(auction=auction, account=bidder, status=Deposit.Status.HELD).first()
+            if deposit is None:
+                raise AuctionError(_('Pay the deposit for this auction before bidding.'))
 
         minimum = auction.minimum_next_bid
         if amount < minimum:
             raise AuctionError(_('Your bid must be at least %(amount)s.') % {'amount': format_money(minimum, auction.currency)})
 
-        bid = Bid.objects.create(auction=auction, bidder=bidder, amount=amount, deposit=deposit)
-        _extend_if_sniped(auction, bid.created_at)
+        previous_leader = getattr(auction.highest_bid, 'bidder', None)
+        # Raising your own maximum replaces it; a plain bid leaves an existing (higher) maximum alone.
+        existing = MaxBid.objects.filter(auction=auction, bidder=bidder).first()
+        if max_amount is not None:
+            if existing:
+                existing.amount = max_amount
+                existing.save(update_fields=['amount', 'updated_at'])
+            else:
+                MaxBid.objects.create(auction=auction, bidder=bidder, amount=max_amount)
+        bid = _add_bid(auction, bidder, amount, deposit, client_hash=client_hash)
+        _answer_with_max_bids(auction)
+        # Only the bidder who lost the lead hears about it. When someone's maximum answers the new bid
+        # at once, the bidder sees that in the response instead of an alert.
+        leader = auction.highest_bid.bidder
+        if previous_leader is not None and previous_leader.pk not in (leader.pk, bidder.pk):
+            _tell_outbid(auction, previous_leader)
         return bid
+
+
+def _add_bid(auction, bidder, amount, deposit=None, automatic=False, client_hash=''):
+    if deposit is None and not auction.is_direct:
+        deposit = Deposit.objects.filter(auction=auction, account=bidder, status=Deposit.Status.HELD).first()
+    bid = Bid.objects.create(
+        auction=auction, bidder=bidder, amount=amount, deposit=deposit, is_automatic=automatic, client_hash=client_hash,
+    )
+    _extend_if_sniped(auction, bid.created_at)
+    return bid
+
+
+def _max_for(auction, bidder_id):
+    max_bid = MaxBid.objects.filter(auction=auction, bidder_id=bidder_id).first()
+    return max_bid.amount if max_bid else None
+
+
+def _answer_with_max_bids(auction):
+    """
+    Let maximum bids answer each other until nobody's maximum can beat the leader. Each round adds at
+    least one increment, so it ends. On a tie the maximum set first wins. Runs under place_bid's lock.
+    """
+    increment = auction.min_increment
+    while True:
+        top = auction.highest_bid
+        leader_max_bid = MaxBid.objects.filter(auction=auction, bidder_id=top.bidder_id).first()
+        leader_max = max(leader_max_bid.amount if leader_max_bid else top.amount, top.amount)
+        challenger = (
+            MaxBid.objects.filter(auction=auction, amount__gte=top.amount + increment)
+            .exclude(bidder_id=top.bidder_id).order_by('-amount', 'updated_at').first()
+        )
+        if challenger is None:
+            break
+        set_first = leader_max_bid is not None and challenger.updated_at < leader_max_bid.updated_at
+        if challenger.amount == leader_max and set_first:
+            # A tie goes to the maximum that was set first.
+            _add_bid(auction, challenger.bidder, challenger.amount, automatic=True)
+            break
+        if challenger.amount > leader_max:
+            # The challenger takes the lead, paying one increment over the leader's maximum (or their own max).
+            price = max(top.amount + increment, min(challenger.amount, leader_max + increment))
+            _add_bid(auction, challenger.bidder, price, automatic=True)
+        else:
+            # The leader's maximum holds: the challenger bid all they would, the leader answers.
+            if challenger.amount < leader_max:
+                _add_bid(auction, challenger.bidder, challenger.amount, automatic=True)
+            answer = min(leader_max, challenger.amount + increment)
+            if answer > auction.highest_bid.amount:
+                _add_bid(auction, top.bidder, answer, automatic=True)
+            break
+    # A maximum that reaches the reserve bids up to it: below the reserve the leader can't win anyway.
+    top = auction.highest_bid
+    if auction.reserve_price is not None and top.amount < auction.reserve_price:
+        leader_max = _max_for(auction, top.bidder_id)
+        if leader_max is not None and leader_max >= auction.reserve_price:
+            _add_bid(auction, top.bidder, auction.reserve_price, automatic=True)
+
+
+def _tell_outbid(auction, account):
+    from alerts.services import listing_path, notify
+
+    title = auction.post.title
+    transaction.on_commit(lambda: notify([account], lambda: (
+        _('You\'ve been outbid on "%(title)s"') % {'title': title},
+        _('Someone bid more than you. Bid again before the auction ends if you still want it.'),
+    ), link=listing_path(auction.post)))
 
 
 def _extend_if_sniped(auction, bid_time):
@@ -201,7 +383,9 @@ def settle_auction(auction):
         auction = Auction.objects.select_for_update().get(pk=auction.pk)
         if auction.status != Auction.Status.ACTIVE or timezone.now() < auction.ends_at:
             return auction
-        auction.winning_bid = auction.highest_bid
+        top = auction.highest_bid
+        # Below the reserve nobody wins: everyone's deposit goes back, as if nobody had bid.
+        auction.winning_bid = top if top and (auction.reserve_price is None or top.amount >= auction.reserve_price) else None
         auction.status = Auction.Status.ENDED
         auction.save(update_fields=['winning_bid', 'status', 'updated_at'])
         winner_id = auction.winning_bid.bidder_id if auction.winning_bid else None
@@ -214,7 +398,109 @@ def settle_auction(auction):
         if auction.winning_bid:
             order = orders.create_bid_order(auction, auction.winning_bid)
             transaction.on_commit(lambda: notifications.auction_won(order, losing_deposits))
+        settled = auction
+        transaction.on_commit(lambda: _after_close(settled))
     return auction
+
+
+def _after_close(auction):
+    # Best effort: a failure here must never undo or block closing the auction.
+    try:
+        from . import shill
+        shill.review_auction(auction)
+    except Exception:
+        logger.exception('Shill-bid review failed for auction %s', auction.pk)
+
+
+def settle_if_due(auction):
+    """Close an auction the moment someone looks at it after its end, rather than at the next scheduled run."""
+    if auction.status == Auction.Status.ACTIVE and auction.ends_at <= timezone.now():
+        return settle_auction(auction)
+    return auction
+
+
+# --- Watching, relisting, stats -------------------------------------------------------------------
+
+def watch(auction, account):
+    AuctionWatch.objects.get_or_create(auction=auction, account=account)
+
+
+def unwatch(auction, account):
+    AuctionWatch.objects.filter(auction=auction, account=account).delete()
+
+
+def send_ending_soon_alerts(within=None):
+    """Tell watchers (once) that an auction they follow ends within the hour. Run by close_auctions."""
+    from alerts.services import listing_path, notify
+
+    within = within or timedelta(minutes=settings.AUCTION_ENDING_SOON_MINUTES)
+    now = timezone.now()
+    watches = AuctionWatch.objects.filter(
+        ending_alert_sent_at__isnull=True, auction__status=Auction.Status.ACTIVE,
+        auction__ends_at__gt=now, auction__ends_at__lte=now + within,
+    ).select_related('auction__live_animal_post', 'auction__equipment_post', 'account')
+    sent = 0
+    for item in watches:
+        auction = item.auction
+        title = auction.post.title
+        notify([item.account], lambda: (
+            _('"%(title)s" ends soon') % {'title': title},
+            _('An auction you are watching ends within the hour.'),
+        ), link=listing_path(auction.post))
+        item.ending_alert_sent_at = now
+        item.save(update_fields=['ending_alert_sent_at'])
+        sent += 1
+    return sent
+
+
+def relist(auction, seller, days=None):
+    """Run an unsold auction again with the same prices, for the same length of time (or `days`)."""
+    orders.check_auctions_enabled()
+    if auction.seller_id != seller.id:
+        raise AuctionError(_('Only the seller can relist this auction.'))
+    unsold = auction.status == Auction.Status.CANCELLED or (
+        auction.status == Auction.Status.ENDED and not auction.winning_bid_id and not auction.winning_purchase_id
+    ) or (auction.status == Auction.Status.ENDED and orders.sale_fell_through(auction))
+    if not unsold:
+        raise AuctionError(_('Only an auction that ended unsold can be relisted.'))
+    post = auction.post
+    if post.status == post.Status.SOLD:
+        raise AuctionError(_("A sold listing can't be auctioned."))
+    if auction.live_animal_post_id and post.clutch_animals.exists():
+        raise AuctionError(_("A clutch listing can't be auctioned. Auction one animal as its own listing."))
+    listing = {'live_animal_post': post} if auction.live_animal_post_id else {'equipment_post': post}
+    if Auction.objects.filter(status=Auction.Status.ACTIVE, **listing).exists():
+        raise AuctionError(_('This listing already has an active auction.'))
+    check_can_start_auction(seller)
+    duration = timedelta(days=int(days)) if days else auction.ends_at - auction.starts_at
+    duration = max(timedelta(hours=settings.AUCTION_MIN_DURATION_HOURS), min(duration, timedelta(days=settings.AUCTION_MAX_DURATION_DAYS)))
+    now = timezone.now()
+    mode = new_auction_payment_mode()
+    return Auction.objects.create(
+        seller=seller, starting_price=auction.starting_price, min_increment=auction.min_increment,
+        buy_now_price=auction.buy_now_price if mode == Auction.PaymentMode.PLATFORM else None,
+        reserve_price=auction.reserve_price, payment_mode=mode,
+        deposit_amount=Decimal('0') if mode == Auction.PaymentMode.DIRECT else deposit_amount_for(auction.starting_price),
+        fee_rate=Decimal('0') if mode == Auction.PaymentMode.DIRECT else fee_rate_for(seller),
+        currency=auction.currency, starts_at=now, ends_at=now + duration, relisted_from=auction, **listing,
+    )
+
+
+def seller_stats(seller):
+    """How a seller's auctions have gone: run, sold, sell-through and final price against the start."""
+    finished = Auction.objects.filter(seller=seller, status=Auction.Status.ENDED).select_related('winning_bid', 'winning_purchase')
+    sold = [auction for auction in finished if auction.sold_price is not None]
+    over_start = [auction.sold_price / auction.starting_price for auction in sold if auction.starting_price]
+    return {
+        'active': Auction.objects.filter(seller=seller, status=Auction.Status.ACTIVE).count(),
+        'ended': len(finished),
+        'sold': len(sold),
+        'sell_through': round(len(sold) / len(finished), 3) if finished else None,
+        'total_sold': str(sum((auction.sold_price for auction in sold), Decimal('0')).quantize(Decimal('0.01'))),
+        'average_over_start': round(float(sum(over_start) / len(over_start)), 3) if over_start else None,
+        'watchers': AuctionWatch.objects.filter(auction__seller=seller, auction__status=Auction.Status.ACTIVE).count(),
+    }
+
 
 
 # --- Buy now --------------------------------------------------------------------------------------
@@ -232,7 +518,7 @@ def start_buy_now(auction, buyer):
             raise AuctionError(
                 _("You can't buy your own item.") if auction.equipment_post_id else _("You can't buy your own animal.")
             )
-        if auction.buy_now_price is None:
+        if auction.buy_now_price is None or auction.is_direct:
             raise AuctionError(_("The seller hasn't offered a buy-now price for this auction."))
         if not auction.buy_now_open(auction.current_price):
             raise AuctionError(_('Buy now is no longer available for this auction.'))
@@ -336,6 +622,12 @@ def check_can_start_auction(account):
 def settle_due_auctions():
     due = Auction.objects.filter(status=Auction.Status.ACTIVE, ends_at__lte=timezone.now())
     return [settle_auction(auction) for auction in due]
+
+
+def settle_due_now():
+    """Settle whatever has ended, cheaply when nothing has (one indexed query), for list views."""
+    if Auction.objects.filter(status=Auction.Status.ACTIVE, ends_at__lte=timezone.now()).exists():
+        settle_due_auctions()
 
 
 def _close_deposits(auction, keep_account_id):

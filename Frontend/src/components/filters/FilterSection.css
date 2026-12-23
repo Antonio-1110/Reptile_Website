@@ -22,3 +22,7 @@
 .filter-option.selected { color: var(--color-text); background: var(--color-accent); border-color: var(--color-accent-bright); }
 
 .filter-option:focus-visible { outline: 2px solid var(--color-accent-bright); outline-offset: 2px; }
+
+.paper-theme .filter-option { border-color: var(--color-border-muted); border-radius: 6px; background: var(--color-surface); }
+.paper-theme .filter-option:hover { border-color: var(--color-text-subtle); }
+.paper-theme .filter-option.selected { color: #fff; background: var(--color-accent); border-color: var(--color-accent); }

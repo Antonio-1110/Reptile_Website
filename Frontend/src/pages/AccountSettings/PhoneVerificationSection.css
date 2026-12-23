@@ -1,0 +1,46 @@
+.phone-verify-steps {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.phone-verify-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.phone-verify-row .account-settings-input {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.phone-verify-code {
+  letter-spacing: 0.3em;
+  font-variant-numeric: tabular-nums;
+}
+
+.phone-verify-button {
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--color-accent, #16a34a);
+  border-radius: 0.6rem;
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.phone-verify-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.phone-verify-done {
+  margin: 0;
+  color: #4ade80;
+  font-weight: 600;
+}
+
+.phone-verify-strikes {
+  margin: 0.75rem 0 0;
+  color: #fb923c;
+}

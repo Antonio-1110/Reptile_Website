@@ -1,6 +1,8 @@
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import FilterSection from "./FilterSection";
+import OptionCount from "./OptionCount";
+import { emptyOptionClass } from "./optionCountClass";
 import "./IncludeExcludeFilter.css";
 
 export default function IncludeExcludeFilter({
@@ -9,6 +11,7 @@ export default function IncludeExcludeFilter({
   options,
   selectedValues,
   onSelectionChange,
+  counts = null,
 }) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
@@ -78,11 +81,12 @@ export default function IncludeExcludeFilter({
                 <button
                   type="button"
                   key={option.value}
-                  className={`filter-option${selectedValues.includes(option.value) ? " selected" : ""}`}
+                  className={`filter-option${selectedValues.includes(option.value) ? " selected" : ""}${isIncluded ? emptyOptionClass(counts?.[option.value], selectedValues.includes(option.value)) : ""}`}
                   onClick={() => toggleSelection(option.value)}
                   aria-pressed={selectedValues.includes(option.value)}
                 >
                   {option.label}
+                  {isIncluded && <OptionCount count={counts ? counts[option.value] || 0 : null} />}
                 </button>
               ))}
             </div>

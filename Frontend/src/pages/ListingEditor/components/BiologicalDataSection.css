@@ -37,3 +37,20 @@
   font-size: 0.75rem;
   line-height: calc(1 / 0.75);
 }
+
+.biological-gene-suggestions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+
+.biological-gene-suggestions-label { color: var(--color-text-subtle); font-size: 0.85rem; }
+
+.biological-gene-suggestion {
+  padding: 4px 10px;
+  border: 1px dashed var(--color-border);
+  border-radius: 999px;
+  color: var(--color-text-muted);
+  background: transparent;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.biological-gene-suggestion:hover { border-style: solid; color: var(--color-text); }

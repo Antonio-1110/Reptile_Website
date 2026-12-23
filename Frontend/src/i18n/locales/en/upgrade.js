@@ -29,10 +29,4 @@ export default {
     auctionFeeFree: "0% fee on auction sales for now",
     auctionFee: "{{percent}} fee on auction sales",
   },
-  checkout: {
-    title: "Switching to {{plan}}",
-    body: "Online payment isn't available yet, so we change plans by hand. Email us from the address on your account and include your username ({{username}}). We'll reply once your plan has changed.",
-    email: "Email <email>{{email}}</email>",
-    subject: "Switch {{username}} to {{plan}}",
-  },
 };

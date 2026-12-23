@@ -5,14 +5,23 @@ import { getLocationLabel } from '../../constants/locations';
 import { getSexKey, listingPagePath, sellerPagePath } from '../../api/listingsApi';
 import FavoriteButton from './FavoriteButton';
 import { Link } from 'react-router';
+import { formatMoney } from '../../utils/auctionFormat';
 
 // Draws a live animal or (animal.kind === "equipment") a piece of equipment.
 export default function ListingCard({ animal }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const locationName = getLocationLabel(t, animal.location);
   const isEquipment = animal.kind === 'equipment';
   const detailHref = listingPagePath(animal.id, isEquipment ? 'equipment' : 'live_animal');
   const badges = isEquipment ? [t(`createListing.equipment.types.${animal.equipmentCategory}`)] : animal.genes;
+  // Keepers write sex as male.female(.unsexed) counts: 1.0 is a male, 0.1 a female, 0.0.1 unsexed.
+  const sexKey = isEquipment ? null : getSexKey(animal.sex);
+  const sexCode = sexKey === 'unsexed' ? '0.0.1' : animal.sex;
+  // A rehoming is a free adoption: it reads "Free" instead of NT$0, and "Adopted" once it's gone.
+  const statusLabel = animal.isRehoming && animal.status === 'sold' ? t('rehoming.adopted') : t(`listingStatus.${animal.status}`);
+  // A clutch listing: its price is the cheapest animal still for sale, and the count replaces the sex.
+  const clutch = isEquipment ? null : animal.clutchSummary;
+  const price = formatMoney(animal.price, 'TWD', i18n.resolvedLanguage);
 
   return (
     // Not a link itself: the seller link inside would be an <a> within an <a>, which is invalid HTML.
@@ -32,7 +41,7 @@ export default function ListingCard({ animal }) {
           <div className="card-image card-image--empty" aria-hidden="true">{isEquipment ? '🧰' : '🦎'}</div>
         )}
         {animal.status && animal.status !== 'available' && (
-          <span className={`card-status card-status--${animal.status}`}>{t(`listingStatus.${animal.status}`)}</span>
+          <span className={`card-status card-status--${animal.status}`}>{statusLabel}</span>
         )}
         <FavoriteButton
           listingId={animal.id}
@@ -43,16 +52,9 @@ export default function ListingCard({ animal }) {
       </div>
 
       <div className="card-content">
-        <div className="card-header">
-          <h3 className="card-title">
-            <Link to={detailHref} className="card-title-link">{animal.title}</Link>
-          </h3>
-          <span className="card-sex">
-            {isEquipment
-              ? t(`createListing.equipment.conditions.${animal.condition}`)
-              : t(`createListing.sex.${getSexKey(animal.sex)}`)}
-          </span>
-        </div>
+        <h3 className="card-title">
+          <Link to={detailHref} className="card-title-link">{animal.title}</Link>
+        </h3>
 
         {/* Genes for animals, the type for equipment */}
         <div className="card-genes" title={badges.join(' / ') || undefined}>
@@ -64,9 +66,22 @@ export default function ListingCard({ animal }) {
         </div>
 
         <div className="card-footer">
-          <p className="card-location">{t('filters.location')}: {locationName}</p>
-          <span className="card-price">${animal.price}</span>
+          {animal.isRehoming
+            ? <span className="card-price card-price--free" title={t('rehoming.free')}>{t('rehoming.freeShort')}</span>
+            : <span className="card-price">{clutch && animal.price != null ? t('clutch.fromPrice', { price }) : price}</span>}
+          {clutch ? (
+            <span className="card-sex">{t('clutch.available', { available: clutch.available, count: clutch.count })}</span>
+          ) : isEquipment ? (
+            <span className="card-sex">{t(`createListing.equipment.conditions.${animal.condition}`)}</span>
+          ) : (
+            <span className="card-sex card-sex--code">
+              <span className="card-sex-code" aria-hidden="true">{sexCode}</span>
+              <span className="card-sex-word">{t(`createListing.sex.${sexKey}`)}</span>
+            </span>
+          )}
         </div>
+
+        <p className="card-location">{locationName}</p>
 
         <div className="card-seller-row">
           <span>{t('listings.seller')}</span>

@@ -3,8 +3,11 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework import serializers
+from common.contact_text import NoContactTextMixin
+from . import clutch as clutch_listing
+from . import duplicates
 from . import species as species_catalog
-from .models import ContactRequest, EquipmentPost, LiveAnimalPost, SavedSearch, Species
+from .models import ClutchAnimal, ContactRequest, EquipmentPost, LiveAnimalPost, SavedSearch, Species
 from account.serializers import PublicSellerSerializer
 
 
@@ -25,6 +28,9 @@ class PostLimitSerializerMixin:
         # Bidders are paying deposits on a running auction, so the listing can't be marked reserved or
         # sold under them; the auction decides who gets it.
         new_status = attrs.get('status')
+        # Only the expiry job expires a listing (post/expiry.py); sellers renew or change it from there.
+        if new_status == 'expired' and (self.instance is None or self.instance.status != 'expired'):
+            raise serializers.ValidationError({'status': _("A listing can't be set to expired.")})
         if self.instance is not None and new_status and new_status != self.instance.Status.AVAILABLE:
             from auction.models import Auction
             if self.instance.auctions.filter(status=Auction.Status.ACTIVE).exists():
@@ -33,6 +39,45 @@ class PostLimitSerializerMixin:
                 })
 
         return attrs
+
+class RenewalFlagMixin(serializers.Serializer):
+    """`needs_renewal`, for the seller only: the listing expired or was flagged as stale (post/expiry.py)."""
+    needs_renewal = serializers.SerializerMethodField()
+
+    def update(self, instance, validated_data):
+        # A seller editing a listing that's still on sale shows it's still for sale: the expiry clock
+        # starts again. An expired one still needs "Renew" (post/expiry.py) to come back.
+        if instance.status != 'expired':
+            from django.utils import timezone
+            instance.renewed_at, instance.expiry_warned_at = timezone.now(), None
+        return super().update(instance, validated_data)
+
+    def get_needs_renewal(self, obj):
+        request = self.context.get('request')
+        if not request or getattr(request.user, 'pk', None) != obj.account_id:
+            return None
+        return obj.status == 'expired' or obj.expiry_warned_at is not None
+
+
+class DuplicateCheckMixin(serializers.Serializer):
+    """
+    Refuses a new listing that repeats one of the seller's own unsold listings (post/duplicates.py)
+    unless `confirm_not_duplicate` says it's a different animal. Each serializer calls
+    check_duplicate() at the end of its validate(), once the species is resolved.
+    """
+    confirm_not_duplicate = serializers.BooleanField(write_only=True, required=False, default=False)
+
+    def check_duplicate(self, attrs):
+        confirmed = attrs.pop('confirm_not_duplicate', False)
+        if self.instance is not None:
+            return attrs
+        existing = duplicates.find_text_duplicate(self.context['request'].user, self.Meta.model, attrs)
+        if existing is not None:
+            if not confirmed:
+                raise duplicates.duplicate_error(existing, 'text')
+            attrs['duplicate_confirmed'] = True
+        return attrs
+
 
 class OwnerOnlyContactInfoMixin:
     """Only the listing's owner sees contact_info; everyone else gets it via the /contact/ action."""
@@ -116,10 +161,14 @@ class ListingPhotoUploadSerializer(serializers.Serializer):
 class SpeciesSerializer(serializers.ModelSerializer):
     # Other names that pick this species, so the editor can suggest it for them too.
     aliases = serializers.SlugRelatedField(many=True, read_only=True, slug_field='name')
+    # Public listings of this species for sale now, so the marketplace's species filter can put the
+    # species people actually sell first (SpeciesViewSet annotates it).
+    listing_count = serializers.IntegerField(read_only=True, default=0)
+    has_care_sheet = serializers.BooleanField(read_only=True, default=False)
 
     class Meta:
         model = Species
-        fields = ['id', 'name', 'aliases']
+        fields = ['id', 'name', 'aliases', 'listing_count', 'has_care_sheet']
 
 
 class ContactInfoField(serializers.Field):
@@ -156,7 +205,7 @@ class CompactListMixin:
     cards, so they leave out the long text and the full photo list that only the listing page shows.
     The viewsets ask for this through the `compact` context flag (CompactListingsMixin).
     """
-    LIST_OMITTED_FIELDS = ('description', 'guide_notes', 'gallery')
+    LIST_OMITTED_FIELDS = ('description', 'guide_notes', 'gallery', 'clutch')
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
@@ -175,7 +224,8 @@ class PublicListingFieldsMixin(serializers.Serializer):
         return max(0, (timezone.now() - obj.created_at).days)
 
 
-class EquipmentPostSerializer(CompactListMixin, FavoriteFlagMixin, OwnerOnlyContactInfoMixin, PostLimitSerializerMixin, PublicListingFieldsMixin, serializers.ModelSerializer):
+class EquipmentPostSerializer(NoContactTextMixin, RenewalFlagMixin, DuplicateCheckMixin, CompactListMixin, FavoriteFlagMixin, OwnerOnlyContactInfoMixin, PostLimitSerializerMixin, PublicListingFieldsMixin, serializers.ModelSerializer):
+    contact_free_fields = ('title', 'description', 'genetics', 'guide_notes')
     contact_info = ContactInfoField()
 
     class Meta:
@@ -183,13 +233,16 @@ class EquipmentPostSerializer(CompactListMixin, FavoriteFlagMixin, OwnerOnlyCont
         fields = [
             'id', 'status', 'title', 'description', 'price', 'location', 'contact_info', 'is_hidden',
             'category', 'condition', 'shipping_methods', 'image', 'gallery', 'thumbnail', 'created_at', 'updated_at',
-            'seller', 'posted_days', 'is_favorite'
+            'seller', 'posted_days', 'is_favorite', 'confirm_not_duplicate', 'needs_renewal',
         ]
         read_only_fields = [
             'id', 'created_at', 'updated_at', 'seller', 'posted_days', 'is_hidden', 'is_favorite', 'image', 'gallery',
             'thumbnail',
         ]
     
+    def validate(self, attrs):
+        return self.check_duplicate(super().validate(attrs))
+
     def create(self, validated_data):
         # Set the account from the request user
         validated_data['account'] = self.context['request'].user
@@ -197,7 +250,80 @@ class EquipmentPostSerializer(CompactListMixin, FavoriteFlagMixin, OwnerOnlyCont
         return super().create(validated_data)
 
 
-class LiveAnimalPostSerializer(CompactListMixin, FavoriteFlagMixin, OwnerOnlyContactInfoMixin, PostLimitSerializerMixin, PublicListingFieldsMixin, serializers.ModelSerializer):
+class ClutchAnimalSerializer(NoContactTextMixin, serializers.ModelSerializer):
+    contact_free_fields = ('label', 'genetics')
+    """One animal of a clutch listing. On write, `id` names an animal the listing already has."""
+    id = serializers.IntegerField(required=False)
+    genes = serializers.SerializerMethodField()
+    price = serializers.DecimalField(max_digits=10, decimal_places=2, min_value=0, required=False, allow_null=True)
+    # The code of this animal's public passport, if the seller made one (passports app).
+    passport = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ClutchAnimal
+        fields = ['id', 'label', 'sex', 'genetics', 'genes', 'price', 'status', 'passport']
+        read_only_fields = ['passport']
+
+    def get_genes(self, obj):
+        return [gene.strip() for gene in obj.genetics.split('/') if gene.strip()]
+
+    def get_passport(self, obj):
+        # Only on the listing itself (lists leave `clutch` out), so one small query per animal is fine.
+        if not obj.pk:
+            return None
+        passport = obj.passports.filter(is_public=True).order_by('created_at').only('code').first()
+        return passport.code if passport else None
+
+
+class ClutchFieldsMixin(serializers.Serializer):
+    """
+    `clutch`: the animals of a clutch listing, in order (an empty list for a single animal), and
+    `clutch_summary`: how many there are by status, which cards show. Writing `clutch` replaces the
+    animals (post/clutch.py); the listing's price and status then follow them.
+    """
+    clutch = ClutchAnimalSerializer(many=True, required=False, source='clutch_animals')
+    clutch_summary = serializers.SerializerMethodField()
+
+    def get_clutch_summary(self, obj):
+        return clutch_listing.summary(list(obj.clutch_animals.all()))
+
+    def validate_clutch(self, animals):
+        clutch_listing.check_animal_count(animals, self.context['request'].user)
+        ids = [animal['id'] for animal in animals if animal.get('id')]
+        if len(ids) != len(set(ids)):
+            raise serializers.ValidationError(_('Each animal can only appear once.'))
+        return animals
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        # An empty clutch for a listing that has none changes nothing.
+        if attrs.get('clutch_animals') == [] and (self.instance is None or not self.instance.clutch_animals.exists()):
+            attrs.pop('clutch_animals')
+        if 'clutch_animals' in attrs and self.instance is not None:
+            from auction.models import Auction
+            if self.instance.auctions.filter(status=Auction.Status.ACTIVE).exists():
+                raise serializers.ValidationError({
+                    'clutch': [_("This listing has a running auction, so it can't be made into a clutch or have its clutch changed.")],
+                })
+        return attrs
+
+    def save_with_clutch(self, save, validated_data):
+        """Runs `save` (the ModelSerializer's create or update) and then writes the animals."""
+        animals = validated_data.pop('clutch_animals', None)
+        status = validated_data.get('status')
+        status_changed = self.instance is not None and status is not None and status != self.instance.status
+        post = save(validated_data)
+        if animals is not None:
+            clutch_listing.write_animals(post, animals)
+        elif status_changed and post.clutch_animals.exists():
+            clutch_listing.apply_listing_status(post, status)
+            clutch_listing.sync(post)
+        clutch_listing.forget_cached_animals(post)
+        return post
+
+
+class LiveAnimalPostSerializer(NoContactTextMixin, ClutchFieldsMixin, RenewalFlagMixin, DuplicateCheckMixin, CompactListMixin, FavoriteFlagMixin, OwnerOnlyContactInfoMixin, PostLimitSerializerMixin, PublicListingFieldsMixin, serializers.ModelSerializer):
+    contact_free_fields = ('title', 'description', 'genetics', 'guide_notes')
     contact_info = ContactInfoField()
     # Null while the listing's species is under review (see species_review).
     species_name = serializers.CharField(source='species.name', read_only=True, allow_null=True)
@@ -214,21 +340,31 @@ class LiveAnimalPostSerializer(CompactListMixin, FavoriteFlagMixin, OwnerOnlyCon
     
     # Convert genetics string to list on serialization
     genes = serializers.SerializerMethodField()
+    # The animal's public passport code (passports app), on the listing page only.
+    passport = serializers.SerializerMethodField()
     
     class Meta:
         model = LiveAnimalPost
         fields = [
             'id', 'status', 'title', 'description', 'price', 'location', 'contact_info', 'is_hidden',
             'species', 'species_name', 'requested_species', 'species_review', 'sex', 'genetics', 'genes', 'life_stage',
-            'age_years', 'weight_grams', 'size_cm', 'diets', 'shipping_methods',
+            'age_years', 'weight_grams', 'size_cm', 'diets', 'shipping_methods', 'is_rehoming', 'rehoming_reason',
             'image', 'gallery', 'thumbnail', 'guide_notes', 'created_at', 'updated_at',
-            'seller', 'posted_days', 'is_favorite'
+            'seller', 'posted_days', 'is_favorite', 'confirm_not_duplicate', 'needs_renewal', 'passport',
+            'clutch', 'clutch_summary',
         ]
         read_only_fields = [
-            'id', 'created_at', 'updated_at', 'seller', 'is_hidden', 'species_name', 'species_review', 'genes',
-            'posted_days', 'is_favorite', 'image', 'gallery', 'thumbnail',
+            'id', 'created_at', 'updated_at', 'seller', 'is_hidden', 'species_name', 'species_review', 'genes', 'passport',
+            'posted_days', 'is_favorite', 'image', 'gallery', 'thumbnail', 'clutch_summary',
         ]
     
+    def get_passport(self, obj):
+        # Lists skip it (one query per card); the listing page needs it for its passport link.
+        if self.context.get('compact') or not obj.pk:
+            return None
+        passport = obj.passports.filter(is_public=True).order_by('created_at').only('code').first()
+        return passport.code if passport else None
+
     def get_species_review(self, obj):
         """The typed species waiting on staff ("pending") or turned down ("rejected", with the reason)."""
         species_request = obj.species_request
@@ -249,6 +385,8 @@ class LiveAnimalPostSerializer(CompactListMixin, FavoriteFlagMixin, OwnerOnlyCon
             raise serializers.ValidationError({'species': _('Choose a species.')})
         if attrs.get('species'):
             attrs['species_request'] = None
+        self._check_rehoming(attrs)
+        attrs = self.check_duplicate(attrs)
 
         # An unreviewed species unpublishes the listing, which would pull it out from under the bidders.
         if self.instance is not None and self.instance.species_id and attrs.get('species_request', None) is not None:
@@ -258,6 +396,30 @@ class LiveAnimalPostSerializer(CompactListMixin, FavoriteFlagMixin, OwnerOnlyCon
                     'species': _("This listing has a running auction, so its species can't be changed to one that still needs review."),
                 })
         return attrs
+
+    def _check_rehoming(self, attrs):
+        """A rehoming listing is a free adoption: its price is 0, and it can't be put up while auctioned."""
+        current = self.instance
+        is_rehoming = attrs.get('is_rehoming', current.is_rehoming if current else False)
+        if not is_rehoming:
+            # Turning rehoming off (or never on) leaves no reason behind to show on a listing for sale.
+            if 'is_rehoming' in attrs or 'rehoming_reason' in attrs:
+                attrs['rehoming_reason'] = ''
+            return
+        # A free adoption is one animal; a litter to give away is listed one animal at a time.
+        animals = attrs.get('clutch_animals')
+        if animals or (animals is None and current is not None and current.clutch_animals.exists()):
+            raise serializers.ValidationError({'clutch': [_("A rehoming listing is one animal, so it can't be a clutch.")]})
+        price = attrs.get('price')
+        if price:
+            raise serializers.ValidationError({'price': _('Rehoming is free. Leave the price empty, or list the animal for sale instead.')})
+        attrs['price'] = 0
+        if current is not None and not current.is_rehoming:
+            from auction.models import Auction
+            if current.auctions.filter(status=Auction.Status.ACTIVE).exists():
+                raise serializers.ValidationError({
+                    'is_rehoming': _("This listing has a running auction, so it can't be changed to a free rehoming."),
+                })
 
     def _species_request_for(self, name):
         """The request this listing should wait on for `name`; a new one is only created on save."""
@@ -285,7 +447,7 @@ class LiveAnimalPostSerializer(CompactListMixin, FavoriteFlagMixin, OwnerOnlyCon
     def update(self, instance, validated_data):
         previous_request = instance.species_request
         self._save_species_request(validated_data)
-        post = super().update(instance, validated_data)
+        post = self.save_with_clutch(lambda data: super(LiveAnimalPostSerializer, self).update(instance, data), validated_data)
         if previous_request and previous_request != post.species_request:
             species_catalog.release(previous_request)
         return post
@@ -302,7 +464,7 @@ class LiveAnimalPostSerializer(CompactListMixin, FavoriteFlagMixin, OwnerOnlyCon
         validated_data['account'] = self.context['request'].user
         validated_data.setdefault('contact_info', '{}')
         self._save_species_request(validated_data)
-        return super().create(validated_data)
+        return self.save_with_clutch(lambda data: super(LiveAnimalPostSerializer, self).create(data), validated_data)
 
 
 class SavedSearchSerializer(serializers.ModelSerializer):

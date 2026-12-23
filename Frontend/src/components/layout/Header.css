@@ -226,3 +226,59 @@
     gap: 20px;
   }
 }
+
+/* --- Paper look (see .paper-theme in index.css) ---
+   A flat strip of paper ruled off from the page, the search box drawn like a label, and squarer corners
+   to match the listing labels. Buttons on the moss accent need white text, which the dark look gets
+   from --color-text. */
+.paper-theme .header {
+  border-bottom: 1px solid var(--color-border-muted);
+  box-shadow: none;
+  background-color: var(--color-page);
+}
+
+/* The wordmark is drawn white for the dark header; inverting it (and turning the hue back) gives dark
+   lettering with the mark still green. */
+.paper-theme .logo img {
+  filter: invert(1) hue-rotate(180deg) saturate(0.8);
+}
+
+.paper-theme .searchTags {
+  border-color: var(--color-border);
+  border-radius: 10px;
+  background-color: var(--color-surface);
+}
+
+.paper-theme .searchTags:hover {
+  border-color: var(--color-text-subtle);
+}
+
+.paper-theme .searchButton,
+.paper-theme .headerButton,
+.paper-theme .searchTag {
+  color: #fff;
+}
+
+.paper-theme .searchButton,
+.paper-theme .headerButton,
+.paper-theme .headerLink,
+.paper-theme .headerMenuToggle {
+  border-radius: 8px;
+}
+
+.paper-theme .searchSuggestions button:hover {
+  color: #fff;
+}
+
+.paper-theme .searchSuggestions button:hover small {
+  color: inherit;
+}
+
+.paper-theme .headerLink:hover {
+  color: var(--color-text);
+  background-color: var(--color-surface-muted);
+}
+
+.paper-theme .headerButton:hover {
+  transform: none;
+}

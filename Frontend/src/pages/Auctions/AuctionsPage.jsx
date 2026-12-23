@@ -3,18 +3,24 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import AuctionCard from './components/AuctionCard';
 import ListingGrid from '../../components/listings/ListingGrid';
-import { getAuctionsPage } from '../../api/auctionsApi';
+import { getAuctionRules, getAuctionsPage } from '../../api/auctionsApi';
+import { isLoggedIn } from '../../api/authApi';
 import useNow from '../../hooks/useNow';
 import usePageMeta from '../../hooks/usePageMeta';
 import { Link, useSearchParams } from 'react-router';
 
-const TABS = ['live', 'ended'];
+// "Watching" needs an account, so signed-out visitors don't see it.
+const tabsFor = (signedIn) => (signedIn ? ['live', 'endingSoon', 'watching', 'ended'] : ['live', 'endingSoon', 'ended']);
+// The tabs added later keep their labels in their own section file (auctionExtras).
+const EXTRA_TABS = ['endingSoon', 'watching'];
+const tabLabelKey = (name) => (EXTRA_TABS.includes(name) ? `auctionExtras.tabs.${name}` : `auctions.tabs.${name}`);
+const emptyKey = (name) => (EXTRA_TABS.includes(name) ? `auctionExtras.empty.${name}` : `auctions.empty.${name}`);
 const PREFETCH_MARGIN = '800px';
 const emptyFeed = { auctions: [], count: 0, nextPage: 1, loadingPage: 1, failedPage: null };
 
 function readTab(params) {
   const tab = params.get('tab');
-  return TABS.includes(tab) ? tab : 'live';
+  return tabsFor(isLoggedIn()).includes(tab) ? tab : 'live';
 }
 
 export default function AuctionsPage() {
@@ -24,6 +30,19 @@ export default function AuctionsPage() {
   const [params, setParams] = useSearchParams();
   const tab = readTab(params);
   const [feed, setFeed] = useState(emptyFeed);
+  // How bidding works depends on whether new auctions take deposits; the steps wait for the answer
+  // (and fall back to the deposit steps if it doesn't come) rather than flash the wrong ones.
+  const [paymentMode, setPaymentMode] = useState(null);
+  useEffect(() => {
+    let current = true;
+    getAuctionRules()
+      .then((rules) => current && setPaymentMode(rules.paymentMode))
+      .catch(() => current && setPaymentMode('platform'));
+    return () => { current = false; };
+  }, []);
+  const steps = paymentMode === 'direct'
+    ? ['qualify', 'bid', 'result'].map((step) => `directAuctions.steps.${step}`)
+    : ['deposit', 'bid', 'result'].map((step) => `auctions.steps.${step}`);
   const tabRef = useRef(tab);
   const sentinelRef = useRef(null);
 
@@ -82,22 +101,24 @@ export default function AuctionsPage() {
           <p className="auctions-kicker">{t('auctions.kicker')}</p>
           <h1 className="auctions-title">{t('auctions.title')}</h1>
           <p className="auctions-lead">{t('auctions.intro')}</p>
-          <ol className="auctions-steps">
-            {['deposit', 'bid', 'result'].map((step, index) => (
-              <li key={step} className="auctions-step">
-                <span className="auctions-step-number" aria-hidden="true">{index + 1}</span>
-                <span>
-                  <strong>{t(`auctions.steps.${step}.title`)}</strong>
-                  <span>{t(`auctions.steps.${step}.body`)}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
+          {paymentMode && (
+            <ol className="auctions-steps">
+              {steps.map((step, index) => (
+                <li key={step} className="auctions-step">
+                  <span className="auctions-step-number" aria-hidden="true">{index + 1}</span>
+                  <span>
+                    <strong>{t(`${step}.title`)}</strong>
+                    <span>{t(`${step}.body`)}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
         </header>
 
         <div className="auctions-toolbar">
           <div className="auctions-tabs" role="tablist" aria-label={t('auctions.tabsLabel')}>
-            {TABS.map((name) => (
+            {tabsFor(isLoggedIn()).map((name) => (
               <button
                 key={name}
                 type="button"
@@ -106,7 +127,7 @@ export default function AuctionsPage() {
                 className={`auctions-tab${tab === name ? ' is-active' : ''}`}
                 onClick={() => selectTab(name)}
               >
-                {t(`auctions.tabs.${name}`)}
+                {t(tabLabelKey(name))}
               </button>
             ))}
           </div>
@@ -127,7 +148,7 @@ export default function AuctionsPage() {
           {reachedEnd && !hasAuctions && (
             <div className="auctions-empty">
               <span aria-hidden="true">🦎</span>
-              <p>{t(`auctions.empty.${tab}`)}</p>
+              <p>{t(emptyKey(tab))}</p>
               <Link to="/marketplace">{t('navigation.browseMarketplace')}</Link>
             </div>
           )}

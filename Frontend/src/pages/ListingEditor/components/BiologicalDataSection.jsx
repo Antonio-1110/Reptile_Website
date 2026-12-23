@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { getGenes } from "../../../api/geneticsApi";
 import "./ListingFormSection.css";
 import "./BiologicalDataSection.css";
 import { LISTING_LIMITS } from "../../../constants/listingLimits";
@@ -7,8 +9,27 @@ const sexOptions = ["male", "female", "unsexed"];
 const lifeStages = ["hatchling", "juvenile", "subAdult", "adult"];
 const diets = ["live", "frozenThawed", "pellets"];
 
-export default function BiologicalDataSection({ formData, onChange, onSexChange, onGeneticsChange, onDietChange }) {
+// `hideSex`: a clutch listing sets each animal's sex in its clutch instead.
+export default function BiologicalDataSection({ formData, onChange, onSexChange, onGeneticsChange, onDietChange, hideSex = false }) {
   const { t } = useTranslation();
+  // The species' known genes, offered as one-tap additions so names are spelled the way search
+  // and the pairing calculator know them. Typing anything else still works.
+  const [knownGenes, setKnownGenes] = useState([]);
+  useEffect(() => {
+    if (!formData.speciesId) {
+      setKnownGenes([]);
+      return undefined;
+    }
+    let cancelled = false;
+    getGenes(formData.speciesId).then((genes) => !cancelled && setKnownGenes(genes)).catch(() => {});
+    return () => { cancelled = true; };
+  }, [formData.speciesId]);
+  const currentTraits = formData.genetics.split("/").map((trait) => trait.trim().toLowerCase()).filter(Boolean);
+  const suggestedGenes = knownGenes.filter((gene) => !currentTraits.some((trait) => trait.endsWith(gene.name.toLowerCase())));
+  const addGene = (name) => {
+    const value = formData.genetics.trim() ? `${formData.genetics.replace(/\/\s*$/, "")}/${name}` : name;
+    handleGeneticsChange({ target: { name: "genetics", value } });
+  };
   const handleGeneticsChange = (event) => {
     const traits = event.target.value.split("/");
     const hasLongTrait = traits.some((trait) => trait.trim().split(/\s+/).filter(Boolean).length > LISTING_LIMITS.geneticsWordsPerTrait);
@@ -18,22 +39,37 @@ export default function BiologicalDataSection({ formData, onChange, onSexChange,
   return (
     <section className="listing-form-section listing-form-section--divided">
       <h2 className="listing-form-section-title">{t("createListing.biological.title")}</h2>
-      <fieldset>
-        <legend className="listing-form-label">{t("createListing.biological.sex")}</legend>
-        <div className="biological-sex-options">
-          {sexOptions.map((sex) => (
-            <button key={sex} type="button" onClick={() => onSexChange(sex)} className={`biological-sex-option${formData.sex === sex ? " is-selected" : ""}`}>
-              {t(`createListing.sex.${sex}`)}
-            </button>
-          ))}
+      {hideSex ? (
+        <div>
+          <p className="listing-form-label">{t("createListing.biological.sex")}</p>
+          <p className="listing-form-hint">{t("clutch.sexFromAnimals")}</p>
         </div>
-      </fieldset>
+      ) : (
+        <fieldset>
+          <legend className="listing-form-label">{t("createListing.biological.sex")}</legend>
+          <div className="biological-sex-options">
+            {sexOptions.map((sex) => (
+              <button key={sex} type="button" onClick={() => onSexChange(sex)} className={`biological-sex-option${formData.sex === sex ? " is-selected" : ""}`}>
+                {t(`createListing.sex.${sex}`)}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
       <div>
         <label htmlFor="listing-genetics" className="listing-form-label">{t("createListing.biological.genetics")}</label>
         <input id="listing-genetics" type="text" value={formData.genetics} onChange={handleGeneticsChange} maxLength={LISTING_LIMITS.geneticsLength} className="listing-form-input listing-form-input--fixed" placeholder={t("createListing.biological.geneticsPlaceholder")} />
         <div className="biological-traits">
           {formData.genetics.split("/").map((trait) => trait.trim()).filter(Boolean).map((trait) => <span key={trait} className="biological-trait">{trait}</span>)}
         </div>
+        {suggestedGenes.length > 0 && (
+          <div className="biological-gene-suggestions">
+            <span className="biological-gene-suggestions-label">{t("geneSuggestions.label")}</span>
+            {suggestedGenes.slice(0, 16).map((gene) => (
+              <button key={gene.id} type="button" className="biological-gene-suggestion" onClick={() => addGene(gene.name)}>+ {gene.name}</button>
+            ))}
+          </div>
+        )}
       </div>
       <div className="listing-form-grid listing-form-grid--4">
         <div>
