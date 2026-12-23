@@ -12,11 +12,9 @@ export default {
   tableLabel: "Comparison table",
   remove: "Remove",
   clear: "Clear the list",
-  hasVideo: "Yes",
   rows: {
     price: "Price",
     status: "Status",
     morph: "Morph",
-    video: "Video",
   },
 };

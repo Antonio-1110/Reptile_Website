@@ -10,11 +10,9 @@ export default {
   tableLabel: "比較表",
   remove: "移除",
   clear: "清空清單",
-  hasVideo: "有",
   rows: {
     price: "價格",
     status: "狀態",
     morph: "基因",
-    video: "影片",
   },
 };

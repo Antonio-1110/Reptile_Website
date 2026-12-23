@@ -49,8 +49,6 @@ function normalizeListing(item) {
     passport: item.passport || null, // the animal's public passport code, on the listing page only
     // The price before a recent cut ("Price dropped"), or null.
     priceWas: item.price_was ?? null,
-    video: item.video || "",
-    videoSeconds: item.video_seconds ?? null,
     // Away mode: { until, message } while the seller is away (no inquiries), else null.
     sellerAway: item.seller?.away || null,
     // Species that need a permit or are on a CITES appendix: { rule, note, cites }, else null.
@@ -233,18 +231,6 @@ export async function saveListingPhotos(id, category, items, { confirmNotDuplica
   });
   body.append("order", JSON.stringify(order));
   return requestWithAuth(`${listingEndpoint(category, id)}photos/`, { method: "POST", body });
-}
-
-// Sets the listing's one video (a File), replacing any it had; checked and stripped of its location
-// metadata on the server.
-export async function saveListingVideo(id, category, file) {
-  const body = new FormData();
-  body.append("video", file);
-  return requestWithAuth(`${listingEndpoint(category, id)}video/`, { method: "POST", body });
-}
-
-export async function deleteListingVideo(id, category) {
-  return requestWithAuth(`${listingEndpoint(category, id)}video/`, { method: "DELETE" });
 }
 
 // The cover photo as the share image draws it: through the API when it's one of ours, so the canvas
@@ -552,14 +538,16 @@ export async function getSimilarListings(id, category = "live_animal") {
   return items.map(category === "equipment" ? normalizeEquipment : normalizeListing);
 }
 
-// What "Contact seller" would send: the signed-in user's own contact details ({contact, already_sent}).
+// What "Contact seller" would send: the signed-in user's own contact details ({contact, already_sent, wants_video}).
 // The seller's details are never returned; the seller gets in touch with the buyer.
 export async function getContactPreview(id, category = "live_animal") {
   return requestWithAuth(`${listingEndpoint(category, id)}contact/`, { method: "GET" });
 }
 
-export async function requestSellerContact(id, category = "live_animal") {
-  return requestWithAuth(`${listingEndpoint(category, id)}contact/`, { method: "POST" });
+// `wantsVideo` asks the seller for a feeding video, which they send over LINE or another app: videos
+// aren't uploaded to the site.
+export async function requestSellerContact(id, category = "live_animal", { wantsVideo = false } = {}) {
+  return requestWithAuth(`${listingEndpoint(category, id)}contact/`, { method: "POST", body: JSON.stringify({ wants_video: wantsVideo }) });
 }
 
 // "Message seller on LINE": the seller's LINE link, for signed-in buyers only (rate-limited server-side).
@@ -590,6 +578,7 @@ function normalizeInquiry(item) {
     buyer: item.buyer,
     createdAt: new Date(item.created_at),
     repliedAt: item.replied_at ? new Date(item.replied_at) : null,
+    wantsVideo: Boolean(item.wants_video),
   };
 }
 

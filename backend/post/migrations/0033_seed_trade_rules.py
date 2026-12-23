@@ -79,7 +79,7 @@ def seed(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('post', '0032_protected_species_and_videos'),
+        ('post', '0032_protected_species_and_video_requests'),
     ]
 
     operations = [

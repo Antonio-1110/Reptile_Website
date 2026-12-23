@@ -437,14 +437,6 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
               />
             )}
 
-            {listing.video && (
-              <section className="listing-detail-card listing-detail-section listing-detail-video">
-                <h2>{t('listingVideo.detailHeading')}</h2>
-                <video src={listing.video} controls playsInline preload="metadata" aria-label={t('listingVideo.detailLabel', { title: listing.title })} />
-                {listing.videoSeconds != null && <p className="listing-detail-note">{t('listingVideo.length', { seconds: Math.round(listing.videoSeconds) })}</p>}
-              </section>
-            )}
-
             <section className="listing-detail-card listing-detail-section listing-detail-about">
               <h2>{t('listingDetail.about')}</h2>
               <p>{listing.description}</p>

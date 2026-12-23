@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 20:50+0800\n"
+"POT-Creation-Date: 2026-12-23 21:55+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -77,24 +77,24 @@ msgstr "輸入錯誤次數過多，請重新索取驗證碼。"
 msgid "That code is not right. Check the text message and try again."
 msgstr "驗證碼不正確，請檢查簡訊後再試一次。"
 
-#: account/serializers.py:238
+#: account/serializers.py:228
 #, python-format
 msgid "You can change your username again on %(date)s."
 msgstr "從 %(date)s 起，你才能再次變更使用者名稱。"
 
-#: account/serializers.py:242 authentication/serializers.py:31
+#: account/serializers.py:232 authentication/serializers.py:31
 msgid "Username already exists."
 msgstr "此使用者名稱已被使用。"
 
-#: account/serializers.py:250
+#: account/serializers.py:240
 msgid "Enter a LINE ID using letters, numbers, dots, dashes or underscores."
 msgstr "LINE ID 只能使用英文字母、數字、句點、連字號或底線。"
 
-#: account/serializers.py:259
+#: account/serializers.py:249
 msgid "Add your LINE ID first."
 msgstr "請先填寫你的 LINE ID。"
 
-#: account/serializers.py:267 authentication/serializers.py:36
+#: account/serializers.py:257 authentication/serializers.py:36
 msgid "Email already registered."
 msgstr "此電子郵件已經註冊過。"
 
@@ -850,7 +850,7 @@ msgid ""
 "didn't pay for."
 msgstr "你無法透過競標購買：賣家回報了 %(count)s 次你得標卻未付款的競標。"
 
-#: auction/orders.py:309 post/views.py:373 post/views.py:571 post/views.py:580
+#: auction/orders.py:309 post/views.py:539 post/views.py:548
 msgid "Only the seller can do this."
 msgstr "只有賣家可以執行這個動作。"
 
@@ -1270,7 +1270,7 @@ msgstr "每隻親代最多選 %(count)s 個基因。"
 msgid "Every gene must belong to the chosen species."
 msgstr "每個基因都必須屬於所選的物種。"
 
-#: genetics/views.py:27 post/serializer.py:419
+#: genetics/views.py:27 post/serializer.py:418
 msgid "Choose a species."
 msgstr "請選擇物種。"
 
@@ -1519,7 +1519,8 @@ msgstr "說明請在 1000 字以內。"
 msgid ""
 "%(name)s can't be listed on Reptilian: it's a protected or banned species "
 "(%(note)s)."
-msgstr "%(name)s 不能在 Reptilian 刊登：這是保育類或禁止飼養的物種（%(note)s）。"
+msgstr ""
+"%(name)s 不能在 Reptilian 刊登：這是保育類或禁止飼養的物種（%(note)s）。"
 
 #: post/protected.py:58
 msgid ""
@@ -1533,7 +1534,9 @@ msgid ""
 "\"%(name)s\" can't be listed on Reptilian: households in Taiwan may not keep "
 "vipers, cobras and other venomous elapids, or saltwater crocodiles (指定禁止"
 "飼養動物, from 1 May 2026)."
-msgstr "「%(name)s」不能在 Reptilian 刊登：自 2026 年 5 月 1 日起，蝮蛇科、眼鏡蛇等蝙蝠蛇科毒蛇及灣鱷屬於指定禁止飼養動物，一般家庭不得飼養。"
+msgstr ""
+"「%(name)s」不能在 Reptilian 刊登：自 2026 年 5 月 1 日起，蝮蛇科、眼鏡蛇等蝙"
+"蝠蛇科毒蛇及灣鱷屬於指定禁止飼養動物，一般家庭不得飼養。"
 
 #: post/protected.py:98
 #, python-format
@@ -1550,7 +1553,9 @@ msgstr "需要許可文件：%(title)s"
 msgid ""
 "%(species)s now needs a permit to be sold. \"%(title)s\" is off the "
 "marketplace until you add the permit number and we check it."
-msgstr "%(species)s 現在需要許可文件才能販售。「%(title)s」已暫停在市集顯示，請填寫許可文號，經我們確認後會重新上架。"
+msgstr ""
+"%(species)s 現在需要許可文件才能販售。「%(title)s」已暫停在市集顯示，請填寫許"
+"可文號，經我們確認後會重新上架。"
 
 #: post/protected.py:134
 #, python-format
@@ -1572,7 +1577,8 @@ msgstr "許可文件未通過：%(title)s"
 msgid ""
 "We couldn't accept the permit for \"%(title)s\" (%(note)s). It stays off the "
 "marketplace."
-msgstr "「%(title)s」的許可文件未通過確認（%(note)s），刊登會繼續暫停在市集顯示。"
+msgstr ""
+"「%(title)s」的許可文件未通過確認（%(note)s），刊登會繼續暫停在市集顯示。"
 
 #: post/protected.py:138
 #, python-format
@@ -1662,68 +1668,68 @@ msgid ""
 "have its clutch changed."
 msgstr "這則刊登正在競標中，無法改成整窩刊登或修改整窩內容。"
 
-#: post/serializer.py:413
+#: post/serializer.py:412
 msgid "Choose a species from the list or type one, not both."
 msgstr "請從清單選擇物種，或自行輸入，兩者擇一即可。"
 
-#: post/serializer.py:431
+#: post/serializer.py:430
 msgid ""
 "This listing has a running auction, so its species can't be changed to one "
 "that still needs review."
 msgstr "這則刊登正在競標中，無法將物種改為尚待審核的物種。"
 
-#: post/serializer.py:455
+#: post/serializer.py:454
 #, python-format
 msgid ""
 "%(name)s needs a permit to be sold (%(note)s). Enter the permit or approval "
 "number."
 msgstr "%(name)s 需要許可文件才能販售（%(note)s）。請填寫許可或核准文號。"
 
-#: post/serializer.py:456
+#: post/serializer.py:455
 #, python-format
 msgid ""
 "%(name)s needs a permit to be sold. Enter the permit or approval number."
 msgstr "%(name)s 需要許可文件才能販售。請填寫許可或核准文號。"
 
-#: post/serializer.py:478
+#: post/serializer.py:477
 msgid "A rehoming listing is one animal, so it can't be a clutch."
 msgstr "送養刊登只能是一隻動物，不能是一窩。"
 
-#: post/serializer.py:481
+#: post/serializer.py:480
 msgid ""
 "Rehoming is free. Leave the price empty, or list the animal for sale instead."
 msgstr "送養是免費的。請不要填寫價格，或改為一般出售刊登。"
 
-#: post/serializer.py:487
+#: post/serializer.py:486
 msgid ""
 "This listing has a running auction, so it can't be changed to a free "
 "rehoming."
 msgstr "這則刊登正在競標中，無法改為免費送養。"
 
-#: post/serializer.py:500
+#: post/serializer.py:499
 #, python-format
 msgid ""
 "\"%(name)s\" isn't accepted as a species (%(note)s). Choose one from the "
 "list."
 msgstr "「%(name)s」未被接受為物種（%(note)s）。請從清單中選擇。"
 
-#: post/serializer.py:502
+#: post/serializer.py:501
 #, python-format
 msgid "\"%(name)s\" isn't accepted as a species. Choose one from the list."
 msgstr "「%(name)s」未被接受為物種。請從清單中選擇。"
 
-#: post/serializer.py:552
+#: post/serializer.py:551
 #, python-format
 msgid "This search has filters that can't be saved: %(names)s."
 msgstr "這個搜尋包含無法儲存的篩選條件：%(names)s。"
 
-#: post/serializer.py:561
+#: post/serializer.py:560
 #, python-format
 msgid ""
 "You can keep up to %(count)s saved searches. Delete one to save another."
 msgstr "你最多可儲存 %(count)s 個搜尋。請先刪除一個再儲存新的。"
 
-#: post/serializer.py:567
+#: post/serializer.py:566
 msgid "Marketplace search"
 msgstr "市集搜尋"
 
@@ -1766,111 +1772,93 @@ msgstr "請編輯刊登並從清單中選擇物種，即可上架：%(url)s"
 msgid "Choose a different species for your listing: %(title)s"
 msgstr "請為你的刊登選擇其他物種：%(title)s"
 
-#: post/views.py:59
+#: post/views.py:58
 #, python-format
 msgid "Price drop: %(title)s"
 msgstr "降價通知：%(title)s"
 
-#: post/views.py:60
+#: post/views.py:59
 #, python-format
 msgid "A listing you saved, \"%(title)s\", is now %(new)s (it was %(old)s)."
 msgstr "你收藏的「%(title)s」現在只要 %(new)s（原價 %(old)s）。"
 
-#: post/views.py:67
+#: post/views.py:66
 #, python-format
 msgid "This seller is away until %(date)s and not taking inquiries until then."
 msgstr "這位賣家休息中，%(date)s 前暫停接受詢問。"
 
-#: post/views.py:70
+#: post/views.py:69
 msgid "This seller is away for now and not taking inquiries."
 msgstr "這位賣家目前休息中，暫停接受詢問。"
 
-#: post/views.py:154
+#: post/views.py:153
 msgid "You can't contact yourself about your own listing."
 msgstr "你不能就自己的刊登聯絡自己。"
 
-#: post/views.py:159 post/views.py:203
+#: post/views.py:158 post/views.py:212
 msgid "This listing has been sold."
 msgstr "這則刊登已售出。"
 
-#: post/views.py:161 post/views.py:205
+#: post/views.py:160 post/views.py:214
 msgid "This listing is no longer on the marketplace."
 msgstr "這則刊登已不在市集上。"
 
-#: post/views.py:163 post/views.py:207
+#: post/views.py:162 post/views.py:216
 msgid "You can't contact this seller."
 msgstr "你無法聯絡這位賣家。"
 
-#: post/views.py:176
+#: post/views.py:185
 msgid ""
 "We've sent your contact details to the seller. They'll get in touch with you."
 msgstr "已將你的聯絡方式轉交給賣家，賣家會主動與你聯繫。"
 
-#: post/views.py:201
+#: post/views.py:210
 msgid "You can't message yourself about your own listing."
 msgstr "你不能就自己的刊登傳訊息給自己。"
 
-#: post/views.py:212
+#: post/views.py:221
 msgid ""
 "This seller doesn't take LINE messages. Send them your contact details "
 "instead."
 msgstr "這位賣家不接受 LINE 訊息，請改為傳送你的聯絡方式給對方。"
 
-#: post/views.py:220
+#: post/views.py:229
 msgid ""
 "You've messaged a lot of sellers today. Please try again tomorrow, or send "
 "your contact details instead."
 msgstr "你今天已聯絡了許多賣家。請明天再試，或改為傳送你的聯絡方式。"
 
-#: post/views.py:240
+#: post/views.py:249
 msgid "You can't report your own listing."
 msgstr "你不能檢舉自己的刊登。"
 
-#: post/views.py:254
+#: post/views.py:263
 msgid ""
 "Thanks — we've received your report and our team will review this listing."
 msgstr "謝謝，我們已收到你的檢舉，團隊會審核這則刊登。"
 
-#: post/views.py:296
+#: post/views.py:305
 msgid "Send the photo order as a JSON list."
 msgstr "請以 JSON 陣列傳送照片順序。"
 
-#: post/views.py:307 shop/images.py:41
+#: post/views.py:316 shop/images.py:41
 #, python-format
 msgid "\"%(name)s\" could not be read as an image."
 msgstr "無法讀取「%(name)s」這張圖片。"
 
-#: post/views.py:380
-msgid "Choose a video to upload."
-msgstr "請選擇要上傳的影片。"
-
-#: post/views.py:383
-#, python-format
-msgid "Videos can be up to %(size)s MB."
-msgstr "影片大小上限為 %(size)s MB。"
-
-#: post/views.py:389
-msgid "Upload an MP4 or MOV video, as phones record them."
-msgstr "請上傳 MP4 或 MOV 影片（手機錄影的格式）。"
-
-#: post/views.py:392
-#, python-format
-msgid "Videos can be up to %(seconds)s seconds long."
-msgstr "影片長度上限為 %(seconds)s 秒。"
-
-#: post/views.py:582
+#: post/views.py:550
 msgid "Mark the listing as sold first."
 msgstr "請先將刊登標示為已售出。"
 
-#: post/views.py:588
+#: post/views.py:556
 msgid "Enter the price it sold for."
 msgstr "請輸入成交價格。"
 
-#: post/views.py:625
+#: post/views.py:593
 msgid "There is no care sheet for this species yet."
 msgstr "這個物種還沒有飼養指南。"
 
-#: post/views.py:721
+#: post/views.py:689
 msgid "Only the seller can mark an inquiry as replied."
 msgstr "只有賣家可以將詢問標記為已回覆。"
 
@@ -2068,6 +2056,20 @@ msgstr "你已經回覆過這則徵求了。"
 #, python-format
 msgid "%(seller)s replied to your wanted ad"
 msgstr "%(seller)s 回覆了你的徵求"
+
+#~ msgid "Choose a video to upload."
+#~ msgstr "請選擇要上傳的影片。"
+
+#, python-format
+#~ msgid "Videos can be up to %(size)s MB."
+#~ msgstr "影片大小上限為 %(size)s MB。"
+
+#~ msgid "Upload an MP4 or MOV video, as phones record them."
+#~ msgstr "請上傳 MP4 或 MOV 影片（手機錄影的格式）。"
+
+#, python-format
+#~ msgid "Videos can be up to %(seconds)s seconds long."
+#~ msgstr "影片長度上限為 %(seconds)s 秒。"
 
 #~ msgid ""
 #~ "Auctions are available to paid commercial accounts. Upgrade your account "

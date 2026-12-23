@@ -26,12 +26,11 @@ from .serializer import (
 from .filters import EquipmentPostFilter, LiveAnimalPostFilter
 from django.db.models import Q
 from . import duplicates, expiry, moderation, performance, protected
-from . import videos as listing_videos
 from . import photos as listing_photos
 from . import ranking
 from .models import CareSheet, LiveAnimalPost, EquipmentPost, Species, ContactRequest, Favorite, LineChatReveal, Report, SavedSearch
 from . import search as listing_search
-from rest_framework import viewsets, permissions, filters, status
+from rest_framework import viewsets, permissions, filters, serializers, status
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
@@ -166,11 +165,21 @@ class ContactSellerMixin:
 
         requests = ContactRequest.objects.filter(requester=requester, **{self.contact_request_field: post})
         if request.method == 'GET':
-            return Response({'contact': requester.contact_details(), 'already_sent': requests.exists()})
+            existing = requests.first()
+            return Response({
+                'contact': requester.contact_details(), 'already_sent': existing is not None,
+                'wants_video': bool(existing and existing.wants_video),
+            })
 
+        wants_video = serializers.BooleanField().to_internal_value(request.data.get('wants_video', False))
         # One inquiry per buyer and listing, so repeat clicks can't flood the seller's inbox.
-        if not requests.exists():
-            ContactRequest.objects.create(requester=requester, **{self.contact_request_field: post})
+        existing = requests.first()
+        if existing is None:
+            ContactRequest.objects.create(requester=requester, wants_video=wants_video, **{self.contact_request_field: post})
+        elif wants_video and not existing.wants_video:
+            # Asking for a video later puts the inquiry back in the seller's waiting list.
+            existing.wants_video, existing.replied_at = True, None
+            existing.save(update_fields=['wants_video', 'replied_at'])
 
         return Response({
             'detail': _("We've sent your contact details to the seller. They'll get in touch with you."),
@@ -357,47 +366,6 @@ class ListingPhotosMixin:
         for url in urls:
             if url.startswith(media_prefix):
                 default_storage.delete(url[len(media_prefix):])
-
-
-class ListingVideoMixin:
-    """
-    Adds `/video/`: POST a short clip (multipart field `video`) to a listing, replacing any it had, or
-    DELETE it. Only the owner may (IsPostOwnerOrReadOnly); the file is checked and stripped of its
-    location metadata first (post/videos.py).
-    """
-
-    @action(detail=True, methods=['post', 'delete'], parser_classes=[MultiPartParser, FormParser])
-    def video(self, request, pk=None):
-        post = self.get_object()
-        if post.account_id != request.user.id:
-            raise PermissionDenied(_('Only the seller can do this.'))
-        previous = post.video
-        if request.method == 'DELETE':
-            post.video, post.video_seconds = '', None
-        else:
-            upload = request.FILES.get('video')
-            if upload is None:
-                raise ValidationError({'video': [_('Choose a video to upload.')]})
-            max_mb = settings.LISTING_VIDEO_MAX_MB
-            if upload.size > max_mb * 1024 * 1024:
-                raise ValidationError({'video': [_('Videos can be up to %(size)s MB.') % {'size': max_mb}]})
-            data = upload.read()
-            try:
-                seconds, extension = listing_videos.inspect(data)
-                data = listing_videos.without_metadata(data)
-            except listing_videos.VideoError:
-                raise ValidationError({'video': [_('Upload an MP4 or MOV video, as phones record them.')]})
-            max_seconds = settings.LISTING_VIDEO_MAX_SECONDS
-            if seconds > max_seconds + 0.5:
-                raise ValidationError({'video': [_('Videos can be up to %(seconds)s seconds long.') % {'seconds': max_seconds}]})
-            from django.core.files.base import ContentFile
-            name = default_storage.save(f'{listing_photos.photo_folder(post)}/video-{uuid.uuid4().hex}{extension}', ContentFile(data))
-            post.video = request.build_absolute_uri(default_storage.url(name))
-            post.video_seconds = round(seconds, 1)
-        post.save(update_fields=['video', 'video_seconds', 'updated_at'])
-        if previous and previous != post.video:
-            ListingPhotosMixin._delete_uploaded_photos(request, [previous])
-        return Response(self.get_serializer(post).data)
 
 
 class SharePhotoMixin:
@@ -628,7 +596,7 @@ class SpeciesViewSet(viewsets.ReadOnlyModelViewSet):
                          'updated_at': sheet.updated_at, **data})
 
 
-class LiveAnimalViewSet(PriceDropMixin, ListingFacetsMixin, MarketStatsMixin, HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, LineChatMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, ListingVideoMixin, SharePhotoMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
+class LiveAnimalViewSet(PriceDropMixin, ListingFacetsMixin, MarketStatsMixin, HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, LineChatMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, SharePhotoMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
     queryset = LiveAnimalPost.objects.select_related('account', 'species', 'species_request').prefetch_related('clutch_animals')
     serializer_class = LiveAnimalPostSerializer
     published = LiveAnimalPost.PUBLISHED
@@ -653,7 +621,7 @@ class LiveAnimalViewSet(PriceDropMixin, ListingFacetsMixin, MarketStatsMixin, Hi
         serializer.save(account=self.request.user)
 
 
-class EquipmentViewSet(PriceDropMixin, ListingFacetsMixin, MarketStatsMixin, HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, LineChatMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, ListingVideoMixin, SharePhotoMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
+class EquipmentViewSet(PriceDropMixin, ListingFacetsMixin, MarketStatsMixin, HiddenListingsMixin, HideSoldListingsMixin, FavoritesMixin, ContactSellerMixin, LineChatMixin, ReportListingMixin, OwnListingsMixin, ListingPhotosMixin, SharePhotoMixin, SimilarListingsMixin, CompactListingsMixin, viewsets.ModelViewSet):
     queryset = EquipmentPost.objects.select_related('account').all()
     serializer_class = EquipmentPostSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly, HasVerifiedEmail, IsPostOwnerOrReadOnly]

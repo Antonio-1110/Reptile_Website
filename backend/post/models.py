@@ -56,10 +56,6 @@ class BasePost(models.Model):
     gallery = models.JSONField(default=list, help_text="All photo URLs, cover first")
     # Set by the photos action (post/photos.py); empty when the cover wasn't uploaded here.
     thumbnail = models.URLField(max_length=300, blank=True, help_text="Card-sized copy of the cover photo")
-    # One short clip (feeding, handling, a demo), stored with the photos so it goes with the listing
-    # (post/videos.py). Its length in seconds, read from the file, so the page can show it.
-    video = models.URLField(max_length=300, blank=True)
-    video_seconds = models.FloatField(null=True, blank=True, editable=False)
     # Perceptual hash of each uploaded photo, by URL ({url: hex}), to catch the same photos posted again
     # (post/duplicates.py). Seeded and older photos have none.
     photo_hashes = models.JSONField(default=dict, blank=True)
@@ -381,6 +377,9 @@ class ContactRequest(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     # When the seller said they'd got in touch; null while the buyer is still waiting.
     replied_at = models.DateTimeField(null=True, blank=True)
+    # The buyer asked to see a feeding video. Videos aren't stored on the site (storage costs money);
+    # the seller sends one over LINE or another app, using the details this inquiry gives them.
+    wants_video = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = 'Contact Request'

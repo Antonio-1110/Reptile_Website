@@ -73,7 +73,6 @@ export default function ComparePage() {
         <span className="compare-sub">{item.reviewCount > 0 ? t('sellerProfile.rating', { rating: item.rating.toFixed(1), count: item.reviewCount }) : t('sellerProfile.noReviews')}</span>
       </>
     )],
-    [t('compare.rows.video'), (item) => (item.video ? t('compare.hasVideo') : missing)],
   ];
 
   return (

@@ -519,14 +519,6 @@
   font-size: 0.875rem;
 }
 
-.listing-detail-video video {
-  display: block;
-  width: 100%;
-  max-height: 70vh;
-  border-radius: 8px;
-  background-color: #000;
-}
-
 /* --- Paper look (see .paper-theme in index.css) ---
    The summary panel is the listing's big label: condensed title, the price with the same marker stroke
    as the cards, and the facts as a plain list. Panels lose the heavy rounding and dark fills. */

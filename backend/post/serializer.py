@@ -244,12 +244,12 @@ class EquipmentPostSerializer(NoContactTextMixin, RenewalFlagMixin, DuplicateChe
         fields = [
             'id', 'status', 'title', 'description', 'price', 'location', 'contact_info', 'is_hidden',
             'category', 'condition', 'shipping_methods', 'image', 'gallery', 'thumbnail', 'created_at', 'updated_at',
-            'seller', 'posted_days', 'is_favorite', 'confirm_not_duplicate', 'needs_renewal', 'video', 'video_seconds',
+            'seller', 'posted_days', 'is_favorite', 'confirm_not_duplicate', 'needs_renewal',
             'price_was',
         ]
         read_only_fields = [
             'id', 'created_at', 'updated_at', 'seller', 'posted_days', 'is_hidden', 'is_favorite', 'image', 'gallery',
-            'thumbnail', 'video', 'video_seconds',
+            'thumbnail',
         ]
     
     def validate(self, attrs):
@@ -365,12 +365,11 @@ class LiveAnimalPostSerializer(NoContactTextMixin, ClutchFieldsMixin, RenewalFla
             'image', 'gallery', 'thumbnail', 'guide_notes', 'created_at', 'updated_at',
             'seller', 'posted_days', 'is_favorite', 'confirm_not_duplicate', 'needs_renewal', 'passport',
             'clutch', 'clutch_summary', 'permit_number', 'permit_status', 'permit_note', 'species_trade',
-            'video', 'video_seconds', 'price_was',
+            'price_was',
         ]
         read_only_fields = [
             'id', 'created_at', 'updated_at', 'seller', 'is_hidden', 'species_name', 'species_review', 'genes', 'passport',
             'posted_days', 'is_favorite', 'image', 'gallery', 'thumbnail', 'clutch_summary', 'permit_status', 'permit_note',
-            'video', 'video_seconds',
         ]
         extra_kwargs = {'permit_number': {'required': False, 'allow_blank': True, 'max_length': 80}}
 
@@ -581,7 +580,7 @@ class InquirySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ContactRequest
-        fields = ['id', 'role', 'listing', 'seller', 'buyer', 'created_at', 'replied_at']
+        fields = ['id', 'role', 'listing', 'seller', 'buyer', 'created_at', 'replied_at', 'wants_video']
         read_only_fields = fields
 
     def _is_seller(self, inquiry):

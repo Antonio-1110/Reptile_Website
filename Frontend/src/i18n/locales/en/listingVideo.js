@@ -1,19 +1,11 @@
-// One short video per listing (backend post/videos.py).
+// Feeding videos aren't uploaded to the site: a buyer asks for one in their inquiry and the seller
+// sends it over LINE or another app (backend ContactRequest.wants_video).
 export default {
-  heading: "Video",
-  hint: "Optional: one clip up to {{seconds}} seconds and {{size}} MB, such as a feeding or the animal handled. MP4 or MOV, as phones record.",
-  privacy: "Don't show or say your phone number or LINE ID in the video. We remove the location your phone saves in the file.",
-  previewLabel: "Video preview",
-  add: "Add a video",
-  replace: "Choose another video",
-  remove: "Remove video",
-  checking: "Checking the video…",
-  wrongType: "Choose an MP4 or MOV video.",
-  tooBig: "Videos can be up to {{size}} MB. Trim it or record a shorter clip.",
-  tooLong: "Videos can be up to {{seconds}} seconds long. Trim it first.",
-  saveError: "The listing is saved, but the video wasn't: {{reason}}",
-  tryAgain: "Try again",
-  detailHeading: "Video",
-  detailLabel: "Video of {{title}}",
-  length: "{{seconds}} seconds",
+  askLabel: "Ask for a feeding video",
+  askHint: "The seller sends it to you on LINE or by message, using the details above.",
+  asked: "You asked for a feeding video. The seller will send it to you on LINE or by message.",
+  askLater: "Ask for a feeding video",
+  askedToast: "We've asked the seller for a feeding video.",
+  sellerAsked: "Asked for a feeding video. Send it on LINE or by message, using the details above.",
+  buyerAsked: "You asked for a feeding video.",
 };

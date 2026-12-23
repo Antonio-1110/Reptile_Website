@@ -335,10 +335,6 @@ BACKEND_URL = os.environ.get('DJANGO_BACKEND_URL', 'http://localhost:8000').rstr
 PRICE_DROP_EMAIL_HOURS = env_int('PRICE_DROP_EMAIL_HOURS', 24)
 # How long after a price cut cards and the listing page say "Price dropped" (post/views.PriceDropMixin).
 PRICE_DROP_BADGE_DAYS = env_int('PRICE_DROP_BADGE_DAYS', 14)
-# One short video per listing (post/videos.py). Every plan gets the same; storage and download cost
-# money, so keep these small.
-LISTING_VIDEO_MAX_MB = env_int('LISTING_VIDEO_MAX_MB', 20)
-LISTING_VIDEO_MAX_SECONDS = env_int('LISTING_VIDEO_MAX_SECONDS', 30)
 # Seller tools (sellertools app): how many saved replies a seller keeps, and how far ahead away mode may end.
 SAVED_REPLIES_MAX = env_int('SAVED_REPLIES_MAX', 30)
 AWAY_MAX_DAYS = env_int('AWAY_MAX_DAYS', 90)

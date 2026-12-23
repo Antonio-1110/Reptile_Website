@@ -197,23 +197,13 @@ class ProfileAccountSerializer(NoContactTextMixin, AccountSerializer):
     # The user's invite code and how many people joined with it.
     referral_code = serializers.SerializerMethodField()
     referral_count = serializers.SerializerMethodField()
-    # One short video per listing (post/videos.py): its limits, so the editor can check before uploading.
-    max_video_seconds = serializers.SerializerMethodField()
-    max_video_mb = serializers.SerializerMethodField()
-
-    def get_max_video_seconds(self, obj):
-        return settings.LISTING_VIDEO_MAX_SECONDS
-
-    def get_max_video_mb(self, obj):
-        return settings.LISTING_VIDEO_MAX_MB
-
     class Meta(AccountSerializer.Meta):
         fields = AccountSerializer.Meta.fields + [
             'first_name', 'last_name', 'phone_number', 'line_id', 'contact_email', 'instagram', 'facebook',
             'post_count', 'remaining_post_count', 'auction_fee_rate', 'launch_offer_ends_at',
             'has_password', 'username_change_days', 'username_change_available_at', 'line_linked',
             'line_chat_enabled', 'phone_verified', 'bidding_strikes', 'bidding_strike_limit',
-            'referral_code', 'referral_count', 'max_video_seconds', 'max_video_mb',
+            'referral_code', 'referral_count',
         ]
         read_only_fields = AccountSerializer.Meta.read_only_fields + [
             'post_count', 'remaining_post_count', 'auction_fee_rate', 'launch_offer_ends_at',
