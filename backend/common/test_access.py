@@ -118,6 +118,13 @@ ACCESS = {
     'wanted-detail': {'GET': 'public', 'PUT': 'owner', 'PATCH': 'owner', 'DELETE': 'owner'},
     'wanted-mine': {'GET': 'signed_in'},
     'wanted-replies': {'GET': 'owner', 'POST': 'not_owner'},
+    'hatch-plan-list': {'GET': 'public', 'POST': 'signed_in'},
+    'hatch-plan-detail': {'GET': 'public', 'PUT': 'owner', 'PATCH': 'owner', 'DELETE': 'owner'},
+    'hatch-plan-mine': {'GET': 'signed_in'},
+    'hatch-plan-joined': {'GET': 'signed_in'},
+    'hatch-plan-waitlist': {'GET': 'owner', 'POST': 'not_owner', 'DELETE': 'not_owner'},
+    'waitlist-spot-offer': {'POST': 'owner'},
+    'waitlist-spot-remove': {'POST': 'owner'},
     'site-banner': {'GET': 'public'},
     'site-expos': {'GET': 'public'},
     'staff-2fa': {'GET': 'staff'},
@@ -226,6 +233,9 @@ class AccessFixtures(APITestCase):
         self.alert = Alert.objects.create(account=self.owner, text={'en': {'title': 'Price drop', 'body': 'Cheaper now'}})
         from wanted.models import WantedAd
         self.wanted_ad = WantedAd.objects.create(account=self.owner, title='Wanted: a gecko')
+        from hatches.models import HatchPlan, WaitlistSpot
+        self.hatch_plan = HatchPlan.objects.create(account=self.owner, title='Pied x Pied', species=species, female='Pied', male='Pied')
+        self.waitlist_spot = WaitlistSpot.objects.create(plan=self.hatch_plan, account=self.buyer)
 
         # A second auction, won by the buyer, for the order routes.
         sold_listing = LiveAnimalPost.objects.create(
@@ -272,6 +282,10 @@ class AccessFixtures(APITestCase):
             return self.alert
         if name.startswith('wanted-'):
             return self.wanted_ad
+        if name.startswith('hatch-plan-'):
+            return self.hatch_plan
+        if name.startswith('waitlist-spot-'):
+            return self.waitlist_spot
         if name.startswith('gene-'):
             # The gene catalog is seeded by a migration.
             return Gene.objects.order_by('pk').first()

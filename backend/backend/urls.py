@@ -47,6 +47,7 @@ urlpatterns = [
     path('api/v1/alerts/', include('alerts.urls')),
     path('api/v1/genetics/', include('genetics.urls')),
     path('api/v1/wanted/', include('wanted.urls')),
+    path('api/v1/', include('hatches.urls')),
     path('api/v1/staff/', include('staff.urls')),
     path('api/v1/site/banner/', PublicBanner.as_view(), name='site-banner'),
     path('api/v1/site/expos/', PublicExpos.as_view(), name='site-expos'),

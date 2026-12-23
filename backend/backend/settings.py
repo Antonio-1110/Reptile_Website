@@ -106,6 +106,7 @@ INSTALLED_APPS = [
     'genetics',
     'wanted',
     'staff',
+    'hatches',
 ]
 
 MIDDLEWARE = [
@@ -344,6 +345,8 @@ LISTING_EXPIRY_GRACE_DAYS = env_int('LISTING_EXPIRY_GRACE_DAYS', 14)
 FOLLOW_ALERT_HOURS = env_int('FOLLOW_ALERT_HOURS', 12)
 # Open wanted ads one buyer may have at a time (wanted app).
 WANTED_MAX_OPEN = env_int('WANTED_MAX_OPEN', 5)
+# Hatch waitlists (hatches app) one breeder may have open (not closed) at a time.
+HATCH_PLAN_MAX_OPEN = env_int('HATCH_PLAN_MAX_OPEN', 10)
 
 
 # Static files (CSS, JavaScript, Images)

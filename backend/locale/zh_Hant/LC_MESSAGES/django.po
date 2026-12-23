@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 03:27+0800\n"
+"POT-Creation-Date: 2026-12-23 15:03+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1257,6 +1257,81 @@ msgstr "每個基因都必須屬於所選的物種。"
 msgid "Choose a species."
 msgstr "請選擇物種。"
 
+#: hatches/serializers.py:77
+msgid "The top of the price range must not be below the bottom."
+msgstr "價格範圍的上限不能低於下限。"
+
+#: hatches/serializers.py:84
+#, python-format
+msgid "You can have %(count)s open hatch waitlists at a time. Close one first."
+msgstr "你同時最多只能開放 %(count)s 個孵化候補名單，請先關閉一個。"
+
+#: hatches/serializers.py:123 wanted/serializers.py:83
+msgid "Pick one of your own listings that is for sale."
+msgstr "請選擇一則你自己仍在販售的刊登。"
+
+#: hatches/views.py:37
+msgid "Eggs are in for a hatch waitlist you joined"
+msgstr "你加入的孵化候補已經產蛋"
+
+#: hatches/views.py:38
+msgid "A clutch you are waiting for has hatched"
+msgstr "你在等待的一窩蛋已經孵化"
+
+#: hatches/views.py:39
+msgid "A hatch waitlist you joined has closed"
+msgstr "你加入的孵化候補名單已關閉"
+
+#: hatches/views.py:116
+msgid "Only the breeder can see who is on this waitlist."
+msgstr "只有繁殖者可以查看候補名單上的人。"
+
+#: hatches/views.py:124
+msgid "You can't join your own hatch waitlist."
+msgstr "你不能加入自己的孵化候補名單。"
+
+#: hatches/views.py:128
+msgid "You aren't on this waitlist."
+msgstr "你不在這個候補名單上。"
+
+#: hatches/views.py:131
+msgid "You can't join this breeder's waitlists."
+msgstr "你無法加入這位繁殖者的候補名單。"
+
+#: hatches/views.py:139
+msgid "This hatch waitlist is closed."
+msgstr "這個孵化候補名單已關閉。"
+
+#: hatches/views.py:143
+msgid "The breeder took you off this waitlist."
+msgstr "繁殖者已將你移出這個候補名單。"
+
+#: hatches/views.py:144 hatches/views.py:150
+msgid "You are already on this waitlist."
+msgstr "你已經在這個候補名單上了。"
+
+#: hatches/views.py:147
+msgid "This hatch waitlist is full."
+msgstr "這個孵化候補名單已額滿。"
+
+#: hatches/views.py:153
+#, python-format
+msgid "%(buyer)s joined your hatch waitlist"
+msgstr "%(buyer)s 加入了你的孵化候補名單"
+
+#: hatches/views.py:181
+msgid "This buyer is no longer on the waitlist."
+msgstr "這位買家已不在候補名單上。"
+
+#: hatches/views.py:192
+#, python-format
+msgid "%(breeder)s has a hatchling for you"
+msgstr "%(breeder)s 有一隻寶寶要留給你"
+
+#: hatches/views.py:203
+msgid "You were taken off a hatch waitlist"
+msgstr "你已被移出一個孵化候補名單"
+
 #: post/duplicates.py:111
 #, python-format
 msgid ""
@@ -1623,10 +1698,6 @@ msgstr "請選擇駁回或確認。"
 #, python-format
 msgid "You can have %(count)s open wanted ads at a time. Close one first."
 msgstr "你同時最多只能有 %(count)s 則徵求中的徵求刊登，請先關閉一則。"
-
-#: wanted/serializers.py:83
-msgid "Pick one of your own listings that is for sale."
-msgstr "請選擇一則你自己仍在販售的刊登。"
 
 #: wanted/views.py:69
 msgid "Only the buyer who posted this can read the replies."
