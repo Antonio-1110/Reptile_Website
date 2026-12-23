@@ -365,8 +365,7 @@ class LiveAnimalPostSerializer(NoContactTextMixin, ClutchFieldsMixin, RenewalFla
             'age_years', 'weight_grams', 'size_cm', 'diets', 'shipping_methods', 'is_rehoming', 'rehoming_reason',
             'image', 'gallery', 'thumbnail', 'guide_notes', 'created_at', 'updated_at',
             'seller', 'posted_days', 'is_favorite', 'confirm_not_duplicate', 'needs_renewal', 'passport',
-            'clutch', 'clutch_summary', 'open_to_trades', 'trade_wants',
-            'permit_number', 'permit_status', 'permit_note', 'species_trade',
+            'clutch', 'clutch_summary', 'open_to_trades', 'trade_wants', 'permit_number', 'permit_status', 'permit_note', 'species_trade',
             'price_was',
         ]
         read_only_fields = [

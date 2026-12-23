@@ -819,13 +819,28 @@ class LineSignInTests(APITestCase):
         self.assertTrue(response.data['created'])
         self.assertFalse(response.data['linked'])
         account = Account.objects.get(line_user_id='U1234567890abcdef')
-        self.assertEqual(account.username, 'Gecko_Mei')
+        # Not the LINE display name: that's often a real name, and usernames are public.
+        self.assertRegex(account.username, r'^keeper\d{6}')
         self.assertFalse(account.has_usable_password())
         self.assertTrue(account.email_verified)
         me = self.client.get(reverse('jwt-me'), HTTP_AUTHORIZATION=f"Bearer {response.data['access']}")
         self.assertTrue(me.data['line_linked'])
         self.assertNotIn('line_user_id', me.data)
         self.exchange.assert_called_once_with('one-time-code', 'https://reptilian.app/auth/line/callback')
+
+    def test_a_line_display_name_never_becomes_the_public_username(self):
+        self.sign_in(name='Mei 0912345678')
+
+        account = Account.objects.get(line_user_id='U1234567890abcdef')
+        self.assertNotIn('0912345678', account.username)
+        self.assertNotIn('Mei', account.username)
+
+    def test_a_line_display_name_never_becomes_the_public_username(self):
+        self.sign_in(name='Mei 0912345678')
+
+        account = Account.objects.get(line_user_id='U1234567890abcdef')
+        self.assertNotIn('0912345678', account.username)
+        self.assertNotIn('Mei', account.username)
 
     def test_signing_in_again_uses_the_same_account(self):
         self.sign_in()

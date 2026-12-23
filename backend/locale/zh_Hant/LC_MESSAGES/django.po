@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:03+0800\n"
+"POT-Creation-Date: 2026-12-24 02:13+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -851,7 +851,7 @@ msgid ""
 msgstr "你無法透過競標購買：賣家回報了 %(count)s 次你得標卻未付款的競標。"
 
 #: auction/orders.py:309 deals/services.py:259 deals/views.py:281
-#: post/views.py:559 post/views.py:568
+#: post/views.py:562 post/views.py:571
 msgid "Only the seller can do this."
 msgstr "只有賣家可以執行這個動作。"
 
@@ -1199,7 +1199,7 @@ msgstr "你的密碼已變更，現在可以用新密碼登入。"
 msgid "Your password has been changed. Other devices have been signed out."
 msgstr "你的密碼已變更，其他裝置已登出。"
 
-#: common/contact_text.py:86
+#: common/contact_text.py:110
 msgid ""
 "Remove the phone number, email, LINE ID or social link. Buyers contact you "
 "through Reptilian, which keeps your details away from scrapers."
@@ -1617,7 +1617,7 @@ msgstr "每隻親代最多選 %(count)s 個基因。"
 msgid "Every gene must belong to the chosen species."
 msgstr "每個基因都必須屬於所選的物種。"
 
-#: genetics/views.py:27 post/serializer.py:420
+#: genetics/views.py:27 post/serializer.py:419
 msgid "Choose a species."
 msgstr "請選擇物種。"
 
@@ -2015,68 +2015,68 @@ msgid ""
 "have its clutch changed."
 msgstr "這則刊登正在競標中，無法改成整窩刊登或修改整窩內容。"
 
-#: post/serializer.py:414
+#: post/serializer.py:413
 msgid "Choose a species from the list or type one, not both."
 msgstr "請從清單選擇物種，或自行輸入，兩者擇一即可。"
 
-#: post/serializer.py:432
+#: post/serializer.py:431
 msgid ""
 "This listing has a running auction, so its species can't be changed to one "
 "that still needs review."
 msgstr "這則刊登正在競標中，無法將物種改為尚待審核的物種。"
 
-#: post/serializer.py:456
+#: post/serializer.py:455
 #, python-format
 msgid ""
 "%(name)s needs a permit to be sold (%(note)s). Enter the permit or approval "
 "number."
 msgstr "%(name)s 需要許可文件才能販售（%(note)s）。請填寫許可或核准文號。"
 
-#: post/serializer.py:457
+#: post/serializer.py:456
 #, python-format
 msgid ""
 "%(name)s needs a permit to be sold. Enter the permit or approval number."
 msgstr "%(name)s 需要許可文件才能販售。請填寫許可或核准文號。"
 
-#: post/serializer.py:479
+#: post/serializer.py:478
 msgid "A rehoming listing is one animal, so it can't be a clutch."
 msgstr "送養刊登只能是一隻動物，不能是一窩。"
 
-#: post/serializer.py:482
+#: post/serializer.py:481
 msgid ""
 "Rehoming is free. Leave the price empty, or list the animal for sale instead."
 msgstr "送養是免費的。請不要填寫價格，或改為一般出售刊登。"
 
-#: post/serializer.py:488
+#: post/serializer.py:487
 msgid ""
 "This listing has a running auction, so it can't be changed to a free "
 "rehoming."
 msgstr "這則刊登正在競標中，無法改為免費送養。"
 
-#: post/serializer.py:501
+#: post/serializer.py:500
 #, python-format
 msgid ""
 "\"%(name)s\" isn't accepted as a species (%(note)s). Choose one from the "
 "list."
 msgstr "「%(name)s」未被接受為物種（%(note)s）。請從清單中選擇。"
 
-#: post/serializer.py:503
+#: post/serializer.py:502
 #, python-format
 msgid "\"%(name)s\" isn't accepted as a species. Choose one from the list."
 msgstr "「%(name)s」未被接受為物種。請從清單中選擇。"
 
-#: post/serializer.py:553
+#: post/serializer.py:552
 #, python-format
 msgid "This search has filters that can't be saved: %(names)s."
 msgstr "這個搜尋包含無法儲存的篩選條件：%(names)s。"
 
-#: post/serializer.py:562
+#: post/serializer.py:561
 #, python-format
 msgid ""
 "You can keep up to %(count)s saved searches. Delete one to save another."
 msgstr "你最多可儲存 %(count)s 個搜尋。請先刪除一個再儲存新的。"
 
-#: post/serializer.py:568
+#: post/serializer.py:567
 msgid "Marketplace search"
 msgstr "市集搜尋"
 
@@ -2194,19 +2194,19 @@ msgstr "請以 JSON 陣列傳送照片順序。"
 msgid "\"%(name)s\" could not be read as an image."
 msgstr "無法讀取「%(name)s」這張圖片。"
 
-#: post/views.py:570
+#: post/views.py:573
 msgid "Mark the listing as sold first."
 msgstr "請先將刊登標示為已售出。"
 
-#: post/views.py:576
+#: post/views.py:579
 msgid "Enter the price it sold for."
 msgstr "請輸入成交價格。"
 
-#: post/views.py:613
+#: post/views.py:616
 msgid "There is no care sheet for this species yet."
 msgstr "這個物種還沒有飼養指南。"
 
-#: post/views.py:709
+#: post/views.py:712
 msgid "Only the seller can mark an inquiry as replied."
 msgstr "只有賣家可以將詢問標記為已回覆。"
 

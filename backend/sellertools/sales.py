@@ -95,6 +95,7 @@ def as_csv(rows):
 
 
 def _safe(text):
-    # A cell starting with = + - or @ runs as a formula in a spreadsheet; a leading quote keeps it text.
+    # A cell starting with = + - or @ runs as a formula in a spreadsheet (a tab or carriage return first
+    # can too, in some); a leading quote keeps it text.
     text = text or ''
-    return f"'{text}" if text[:1] in ('=', '+', '-', '@') else text
+    return f"'{text}" if text[:1] in ('=', '+', '-', '@', '\t', '\r') else text

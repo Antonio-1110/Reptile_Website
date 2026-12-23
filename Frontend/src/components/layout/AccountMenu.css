@@ -39,6 +39,12 @@
   background: var(--color-surface);
   box-shadow: 0 12px 24px var(--color-overlay);
   list-style: none;
+  /* The header stays on screen, so a menu taller than the window would hide its last items (Sign out)
+     where the page can't scroll to them: the menu scrolls instead. */
+  max-height: calc(100vh - 6rem);
+  max-height: calc(100dvh - 6rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .accountMenuList[hidden] { display: none; }
@@ -114,6 +120,8 @@
     border: 0;
     box-shadow: none;
     background: transparent;
+    max-height: none;
+    overflow: visible;
   }
 }
 

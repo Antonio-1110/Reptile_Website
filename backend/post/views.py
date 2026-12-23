@@ -396,7 +396,10 @@ class SharePhotoMixin:
     photos stored by this app are read: anything else would let a request make the server fetch any URL.
     """
 
-    @action(detail=True, methods=['get'], url_path='share-photo', permission_classes=[permissions.AllowAny])
+    # Decoding and resizing a photo is the heaviest thing an anonymous request can make the server do, so
+    # it has its own rate limit: someone sharing a few listings never meets it, a loop hammering it does.
+    @action(detail=True, methods=['get'], url_path='share-photo', permission_classes=[permissions.AllowAny],
+            throttle_classes=[ScopedRateThrottle], throttle_scope='share_photo')
     def share_photo(self, request, pk=None):
         from django.http import HttpResponse, Http404
         from PIL import Image, ImageOps
