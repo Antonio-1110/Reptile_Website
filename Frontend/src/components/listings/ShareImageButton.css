@@ -55,7 +55,7 @@
 }
 
 .share-image-error {
-  color: oklch(70.4% 0.191 22.216);
+  color: var(--color-danger);
 }
 
 .share-image-preview {
@@ -90,6 +90,6 @@
 
 .share-image-action.is-primary {
   border-color: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
   background: var(--color-accent);
 }

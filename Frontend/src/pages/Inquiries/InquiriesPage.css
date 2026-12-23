@@ -189,7 +189,7 @@
 .inquiries-message {
   margin: 8px 0;
   padding: 8px 12px;
-  border-left: 3px solid var(--color-accent, #16a34a);
+  border-left: 3px solid var(--color-accent, var(--color-accent));
   white-space: pre-line;
   overflow-wrap: anywhere;
 }

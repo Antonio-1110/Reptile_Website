@@ -37,12 +37,12 @@
 
 .deals-error {
   margin: 6px 0 0;
-  color: #f87171;
+  color: var(--color-danger);
   font-size: 14px;
 }
 
 .deals-warning {
-  color: #fbbf24;
+  color: var(--color-warning);
 }
 
 .deals-prewrap {
@@ -70,7 +70,7 @@
 
 .deals-tab.is-selected {
   border-color: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
   background: var(--color-accent);
 }
 
@@ -146,13 +146,13 @@
 
 .deals-status--pending,
 .deals-status--reserved {
-  color: #fff;
+  color: var(--color-on-accent);
   background: var(--color-accent);
 }
 
 .deals-status--accepted,
 .deals-status--completed {
-  color: #fff;
+  color: var(--color-on-accent);
   background: var(--color-accent-strong);
 }
 
@@ -198,7 +198,7 @@
   padding: 8px 16px;
   border: 1px solid var(--color-accent);
   border-radius: 10px;
-  color: #fff;
+  color: var(--color-on-accent);
   background: var(--color-accent);
   font: inherit;
   font-weight: 700;
@@ -213,8 +213,8 @@
 }
 
 .deals-button.is-danger {
-  border-color: #b91c1c;
-  color: #fca5a5;
+  border-color: var(--color-danger-border);
+  color: var(--color-danger);
   background: transparent;
 }
 
@@ -435,6 +435,6 @@
 }
 
 /* Darker red and amber on the paper look's pale background. */
-.paper-theme .deals-error { color: #b91c1c; }
-.paper-theme .deals-warning { color: #b45309; }
-.paper-theme .deals-button.is-danger { color: #b91c1c; }
+.paper-theme .deals-error { color: var(--color-danger); }
+.paper-theme .deals-warning { color: var(--color-warning); }
+.paper-theme .deals-button.is-danger { color: var(--color-danger); }
