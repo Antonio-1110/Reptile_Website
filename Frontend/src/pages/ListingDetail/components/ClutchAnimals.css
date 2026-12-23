@@ -112,3 +112,11 @@
     font-size: 13px;
   }
 }
+
+/* The animal's passport, under its name. */
+.clutch-animal-passport {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+}

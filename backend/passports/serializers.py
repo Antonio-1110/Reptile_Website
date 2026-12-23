@@ -3,7 +3,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework import serializers
 
-from post.models import LiveAnimalPost, Species
+from post.models import ClutchAnimal, LiveAnimalPost, Species
 
 from . import services
 from .models import Passport, PassportEntry
@@ -90,6 +90,8 @@ class PassportSerializer(serializers.ModelSerializer):
     listing = serializers.PrimaryKeyRelatedField(
         source='live_animal_post', queryset=LiveAnimalPost.objects.all(), required=False, allow_null=True,
     )
+    # Which animal of a clutch listing this is (its id in the listing's `clutch`).
+    clutch_animal = serializers.PrimaryKeyRelatedField(queryset=ClutchAnimal.objects.all(), required=False, allow_null=True)
     listing_info = serializers.SerializerMethodField()
     # Ticked by the person who hatched it, before it ever changes hands.
     i_bred_this = serializers.BooleanField(write_only=True, required=False)
@@ -107,7 +109,7 @@ class PassportSerializer(serializers.ModelSerializer):
         fields = [
             'code', 'name', 'species', 'species_name', 'sex', 'genetics', 'hatch_date',
             'sire', 'dam', 'sire_info', 'dam_info', 'sire_note', 'dam_note', 'origin_note', 'care_notes',
-            'photo', 'listing', 'listing_info', 'is_public', 'i_bred_this', 'bred_by', 'is_mine', 'keepers',
+            'photo', 'listing', 'clutch_animal', 'listing_info', 'is_public', 'i_bred_this', 'bred_by', 'is_mine', 'keepers',
             'last_fed', 'entries', 'entry_count', 'offspring', 'open_transfer', 'created_at', 'updated_at',
         ]
         read_only_fields = ['code', 'photo', 'created_at', 'updated_at']
@@ -131,7 +133,11 @@ class PassportSerializer(serializers.ModelSerializer):
         viewer = _viewer(self.context)
         if post.account_id != (viewer.pk if viewer else None) and (post.is_hidden or post.species_id is None):
             return None
-        return {'id': post.pk, 'title': post.title, 'status': post.status, 'path': f'/posts/{post.pk}'}
+        animal = passport.clutch_animal
+        return {
+            'id': post.pk, 'title': post.title, 'status': post.status, 'path': f'/posts/{post.pk}',
+            'clutch_animal': animal.label if animal else None,
+        }
 
     def get_bred_by(self, passport):
         breeder = passport.bred_by
@@ -215,6 +221,15 @@ class PassportSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         if attrs.get('sire') and attrs.get('sire') == attrs.get('dam'):
             raise serializers.ValidationError({'dam': [_('The sire and dam must be different animals.')]})
+        current_post = self.instance.live_animal_post if self.instance else None
+        post = attrs.get('live_animal_post', current_post)
+        if 'clutch_animal' in attrs:
+            animal = attrs['clutch_animal']
+            if animal is not None and (post is None or animal.post_id != post.pk):
+                raise serializers.ValidationError({'clutch_animal': [_('Pick one of the animals in the chosen listing.')]})
+        elif self.instance is not None and post != current_post:
+            # Moving the passport to another listing (or none) leaves the old listing's animal behind.
+            attrs['clutch_animal'] = None
         return attrs
 
     def _apply_listing(self, attrs, passport=None):

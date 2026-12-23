@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import './ClutchAnimals.css';
 import { getSexKey, updateClutchAnimalStatus } from '../../../api/listingsApi';
@@ -47,7 +48,14 @@ export default function ClutchAnimals({ listing, onListingChange, className = ''
             const name = animal.label || t('clutch.unnamed', { number: index + 1 });
             return (
               <tr key={animal.id} className={`clutch-animal clutch-animal--${animal.status}`}>
-                <th scope="row" data-label={t('clutch.tableLabel')}>{name}</th>
+                <th scope="row" data-label={t('clutch.tableLabel')}>
+                  {name}
+                  {animal.passport && (
+                    <Link className="clutch-animal-passport" to={`/passports/${animal.passport}`} aria-label={t('passports.clutchPassportFor', { name })}>
+                      {t('passports.clutchPassport')}
+                    </Link>
+                  )}
+                </th>
                 <td data-label={t('clutch.tableSex')}>{t(`createListing.sex.${getSexKey(animal.sex)}`)}</td>
                 <td data-label={t('clutch.tableMorph')}>
                   {animal.genes.length

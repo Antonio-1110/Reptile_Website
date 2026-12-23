@@ -7,9 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 15:49+0800\n"
-"POT-Creation-Date: 2026-12-23 15:09+0800\n"
-"POT-Creation-Date: 2026-12-23 15:06+0800\n"
+"POT-Creation-Date: 2026-12-23 15:53+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,9 +16,6 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-
-msgid "A rehoming listing is one animal, so it can't be a clutch."
-msgstr "送養刊登只能是一隻動物，不能是一窩。"
 
 #: account/blocks.py:37
 msgid "You can't block yourself."
@@ -82,38 +77,24 @@ msgstr "輸入錯誤次數過多，請重新索取驗證碼。"
 msgid "That code is not right. Check the text message and try again."
 msgstr "驗證碼不正確，請檢查簡訊後再試一次。"
 
-#: account/serializers.py:203
-#: account/serializers.py:207
+#: account/serializers.py:210
 #, python-format
 msgid "You can change your username again on %(date)s."
 msgstr "從 %(date)s 起，你才能再次變更使用者名稱。"
 
-#: account/serializers.py:207 authentication/serializers.py:28
+#: account/serializers.py:214 authentication/serializers.py:28
 msgid "Username already exists."
 msgstr "此使用者名稱已被使用。"
 
-#: account/serializers.py:215
+#: account/serializers.py:222
 msgid "Enter a LINE ID using letters, numbers, dots, dashes or underscores."
 msgstr "LINE ID 只能使用英文字母、數字、句點、連字號或底線。"
 
-#: account/serializers.py:224
+#: account/serializers.py:231
 msgid "Add your LINE ID first."
 msgstr "請先填寫你的 LINE ID。"
 
-#: account/serializers.py:232 authentication/serializers.py:33
-#: account/serializers.py:211 authentication/serializers.py:28
-msgid "Username already exists."
-msgstr "此使用者名稱已被使用。"
-
-#: account/serializers.py:219
-msgid "Enter a LINE ID using letters, numbers, dots, dashes or underscores."
-msgstr "LINE ID 只能使用英文字母、數字、句點、連字號或底線。"
-
-#: account/serializers.py:228
-msgid "Add your LINE ID first."
-msgstr "請先填寫你的 LINE ID。"
-
-#: account/serializers.py:236 authentication/serializers.py:33
+#: account/serializers.py:239 authentication/serializers.py:33
 msgid "Email already registered."
 msgstr "此電子郵件已經註冊過。"
 
@@ -894,8 +875,7 @@ msgstr "競標功能目前暫停開放。"
 msgid "A seller bond is not required right now."
 msgstr "目前不需要繳交賣家保證金。"
 
-#: auction/orders.py:511 auction/services.py:615 auction/views.py:26
-#: auction/orders.py:514 auction/services.py:613 auction/views.py:26
+#: auction/orders.py:514 auction/services.py:615 auction/views.py:26
 msgid ""
 "Auctions are available to commercial accounts. Upgrade your account to start "
 "one."
@@ -1282,7 +1262,7 @@ msgstr "每隻親代最多選 %(count)s 個基因。"
 msgid "Every gene must belong to the chosen species."
 msgstr "每個基因都必須屬於所選的物種。"
 
-#: genetics/views.py:27 post/serializer.py:362
+#: genetics/views.py:27 post/serializer.py:381
 msgid "Choose a species."
 msgstr "請選擇物種。"
 
@@ -1361,28 +1341,6 @@ msgstr "%(breeder)s 有一隻寶寶要留給你"
 msgid "You were taken off a hatch waitlist"
 msgstr "你已被移出一個孵化候補名單"
 
-#: post/clutch.py:78
-msgid "A clutch needs at least 2 animals. List a single animal on its own."
-msgstr "整窩刊登至少要有 2 隻。只有一隻請用一般刊登。"
-
-#: post/clutch.py:80
-#, python-format
-msgid "A clutch listing can hold up to %(count)s animals."
-msgstr "一則整窩刊登最多可放 %(count)s 隻。"
-
-#: post/clutch.py:96
-#, python-format
-msgid "This clutch has no animal with id %(id)s."
-msgstr "這窩裡沒有編號 %(id)s 的個體。"
-
-#: post/clutch.py:129
-msgid ""
-"Every animal in this clutch is sold. Edit the clutch to put one back on sale."
-msgstr "這窩已全部售出。請編輯整窩內容，把要重新販售的個體改回可購買。"
-#: genetics/views.py:27 post/serializer.py:300
-msgid "Choose a species."
-msgstr "請選擇物種。"
-
 #: passports/serializers.py:17
 msgid "This date can't be in the future."
 msgstr "日期不能是未來。"
@@ -1395,29 +1353,33 @@ msgstr "請輸入體重（公克）。"
 msgid "Log weights one animal at a time."
 msgstr "體重請逐隻記錄。"
 
-#: passports/serializers.py:195 passports/serializers.py:259
+#: passports/serializers.py:201 passports/serializers.py:274
 msgid "Pick one of your own animals as a parent."
 msgstr "請從你自己的個體中選擇親代。"
 
-#: passports/serializers.py:197
+#: passports/serializers.py:203
 msgid "An animal can't be its own parent."
 msgstr "個體不能是自己的親代。"
 
-#: passports/serializers.py:199 passports/serializers.py:261
+#: passports/serializers.py:205 passports/serializers.py:276
 msgid "The sire must be a male or unsexed animal."
 msgstr "父本必須是公的或未辨別性別的個體。"
 
-#: passports/serializers.py:199 passports/serializers.py:261
+#: passports/serializers.py:205 passports/serializers.py:276
 msgid "The dam must be a female or unsexed animal."
 msgstr "母本必須是母的或未辨別性別的個體。"
 
-#: passports/serializers.py:212
+#: passports/serializers.py:218
 msgid "Pick one of your own listings."
 msgstr "請選擇一則你自己的刊登。"
 
-#: passports/serializers.py:217
+#: passports/serializers.py:223
 msgid "The sire and dam must be different animals."
 msgstr "父本與母本必須是不同的個體。"
+
+#: passports/serializers.py:229
+msgid "Pick one of the animals in the chosen listing."
+msgstr "請從選定的刊登中挑選一隻動物。"
 
 #: passports/services.py:22
 #, python-format
@@ -1476,6 +1438,25 @@ msgstr "你只能刪除自己寫的紀錄，繁殖者與前任飼主的紀錄會
 #: passports/views.py:115
 msgid "This hand-over link is incomplete."
 msgstr "此轉移連結不完整。"
+
+#: post/clutch.py:78
+msgid "A clutch needs at least 2 animals. List a single animal on its own."
+msgstr "整窩刊登至少要有 2 隻。只有一隻請用一般刊登。"
+
+#: post/clutch.py:80
+#, python-format
+msgid "A clutch listing can hold up to %(count)s animals."
+msgstr "一則整窩刊登最多可放 %(count)s 隻。"
+
+#: post/clutch.py:96
+#, python-format
+msgid "This clutch has no animal with id %(id)s."
+msgstr "這窩裡沒有編號 %(id)s 的個體。"
+
+#: post/clutch.py:129
+msgid ""
+"Every animal in this clutch is sold. Edit the clutch to put one back on sale."
+msgstr "這窩已全部售出。請編輯整窩內容，把要重新販售的個體改回可購買。"
 
 #: post/duplicates.py:111
 #, python-format
@@ -1561,14 +1542,12 @@ msgid ""
 "until the auction ends."
 msgstr "這則刊登正在競標中，競標結束前無法標記為保留或已售出。"
 
-#: post/serializer.py:115
-#: post/serializer.py:106 shop/images.py:22
+#: post/serializer.py:115 shop/images.py:22
 #, python-format
 msgid "\"%(name)s\" is larger than 5 MB."
 msgstr "「%(name)s」超過 5 MB。"
 
-#: post/serializer.py:119
-#: post/serializer.py:110 shop/images.py:29
+#: post/serializer.py:119 shop/images.py:29
 #, python-format
 msgid "\"%(name)s\" has too many pixels. Use a photo under 50 megapixels."
 msgstr "「%(name)s」的像素過多，請使用 5000 萬像素以下的照片。"
@@ -1598,71 +1577,65 @@ msgstr "照片順序中包含這則刊登沒有的照片。"
 msgid "Each photo must appear in the order exactly once."
 msgstr "每張照片在順序中只能出現一次。"
 
-#: post/serializer.py:281
+#: post/serializer.py:291
 msgid "Each animal can only appear once."
 msgstr "每隻個體只能出現一次。"
 
-#: post/serializer.py:293
+#: post/serializer.py:303
 msgid ""
 "This listing has a running auction, so it can't be made into a clutch or "
 "have its clutch changed."
 msgstr "這則刊登正在競標中，無法改成整窩刊登或修改整窩內容。"
 
-#: post/serializer.py:356
+#: post/serializer.py:375
 msgid "Choose a species from the list or type one, not both."
 msgstr "請從清單選擇物種，或自行輸入，兩者擇一即可。"
 
-#: post/serializer.py:373
-#: post/serializer.py:294
-msgid "Choose a species from the list or type one, not both."
-msgstr "請從清單選擇物種，或自行輸入，兩者擇一即可。"
-
-#: post/serializer.py:310
+#: post/serializer.py:392
 msgid ""
 "This listing has a running auction, so its species can't be changed to one "
 "that still needs review."
 msgstr "這則刊登正在競標中，無法將物種改為尚待審核的物種。"
 
-#: post/serializer.py:392
+#: post/serializer.py:408
+msgid "A rehoming listing is one animal, so it can't be a clutch."
+msgstr "送養刊登只能是一隻動物，不能是一窩。"
+
+#: post/serializer.py:411
 msgid ""
 "Rehoming is free. Leave the price empty, or list the animal for sale instead."
 msgstr "送養是免費的。請不要填寫價格，或改為一般出售刊登。"
 
-#: post/serializer.py:398
+#: post/serializer.py:417
 msgid ""
 "This listing has a running auction, so it can't be changed to a free "
 "rehoming."
 msgstr "這則刊登正在競標中，無法改為免費送養。"
 
-#: post/serializer.py:411
-#: post/serializer.py:324
+#: post/serializer.py:430
 #, python-format
 msgid ""
 "\"%(name)s\" isn't accepted as a species (%(note)s). Choose one from the "
 "list."
 msgstr "「%(name)s」未被接受為物種（%(note)s）。請從清單中選擇。"
 
-#: post/serializer.py:413
-#: post/serializer.py:326
+#: post/serializer.py:432
 #, python-format
 msgid "\"%(name)s\" isn't accepted as a species. Choose one from the list."
 msgstr "「%(name)s」未被接受為物種。請從清單中選擇。"
 
-#: post/serializer.py:463
-#: post/serializer.py:376
+#: post/serializer.py:482
 #, python-format
 msgid "This search has filters that can't be saved: %(names)s."
 msgstr "這個搜尋包含無法儲存的篩選條件：%(names)s。"
 
-#: post/serializer.py:472
-#: post/serializer.py:385
+#: post/serializer.py:491
 #, python-format
 msgid ""
 "You can keep up to %(count)s saved searches. Delete one to save another."
 msgstr "你最多可儲存 %(count)s 個搜尋。請先刪除一個再儲存新的。"
 
-#: post/serializer.py:478
-#: post/serializer.py:391
+#: post/serializer.py:497
 msgid "Marketplace search"
 msgstr "市集搜尋"
 

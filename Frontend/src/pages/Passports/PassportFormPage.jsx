@@ -3,7 +3,7 @@ import './Passports.css';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
-import { getMyListings, getSpecies } from '../../api/listingsApi';
+import { getListing, getMyListings, getSpecies } from '../../api/listingsApi';
 import { createClutch, createPassport, getMyPassports, getPassport, todayIso, updatePassport } from '../../api/passportsApi';
 import BackLink from '../../components/ui/BackLink';
 import { getSpeciesLabel } from '../../constants/species';
@@ -13,7 +13,7 @@ import { displayName, sexLabel, sexNotation } from './passportFormat';
 
 const EMPTY = {
   name: '', species: '', sex: 'unsexed', genetics: '', hatchDate: '', sire: '', dam: '', sireNote: '', damNote: '',
-  originNote: '', careNotes: '', listing: '', isPublic: true, iBredThis: true, count: 4, namePrefix: '',
+  originNote: '', careNotes: '', listing: '', clutchAnimal: '', isPublic: true, iBredThis: true, count: 4, namePrefix: '',
 };
 
 function fromPassport(passport) {
@@ -22,7 +22,7 @@ function fromPassport(passport) {
     name: passport.name, species: passport.species ?? '', sex: passport.sex, genetics: passport.genetics,
     hatchDate: passport.hatch_date || '', sire: passport.sire || '', dam: passport.dam || '',
     sireNote: passport.sire_note, damNote: passport.dam_note, originNote: passport.origin_note,
-    careNotes: passport.care_notes, listing: passport.listing ?? '', isPublic: passport.is_public,
+    careNotes: passport.care_notes, listing: passport.listing ?? '', clutchAnimal: passport.clutch_animal ?? '', isPublic: passport.is_public,
     iBredThis: Boolean(passport.bred_by) && passport.keepers === 1,
   };
 }
@@ -51,6 +51,8 @@ export default function PassportFormPage({ mode = 'single', code = null }) {
   const [speciesList, setSpeciesList] = useState([]);
   const [animals, setAnimals] = useState([]);
   const [listings, setListings] = useState([]);
+  // The animals of the chosen listing when it's a clutch, so the passport can name which one it is.
+  const [clutchAnimals, setClutchAnimals] = useState([]);
   const [prefilledFrom, setPrefilledFrom] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -73,6 +75,17 @@ export default function PassportFormPage({ mode = 'single', code = null }) {
       })
       .catch(() => {});
   }, [code, listingParam]);
+
+  const chosenListing = listings.find((item) => String(item.id) === String(values.listing));
+  const chosenIsClutch = Boolean(chosenListing?.clutch_summary);
+  useEffect(() => {
+    if (!chosenIsClutch) return undefined;
+    let ignore = false;
+    getListing(chosenListing.id)
+      .then((listing) => { if (!ignore) setClutchAnimals(listing.clutch); })
+      .catch(() => { if (!ignore) setClutchAnimals([]); });
+    return () => { ignore = true; };
+  }, [chosenIsClutch, chosenListing?.id]);
 
   useEffect(() => {
     if (!code) return;
@@ -240,9 +253,23 @@ export default function PassportFormPage({ mode = 'single', code = null }) {
             {!clutch && listings.length > 0 && (
               <label>
                 <span>{t('passports.listingPick')}</span>
-                <select value={values.listing} onChange={set('listing')}>
+                <select
+                  value={values.listing}
+                  onChange={(event) => setValues((current) => ({ ...current, listing: event.target.value, clutchAnimal: '' }))}
+                >
                   <option value="">{t('passports.listingNone')}</option>
                   {listings.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+                </select>
+              </label>
+            )}
+            {!clutch && chosenIsClutch && clutchAnimals.length > 0 && (
+              <label>
+                <span>{t('passports.clutchAnimalPick')}</span>
+                <select value={values.clutchAnimal} onChange={set('clutchAnimal')}>
+                  <option value="">{t('passports.clutchAnimalNone')}</option>
+                  {clutchAnimals.map((animal, index) => (
+                    <option key={animal.id} value={animal.id}>{animal.label || t('clutch.unnamed', { number: index + 1 })}</option>
+                  ))}
                 </select>
               </label>
             )}

@@ -57,6 +57,11 @@ class Passport(models.Model):
     live_animal_post = models.ForeignKey(
         LiveAnimalPost, on_delete=models.SET_NULL, null=True, blank=True, related_name='passports',
     )
+    # Which animal of that listing it is, when the listing is a clutch: the clutch table links each
+    # animal to its own passport. Always one of `live_animal_post`'s animals.
+    clutch_animal = models.ForeignKey(
+        'post.ClutchAnimal', on_delete=models.SET_NULL, null=True, blank=True, related_name='passports',
+    )
     # Off: only the keeper can open the page (a breeder's holdbacks, say).
     is_public = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)

@@ -7,7 +7,7 @@ from rest_framework.test import APITestCase
 
 from account.models import Account
 from alerts.models import Alert
-from post.models import LiveAnimalPost, Species
+from post.models import ClutchAnimal, LiveAnimalPost, Species
 
 from .models import Passport, PassportEntry, PassportTransfer
 
@@ -299,3 +299,48 @@ class PassportAuctionSaleTests(PassportTestCase):
         self.assertEqual(passport.owner, self.buyer)
         self.assertEqual(passport.bred_by, self.breeder)
         self.assertTrue(Alert.objects.filter(account=self.buyer, link=f'/passports/{passport.code}').exists())
+
+
+class PassportClutchListingTests(PassportTestCase):
+    """Each animal of a clutch listing can have its own passport, linked from the clutch table."""
+
+    def setUp(self):
+        super().setUp()
+        self.post = LiveAnimalPost.objects.create(account=self.breeder, species=self.species, title='Clutch', contact_info='{}')
+        self.first = ClutchAnimal.objects.create(post=self.post, label='A', price=Decimal('1000'))
+        self.second = ClutchAnimal.objects.create(post=self.post, label='B', position=1, price=Decimal('1200'))
+        self.client.force_authenticate(self.breeder)
+
+    def test_each_clutch_animal_links_to_its_own_passport(self):
+        response = self.client.post('/api/v1/passports/', {'listing': self.post.pk, 'clutch_animal': self.second.pk}, format='json')
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(response.data['listing_info']['clutch_animal'], 'B')
+        self.client.force_authenticate(None)
+        clutch = self.client.get(f'/api/v1/posts/live-animals/{self.post.pk}/').data['clutch']
+        self.assertEqual([animal['passport'] for animal in clutch], [None, response.data['code']])
+
+    def test_the_animal_must_belong_to_the_chosen_listing(self):
+        other = LiveAnimalPost.objects.create(account=self.breeder, species=self.species, title='Other', contact_info='{}')
+        response = self.client.post('/api/v1/passports/', {'listing': other.pk, 'clutch_animal': self.first.pk}, format='json')
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('clutch_animal', response.data)
+        response = self.client.post('/api/v1/passports/', {'clutch_animal': self.first.pk}, format='json')
+        self.assertEqual(response.status_code, 400)
+
+    def test_moving_a_passport_to_another_listing_drops_the_animal(self):
+        passport = self.passport(live_animal_post=self.post, clutch_animal=self.first)
+        other = LiveAnimalPost.objects.create(account=self.breeder, species=self.species, title='Other', contact_info='{}')
+        response = self.client.patch(f'/api/v1/passports/{passport.code}/', {'listing': other.pk}, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        passport.refresh_from_db()
+        self.assertIsNone(passport.clutch_animal)
+
+    def test_marking_an_animal_sold_keeps_its_passport_link(self):
+        passport = self.passport(live_animal_post=self.post, clutch_animal=self.first)
+        animals = [
+            {'id': self.first.pk, 'label': 'A', 'price': '1000', 'status': 'sold', 'passport': 'ignored'},
+            {'id': self.second.pk, 'label': 'B', 'price': '1200'},
+        ]
+        response = self.client.patch(f'/api/v1/posts/live-animals/{self.post.pk}/', {'clutch': animals}, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data['clutch'][0]['passport'], passport.code)

@@ -154,4 +154,8 @@ export default {
   listingLink: "個體身分證",
   listingLinkHint: "親代、孵化日期與餵食紀錄",
   makeFromListing: "身分證",
+  clutchAnimalPick: "是這窩中的哪一隻",
+  clutchAnimalNone: "不指定",
+  clutchPassport: "身分證",
+  clutchPassportFor: "{{name}} 的身分證",
 };

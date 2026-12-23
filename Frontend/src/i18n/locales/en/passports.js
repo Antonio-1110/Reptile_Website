@@ -154,4 +154,8 @@ export default {
   listingLink: "Animal passport",
   listingLinkHint: "Parents, hatch date and feeding log",
   makeFromListing: "Passport",
+  clutchAnimalPick: "Which animal in the clutch",
+  clutchAnimalNone: "Not one animal in particular",
+  clutchPassport: "Passport",
+  clutchPassportFor: "Passport for {{name}}",
 };

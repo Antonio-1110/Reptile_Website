@@ -253,13 +253,23 @@ class ClutchAnimalSerializer(serializers.ModelSerializer):
     id = serializers.IntegerField(required=False)
     genes = serializers.SerializerMethodField()
     price = serializers.DecimalField(max_digits=10, decimal_places=2, min_value=0, required=False, allow_null=True)
+    # The code of this animal's public passport, if the seller made one (passports app).
+    passport = serializers.SerializerMethodField()
 
     class Meta:
         model = ClutchAnimal
-        fields = ['id', 'label', 'sex', 'genetics', 'genes', 'price', 'status']
+        fields = ['id', 'label', 'sex', 'genetics', 'genes', 'price', 'status', 'passport']
+        read_only_fields = ['passport']
 
     def get_genes(self, obj):
         return [gene.strip() for gene in obj.genetics.split('/') if gene.strip()]
+
+    def get_passport(self, obj):
+        # Only on the listing itself (lists leave `clutch` out), so one small query per animal is fine.
+        if not obj.pk:
+            return None
+        passport = obj.passports.filter(is_public=True).order_by('created_at').only('code').first()
+        return passport.code if passport else None
 
 
 class ClutchFieldsMixin(serializers.Serializer):

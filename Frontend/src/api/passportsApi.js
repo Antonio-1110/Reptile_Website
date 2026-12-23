@@ -60,6 +60,7 @@ export function passportPayload(values) {
     origin_note: values.originNote.trim(),
     care_notes: values.careNotes.trim(),
     listing: nullable(values.listing),
+    clutch_animal: values.listing ? nullable(values.clutchAnimal) : null,
     is_public: values.isPublic,
     i_bred_this: values.iBredThis,
   };
