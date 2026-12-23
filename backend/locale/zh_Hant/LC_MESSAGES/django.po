@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 01:57+0800\n"
+"POT-Creation-Date: 2026-12-24 02:03+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2209,6 +2209,25 @@ msgstr "這個物種還沒有飼養指南。"
 #: post/views.py:709
 msgid "Only the seller can mark an inquiry as replied."
 msgstr "只有賣家可以將詢問標記為已回覆。"
+
+#: post/weekly.py:50
+msgid "New on Reptilian this week"
+msgstr "Reptilian 本週新刊登"
+
+#: post/weekly.py:52
+msgid "Here are the newest listings on the Reptilian marketplace:"
+msgstr "以下是 Reptilian 市集最新的刊登："
+
+#: post/weekly.py:53
+#, python-format
+msgid "See everything: %(url)s"
+msgstr "查看全部刊登：%(url)s"
+
+#: post/weekly.py:54
+#, python-format
+msgid ""
+"You get this email because you asked for it. Turn it off in Settings: %(url)s"
+msgstr "你會收到這封信，是因為你訂閱了每週新刊登。可以在設定中關閉：%(url)s"
 
 #: sellertools/sales.py:83
 msgid "Sold on"

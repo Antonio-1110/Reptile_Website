@@ -27,6 +27,10 @@ class Account(AbstractUser):
     # seller on LINE"). Off by default: a LINE ID is a contact detail (AGENTS.md §3), so it's handed out
     # only with the seller's consent, one buyer at a time, rate-limited (post.views.LineChatMixin).
     line_chat_enabled = models.BooleanField(default=False)
+    # Opted in to the weekly "new this week" email (post/weekly.py). Off by default: nobody is mailed
+    # something they didn't ask for.
+    weekly_digest = models.BooleanField(default=False)
+    weekly_digest_sent_at = models.DateTimeField(null=True, blank=True)
     # Contact details buyers may use; separate from the login `email`, which stays private.
     contact_email = models.EmailField(blank=True)
     instagram = models.CharField(max_length=60, blank=True, help_text="Instagram handle, e.g. @geckogarden")

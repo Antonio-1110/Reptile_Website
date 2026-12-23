@@ -56,3 +56,19 @@ describe('AccountSettingsPage LINE messages', () => {
     expect(JSON.parse(patch.body)).toMatchObject({ line_id: 'gecko_shop', line_chat_enabled: true });
   });
 });
+
+describe('AccountSettingsPage weekly email', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('starts off and saves the opt-in', async () => {
+    const { fireEvent, waitFor } = await import('@testing-library/react');
+    renderWith({ weekly_digest: false });
+    const checkbox = await screen.findByRole('checkbox', { name: "Email me the week's new listings" });
+    expect(checkbox).not.toBeChecked();
+    fireEvent.click(checkbox);
+    fireEvent.click(screen.getByRole('button', { name: /Save/ }));
+    await waitFor(() => expect(fetch.mock.calls.some(([, options]) => options?.method === 'PATCH')).toBe(true));
+    const [, patch] = fetch.mock.calls.find(([, options]) => options?.method === 'PATCH');
+    expect(JSON.parse(patch.body)).toMatchObject({ weekly_digest: true });
+  });
+});

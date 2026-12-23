@@ -28,4 +28,8 @@ export default {
     button: "List another like this",
     notice: "Copied the details of \"{{title}}\". Give it its own title, add new photos and check every field before you publish.",
   },
+  weekly: {
+    label: "Email me the week's new listings",
+    help: "One email a week with the newest listings on the marketplace. No other mail, and you can turn it off here any time.",
+  },
 };

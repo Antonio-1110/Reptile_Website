@@ -346,6 +346,11 @@ AWAY_MAX_DAYS = env_int('AWAY_MAX_DAYS', 90)
 ALERT_DIGEST_MIN_UNREAD = env_int('ALERT_DIGEST_MIN_UNREAD', 5)
 ALERT_DIGEST_MIN_DAYS = env_int('ALERT_DIGEST_MIN_DAYS', 3)
 ALERT_RETENTION_DAYS = env_int('ALERT_RETENTION_DAYS', 90)
+# The opt-in weekly "new this week" email (`manage.py send_weekly_digest`, run daily: each account gets
+# at most one a week). It lists up to WEEKLY_DIGEST_LISTINGS new listings, and one run sends at most
+# WEEKLY_DIGEST_MAX_PER_RUN emails so a free email plan's daily cap isn't used up; the rest go next day.
+WEEKLY_DIGEST_LISTINGS = env_int('WEEKLY_DIGEST_LISTINGS', 12)
+WEEKLY_DIGEST_MAX_PER_RUN = env_int('WEEKLY_DIGEST_MAX_PER_RUN', 80)
 # Market statistics (the `market` app) tag listings by these accounts as the site's own stock, so trends
 # can be read with or without them. Comma-separated usernames.
 MARKET_HOUSE_USERNAMES = set(env_list('MARKET_HOUSE_USERNAMES'))

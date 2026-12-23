@@ -203,7 +203,7 @@ class ProfileAccountSerializer(NoContactTextMixin, AccountSerializer):
             'post_count', 'remaining_post_count', 'auction_fee_rate', 'launch_offer_ends_at',
             'has_password', 'username_change_days', 'username_change_available_at', 'line_linked',
             'line_chat_enabled', 'phone_verified', 'bidding_strikes', 'bidding_strike_limit',
-            'referral_code', 'referral_count',
+            'referral_code', 'referral_count', 'weekly_digest',
         ]
         read_only_fields = AccountSerializer.Meta.read_only_fields + [
             'post_count', 'remaining_post_count', 'auction_fee_rate', 'launch_offer_ends_at',
