@@ -16,7 +16,7 @@ from account.models import Account
 from .models import BasePost, EquipmentPost, LiveAnimalPost
 
 # Pages anyone can see that don't depend on a listing; the private ones are in Frontend/public/robots.txt.
-STATIC_PAGES = ('/', '/marketplace', '/auctions', '/sell-on-reptilian')
+STATIC_PAGES = ('/', '/marketplace', '/auctions', '/sell-on-reptilian', '/vets')
 
 # Sold listings keep their page (see BasePost.Status) but are left out: nobody searching can buy them.
 FOR_SALE = ~Q(status__in=[BasePost.Status.SOLD, BasePost.Status.EXPIRED])

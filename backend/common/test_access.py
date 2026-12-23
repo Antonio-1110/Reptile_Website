@@ -120,6 +120,7 @@ ACCESS = {
     'wanted-replies': {'GET': 'owner', 'POST': 'not_owner'},
     'site-banner': {'GET': 'public'},
     'site-expos': {'GET': 'public'},
+    'vet-clinics': {'GET': 'public'},
     'staff-2fa': {'GET': 'staff'},
     'staff-2fa-setup': {'POST': 'staff'},
     'staff-2fa-verify': {'POST': 'staff'},
