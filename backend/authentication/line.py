@@ -12,7 +12,6 @@ only shares an email with channels that applied for it, and doesn't say whether 
 who already has an account links LINE from their settings while signed in (the view passes `account`).
 """
 import json
-import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -22,7 +21,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import transaction
 
-from account.usernames import username_taken
+from account.usernames import placeholder_username
 
 LINE_TOKEN_URL = 'https://api.line.me/oauth2/v2.1/token'
 LINE_ISSUER = 'https://access.line.me'
@@ -78,15 +77,6 @@ def verify_id_token(token, nonce):
     return claims
 
 
-def _new_username(name):
-    base = re.sub(r'[^\w.+-]', '', (name or '').replace(' ', '_'))[:30] or 'keeper'
-    username, n = base, 1
-    while username_taken(username):
-        n += 1
-        username = f'{base}{n}'
-    return username
-
-
 @transaction.atomic
 def account_for_line(claims, account=None):
     """
@@ -109,7 +99,7 @@ def account_for_line(claims, account=None):
     if email and Account.objects.filter(email__iexact=email).exists():
         email = ''  # never attach an address another account uses (see the module docstring)
     # Nothing to confirm without an address; one LINE shared was confirmed to LINE when its user added it.
-    new = Account(username=_new_username(claims.get('name')), email=email, email_verified=True)
+    new = Account(username=placeholder_username(), email=email, email_verified=True)
     new.set_unusable_password()
     new.line_user_id = line_id
     new.save()

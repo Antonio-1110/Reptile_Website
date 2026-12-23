@@ -7,6 +7,7 @@ links; these rules are about people recognising each other:
 - a name given up stays reserved that long, so nobody can take a name buyers know straight after its
   owner leaves it.
 """
+import secrets
 from datetime import timedelta
 
 from django.conf import settings
@@ -15,12 +16,27 @@ from django.utils import timezone
 from .models import Account, UsernameChange
 
 # Changes this soon after joining don't count and aren't recorded: fixing a typo, or the choose-username
-# step after Google sign-in, whose first name was made from the email address and shouldn't be kept.
+# step after Google or LINE sign-in, which replaces the placeholder name below.
 NEW_ACCOUNT_GRACE = timedelta(days=1)
 
 
 def _window():
     return timedelta(days=settings.USERNAME_CHANGE_DAYS)
+
+
+def placeholder_username():
+    """
+    A username for an account made by Google or LINE sign-in, before its owner picks one ("keeper" and six
+    digits). Never built from what the provider shares: usernames are public on every listing, and a
+    LINE display name is often a real name, an email's first half can be guessed back into the address,
+    and either may hold a phone number. The choose-username step after sign-in offers to change it.
+    """
+    base = f'keeper{secrets.randbelow(900000) + 100000}'
+    username, n = base, 1
+    while username_taken(username):
+        n += 1
+        username = f'{base}{n}'
+    return username
 
 
 def username_taken(name, account=None):
