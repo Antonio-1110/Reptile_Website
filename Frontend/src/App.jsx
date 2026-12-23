@@ -39,6 +39,7 @@ const WantedPage = React.lazy(() => import("./pages/Wanted/WantedPage"));
 const WantedDetailPage = React.lazy(() => import("./pages/Wanted/WantedDetailPage"));
 const HatchesPage = React.lazy(() => import("./pages/Hatches/HatchesPage"));
 const HatchPlanDetailPage = React.lazy(() => import("./pages/Hatches/HatchPlanDetailPage"));
+const RehomingPage = React.lazy(() => import("./pages/Rehoming/RehomingPage"));
 const SpeciesPage = React.lazy(() => import("./pages/Species/SpeciesPage"));
 const ExposPage = React.lazy(() => import("./pages/Expos/ExposPage"));
 const VetsPage = React.lazy(() => import("./pages/Vets/VetsPage"));
@@ -85,7 +86,7 @@ function StartAuctionRoute() {
 
 function ListingEditorRoute() {
   const [params] = useSearchParams();
-  return <ListingEditorPage editId={params.get("edit")} editCategory={params.get("category")} />;
+  return <ListingEditorPage editId={params.get("edit")} editCategory={params.get("category")} startRehoming={params.get("rehoming") === "1"} />;
 }
 
 // Client-side navigation keeps the scroll position, so a new page starts at the top. Only the path
@@ -100,7 +101,7 @@ function ScrollToTopOnPathChange() {
 
 // Pages redrawn in the paper look (see .paper-theme in index.css). The rest keep the dark look until
 // their hard-coded colours are moved onto the shared tokens.
-const PAPER_PATHS = [/^\/$/, /^\/marketplace$/, /^\/(posts|equipment)\/\d+$/];
+const PAPER_PATHS = [/^\/$/, /^\/marketplace$/, /^\/(posts|equipment)\/\d+$/, /^\/rehoming$/];
 
 export default function App() {
   const location = useLocation();
@@ -166,6 +167,7 @@ export default function App() {
         <Route path="/wanted/:id" element={<WithNumericId render={(id) => <WantedDetailPage key={id} adId={id} />} />} />
         <Route path="/hatches" element={<HatchesPage />} />
         <Route path="/hatches/:id" element={<WithNumericId render={(id) => <HatchPlanDetailPage key={id} planId={id} />} />} />
+        <Route path="/rehoming" element={<RehomingPage />} />
         <Route path="/species/:id" element={<WithNumericId render={(id) => <SpeciesPage key={id} speciesId={id} />} />} />
         <Route path="/expos" element={<ExposPage />} />
         <Route path="/vets" element={<VetsPage />} />

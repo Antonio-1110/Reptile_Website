@@ -893,44 +893,48 @@ msgstr "你只能將自己的刊登上架競標。"
 msgid "A sold listing can't be auctioned."
 msgstr "已售出的刊登無法競標。"
 
-#: auction/serializers.py:261
+#: auction/serializers.py:260
+msgid "A rehoming listing is a free adoption, so it can't be auctioned."
+msgstr "送養刊登是免費領養，無法競標。"
+
+#: auction/serializers.py:263
 msgid ""
 "This listing's species is still being reviewed. It can be auctioned once "
 "it's published."
 msgstr "這則刊登的物種仍在審核中，刊登上架後才能開始競標。"
 
-#: auction/serializers.py:266 auction/services.py:471
+#: auction/serializers.py:268 auction/services.py:471
 msgid "This listing already has an active auction."
 msgstr "這則刊登已有進行中的競標。"
 
-#: auction/serializers.py:273
+#: auction/serializers.py:275
 msgid ""
 "Buy now is not available for auctions where the buyer pays the seller "
 "directly."
 msgstr "買家直接付款給賣家的競標無法使用直接購買。"
 
-#: auction/serializers.py:277
+#: auction/serializers.py:279
 msgid "The buy-now price must be higher than the starting price."
 msgstr "直接購買價必須高於起標價。"
 
-#: auction/serializers.py:282
+#: auction/serializers.py:284
 msgid "The reserve price must be higher than the starting price."
 msgstr "底價必須高於起標價。"
 
-#: auction/serializers.py:286
+#: auction/serializers.py:288
 msgid "The reserve price can't be higher than the buy-now price."
 msgstr "底價不能高於直購價。"
 
-#: auction/serializers.py:293
+#: auction/serializers.py:295
 msgid "An auction can't start in the past."
 msgstr "競標開始時間不能早於現在。"
 
-#: auction/serializers.py:296
+#: auction/serializers.py:298
 #, python-format
 msgid "An auction must run for at least %(hours)s hours."
 msgstr "競標時間至少需要 %(hours)s 小時。"
 
-#: auction/serializers.py:300
+#: auction/serializers.py:302
 #, python-format
 msgid "An auction can run for at most %(days)s days."
 msgstr "競標時間最長為 %(days)s 天。"
@@ -1455,36 +1459,47 @@ msgstr "每張照片在順序中只能出現一次。"
 msgid "Choose a species from the list or type one, not both."
 msgstr "請從清單選擇物種，或自行輸入，兩者擇一即可。"
 
-#: post/serializer.py:301
+#: post/serializer.py:302
 msgid ""
 "This listing has a running auction, so its species can't be changed to one "
 "that still needs review."
 msgstr "這則刊登正在競標中，無法將物種改為尚待審核的物種。"
 
-#: post/serializer.py:315
+#: post/serializer.py:317
+msgid ""
+"Rehoming is free. Leave the price empty, or list the animal for sale instead."
+msgstr "送養是免費的。請不要填寫價格，或改為一般出售刊登。"
+
+#: post/serializer.py:323
+msgid ""
+"This listing has a running auction, so it can't be changed to a free "
+"rehoming."
+msgstr "這則刊登正在競標中，無法改為免費送養。"
+
+#: post/serializer.py:336
 #, python-format
 msgid ""
 "\"%(name)s\" isn't accepted as a species (%(note)s). Choose one from the "
 "list."
 msgstr "「%(name)s」未被接受為物種（%(note)s）。請從清單中選擇。"
 
-#: post/serializer.py:317
+#: post/serializer.py:338
 #, python-format
 msgid "\"%(name)s\" isn't accepted as a species. Choose one from the list."
 msgstr "「%(name)s」未被接受為物種。請從清單中選擇。"
 
-#: post/serializer.py:367
+#: post/serializer.py:388
 #, python-format
 msgid "This search has filters that can't be saved: %(names)s."
 msgstr "這個搜尋包含無法儲存的篩選條件：%(names)s。"
 
-#: post/serializer.py:376
+#: post/serializer.py:397
 #, python-format
 msgid ""
 "You can keep up to %(count)s saved searches. Delete one to save another."
 msgstr "你最多可儲存 %(count)s 個搜尋。請先刪除一個再儲存新的。"
 
-#: post/serializer.py:382
+#: post/serializer.py:403
 msgid "Marketplace search"
 msgstr "市集搜尋"
 

@@ -68,8 +68,10 @@ def _listing_page(request, post, path, subject):
             target=f'{settings.FRONTEND_URL}/marketplace', status=404,
         )
     location = BasePost.Locations(post.location).label.strip() if post.location else ''
-    sold = ' · 已售出 Sold' if post.status == BasePost.Status.SOLD else ''
-    description = ' · '.join(part for part in (_price(post.price), location, subject) if part) + sold
+    rehoming = getattr(post, 'is_rehoming', False)
+    sold = (' · 已領養 Adopted' if rehoming else ' · 已售出 Sold') if post.status == BasePost.Status.SOLD else ''
+    price = '免費送養 Free to a good home' if rehoming else _price(post.price)
+    description = ' · '.join(part for part in (price, location, subject) if part) + sold
     return _page(
         request, title=post.title, description=description, image=post.image,
         target=f'{settings.FRONTEND_URL}{path}{post.pk}',

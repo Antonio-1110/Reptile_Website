@@ -18,7 +18,7 @@ describe('AccountMenu', () => {
     openMenu();
     expect(screen.getByRole('button', { name: /My account/ })).toHaveAttribute('aria-expanded', 'true');
     const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
-    expect(hrefs).toEqual(['/alerts', '/my-listings', '/orders', '/inquiries', '/saved', '/saved-searches', '/following', '/wanted', '/hatches', '/settings']);
+    expect(hrefs).toEqual(['/alerts', '/my-listings', '/orders', '/inquiries', '/saved', '/saved-searches', '/following', '/wanted', '/hatches', '/rehoming', '/settings']);
   });
 
   it('leaves out My orders while auctions are switched off', () => {

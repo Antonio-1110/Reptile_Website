@@ -12,6 +12,7 @@ export default function Footer() {
         <Link to="/tools/pairing-calculator">{t('pairing.footerLink')}</Link>
         <Link to="/wanted">{t('sellerTools.wanted.title')}</Link>
         <Link to="/hatches">{t('hatches.title')}</Link>
+        <Link to="/rehoming">{t('rehoming.title')}</Link>
         <Link to="/expos">{t('sellerTools.expos.title')}</Link>
         <Link to="/vets">{t('vets.footerLink')}</Link>
         <Link to="/privacy">{t('legal.privacyLink')}</Link>
