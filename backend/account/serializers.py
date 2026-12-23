@@ -90,15 +90,17 @@ class SellerProfileSerializer(serializers.ModelSerializer):
     bidding_strikes = serializers.SerializerMethodField()
     follower_count = serializers.SerializerMethodField()
     is_following = serializers.SerializerMethodField()
-    # The viewer is looking at their own page: the page offers editing instead of reviewing.
-    is_me = serializers.SerializerMethodField()
+    # The shop page extras (shop app): banner, story and breeding animals.
+    shop = serializers.SerializerMethodField()
+    # Whether the viewer is this seller, so the page can offer "Edit shop page".
+    is_own = serializers.SerializerMethodField()
 
     class Meta:
         model = Account
         fields = [
             'id', 'username', 'display_name', 'account_type', 'is_commercial', 'verified_seller',
             'seller_rating', 'total_reviews', 'bio', 'member_since', 'live_animal_count', 'equipment_count',
-            'can_review', 'my_review', 'bidding_strikes', 'follower_count', 'is_following', 'is_me',
+            'can_review', 'my_review', 'bidding_strikes', 'follower_count', 'is_following', 'shop', 'is_own',
         ]
         read_only_fields = fields
 
@@ -111,7 +113,12 @@ class SellerProfileSerializer(serializers.ModelSerializer):
 
         return BiddingStrike.active_count(seller)
 
-    def get_is_me(self, seller):
+    def get_shop(self, seller):
+        from shop.serializers import public_shop
+
+        return public_shop(seller, self.context.get('request'))
+
+    def get_is_own(self, seller):
         viewer = self._viewer()
         return bool(viewer and viewer.is_authenticated and viewer.pk == seller.pk)
 

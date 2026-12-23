@@ -187,6 +187,6 @@ class OwnSellerPageTests(ListingToolsBase):
         make_animal(self.seller, self.species)
         url = reverse('seller-profile', args=[self.seller.pk])
         self.client.force_authenticate(self.seller)
-        self.assertTrue(self.client.get(url).data['is_me'])
+        self.assertTrue(self.client.get(url).data['is_own'])
         self.client.force_authenticate(self.buyer)
-        self.assertFalse(self.client.get(url).data['is_me'])
+        self.assertFalse(self.client.get(url).data['is_own'])

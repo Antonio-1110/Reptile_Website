@@ -30,6 +30,8 @@ from features.views import FeatureSwitches
 from post.share import equipment_share, live_animal_share
 from post.sitemap import sitemap
 from vets.views import VetClinicList
+from shop.share import shop_share
+from shop.views import SellerByUsername
 
 admin.site.login_form = LockoutAdminAuthenticationForm
 
@@ -37,8 +39,11 @@ urlpatterns = [
     path(settings.ADMIN_URL, admin.site.urls),
     # Every endpoint lives under /api/v1/: URL segments are plural, kebab-case nouns; JSON fields are snake_case.
     path('api/v1/auth/', include('authentication.urls')),
+    path('api/v1/account/shop/', include('shop.urls')),
     path('api/v1/account/', include('account.urls')),
     path('api/v1/posts/', include('post.urls')),
+    # Short shop links (reptilian.app/@name) find the seller by username (shop app).
+    path('api/v1/sellers/by-username/<str:username>/', SellerByUsername.as_view(), name='seller-by-username'),
     path('api/v1/sellers/<int:pk>/', SellerProfile.as_view(), name='seller-profile'),
     path('api/v1/sellers/<int:pk>/reviews/', SellerReviews.as_view(), name='seller-reviews'),
     path('api/v1/sellers/<int:pk>/report/', ReportSeller.as_view(), name='seller-report'),
@@ -66,6 +71,7 @@ urlpatterns = [
     # Link previews for listings shared to LINE, at www.reptilian.app/s/… through a Vercel rewrite (post/share.py).
     path('s/posts/<int:pk>', live_animal_share, name='share-live-animal'),
     path('s/equipment/<int:pk>', equipment_share, name='share-equipment'),
+    path('s/shops/<str:username>', shop_share, name='share-shop'),
 ]
 
 # Uploaded listing photos in local development; in production they live on S3 (see STORAGES).

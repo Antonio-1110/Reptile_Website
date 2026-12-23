@@ -85,6 +85,7 @@ export default function AccountMenu({ onSignOut }) {
   const links = [
     ['/alerts', t('alerts.title')],
     ['/my-listings', t('navigation.myListings')],
+    ['/my-shop', t('shop.menuItem')],
     auctionsOn && ['/orders', t('myOrders.title')],
     ['/inquiries', t('inquiries.title')],
     ['/saved', t('accountMenu.savedListings')],

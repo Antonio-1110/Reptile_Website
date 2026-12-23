@@ -401,10 +401,37 @@ export async function getListingsPage({ page = 1, ordering = "", ...query } = {}
   };
 }
 
-// A seller's public profile (/api/v1/sellers/<id>/): name, badges, rating, bio, listing counts.
+// A seller's public profile (/api/v1/sellers/<id>/): name, badges, rating, bio, listing counts, and
+// their shop page (banner, story, breeding animals).
 export async function getSellerProfile(id) {
-  // Sent with the viewer's token when signed in, so can_review / my_review are theirs.
-  const profile = isLoggedIn() ? await requestWithAuth(`/sellers/${id}/`, { method: "GET" }) : await request(`/sellers/${id}/`);
+  return normalizeSellerProfile(await readSellerProfile(`/sellers/${id}/`));
+}
+
+// The same, found by username for short shop links (/@name). A name the seller recently gave up still
+// finds them; the result's `username` is their current one.
+export async function getSellerProfileByUsername(username) {
+  return normalizeSellerProfile(await readSellerProfile(`/sellers/by-username/${encodeURIComponent(username)}/`));
+}
+
+// Sent with the viewer's token when signed in, so can_review / my_review / is_own are theirs.
+function readSellerProfile(path) {
+  return isLoggedIn() ? requestWithAuth(path, { method: "GET" }) : request(path);
+}
+
+export function normalizeBreedingAnimal(animal) {
+  return {
+    id: animal.id,
+    name: animal.name,
+    species: animal.species || "",
+    morph: animal.morph || "",
+    sex: animal.sex || "unknown",
+    note: animal.note || "",
+    photoUrl: animal.photo_url || "",
+  };
+}
+
+function normalizeSellerProfile(profile) {
+  const shop = profile.shop || {};
   return {
     id: profile.id,
     username: profile.username,
@@ -423,7 +450,10 @@ export async function getSellerProfile(id) {
     myReview: profile.my_review ? normalizeReview(profile.my_review) : null,
     followerCount: profile.follower_count || 0,
     isFollowing: Boolean(profile.is_following),
-    isMe: Boolean(profile.is_me),
+    isOwn: Boolean(profile.is_own),
+    bannerUrl: shop.banner_url || "",
+    story: shop.story || "",
+    breedingAnimals: (shop.breeding_animals || []).map(normalizeBreedingAnimal),
   };
 }
 

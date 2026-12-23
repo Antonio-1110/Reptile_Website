@@ -44,6 +44,7 @@ const SpeciesPage = React.lazy(() => import("./pages/Species/SpeciesPage"));
 const ExposPage = React.lazy(() => import("./pages/Expos/ExposPage"));
 const VetsPage = React.lazy(() => import("./pages/Vets/VetsPage"));
 const FollowingPage = React.lazy(() => import("./pages/Following/FollowingPage"));
+const ShopEditorPage = React.lazy(() => import("./pages/ShopEditor/ShopEditorPage"));
 import useFeature from "./hooks/useFeature";
 import { buildMarketplaceUrl, readMarketplaceCategory, readMarketplaceSearch } from "./utils/marketplaceSearch";
 
@@ -77,6 +78,20 @@ function WithNumericId({ render }) {
   const { id } = useParams();
   if (!/^\d+$/.test(id)) return <HomePage />;
   return <React.Fragment key={id}>{render(Number(id))}</React.Fragment>;
+}
+
+// Short shop links: /@name opens that seller's shop page. Any other one-segment path falls through to
+// the home page, as unknown paths do.
+function ShopHandleRoute() {
+  const { handle } = useParams();
+  if (!handle.startsWith("@") || handle.length < 2) return <HomePage />;
+  const username = handle.slice(1);
+  return <SellerProfilePage key={username.toLowerCase()} username={username} />;
+}
+
+function ShopShareRedirect() {
+  const { username } = useParams();
+  return <Navigate to={`/@${encodeURIComponent(username)}`} replace />;
 }
 
 function StartAuctionRoute() {
@@ -174,6 +189,10 @@ export default function App() {
         <Route path="/following" element={<RequireSignIn><FollowingPage /></RequireSignIn>} />
         <Route path="/privacy" element={<LegalPage doc="privacy" />} />
         <Route path="/terms" element={<LegalPage doc="terms" />} />
+        <Route path="/my-shop" element={<RequireSignIn><ShopEditorPage /></RequireSignIn>} />
+        {/* Shop link previews (/s/shops/…) are served by the backend in production; here they open the shop. */}
+        <Route path="/s/shops/:username" element={<ShopShareRedirect />} />
+        <Route path="/:handle" element={<ShopHandleRoute />} />
         <Route path="/marketplace" element={<MarketplacePage searchTerm={search.term} searchTags={search.tags} onClearSearch={() => handleHeaderSearch("", [])} />} />
         <Route path="*" element={<HomePage />} />
       </Routes>
