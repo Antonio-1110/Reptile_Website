@@ -26,4 +26,12 @@ describe('ListingCard', () => {
     render(<ListingCard animal={{ ...animal, thumbnail: 'https://example.com/p.thumb.webp' }} />, { wrapper: MemoryRouter });
     expect(screen.getByRole('img', { name: animal.title })).toHaveAttribute('src', 'https://example.com/p.thumb.webp');
   });
+
+  it('shows a clutch as a starting price and how many animals are left', () => {
+    const clutch = { ...animal, price: '2500.00', clutchSummary: { count: 5, available: 3, reserved: 1, sold: 1 } };
+    render(<ListingCard animal={clutch} />, { wrapper: MemoryRouter });
+    expect(screen.getByText('From NT$2,500')).toBeInTheDocument();
+    expect(screen.getByText('3 of 5 available')).toBeInTheDocument();
+    expect(screen.queryByText('0.1')).not.toBeInTheDocument();
+  });
 });

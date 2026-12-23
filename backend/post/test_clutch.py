@@ -163,3 +163,7 @@ class ClutchListingTests(APITestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn('clutch', str(response.data).lower())
         self.assertFalse(Auction.objects.exists())
+
+    @override_settings(CLUTCH_MAX_ANIMALS=12)
+    def test_the_profile_tells_the_editor_how_many_animals_a_clutch_can_hold(self):
+        self.assertEqual(self.client.get(reverse('profile')).data['max_clutch_animals'], 12)

@@ -1,0 +1,114 @@
+.clutch-animals-hint {
+  margin: 0 0 12px;
+  color: var(--color-text-subtle);
+  font-size: 14px;
+}
+
+.clutch-animals-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.clutch-animals-table th,
+.clutch-animals-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--color-border-muted);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.clutch-animals-table thead th {
+  color: var(--color-text-subtle);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.clutch-animal--sold th,
+.clutch-animal--sold td {
+  color: var(--color-text-faint);
+}
+
+.clutch-animal-genes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.clutch-animal-status {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  color: #fff;
+  background: var(--color-accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.clutch-animal-status--reserved {
+  color: #1c1400;
+  background: #fbbf24;
+}
+
+.clutch-animal-status--sold {
+  background: #b91c1c;
+}
+
+.clutch-animal-status-select {
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  color: var(--color-text);
+  background: var(--color-surface-deep);
+}
+
+.clutch-animal-status-select:focus-visible {
+  outline: 2px solid var(--color-accent-bright);
+  outline-offset: 2px;
+}
+
+.clutch-animals-message {
+  margin: 10px 0 0;
+  color: var(--color-text-subtle);
+  font-size: 14px;
+}
+
+.clutch-animals-message--error {
+  color: #f87171;
+}
+
+/* Phones: each animal becomes a small card, with the column name before each value. */
+@media (max-width: 640px) {
+  .clutch-animals-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .clutch-animals-table tr {
+    display: block;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--color-border-muted);
+  }
+
+  .clutch-animals-table th,
+  .clutch-animals-table td {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    padding: 4px 0;
+    border-bottom: 0;
+  }
+
+  .clutch-animals-table th[scope="row"] {
+    font-size: 16px;
+  }
+
+  .clutch-animals-table td::before {
+    content: attr(data-label);
+    color: var(--color-text-subtle);
+    font-size: 13px;
+  }
+}

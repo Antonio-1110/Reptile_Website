@@ -267,7 +267,7 @@ class ClutchFieldsMixin(serializers.Serializer):
         return clutch_listing.summary(list(obj.clutch_animals.all()))
 
     def validate_clutch(self, animals):
-        clutch_listing.check_animal_count(animals)
+        clutch_listing.check_animal_count(animals, self.context['request'].user)
         ids = [animal['id'] for animal in animals if animal.get('id')]
         if len(ids) != len(set(ids)):
             raise serializers.ValidationError(_('Each animal can only appear once.'))
@@ -275,6 +275,9 @@ class ClutchFieldsMixin(serializers.Serializer):
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
+        # An empty clutch for a listing that has none changes nothing.
+        if attrs.get('clutch_animals') == [] and (self.instance is None or not self.instance.clutch_animals.exists()):
+            attrs.pop('clutch_animals')
         if 'clutch_animals' in attrs and self.instance is not None:
             from auction.models import Auction
             if self.instance.auctions.filter(status=Auction.Status.ACTIVE).exists():

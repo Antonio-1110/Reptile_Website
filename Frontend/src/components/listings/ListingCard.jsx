@@ -17,6 +17,9 @@ export default function ListingCard({ animal }) {
   // Keepers write sex as male.female(.unsexed) counts: 1.0 is a male, 0.1 a female, 0.0.1 unsexed.
   const sexKey = isEquipment ? null : getSexKey(animal.sex);
   const sexCode = sexKey === 'unsexed' ? '0.0.1' : animal.sex;
+  // A clutch listing: its price is the cheapest animal still for sale, and the count replaces the sex.
+  const clutch = isEquipment ? null : animal.clutchSummary;
+  const price = formatMoney(animal.price, 'TWD', i18n.resolvedLanguage);
 
   return (
     // Not a link itself: the seller link inside would be an <a> within an <a>, which is invalid HTML.
@@ -61,8 +64,10 @@ export default function ListingCard({ animal }) {
         </div>
 
         <div className="card-footer">
-          <span className="card-price">{formatMoney(animal.price, 'TWD', i18n.resolvedLanguage)}</span>
-          {isEquipment ? (
+          <span className="card-price">{clutch && animal.price != null ? t('clutch.fromPrice', { price }) : price}</span>
+          {clutch ? (
+            <span className="card-sex">{t('clutch.available', { available: clutch.available, count: clutch.count })}</span>
+          ) : isEquipment ? (
             <span className="card-sex">{t(`createListing.equipment.conditions.${animal.condition}`)}</span>
           ) : (
             <span className="card-sex card-sex--code">

@@ -10,7 +10,8 @@ import RequiredMark from "./RequiredMark";
 // The category (live animal vs equipment) is chosen by CategorySwitch at the top of the form.
 // `speciesList` is null until the species list loads (or if it can't): typing still works, the server
 // matches the name itself.
-export default function BasicDetailsSection({ formData, onChange, onSpeciesChange, speciesList }) {
+// `priceFromClutch`: a clutch listing's price comes from its animals, so it has no price field here.
+export default function BasicDetailsSection({ formData, onChange, onSpeciesChange, speciesList, priceFromClutch = false }) {
   const { t } = useTranslation();
   const [speciesMenuOpen, setSpeciesMenuOpen] = useState(false);
   // The option the arrow keys have highlighted (-1: none); focus stays in the input throughout.
@@ -80,10 +81,17 @@ export default function BasicDetailsSection({ formData, onChange, onSpeciesChang
         <textarea id="listing-description" name="description" value={formData.description} onChange={onChange} maxLength={LISTING_LIMITS.descriptionLength} className="listing-form-input listing-form-input--fixed basic-details-description" placeholder={t("createListing.basic.descriptionPlaceholder")} />
       </div>
       <div className="listing-form-grid listing-form-grid--2">
-        <div>
-          <label htmlFor="listing-price" className="listing-form-label">{t("createListing.basic.price")}<RequiredMark /></label>
-          <input id="listing-price" type="number" name="price" min="0" max={LISTING_LIMITS.price} value={formData.price} onChange={onChange} className="listing-form-input listing-form-input--fixed" placeholder={t("createListing.basic.pricePlaceholder")} required />
-        </div>
+        {priceFromClutch ? (
+          <div>
+            <p className="listing-form-label">{t("createListing.basic.price")}</p>
+            <p className="listing-form-hint">{t("clutch.priceFromAnimals")}</p>
+          </div>
+        ) : (
+          <div>
+            <label htmlFor="listing-price" className="listing-form-label">{t("createListing.basic.price")}<RequiredMark /></label>
+            <input id="listing-price" type="number" name="price" min="0" max={LISTING_LIMITS.price} value={formData.price} onChange={onChange} className="listing-form-input listing-form-input--fixed" placeholder={t("createListing.basic.pricePlaceholder")} required />
+          </div>
+        )}
         {formData.category === "live_animal" && (
           <div>
             <label htmlFor="listing-species" className="listing-form-label">{t("createListing.basic.species")}<RequiredMark /></label>

@@ -38,7 +38,16 @@ function normalizeListing(item) {
     postedDays: item.posted_days ?? 0,
     guideNotes: item.guide_notes || "",
     gallery: item.gallery || [],
+    // A clutch listing's animals (only on the listing itself) and their counts by status (also on cards).
+    clutch: (item.clutch || []).map(normalizeClutchAnimal),
+    clutchSummary: item.clutch_summary || null,
+    // `needs_renewal` is only filled in (true or false) for the listing's own seller.
+    isOwn: typeof item.needs_renewal === "boolean",
   };
+}
+
+function normalizeClutchAnimal(animal) {
+  return { ...animal, genes: animal.genes || [], price: animal.price ?? null };
 }
 
 // Equipment has no species, sex or genes; `kind` tells the card which layout to use (the API's own
@@ -117,10 +126,27 @@ function listingEndpoint(category, id) {
 
 // A species picked from the list is sent by id; anything typed is sent as written, and the server
 // either recognises it (a species name or alias) or holds the listing for a species review.
+// The editor's clutch rows → the API's `clutch`. A row loaded from the listing keeps its `id`, so the
+// server updates that animal rather than replacing it.
+export function buildClutchPayload(rows) {
+  return rows.map((row) => ({
+    ...(row.id ? { id: row.id } : {}),
+    label: row.label.trim(),
+    sex: sexCodes[row.sex] || row.sex,
+    genetics: row.genetics.trim(),
+    price: row.price === "" || row.price == null ? null : Number(row.price),
+    status: row.status,
+  }));
+}
+
 function buildLiveAnimalFields(formData) {
+  const isClutch = Boolean(formData.isClutch);
   return {
     ...(formData.speciesId ? { species: formData.speciesId } : { requested_species: formData.species.trim() }),
-    sex: sexCodes[formData.sex] || formData.sex,
+    // A clutch's sex is per animal, and an empty list turns a clutch back into a single animal.
+    sex: isClutch ? "unsexed" : (sexCodes[formData.sex] || formData.sex),
+    // Only sent for a clutch, or to turn one back into a single animal (`wasClutch`: it had animals when loaded).
+    ...(isClutch ? { clutch: buildClutchPayload(formData.clutch || []) } : formData.wasClutch ? { clutch: [] } : {}),
     genetics: formData.genetics.trim(),
     life_stage: formData.lifeStage,
     age_years: formData.ageYears === "" ? null : Number(formData.ageYears),
@@ -141,7 +167,8 @@ function buildListingPayload(formData) {
   return {
     title: formData.title.trim(),
     description: formData.description.trim(),
-    price: formData.price === "" ? null : Number(formData.price),
+    // A clutch listing's price is worked out from its animals on the server.
+    ...(formData.category === "live_animal" && formData.isClutch ? {} : { price: formData.price === "" ? null : Number(formData.price) }),
     location: getLocationCode(formData.location) || formData.location,
     shipping_methods: formData.shippingMethods,
     ...(formData.category === "live_animal" ? buildLiveAnimalFields(formData) : buildEquipmentFields(formData)),
@@ -188,6 +215,21 @@ export async function saveListingPhotos(id, category, items, { confirmNotDuplica
 // status: "available", "reserved" or "sold" (sold listings leave the marketplace but keep their page).
 export async function updateListingStatus(id, category, status) {
   return requestWithAuth(listingEndpoint(category, id), { method: "PATCH", body: JSON.stringify({ status }) });
+}
+
+// Changes one animal's status in a clutch listing. The API replaces the whole clutch, so every animal
+// is sent back as it is (`animals` are the listing's normalized `clutch`). Returns the updated listing.
+export async function updateClutchAnimalStatus(id, animals, animalId, status) {
+  const clutch = animals.map((animal) => ({
+    id: animal.id,
+    label: animal.label,
+    sex: animal.sex,
+    genetics: animal.genetics,
+    price: animal.price,
+    status: animal.id === animalId ? status : animal.status,
+  }));
+  const item = await requestWithAuth(listingEndpoint("live_animal", id), { method: "PATCH", body: JSON.stringify({ clutch }) });
+  return normalizeListing(item);
 }
 
 export async function deleteListing(id, category) {

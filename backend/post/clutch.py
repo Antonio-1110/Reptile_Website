@@ -8,7 +8,6 @@ limits), so its own `price` and `status` are kept in step with its animals here:
 - status: available while any animal is, else reserved while any is, else sold.
 An expired listing stays expired until its seller renews it (post/expiry.py).
 """
-from django.conf import settings
 from django.db import transaction
 from django.utils.translation import gettext as _
 from rest_framework import serializers
@@ -73,8 +72,8 @@ def summary(animals):
     return {'count': len(animals), **counts}
 
 
-def check_animal_count(animals):
-    limit = settings.CLUTCH_MAX_ANIMALS
+def check_animal_count(animals, account):
+    limit = account.max_clutch_animals
     if len(animals) == 1:
         raise serializers.ValidationError({'clutch': [_('A clutch needs at least 2 animals. List a single animal on its own.')]})
     if len(animals) > limit:
