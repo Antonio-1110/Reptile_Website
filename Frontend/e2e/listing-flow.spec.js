@@ -16,7 +16,7 @@ test('seller lists an animal with a photo; a buyer views it and contacts the sel
   await expect(page.locator('.media-item')).toHaveCount(1);
   await page.getByLabel('Listing title').fill(title);
   await page.getByLabel('Description').fill('Eats frozen/thawed, handled weekly. End-to-end test listing.');
-  await page.getByLabel('Price').fill('4200');
+  await page.getByRole('spinbutton', { name: 'Price' }).fill('4200');
   await page.getByLabel('Species').fill('Ball');
   await page.getByRole('option', { name: 'Ball Pythons' }).click();
   await page.getByLabel('Location').selectOption({ label: 'Taipei City' });
