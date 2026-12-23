@@ -10,12 +10,12 @@
 .make-offer-field {
   display: grid;
   gap: 6px;
-  color: #cbd5e1;
+  color: var(--color-text-muted);
   font-size: 14px;
 }
 
 .make-offer-field small {
-  color: #94a3b8;
+  color: var(--color-text-subtle);
   font-size: 12px;
 }
 
@@ -24,16 +24,16 @@
 .make-offer-field textarea {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #334155;
+  border: 1px solid var(--color-border);
   border-radius: 10px;
-  color: #e2e8f0;
-  background: #020617;
+  color: var(--color-text);
+  background: var(--color-surface);
   font: inherit;
 }
 
 .make-offer-field input:focus-visible,
 .make-offer-field select:focus-visible,
 .make-offer-field textarea:focus-visible {
-  outline: 2px solid #93c5fd;
+  outline: 2px solid var(--color-accent);
   outline-offset: 1px;
 }

@@ -28,6 +28,8 @@ _LINE = [
     re.compile(r'\bline\s*id\b', re.IGNORECASE),
     re.compile(r'(?<!blood )\bline\s*[:：=]\s*@?[\w.-]{3,}', re.IGNORECASE),
     re.compile(r'(?:\bline|賴)\s*@\s*[\w.-]{3,}', re.IGNORECASE),
+    # "LINE me: abc", "line我: abc", "賴我 @abc".
+    re.compile(r'(?:\bline|賴)\s*(?:me|我)\s*[:：=@]\s*@?[\w.-]{3,}', re.IGNORECASE),
     re.compile(r'[加私密]\s*(?:line|賴|LINE)|賴\s*[:：]|官方帳號\s*[:：]', re.IGNORECASE),
 ]
 # Other messaging and social sites.

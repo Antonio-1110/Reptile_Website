@@ -21,7 +21,7 @@ class FindContactDetailsTests(APITestCase):
             '加賴 abc123': ['line'], 'LINE ID: gecko': ['line'], 'line: geckofarm': ['line'],
             'https://line.me/ti/p/abc': ['line'], 'IG: geckofarm': ['social'], 'instagram.com/gecko': ['social'],
             'IG @geckofarm': ['social'], 'instagram @geckofarm': ['social'], 'follow @geckofarm': ['social'],
-            '賴 @geckofarm': ['line', 'social'], 'line @abc123': ['line', 'social'],
+            'LINE me: amy88': ['line'], '賴我：amy88': ['line'], '賴 @geckofarm': ['line', 'social'], 'line @abc123': ['line', 'social'],
         }
         for text, kinds in cases.items():
             with self.subTest(text=text):

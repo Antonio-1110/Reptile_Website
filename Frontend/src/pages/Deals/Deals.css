@@ -1,8 +1,8 @@
 /* Offers and deals pages (OffersPage, DealPage) and the "Reserve for this buyer" box on Inquiries. */
 .deals-page {
   min-height: 100vh;
-  color: #e5ebf7;
-  background: #0b1220;
+  color: var(--color-text);
+  background: var(--color-page);
 }
 
 .deals-inner {
@@ -26,13 +26,13 @@
 
 .deals-muted {
   margin: 0;
-  color: #94a3b8;
+  color: var(--color-text-subtle);
   font-size: 14px;
 }
 
 .deals-note {
   margin: 12px 0 0;
-  color: #cbd5e1;
+  color: var(--color-text-muted);
 }
 
 .deals-error {
@@ -60,18 +60,18 @@
 .deals-tab {
   min-height: 40px;
   padding: 8px 16px;
-  border: 1px solid #1f2937;
+  border: 1px solid var(--color-border-muted);
   border-radius: 999px;
-  color: #cbd5e1;
-  background: #111827;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
   font-weight: 600;
   cursor: pointer;
 }
 
 .deals-tab.is-selected {
-  border-color: #22c55e;
-  color: #08111f;
-  background: #4ade80;
+  border-color: var(--color-accent);
+  color: #fff;
+  background: var(--color-accent);
 }
 
 .deals-list,
@@ -92,13 +92,13 @@
   display: grid;
   gap: 12px;
   padding: 18px;
-  border: 1px solid #1f2937;
+  border: 1px solid var(--color-border-muted);
   border-radius: 16px;
-  background: #111827;
+  background: var(--color-surface);
 }
 
 .deals-card.needs-action {
-  border-color: #22c55e;
+  border-color: var(--color-accent);
 }
 
 .deals-card h2 {
@@ -137,8 +137,8 @@
 .deals-status {
   padding: 4px 10px;
   border-radius: 999px;
-  color: #cbd5e1;
-  background: #1f2937;
+  color: var(--color-text-muted);
+  background: var(--color-border-muted);
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
@@ -146,14 +146,14 @@
 
 .deals-status--pending,
 .deals-status--reserved {
-  color: #052e16;
-  background: #4ade80;
+  color: #fff;
+  background: var(--color-accent);
 }
 
 .deals-status--accepted,
 .deals-status--completed {
-  color: #dbeafe;
-  background: #1d4ed8;
+  color: #fff;
+  background: var(--color-accent-strong);
 }
 
 .deals-offer-amount {
@@ -174,12 +174,12 @@
 .deals-history q {
   display: block;
   margin-top: 2px;
-  color: #cbd5e1;
+  color: var(--color-text-muted);
   overflow-wrap: anywhere;
 }
 
 .deals-buyer-record {
-  color: #cbd5e1;
+  color: var(--color-text-muted);
   font-size: 14px;
 }
 
@@ -196,10 +196,10 @@
   justify-self: start;
   min-height: 40px;
   padding: 8px 16px;
-  border: 1px solid #22c55e;
+  border: 1px solid var(--color-accent);
   border-radius: 10px;
-  color: #052e16;
-  background: #4ade80;
+  color: #fff;
+  background: var(--color-accent);
   font: inherit;
   font-weight: 700;
   text-decoration: none;
@@ -207,14 +207,14 @@
 }
 
 .deals-button.is-quiet {
-  border-color: #334155;
-  color: #e2e8f0;
+  border-color: var(--color-border);
+  color: var(--color-text);
   background: transparent;
 }
 
 .deals-button.is-danger {
   border-color: #b91c1c;
-  color: #fecaca;
+  color: #fca5a5;
   background: transparent;
 }
 
@@ -229,14 +229,14 @@
 .deals-form input:focus-visible,
 .deals-form select:focus-visible,
 .deals-form textarea:focus-visible {
-  outline: 2px solid #93c5fd;
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
 .deals-link-button {
   padding: 0;
   border: none;
-  color: #93c5fd;
+  color: var(--color-accent);
   background: none;
   font: inherit;
   text-decoration: underline;
@@ -251,12 +251,12 @@
 .deals-form label {
   display: grid;
   gap: 6px;
-  color: #cbd5e1;
+  color: var(--color-text-muted);
   font-size: 14px;
 }
 
 .deals-form small {
-  color: #94a3b8;
+  color: var(--color-text-subtle);
   font-size: 12px;
 }
 
@@ -267,10 +267,10 @@
 .deals-form textarea {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #334155;
+  border: 1px solid var(--color-border);
   border-radius: 10px;
-  color: #e2e8f0;
-  background: #020617;
+  color: var(--color-text);
+  background: var(--color-surface);
   font: inherit;
   color-scheme: dark;
 }
@@ -286,7 +286,7 @@
   width: 1.15rem;
   height: 1.15rem;
   margin-top: 0.15rem;
-  accent-color: #22c55e;
+  accent-color: var(--color-accent);
 }
 
 .deals-checklist,
@@ -306,7 +306,7 @@
 
 .deals-stars legend {
   margin-bottom: 6px;
-  color: #cbd5e1;
+  color: var(--color-text-muted);
   font-size: 14px;
 }
 
@@ -329,11 +329,11 @@
 }
 
 .deals-ticks .is-ticked span[aria-hidden] {
-  color: #4ade80;
+  color: var(--color-accent);
 }
 
 .deals-ticks .is-unticked {
-  color: #94a3b8;
+  color: var(--color-text-subtle);
 }
 
 .deals-messages {
@@ -345,19 +345,19 @@
   max-width: 85%;
   padding: 10px 12px;
   border-radius: 12px;
-  background: #0f172a;
+  background: var(--color-surface-deep);
 }
 
 .deals-messages li.is-mine {
   justify-self: end;
-  background: #14532d;
+  background: var(--color-surface-muted);
 }
 
 .deals-contact {
   display: grid;
   gap: 8px;
   padding-top: 12px;
-  border-top: 1px solid #1f2937;
+  border-top: 1px solid var(--color-border-muted);
 }
 
 .deals-contact dl {
@@ -373,7 +373,7 @@
 }
 
 .deals-contact dt {
-  color: #94a3b8;
+  color: var(--color-text-subtle);
 }
 
 .deals-contact dd {
@@ -390,14 +390,14 @@
   display: grid;
   gap: 8px;
   padding: 24px;
-  border: 1px dashed #334155;
+  border: 1px dashed var(--color-border);
   border-radius: 16px;
-  color: #cbd5e1;
+  color: var(--color-text-muted);
   text-align: center;
 }
 
 .deals-empty a {
-  color: #93c5fd;
+  color: var(--color-accent);
 }
 
 .deals-reserve {
@@ -433,3 +433,8 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+/* Darker red and amber on the paper look's pale background. */
+.paper-theme .deals-error { color: #b91c1c; }
+.paper-theme .deals-warning { color: #b45309; }
+.paper-theme .deals-button.is-danger { color: #b91c1c; }

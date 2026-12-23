@@ -12,7 +12,7 @@
 
 .listing-questions-item {
   padding-bottom: 14px;
-  border-bottom: 1px solid #1e293b;
+  border-bottom: 1px solid var(--color-border-muted);
 }
 
 .listing-questions-item.is-hidden {
@@ -27,27 +27,27 @@
 }
 
 .listing-questions-q {
-  color: #e2e8f0;
+  color: var(--color-text);
   font-weight: 700;
 }
 
 .listing-questions-a {
   margin-top: 6px;
-  color: #cbd5e1;
+  color: var(--color-text-muted);
 }
 
 .listing-questions-q span,
 .listing-questions-a span {
   display: inline-block;
   min-width: 1.4em;
-  color: #4ade80;
+  color: var(--color-accent);
   font-weight: 800;
 }
 
 .listing-questions-meta,
 .listing-questions-muted {
   margin: 4px 0 0;
-  color: #94a3b8;
+  color: var(--color-text-subtle);
   font-size: 13px;
 }
 
@@ -65,12 +65,12 @@
 }
 
 .listing-questions-form label {
-  color: #cbd5e1;
+  color: var(--color-text-muted);
   font-weight: 700;
 }
 
 .listing-questions-form small {
-  color: #94a3b8;
+  color: var(--color-text-subtle);
   font-size: 12px;
 }
 
@@ -78,10 +78,10 @@
 .listing-questions-form textarea {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #334155;
+  border: 1px solid var(--color-border);
   border-radius: 10px;
-  color: #e2e8f0;
-  background: #020617;
+  color: var(--color-text);
+  background: var(--color-surface);
   font: inherit;
 }
 
@@ -95,24 +95,24 @@
 .listing-questions-form button {
   justify-self: start;
   padding: 8px 14px;
-  border: 1px solid #22c55e;
+  border: 1px solid var(--color-accent);
   border-radius: 10px;
-  color: #052e16;
-  background: #4ade80;
+  color: #fff;
+  background: var(--color-accent);
   font-weight: 700;
   cursor: pointer;
 }
 
 .listing-questions-actions button.is-quiet {
-  border-color: #334155;
-  color: #cbd5e1;
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
   background: transparent;
 }
 
 .listing-questions-actions button:focus-visible,
 .listing-questions-form button:focus-visible,
 .listing-questions textarea:focus-visible {
-  outline: 2px solid #93c5fd;
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -120,3 +120,5 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.paper-theme .listing-questions-error { color: #b91c1c; }
