@@ -95,6 +95,9 @@
 
 .auctions-tabs {
   display: inline-flex;
+  /* Four tabs don't fit a phone: they scroll sideways inside the pill instead of widening the page. */
+  max-width: 100%;
+  overflow-x: auto;
   gap: 0.25rem;
   padding: 0.25rem;
   border: 1px solid #1f2937;
@@ -103,6 +106,8 @@
 }
 
 .auctions-tab {
+  flex: 0 0 auto;
+  white-space: nowrap;
   padding: 0.5rem 1rem;
   border: none;
   border-radius: 999px;

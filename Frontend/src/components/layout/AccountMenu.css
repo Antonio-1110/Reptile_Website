@@ -11,7 +11,8 @@
   padding: 0.75rem 1.25rem;
   border: 0;
   border-radius: 25px;
-  color: var(--color-text);
+  /* Light text on the accent green in both themes (AGENTS.md: never --color-text, which is dark on paper pages). */
+  color: #fff;
   background-color: var(--color-accent);
   font-size: 1rem;
   font-weight: 600;
@@ -91,6 +92,17 @@
   background: var(--color-border-muted);
 }
 
+/* The Community menu opens under its button from the left, and its button looks like the header links. */
+.communityMenuList { right: auto; left: 0; }
+.communityMenuToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
 /* Inside the header's drop-down (narrow screens) the list opens in place, indented under its button. */
 @media (max-width: 1179px) {
   .accountMenuToggle { width: 100%; justify-content: space-between; }
@@ -103,4 +115,8 @@
     box-shadow: none;
     background: transparent;
   }
+}
+
+@media (max-width: 1179px) {
+  .communityMenuToggle { width: 100%; justify-content: space-between; }
 }
