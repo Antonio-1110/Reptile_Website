@@ -270,6 +270,9 @@ export default function MyListingsPage() {
                   <Link to={`/postinput?edit=${listing.id}&category=${listing.category}`} className="my-listings-edit">
                     {t('myListings.edit')}
                   </Link>
+                  <Link to={`/postinput?copy=${listing.id}&category=${listing.category}`} className="my-listings-edit">
+                    {t('siteExtras.copyListing.button')}
+                  </Link>
                   <button
                     type="button"
                     onClick={() => handleDelete(listing)}

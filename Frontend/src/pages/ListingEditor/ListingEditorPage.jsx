@@ -100,9 +100,14 @@ function revokePreviews(media) {
 }
 
 // `startRehoming`: opened from the rehoming section, so the form starts as a free rehoming.
-export default function ListingEditorPage({ editId = null, editCategory = null, startRehoming = false }) {
+// `copyId` (with `editCategory`): "List another like this" from My listings. The form starts with
+// that listing's details but no photos, so the repost check (post/duplicates.py) still sees the new
+// listing's own photos.
+export default function ListingEditorPage({ editId = null, editCategory = null, copyId = null, startRehoming = false }) {
   const { t } = useTranslation();
   const isEditing = Boolean(editId);
+  const isCopying = !isEditing && Boolean(copyId);
+  const [copiedFrom, setCopiedFrom] = useState(null);
   const [formData, setFormData] = useState(() => (startRehoming && !editId ? { ...initialFormData, isRehoming: true } : initialFormData));
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -198,6 +203,41 @@ export default function ListingEditorPage({ editId = null, editCategory = null, 
       .catch((error) => setListingLoadError(toErrorState(error, "createListing.errors.loadForEdit")))
       .finally(() => setListingLoading(false));
   }, [isEditing, editId, editCategory]);
+
+  useEffect(() => {
+    if (!isCopying) return;
+    getRawListing(copyId, editCategory)
+      .then((raw) => {
+        setCopiedFrom(raw.title || "");
+        // Details that describe this kind of animal or item carry over; what belongs to the one
+        // animal (photos, clutch rows, its permit) and the seller's agreement to the rules don't.
+        setFormData((current) => ({
+          ...current,
+          title: raw.title || "",
+          description: raw.description || "",
+          price: raw.price != null ? String(raw.price) : "",
+          category: editCategory === "equipment" ? "enclosure" : "live_animal",
+          species: raw.species_name || "",
+          speciesId: raw.species ?? null,
+          sex: getSexKey(raw.sex),
+          genetics: raw.genetics || "",
+          lifeStage: raw.life_stage || "adult",
+          ageYears: raw.age_years != null ? String(raw.age_years) : "",
+          weight: raw.weight_grams != null ? String(raw.weight_grams) : "",
+          size: raw.size_cm != null ? String(raw.size_cm) : "",
+          diets: raw.diets || [],
+          isRehoming: Boolean(raw.is_rehoming),
+          rehomingReason: raw.rehoming_reason || "",
+          openToTrades: Boolean(raw.open_to_trades),
+          tradeWants: raw.trade_wants || "",
+          equipmentCategory: raw.category || DEFAULT_EQUIPMENT_CATEGORY,
+          condition: String(raw.condition ?? DEFAULT_EQUIPMENT_CONDITION),
+          location: getLocationKey(raw.location),
+          shippingMethods: raw.shipping_methods || [],
+        }));
+      })
+      .catch((error) => setListingLoadError(toErrorState(error, "createListing.errors.loadForEdit")));
+  }, [isCopying, copyId, editCategory]);
 
   const updateFormData = (event) => {
     const { name, value, type, checked } = event.target;
@@ -382,6 +422,9 @@ export default function ListingEditorPage({ editId = null, editCategory = null, 
             {t(`protectedSpecies.status.${permit.status}`)}
             {permit.status === "rejected" && permit.note && <> {t("speciesReview.reason", { note: permit.note })}</>}
           </p>
+        )}
+        {isCopying && copiedFrom !== null && (
+          <p className="listing-editor-notice" role="status">{t("siteExtras.copyListing.notice", { title: copiedFrom })}</p>
         )}
         {!isEditing && quota && <p className="listing-editor-notice">{t("createListing.quota", { remaining: quota.remaining_post_count, max: quota.max_post_count })}</p>}
         {!isEditing && quotaError && <p role="alert" className="listing-editor-notice listing-editor-notice--error">{errorText(t, quotaError)}</p>}

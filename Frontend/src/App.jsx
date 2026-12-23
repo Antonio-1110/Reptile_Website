@@ -123,7 +123,14 @@ function StartAuctionRoute() {
 
 function ListingEditorRoute() {
   const [params] = useSearchParams();
-  return <ListingEditorPage editId={params.get("edit")} editCategory={params.get("category")} startRehoming={params.get("rehoming") === "1"} />;
+  return (
+    <ListingEditorPage
+      editId={params.get("edit")}
+      editCategory={params.get("category")}
+      copyId={params.get("copy")}
+      startRehoming={params.get("rehoming") === "1"}
+    />
+  );
 }
 
 // Client-side navigation keeps the scroll position, so a new page starts at the top. Only the path
