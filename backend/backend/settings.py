@@ -107,6 +107,7 @@ INSTALLED_APPS = [
     'wanted',
     'staff',
     'vets',
+    'hatches',
 ]
 
 MIDDLEWARE = [
@@ -347,6 +348,8 @@ FOLLOW_ALERT_HOURS = env_int('FOLLOW_ALERT_HOURS', 12)
 WANTED_MAX_OPEN = env_int('WANTED_MAX_OPEN', 5)
 # Open wanted ads drop off the public list after this many days without an edit.
 WANTED_LIST_DAYS = env_int('WANTED_LIST_DAYS', 60)
+# Hatch waitlists (hatches app) one breeder may have open (not closed) at a time.
+HATCH_PLAN_MAX_OPEN = env_int('HATCH_PLAN_MAX_OPEN', 10)
 
 
 # Static files (CSS, JavaScript, Images)

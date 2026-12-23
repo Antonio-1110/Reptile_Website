@@ -37,6 +37,8 @@ const PairingCalculatorPage = React.lazy(() => import("./pages/PairingCalculator
 const StaffPage = React.lazy(() => import("./pages/Staff/StaffPage"));
 const WantedPage = React.lazy(() => import("./pages/Wanted/WantedPage"));
 const WantedDetailPage = React.lazy(() => import("./pages/Wanted/WantedDetailPage"));
+const HatchesPage = React.lazy(() => import("./pages/Hatches/HatchesPage"));
+const HatchPlanDetailPage = React.lazy(() => import("./pages/Hatches/HatchPlanDetailPage"));
 const SpeciesPage = React.lazy(() => import("./pages/Species/SpeciesPage"));
 const ExposPage = React.lazy(() => import("./pages/Expos/ExposPage"));
 const VetsPage = React.lazy(() => import("./pages/Vets/VetsPage"));
@@ -162,6 +164,8 @@ export default function App() {
         <Route path="/staff/*" element={<StaffPage />} />
         <Route path="/wanted" element={<WantedPage />} />
         <Route path="/wanted/:id" element={<WithNumericId render={(id) => <WantedDetailPage key={id} adId={id} />} />} />
+        <Route path="/hatches" element={<HatchesPage />} />
+        <Route path="/hatches/:id" element={<WithNumericId render={(id) => <HatchPlanDetailPage key={id} planId={id} />} />} />
         <Route path="/species/:id" element={<WithNumericId render={(id) => <SpeciesPage key={id} speciesId={id} />} />} />
         <Route path="/expos" element={<ExposPage />} />
         <Route path="/vets" element={<VetsPage />} />
