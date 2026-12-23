@@ -56,6 +56,10 @@ class ListingEvent(models.Model):
     seller_kind = models.CharField(max_length=20, choices=SellerKind.choices, blank=True)
     # Rebuilt from listings that existed before recording started; their dates are approximate.
     backfilled = models.BooleanField(default=False)
+    # Set when the event is about one animal of a clutch listing (post/clutch.py): each animal sold is
+    # its own sale, with its own price and sex. The listing's own SOLD event (once the last animal goes)
+    # then only marks the listing leaving the market, so sales counts should skip it for such listings.
+    clutch_animal_id = models.PositiveBigIntegerField(null=True, blank=True)
 
     class Meta:
         ordering = ['-happened_at', '-id']

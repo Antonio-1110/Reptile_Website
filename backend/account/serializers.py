@@ -13,6 +13,7 @@ class AccountSerializer(serializers.ModelSerializer):
     requires_rating = serializers.BooleanField(read_only=True)
     max_images_per_post = serializers.IntegerField(read_only=True)
     max_post_count = serializers.IntegerField(read_only=True)
+    max_clutch_animals = serializers.IntegerField(read_only=True)
     can_start_auction = serializers.BooleanField(read_only=True)
 
     class Meta:
@@ -32,6 +33,7 @@ class AccountSerializer(serializers.ModelSerializer):
             'is_paid_account',
             'max_images_per_post',
             'max_post_count',
+            'max_clutch_animals',
             'can_start_auction',
             'bio',
         ]
@@ -49,6 +51,7 @@ class AccountSerializer(serializers.ModelSerializer):
             'is_paid_account',
             'max_images_per_post',
             'max_post_count',
+            'max_clutch_animals',
             'can_start_auction',
         ]
 

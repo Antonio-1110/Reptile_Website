@@ -4,6 +4,7 @@ import useListingTranslation from './useListingTranslation';
 import AuctionHistoryCard from './components/AuctionHistoryCard';
 import BidPanel from './components/BidPanel';
 import BuyNowPanel from './components/BuyNowPanel';
+import ClutchAnimals from './components/ClutchAnimals';
 import ContactSellerPanel from './components/ContactSellerPanel';
 import MessageOnLineButton from './components/MessageOnLineButton';
 import ImageLightbox from './components/ImageLightbox';
@@ -150,6 +151,7 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
   const endedWithoutSale = Boolean(auction) && phase === 'ended' && !soldInAuction;
   const money = (amount) => formatMoney(amount, auction?.currency || 'TWD', language);
   const hasPrice = !listing.isRehoming && listing.price != null && listing.price !== '';
+  const isClutch = !isEquipment && listing.clutch.length > 0;
   const headline = showAuction && getHeadlinePrice(auction, phase);
 
   const orMissing = (value, format) => (value == null || value === '' ? t('listingDetail.notProvided') : format(value));
@@ -163,7 +165,10 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
       [t('createListing.equipment.condition'), equipmentCondition],
     ] : [
       [t('listingDetail.age'), orMissing(listing.ageYears, (value) => t('listingDetail.ageValue', { value }))],
-      [t('listingDetail.sex'), t(`createListing.sex.${getSexKey(listing.sex)}`)],
+      // A clutch's sexes are in its table of animals.
+      isClutch
+        ? [t('clutch.clutchFact'), t('clutch.clutchFactValue', { count: listing.clutch.length })]
+        : [t('listingDetail.sex'), t(`createListing.sex.${getSexKey(listing.sex)}`)],
       [t('listingDetail.size'), orMissing(listing.size, (value) => t('listingDetail.sizeValue', { value }))],
       [t('listingDetail.weight'), orMissing(listing.weight, (value) => t('listingDetail.weightValue', { value }))],
       ...(listing.isRehoming && listing.rehomingReason ? [[t('rehoming.reasonLabel'), t(`rehoming.reasons.${listing.rehomingReason}`)]] : []),
@@ -327,7 +332,16 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
               </>
             ) : (
               <>
-                {hasPrice && <div className="listing-detail-price">{money(listing.price)}</div>}
+                {hasPrice && (
+                  <div className="listing-detail-price">
+                    {isClutch ? t('clutch.fromPrice', { price: money(listing.price) }) : money(listing.price)}
+                  </div>
+                )}
+                {isClutch && (
+                  <p className="listing-detail-note">
+                    {t('clutch.available', { available: listing.clutchSummary.available, count: listing.clutchSummary.count })}
+                  </p>
+                )}
                 {listing.isRehoming && (
                   <>
                     <div className="listing-detail-price">{t('rehoming.free')}</div>
@@ -373,6 +387,14 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                 bids={bids}
                 phase={phase}
                 now={now}
+                className="listing-detail-card listing-detail-section"
+              />
+            )}
+
+            {isClutch && (
+              <ClutchAnimals
+                listing={listing}
+                onListingChange={setListing}
                 className="listing-detail-card listing-detail-section"
               />
             )}

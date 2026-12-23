@@ -11,7 +11,8 @@ import RequiredMark from "./RequiredMark";
 // The category (live animal vs equipment) is chosen by CategorySwitch at the top of the form.
 // `speciesList` is null until the species list loads (or if it can't): typing still works, the server
 // matches the name itself.
-export default function BasicDetailsSection({ formData, onChange, onSpeciesChange, speciesList }) {
+// `priceFromClutch`: a clutch listing's price comes from its animals, so it has no price field here.
+export default function BasicDetailsSection({ formData, onChange, onSpeciesChange, speciesList, priceFromClutch = false }) {
   const { t } = useTranslation();
   const [speciesMenuOpen, setSpeciesMenuOpen] = useState(false);
   // The option the arrow keys have highlighted (-1: none); focus stays in the input throughout.
@@ -80,7 +81,8 @@ export default function BasicDetailsSection({ formData, onChange, onSpeciesChang
         <label htmlFor="listing-description" className="listing-form-label">{t("createListing.basic.description")}</label>
         <textarea id="listing-description" name="description" value={formData.description} onChange={onChange} maxLength={LISTING_LIMITS.descriptionLength} className="listing-form-input listing-form-input--fixed basic-details-description" placeholder={t("createListing.basic.descriptionPlaceholder")} />
       </div>
-      {formData.category === "live_animal" && (
+      {/* A free adoption is one animal, so a clutch listing has no rehoming option. */}
+      {formData.category === "live_animal" && !priceFromClutch && (
         <div className="basic-details-rehoming">
           <label className="listing-form-check-card basic-details-rehoming-toggle">
             <input type="checkbox" name="isRehoming" checked={formData.isRehoming} onChange={onChange} className="listing-form-checkbox" aria-describedby="listing-rehoming-hint" />
@@ -90,8 +92,13 @@ export default function BasicDetailsSection({ formData, onChange, onSpeciesChang
         </div>
       )}
       <div className="listing-form-grid listing-form-grid--2">
-        {/* A rehoming is free (the server stores no price), so it asks why instead of how much. */}
-        {formData.category === "live_animal" && formData.isRehoming ? (
+        {priceFromClutch ? (
+          <div>
+            <p className="listing-form-label">{t("createListing.basic.price")}</p>
+            <p className="listing-form-hint">{t("clutch.priceFromAnimals")}</p>
+          </div>
+        ) : formData.category === "live_animal" && formData.isRehoming ? (
+          // A rehoming is free (the server stores no price), so it asks why instead of how much.
           <div>
             <label htmlFor="listing-rehoming-reason" className="listing-form-label">{t("rehoming.form.reason")}</label>
             <select id="listing-rehoming-reason" name="rehomingReason" value={formData.rehomingReason} onChange={onChange} className="listing-form-input listing-form-input--fixed">

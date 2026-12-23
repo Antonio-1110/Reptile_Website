@@ -3,9 +3,10 @@ from django.contrib import admin, messages
 from django.db.models import Count, Q
 from django.utils import timezone
 
+from . import clutch
 from . import moderation
 from . import species as species_catalog
-from .models import CareSheet, Species, SpeciesAlias, SpeciesRequest, LiveAnimalPost, EquipmentPost, ContactRequest, Favorite, Report
+from .models import CareSheet, ClutchAnimal, Species, SpeciesAlias, SpeciesRequest, LiveAnimalPost, EquipmentPost, ContactRequest, Favorite, Report
 
 
 class SpeciesAliasInline(admin.TabularInline):
@@ -156,7 +157,22 @@ class ListingAdmin(admin.ModelAdmin):
             moderation.set_hidden(listing, False)
 
 
-admin.site.register(LiveAnimalPost, ListingAdmin)
+class ClutchAnimalInline(admin.TabularInline):
+    model = ClutchAnimal
+    extra = 0
+    fields = ('position', 'label', 'sex', 'genetics', 'price', 'status')
+
+
+class LiveAnimalPostAdmin(ListingAdmin):
+    inlines = (ClutchAnimalInline,)
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        # The listing's price and status follow its animals, also when staff edit them here.
+        clutch.sync(form.instance)
+
+
+admin.site.register(LiveAnimalPost, LiveAnimalPostAdmin)
 admin.site.register(EquipmentPost, ListingAdmin)
 
 

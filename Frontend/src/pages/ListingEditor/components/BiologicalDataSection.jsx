@@ -9,7 +9,8 @@ const sexOptions = ["male", "female", "unsexed"];
 const lifeStages = ["hatchling", "juvenile", "subAdult", "adult"];
 const diets = ["live", "frozenThawed", "pellets"];
 
-export default function BiologicalDataSection({ formData, onChange, onSexChange, onGeneticsChange, onDietChange }) {
+// `hideSex`: a clutch listing sets each animal's sex in its clutch instead.
+export default function BiologicalDataSection({ formData, onChange, onSexChange, onGeneticsChange, onDietChange, hideSex = false }) {
   const { t } = useTranslation();
   // The species' known genes, offered as one-tap additions so names are spelled the way search
   // and the pairing calculator know them. Typing anything else still works.
@@ -38,16 +39,23 @@ export default function BiologicalDataSection({ formData, onChange, onSexChange,
   return (
     <section className="listing-form-section listing-form-section--divided">
       <h2 className="listing-form-section-title">{t("createListing.biological.title")}</h2>
-      <fieldset>
-        <legend className="listing-form-label">{t("createListing.biological.sex")}</legend>
-        <div className="biological-sex-options">
-          {sexOptions.map((sex) => (
-            <button key={sex} type="button" onClick={() => onSexChange(sex)} className={`biological-sex-option${formData.sex === sex ? " is-selected" : ""}`}>
-              {t(`createListing.sex.${sex}`)}
-            </button>
-          ))}
+      {hideSex ? (
+        <div>
+          <p className="listing-form-label">{t("createListing.biological.sex")}</p>
+          <p className="listing-form-hint">{t("clutch.sexFromAnimals")}</p>
         </div>
-      </fieldset>
+      ) : (
+        <fieldset>
+          <legend className="listing-form-label">{t("createListing.biological.sex")}</legend>
+          <div className="biological-sex-options">
+            {sexOptions.map((sex) => (
+              <button key={sex} type="button" onClick={() => onSexChange(sex)} className={`biological-sex-option${formData.sex === sex ? " is-selected" : ""}`}>
+                {t(`createListing.sex.${sex}`)}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
       <div>
         <label htmlFor="listing-genetics" className="listing-form-label">{t("createListing.biological.genetics")}</label>
         <input id="listing-genetics" type="text" value={formData.genetics} onChange={handleGeneticsChange} maxLength={LISTING_LIMITS.geneticsLength} className="listing-form-input listing-form-input--fixed" placeholder={t("createListing.biological.geneticsPlaceholder")} />

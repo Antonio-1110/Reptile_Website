@@ -93,12 +93,17 @@ export default function MyListingsPage() {
     const key = `${listing.category}-${listing.id}`;
     setSavingStatusKey(key);
     try {
-      await updateListingStatus(listing.id, listing.category, status);
+      const updated = await updateListingStatus(listing.id, listing.category, status);
+      // A clutch listing's status and price follow its animals, so take them from the server.
+      const changes = updated?.clutch_summary
+        ? { status: updated.status, price: updated.price, clutch_summary: updated.clutch_summary }
+        : { status };
       setListings((current) => current.map((item) => (
-        item.id === listing.id && item.category === listing.category ? { ...item, status } : item
+        item.id === listing.id && item.category === listing.category ? { ...item, ...changes } : item
       )));
-      setToast({ tone: 'success', message: t('myListings.statusSaved', { title: listing.title, status: t(`listingStatus.${status}`) }) });
-      setSalePriceKey(status === 'sold' ? `${listing.category}-${listing.id}` : null);
+      setToast({ tone: 'success', message: t('myListings.statusSaved', { title: listing.title, status: t(`listingStatus.${changes.status}`) }) });
+      // One sale price can't describe a whole clutch of differently priced animals.
+      setSalePriceKey(status === 'sold' && !updated?.clutch_summary ? `${listing.category}-${listing.id}` : null);
     } catch (statusError) {
       setToast({ tone: 'error', message: statusError.message || t('myListings.statusError') });
     } finally {
@@ -192,6 +197,11 @@ export default function MyListingsPage() {
                     )}
                   </div>
                   <p className="my-listings-price">{listing.price == null || listing.price === '' ? '—' : formatMoney(listing.price, 'TWD', i18n.resolvedLanguage)}</p>
+                  {listing.clutch_summary && (
+                    <p className="my-listings-performance">
+                      {t('clutch.available', { available: listing.clutch_summary.available, count: listing.clutch_summary.count })}
+                    </p>
+                  )}
                   {listing.needs_renewal && (
                     <p className="my-listings-renewal" role="note">
                       {t(listing.status === 'expired' ? 'sellerTools.expiredHint' : 'sellerTools.renewHint')}
@@ -218,7 +228,7 @@ export default function MyListingsPage() {
                   )}
                 </div>
                 <div className="my-listings-actions">
-                  {canAuction && auctionsOn && (runningAuctions.has(`${listing.category}-${listing.id}`) ? (
+                  {canAuction && auctionsOn && !listing.clutch_summary && (runningAuctions.has(`${listing.category}-${listing.id}`) ? (
                     <span className="my-listings-auction-running">{t('myListings.auctionRunning')}</span>
                   ) : (
                     <Link to={`/auctions/new?listing=${listing.id}&category=${listing.category}`} className="my-listings-auction">

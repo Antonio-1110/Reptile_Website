@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import "./ListingEditorPage.css";
 import BasicDetailsSection from "./components/BasicDetailsSection";
 import BiologicalDataSection from "./components/BiologicalDataSection";
+import ClutchSection from "./components/ClutchSection";
+import { CLUTCH_MIN_ANIMALS, newClutchRow } from "./clutchRows";
 import BackLink from "../../components/ui/BackLink";
 import CategorySwitch from "../../components/ui/CategorySwitch";
 import LogisticsSection from "./components/LogisticsSection";
@@ -42,6 +44,10 @@ const initialFormData = {
   shippingMethods: [],
   legalAgreed: false,
   media: [],
+  // A clutch listing: several animals, each with its own sex, morph, price and status (ClutchSection).
+  isClutch: false,
+  wasClutch: false,
+  clutch: [],
 };
 
 // API field → the form label it belongs to, so a server validation error says which field to fix.
@@ -62,7 +68,20 @@ const FIELD_LABEL_KEYS = {
   rehoming_reason: "rehoming.form.reason",
   location: "createListing.logistics.location",
   shipping_methods: "createListing.logistics.shipping",
+  clutch: "clutch.heading",
 };
+
+// The listing's animals (API `clutch`) as editor rows, keeping each animal's id so saving updates it.
+function clutchRows(animals) {
+  return (animals || []).map((animal) => newClutchRow({
+    id: animal.id,
+    label: animal.label || "",
+    sex: getSexKey(animal.sex),
+    genetics: animal.genetics || "",
+    price: animal.price != null ? String(Number(animal.price)) : "",
+    status: animal.status,
+  }));
+}
 
 function editPath(id, category) {
   return `/postinput?edit=${id}&category=${category}`;
@@ -161,6 +180,9 @@ export default function ListingEditorPage({ editId = null, editCategory = null, 
           shippingMethods: raw.shipping_methods || [],
           legalAgreed: true,
           media: photos.map(existingPhoto),
+          isClutch: Boolean(raw.clutch?.length),
+          wasClutch: Boolean(raw.clutch?.length),
+          clutch: clutchRows(raw.clutch),
         }));
       })
       .catch((error) => setListingLoadError(toErrorState(error, "createListing.errors.loadForEdit")))
@@ -187,6 +209,16 @@ export default function ListingEditorPage({ editId = null, editCategory = null, 
     setSubmitted(false);
   };
 
+  const toggleClutch = (isClutch) => {
+    setFormData((current) => ({
+      ...current,
+      isClutch,
+      // Switching it on starts with two blank animals, the fewest a clutch can have.
+      clutch: isClutch && current.clutch.length === 0 ? [newClutchRow(), newClutchRow()] : current.clutch,
+    }));
+    setSubmitted(false);
+  };
+
   const toggleShippingMethod = (method) => {
     setFormData((current) => ({
       ...current,
@@ -204,6 +236,9 @@ export default function ListingEditorPage({ editId = null, editCategory = null, 
         : [...current.diets, diet],
     }));
   };
+
+  const isClutch = formData.category === "live_animal" && formData.isClutch && !formData.isRehoming;
+  const clutchTooSmall = isClutch && formData.clutch.length < CLUTCH_MIN_ANIMALS;
 
   // One line per problem; field errors name the field so the seller knows where to look.
   const describeError = (error, fallbackKey) => {
@@ -272,6 +307,8 @@ export default function ListingEditorPage({ editId = null, editCategory = null, 
       try {
         const saved = await updateListing(editId, withResolvedSpecies(data));
         setSpeciesReview(saved?.species_review || null);
+        // Animals added in this edit now have ids; saving again must update them, not add them twice.
+        if (saved?.clutch) setFormData((current) => ({ ...current, clutch: clutchRows(saved.clutch), wasClutch: saved.clutch.length > 0 }));
         const photoError = await uploadPhotos(editId, confirmNotDuplicate);
         if (photoError) {
           setSubmitError([t("createListing.errors.photosOnEdit", { reason: photoError })]);
@@ -381,6 +418,7 @@ export default function ListingEditorPage({ editId = null, editCategory = null, 
           />
           <BasicDetailsSection
             formData={formData}
+            priceFromClutch={isClutch}
             onChange={updateFormData}
             speciesList={speciesList}
             onSpeciesChange={(species, speciesId) => {
@@ -392,15 +430,26 @@ export default function ListingEditorPage({ editId = null, editCategory = null, 
             <BiologicalDataSection
               formData={formData}
               onChange={updateFormData}
+              hideSex={isClutch}
               onSexChange={(sex) => updateField("sex", sex)}
               onGeneticsChange={(event) => updateField("genetics", event.target.value)}
               onDietChange={toggleDiet}
             />
           )}
+          {/* A free adoption is one animal, so a rehoming listing has no clutch. */}
+          {formData.category === "live_animal" && !formData.isRehoming && (
+            <ClutchSection
+              isClutch={formData.isClutch}
+              rows={formData.clutch}
+              maxAnimals={quota?.max_clutch_animals}
+              onToggle={toggleClutch}
+              onRowsChange={(rows) => updateField("clutch", rows)}
+            />
+          )}
           <LogisticsSection formData={formData} onChange={updateFormData} onShippingChange={toggleShippingMethod} />
           <button
             type="submit"
-            disabled={!formData.legalAgreed || submitting || (!isEditing && (quotaLoading || !quota || quota.remaining_post_count === 0))}
+            disabled={!formData.legalAgreed || submitting || clutchTooSmall || (!isEditing && (quotaLoading || !quota || quota.remaining_post_count === 0))}
             aria-describedby={!formData.legalAgreed ? "listing-editor-submit-hint" : undefined}
             className="listing-editor-submit"
           >

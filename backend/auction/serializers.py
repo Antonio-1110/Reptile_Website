@@ -258,6 +258,8 @@ class AuctionSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({'detail': _("A sold listing can't be auctioned.")})
         if live_animal_post and live_animal_post.is_rehoming:
             raise serializers.ValidationError({'detail': _("A rehoming listing is a free adoption, so it can't be auctioned.")})
+        if live_animal_post and live_animal_post.clutch_animals.exists():
+            raise serializers.ValidationError({'detail': _("A clutch listing can't be auctioned. Auction one animal as its own listing.")})
         if live_animal_post and live_animal_post.species_id is None:
             raise serializers.ValidationError({
                 'detail': _("This listing's species is still being reviewed. It can be auctioned once it's published."),

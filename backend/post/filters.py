@@ -1,10 +1,10 @@
 from datetime import timedelta
 
 import django_filters
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 
-from .models import EquipmentPost, LiveAnimalPost
+from .models import ClutchAnimal, EquipmentPost, LiveAnimalPost
 
 
 class CommaListFilter(django_filters.BaseInFilter, django_filters.CharFilter):
@@ -61,7 +61,7 @@ class ListingFilter(django_filters.FilterSet):
 
 
 class LiveAnimalPostFilter(ListingFilter):
-    sex = CommaListFilter(field_name='sex', lookup_expr='in')
+    sex = CommaListFilter(method='filter_sex')
     life_stage = CommaListFilter(field_name='life_stage', lookup_expr='in')
     life_stage_exclude = CommaListFilter(field_name='life_stage', lookup_expr='in', exclude=True)
     # `species_name=Leopard Geckos,Ball Pythons`: any of these species (by catalog name, any case).
@@ -92,11 +92,32 @@ class LiveAnimalPostFilter(ListingFilter):
             query |= Q(species__name__iexact=value)
         return queryset.filter(query) if query else queryset
 
+    @staticmethod
+    def _clutch_animals(**lookups):
+        return ClutchAnimal.objects.filter(post=OuterRef('pk'), **lookups)
+
+    def filter_sex(self, queryset, name, values):
+        # A clutch listing matches by the animals still for sale, not by its own (unused) sex.
+        values = [value for value in values if value]
+        if not values:
+            return queryset
+        return queryset.filter(
+            Q(sex__in=values) & ~Exists(self._clutch_animals())
+            | Exists(self._clutch_animals(sex__in=values, status=ClutchAnimal.Status.AVAILABLE))
+        )
+
     def filter_genes(self, queryset, name, value):
-        # `genes=Pastel,Pied` → the listing must carry every one of the traits.
-        for gene in filter(None, (part.strip() for part in value.split(','))):
-            queryset = queryset.filter(genetics__icontains=gene)
-        return queryset
+        # `genes=Pastel,Pied` → the listing (or, in a clutch, one animal still for sale) must carry
+        # every one of the traits.
+        genes = [part.strip() for part in value.split(',') if part.strip()]
+        if not genes:
+            return queryset
+        own = Q()
+        animal = self._clutch_animals(status=ClutchAnimal.Status.AVAILABLE)
+        for gene in genes:
+            own &= Q(genetics__icontains=gene)
+            animal = animal.filter(genetics__icontains=gene)
+        return queryset.filter(own | Exists(animal))
 
 
 class EquipmentPostFilter(ListingFilter):

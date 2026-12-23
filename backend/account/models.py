@@ -118,6 +118,11 @@ class Account(AbstractUser):
         return getattr(settings, f'PLAN_{self.plan.upper()}_MAX_PHOTOS')
 
     @property
+    def max_clutch_animals(self):
+        # The same on every plan: a clutch is one listing, so it already counts against the listing cap.
+        return settings.CLUTCH_MAX_ANIMALS
+
+    @property
     def can_start_auction(self):
         # Starting an auction needs a commercial plan (Commercial or Commercial Pro, which differ in
         # the auction fee: auction.services.plan_fee_rate); anyone may bid (after paying a deposit).

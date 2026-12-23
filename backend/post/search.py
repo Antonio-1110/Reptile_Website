@@ -99,6 +99,10 @@ def listing_document(post, gene_aliases=True):
         names.append(species.name)
         names.extend(alias.name for alias in species.aliases.all())
     genetics = getattr(post, 'genetics', '')
+    if hasattr(post, 'clutch_animals'):
+        # A clutch listing is found by every animal's genes as well as its own.
+        from .clutch import genetics_text
+        genetics = '/'.join(filter(None, [genetics, genetics_text(post)]))
     if genetics:
         names.append(genetics.replace('/', ' '))
         if gene_aliases:

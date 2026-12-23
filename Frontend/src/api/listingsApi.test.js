@@ -177,6 +177,33 @@ describe('createListing and updateListing: the fields sent', () => {
     expect(body).toMatchObject({ sex: '0.1', genetics: 'Pied', age_years: 2, weight_grams: 1500, size_cm: null, price: null });
   });
 
+  it('sends a clutch instead of a price and sex, keeping the ids of animals it already had', async () => {
+    const form = {
+      ...common, price: '9999', category: 'live_animal', species: 'Ball Pythons', speciesId: 3, sex: 'female', genetics: '',
+      lifeStage: 'hatchling', ageYears: '', weight: '', size: '', diets: [], isClutch: true,
+      clutch: [
+        { key: 'a', id: 11, label: ' A ', sex: 'male', genetics: 'Pied ', price: '4500', status: 'sold' },
+        { key: 'b', id: null, label: '', sex: 'unsexed', genetics: '', price: '', status: 'available' },
+      ],
+    };
+    const { body } = await sent(() => updateListing(5, form));
+    expect(body).not.toHaveProperty('price');
+    expect(body.sex).toBe('unsexed');
+    expect(body.clutch).toEqual([
+      { id: 11, label: 'A', sex: '1.0', genetics: 'Pied', price: 4500, status: 'sold' },
+      { label: '', sex: 'unsexed', genetics: '', price: null, status: 'available' },
+    ]);
+  });
+
+  it('empties the clutch only when switching a clutch listing back to a single animal', async () => {
+    const form = {
+      ...common, category: 'live_animal', species: 'Ball Pythons', speciesId: 3, sex: 'male', genetics: '',
+      lifeStage: 'adult', ageYears: '', weight: '', size: '', diets: [], isClutch: false, clutch: [],
+    };
+    expect((await sent(() => updateListing(5, form))).body).not.toHaveProperty('clutch');
+    expect((await sent(() => updateListing(5, { ...form, wasClutch: true }))).body.clutch).toEqual([]);
+  });
+
   it('sends equipment edits to the equipment endpoint with its own fields', async () => {
     const form = { ...common, category: 'enclosure', equipmentCategory: 'heating', condition: '1' };
     const { url, method, body } = await sent(() => updateListing(7, form));
