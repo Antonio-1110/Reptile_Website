@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 01:50+0800\n"
+"POT-Creation-Date: 2026-12-24 01:58+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -851,7 +851,7 @@ msgid ""
 msgstr "你無法透過競標購買：賣家回報了 %(count)s 次你得標卻未付款的競標。"
 
 #: auction/orders.py:309 deals/services.py:259 deals/views.py:281
-#: post/views.py:539 post/views.py:548
+#: post/views.py:542 post/views.py:551
 msgid "Only the seller can do this."
 msgstr "只有賣家可以執行這個動作。"
 
@@ -1199,7 +1199,7 @@ msgstr "你的密碼已變更，現在可以用新密碼登入。"
 msgid "Your password has been changed. Other devices have been signed out."
 msgstr "你的密碼已變更，其他裝置已登出。"
 
-#: common/contact_text.py:86
+#: common/contact_text.py:110
 msgid ""
 "Remove the phone number, email, LINE ID or social link. Buyers contact you "
 "through Reptilian, which keeps your details away from scrapers."
@@ -2181,19 +2181,19 @@ msgstr "請以 JSON 陣列傳送照片順序。"
 msgid "\"%(name)s\" could not be read as an image."
 msgstr "無法讀取「%(name)s」這張圖片。"
 
-#: post/views.py:550
+#: post/views.py:553
 msgid "Mark the listing as sold first."
 msgstr "請先將刊登標示為已售出。"
 
-#: post/views.py:556
+#: post/views.py:559
 msgid "Enter the price it sold for."
 msgstr "請輸入成交價格。"
 
-#: post/views.py:593
+#: post/views.py:596
 msgid "There is no care sheet for this species yet."
 msgstr "這個物種還沒有飼養指南。"
 
-#: post/views.py:689
+#: post/views.py:692
 msgid "Only the seller can mark an inquiry as replied."
 msgstr "只有賣家可以將詢問標記為已回覆。"
 

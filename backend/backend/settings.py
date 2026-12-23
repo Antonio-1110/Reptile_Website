@@ -485,6 +485,7 @@ REST_FRAMEWORK = {
         'search_suggest': os.environ.get('DJANGO_THROTTLE_SEARCH_SUGGEST', '120/minute'),  # search box type-ahead
         'offers': os.environ.get('DJANGO_THROTTLE_OFFERS', '30/hour'),        # offers, counter-offers, questions
         'deal_messages': os.environ.get('DJANGO_THROTTLE_DEAL_MESSAGES', '60/hour'),  # messages inside a deal
+        'share_photo': os.environ.get('DJANGO_THROTTLE_SHARE_PHOTO', '60/hour'),  # photo for a listing's share image
     },
 }
 
