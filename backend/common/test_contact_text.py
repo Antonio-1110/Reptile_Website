@@ -27,10 +27,23 @@ class FindContactDetailsTests(APITestCase):
             with self.subTest(text=text):
                 self.assertEqual(find_contact_details(text), kinds)
 
+    def test_finds_details_written_to_slip_past_the_check(self):
+        cases = {
+            '零九一二三四五六七八': ['phone'], '0️⃣9️⃣1️⃣2️⃣3️⃣4️⃣5️⃣6️⃣7️⃣8️⃣': ['phone'], '0912_345_678': ['phone'],
+            'joe at gmail dot com': ['email'], 'joe(at)gmail(dot)com': ['email'], 'joe @ gmail . com': ['email'],
+            'joe 小老鼠 gmail 點 com': ['email'], 'joe at gmail.com': ['email'],
+            'LINE gecko88': ['line'], '賴 gecko_tw': ['line'], 'IG gecko_farm': ['social'], 'instagram gecko.tw': ['social'],
+        }
+        for text, kinds in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(find_contact_details(text), kinds)
+
     def test_leaves_ordinary_listing_text_alone(self):
         for text in [
             'Line bred for 5 generations', 'Blood line: Pastel', 'NT$12000, hatched 2026-12-01', '20261223',
             'Weight 120 g, 3 years', 'Price 4500 - 5000', 'Online only', '', None, 'Two @ NT$3000', 'a@b',
+            'Pick up at 3pm. Net weight 40 g', 'Hatched at home. Comes with a hide', '躲避洞一個，加溫墊兩片',
+            '二〇二四年五月出生，一萬二千元', 'Line breeding project 2024', 'Follow us on Instagram for updates', '賴先生的血統',
         ]:
             with self.subTest(text=text):
                 self.assertEqual(find_contact_details(text), [])
