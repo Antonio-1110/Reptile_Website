@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from '../ui/LanguageSwitcher';
 import AccountMenu from './AccountMenu';
+import CommunityMenu from './CommunityMenu';
 import { isLoggedIn, logout } from '../../api/authApi';
 import { getSpeciesLabel } from '../../constants/species';
 import { Link, useLocation } from 'react-router';
@@ -186,7 +187,7 @@ function Header({ searchTerm = '', setSearchTerm, selectedSearchTags = [], setSe
         onClick={(event) => event.target.closest('a') && setMenuOpen(false)}
       >
         {auctionsOn && <Link to="/auctions" className="headerLink">{t('navigation.auctions')}</Link>}
-        <button type="button" className="headerLink">{t('navigation.community')}</button>
+        <CommunityMenu />
         {isLoggedIn() ? (
           <>
             <Link to="/sell" className="headerLink headerPostLink">{t('navigation.postListing')}</Link>
