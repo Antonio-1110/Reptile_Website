@@ -15,6 +15,8 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from alerts.services import listing_path, notify
+from market import services as market
+from market.models import ListingEvent
 
 from .models import BasePost, EquipmentPost, LiveAnimalPost
 
@@ -44,6 +46,8 @@ def run(now=None):
         for post in on_sale.filter(expiry_warned_at__lt=grace_before):
             title = post.title
             model.objects.filter(pk=post.pk).update(status=BasePost.Status.EXPIRED)
+            # update() skips the save signals that record market events, so record this one here.
+            market.record_listing_event(post, ListingEvent.Kind.EXPIRED, when=now)
             notify([post.account], lambda: (
                 _('"%(title)s" has expired') % {'title': title},
                 _('It is no longer on the marketplace. Renew it on My listings if it is still for sale.'),

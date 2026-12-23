@@ -582,7 +582,7 @@ class InquirySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ContactRequest
-        fields = ['id', 'role', 'listing', 'seller', 'buyer', 'created_at', 'replied_at', 'wants_video']
+        fields = ['id', 'role', 'listing', 'seller', 'buyer', 'created_at', 'replied_at', 'wants_video', 'message']
         read_only_fields = fields
 
     def _is_seller(self, inquiry):

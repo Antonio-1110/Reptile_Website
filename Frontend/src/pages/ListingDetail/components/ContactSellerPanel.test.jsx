@@ -48,4 +48,18 @@ describe('ContactSellerPanel feeding video request', () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     expect(await screen.findByText(/You asked for a feeding video/)).toBeInTheDocument();
   });
+
+  it('sends an optional message to the seller with the inquiry', async () => {
+    localStorage.setItem('accessToken', 'token');
+    const fetchMock = vi.fn(async (url, options) => json(options?.method === 'POST'
+      ? { detail: 'ok', contact } : { contact, already_sent: false, wants_video: false }));
+    vi.stubGlobal('fetch', fetchMock);
+    render(<ContactSellerPanel listingId={3} category="equipment" onToast={() => {}} />, { wrapper: MemoryRouter });
+    fireEvent.click(screen.getByRole('button', { name: /contact/i }));
+    fireEvent.change(await screen.findByLabelText('Message to the seller (optional)'), { target: { value: ' Still for sale? ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send my details' }));
+    expect((await screen.findByText('Your message:')).querySelector('q')).toHaveTextContent('Still for sale?');
+    const [, options] = fetchMock.mock.calls[1];
+    expect(JSON.parse(options.body)).toEqual({ wants_video: false, message: 'Still for sale?' });
+  });
 });

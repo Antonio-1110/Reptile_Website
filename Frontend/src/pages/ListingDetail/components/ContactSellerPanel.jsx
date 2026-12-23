@@ -1,5 +1,5 @@
 import './ActionPanels.css';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ContactLines from './ContactLines';
 import { getContactPreview, isLoggedIn, requestSellerContact } from '../../../api/listingsApi';
@@ -15,6 +15,9 @@ export default function ContactSellerPanel({ listingId, category, onToast }) {
   const [sent, setSent] = useState(false);
   const [wantsVideo, setWantsVideo] = useState(false);
   const [videoAsked, setVideoAsked] = useState(false);
+  const [note, setNote] = useState('');
+  const [sentNote, setSentNote] = useState('');
+  const noteId = useId();
   const canAskForVideo = category === 'live_animal';
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -36,13 +39,15 @@ export default function ContactSellerPanel({ listingId, category, onToast }) {
     setPreview(result.contact);
     setSent(result.already_sent);
     setVideoAsked(Boolean(result.wants_video));
+    setSentNote(result.message || '');
   });
 
   const send = () => run(async () => {
     const video = canAskForVideo && wantsVideo;
-    await requestSellerContact(listingId, category, { wantsVideo: video });
+    await requestSellerContact(listingId, category, { wantsVideo: video, message: note.trim() });
     setSent(true);
     setVideoAsked(video);
+    setSentNote(note.trim());
     onToast(t('listingDetail.contact.sentToast'));
   });
 
@@ -72,6 +77,9 @@ export default function ContactSellerPanel({ listingId, category, onToast }) {
       </div>
       <p>{sent ? t('listingDetail.contact.sentIntro') : t('listingDetail.contact.previewIntro')}</p>
       <ContactLines contact={preview} />
+      {sent && sentNote && (
+        <p className="action-panel-small">{t('siteExtras.inquiryNote.sent')} <q>{sentNote}</q></p>
+      )}
       {sent && canAskForVideo && (videoAsked
         ? <p className="action-panel-small">{t('listingVideo.asked')}</p>
         : (
@@ -86,6 +94,17 @@ export default function ContactSellerPanel({ listingId, category, onToast }) {
       )}
       {!sent && (
         <>
+          <label htmlFor={noteId} className="action-panel-label">{t('siteExtras.inquiryNote.label')}</label>
+          <textarea
+            id={noteId}
+            className="action-panel-input"
+            rows={3}
+            maxLength={500}
+            value={note}
+            placeholder={t('siteExtras.inquiryNote.placeholder')}
+            onChange={(event) => setNote(event.target.value)}
+          />
+          <p className="action-panel-small">{t('siteExtras.inquiryNote.hint')}</p>
           {canAskForVideo && (
             <label className="action-panel-check">
               <input type="checkbox" checked={wantsVideo} onChange={(event) => setWantsVideo(event.target.checked)} />

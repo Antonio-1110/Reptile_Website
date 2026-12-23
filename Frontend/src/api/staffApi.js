@@ -66,6 +66,7 @@ export const getDashboard = () => get("/dashboard/");
 
 export const getReports = () => get("/reports/");
 export const moderateListing = (listing, decision, reason) => post(`/reports/listings/${listing.type}/${listing.id}/`, { decision, reason });
+export const moderateWanted = (adId, decision, reason) => post(`/reports/wanted/${adId}/`, { decision, reason });
 export const dismissAccountReports = (accountId, reason) => post(`/reports/accounts/${accountId}/dismiss/`, { reason });
 
 export const searchListings = (params) => get("/listings/", params);

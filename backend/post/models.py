@@ -384,6 +384,9 @@ class ContactRequest(models.Model):
     # The buyer asked to see a feeding video. Videos aren't stored on the site (storage costs money);
     # the seller sends one over LINE or another app, using the details this inquiry gives them.
     wants_video = models.BooleanField(default=False)
+    # A short note from the buyer ("Is she eating frozen-thawed?"). Only the seller reads it, and it
+    # may not carry contact details: the buyer's details already travel with the inquiry.
+    message = models.TextField(blank=True, max_length=500)
 
     class Meta:
         verbose_name = 'Contact Request'
@@ -411,10 +414,12 @@ class Report(models.Model):
         OTHER = 'other', 'Something else'
 
     reporter = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='reports_filed')
-    # What is reported: exactly one of a listing (the pair of FKs) or an account.
+    # What is reported: exactly one of a listing (the pair of FKs), an account or a wanted ad.
     live_animal_post = models.ForeignKey(LiveAnimalPost, on_delete=models.CASCADE, null=True, blank=True, related_name='reports')
     equipment_post = models.ForeignKey(EquipmentPost, on_delete=models.CASCADE, null=True, blank=True, related_name='reports')
     reported_account = models.ForeignKey(Account, on_delete=models.CASCADE, null=True, blank=True, related_name='reports_received')
+    # ...or a wanted ad (a string reference: the wanted app imports this one).
+    wanted_ad = models.ForeignKey('wanted.WantedAd', on_delete=models.CASCADE, null=True, blank=True, related_name='reports')
     reason = models.CharField(max_length=30, choices=Reason.choices, default=Reason.OTHER)
     details = models.TextField(blank=True, max_length=1000)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)

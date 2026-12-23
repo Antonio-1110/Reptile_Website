@@ -137,3 +137,6 @@ def decide_permit(post, approve, note=''):
             return subject, _('We couldn\'t accept the permit for "%(title)s" (%(note)s). It stays off the marketplace.') % values
         return subject, _('We couldn\'t accept the permit for "%(title)s". It stays off the marketplace.') % values
     transaction.on_commit(lambda: notify([post.account], build, link=listing_path(post)))
+    if approve:
+        from account import follows
+        transaction.on_commit(lambda: follows.tell_followers_when_published([post]))

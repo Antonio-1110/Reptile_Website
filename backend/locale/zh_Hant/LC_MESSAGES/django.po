@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 01:50+0800\n"
+"POT-Creation-Date: 2026-12-24 01:57+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -25,7 +25,7 @@ msgstr "你不能封鎖自己。"
 msgid "You can't report yourself."
 msgstr "你不能檢舉自己。"
 
-#: account/blocks.py:67
+#: account/blocks.py:67 wanted/views.py:114
 msgid "Thanks — we've received your report and our team will look into it."
 msgstr "謝謝,我們已收到你的檢舉,團隊會盡快處理。"
 
@@ -851,7 +851,7 @@ msgid ""
 msgstr "你無法透過競標購買：賣家回報了 %(count)s 次你得標卻未付款的競標。"
 
 #: auction/orders.py:309 deals/services.py:259 deals/views.py:281
-#: post/views.py:539 post/views.py:548
+#: post/views.py:559 post/views.py:568
 msgid "Only the seller can do this."
 msgstr "只有賣家可以執行這個動作。"
 
@@ -1304,11 +1304,11 @@ msgstr "你不能對自己的刊登出價或交易。"
 msgid "You can't deal with this seller."
 msgstr "你無法與這位賣家交易。"
 
-#: deals/services.py:87 post/views.py:160 post/views.py:214
+#: deals/services.py:87 post/views.py:176 post/views.py:234
 msgid "This listing is no longer on the marketplace."
 msgstr "這則刊登已不在市集上。"
 
-#: deals/services.py:90 post/views.py:158 post/views.py:212
+#: deals/services.py:90 post/views.py:174 post/views.py:232
 msgid "This listing has been sold."
 msgstr "這則刊登已售出。"
 
@@ -1381,8 +1381,8 @@ msgid ""
 "over in an inquiry."
 msgstr "你們已經來回議價很多次了。請接受或拒絕這次出價，或透過詢問討論。"
 
-#: deals/services.py:209 staff/views.py:256 staff/views.py:331
-#: staff/views.py:463
+#: deals/services.py:209 staff/views.py:270 staff/views.py:345
+#: staff/views.py:477
 msgid "Unknown action."
 msgstr "未知的操作。"
 
@@ -1557,7 +1557,7 @@ msgstr "請從展覽行事曆中選擇。"
 msgid "You can't ask a question on your own listing."
 msgstr "你不能在自己的刊登上提問。"
 
-#: deals/views.py:267 post/views.py:162 post/views.py:216
+#: deals/views.py:267 post/views.py:178 post/views.py:236
 msgid "You can't contact this seller."
 msgstr "你無法聯絡這位賣家。"
 
@@ -1831,33 +1831,33 @@ msgstr ""
 "這些照片已用在你的刊登「%(title)s」。請改為編輯那則刊登，或確認這是另一隻動"
 "物。"
 
-#: post/expiry.py:39
+#: post/expiry.py:41
 #, python-format
 msgid "Is \"%(title)s\" still for sale?"
 msgstr "「%(title)s」還在賣嗎？"
 
-#: post/expiry.py:40
+#: post/expiry.py:42
 #, python-format
 msgid ""
 "Renew it on My listings within %(days)s days to keep it on the marketplace."
 msgstr "請在 %(days)s 天內到「我的刊登」更新，才能繼續留在市集上。"
 
-#: post/expiry.py:48
+#: post/expiry.py:52
 #, python-format
 msgid "\"%(title)s\" has expired"
 msgstr "「%(title)s」已過期"
 
-#: post/expiry.py:49
+#: post/expiry.py:53
 msgid ""
 "It is no longer on the marketplace. Renew it on My listings if it is still "
 "for sale."
 msgstr "這則刊登已不在市集上。如果還在賣，請到「我的刊登」更新。"
 
-#: post/moderation.py:56
+#: post/moderation.py:75
 msgid "Choose a reason from the list."
 msgstr "請從清單中選擇原因。"
 
-#: post/moderation.py:59
+#: post/moderation.py:78
 msgid "Keep the details under 1000 characters."
 msgstr "說明請在 1000 字以內。"
 
@@ -2080,12 +2080,12 @@ msgstr "你最多可儲存 %(count)s 個搜尋。請先刪除一個再儲存新�
 msgid "Marketplace search"
 msgstr "市集搜尋"
 
-#: post/species.py:131
+#: post/species.py:133
 #, python-format
 msgid "Your listing is live: %(title)s"
 msgstr "你的刊登已上架：%(title)s"
 
-#: post/species.py:132
+#: post/species.py:134
 #, python-format
 msgid ""
 "We reviewed the species you entered, \"%(requested)s\", and listed it as "
@@ -2094,7 +2094,7 @@ msgstr ""
 "我們已審核你輸入的物種「%(requested)s」，並歸類為「%(species)s」。你的刊登"
 "「%(title)s」現已在市集上架。"
 
-#: post/species.py:142
+#: post/species.py:144
 #, python-format
 msgid ""
 "We couldn't add \"%(requested)s\" to our species list, so your listing "
@@ -2103,97 +2103,110 @@ msgstr ""
 "我們無法將「%(requested)s」加入物種清單，因此你的刊登「%(title)s」尚未在市集"
 "上架。"
 
-#: post/species.py:144
+#: post/species.py:146
 #, python-format
 msgid "Reason: %(note)s"
 msgstr "原因：%(note)s"
 
-#: post/species.py:145
+#: post/species.py:147
 #, python-format
 msgid ""
 "Edit the listing and choose a species from the list to publish it: %(url)s"
 msgstr "請編輯刊登並從清單中選擇物種，即可上架：%(url)s"
 
-#: post/species.py:148
+#: post/species.py:150
 #, python-format
 msgid "Choose a different species for your listing: %(title)s"
 msgstr "請為你的刊登選擇其他物種：%(title)s"
 
-#: post/views.py:58
+#: post/views.py:59
 #, python-format
 msgid "Price drop: %(title)s"
 msgstr "降價通知：%(title)s"
 
-#: post/views.py:59
+#: post/views.py:60
 #, python-format
 msgid "A listing you saved, \"%(title)s\", is now %(new)s (it was %(old)s)."
 msgstr "你收藏的「%(title)s」現在只要 %(new)s（原價 %(old)s）。"
 
-#: post/views.py:66
+#: post/views.py:67
 #, python-format
 msgid "This seller is away until %(date)s and not taking inquiries until then."
 msgstr "這位賣家休息中，%(date)s 前暫停接受詢問。"
 
-#: post/views.py:69
+#: post/views.py:70
 msgid "This seller is away for now and not taking inquiries."
 msgstr "這位賣家目前休息中，暫停接受詢問。"
 
-#: post/views.py:153
+#: post/views.py:142
+#, python-format
+msgid "Keep the message under %(max)s characters."
+msgstr "訊息請在 %(max)s 字以內。"
+
+#: post/views.py:145
+msgid ""
+"Leave out phone numbers, emails, LINE IDs and social links: your contact "
+"details are already sent with the inquiry."
+msgstr ""
+"請勿填寫電話、Email、LINE ID 或社群連結：你的聯絡資料已經會隨詢問一起送給賣"
+"家。"
+
+#: post/views.py:169
 msgid "You can't contact yourself about your own listing."
 msgstr "你不能就自己的刊登聯絡自己。"
 
-#: post/views.py:185
+#: post/views.py:205
 msgid ""
 "We've sent your contact details to the seller. They'll get in touch with you."
 msgstr "已將你的聯絡方式轉交給賣家，賣家會主動與你聯繫。"
 
-#: post/views.py:210
+#: post/views.py:230
 msgid "You can't message yourself about your own listing."
 msgstr "你不能就自己的刊登傳訊息給自己。"
 
-#: post/views.py:221
+#: post/views.py:241
 msgid ""
 "This seller doesn't take LINE messages. Send them your contact details "
 "instead."
 msgstr "這位賣家不接受 LINE 訊息，請改為傳送你的聯絡方式給對方。"
 
-#: post/views.py:229
+#: post/views.py:249
 msgid ""
 "You've messaged a lot of sellers today. Please try again tomorrow, or send "
 "your contact details instead."
 msgstr "你今天已聯絡了許多賣家。請明天再試，或改為傳送你的聯絡方式。"
 
-#: post/views.py:249
+#: post/views.py:269
 msgid "You can't report your own listing."
 msgstr "你不能檢舉自己的刊登。"
 
-#: post/views.py:263
+#: post/views.py:283
 msgid ""
 "Thanks — we've received your report and our team will review this listing."
 msgstr "謝謝，我們已收到你的檢舉，團隊會審核這則刊登。"
 
-#: post/views.py:305
+#: post/views.py:325
 msgid "Send the photo order as a JSON list."
 msgstr "請以 JSON 陣列傳送照片順序。"
 
-#: post/views.py:316 shop/images.py:41
+#: post/views.py:336 shop/images.py:41
 #, python-format
 msgid "\"%(name)s\" could not be read as an image."
 msgstr "無法讀取「%(name)s」這張圖片。"
 
-#: post/views.py:550
+#: post/views.py:570
 msgid "Mark the listing as sold first."
 msgstr "請先將刊登標示為已售出。"
 
-#: post/views.py:556
+#: post/views.py:576
 msgid "Enter the price it sold for."
 msgstr "請輸入成交價格。"
 
-#: post/views.py:593
+#: post/views.py:613
 msgid "There is no care sheet for this species yet."
 msgstr "這個物種還沒有飼養指南。"
 
-#: post/views.py:689
+#: post/views.py:709
 msgid "Only the seller can mark an inquiry as replied."
 msgstr "只有賣家可以將詢問標記為已回覆。"
 
@@ -2294,23 +2307,27 @@ msgstr "我們的團隊審查檢舉後將它隱藏。"
 msgid "Choose hide, hide and warn, or dismiss."
 msgstr "請選擇隱藏、隱藏並警告,或駁回。"
 
-#: staff/services.py:75
+#: staff/services.py:70
+msgid "Choose hide or dismiss."
+msgstr "請選擇隱藏或駁回。"
+
+#: staff/services.py:91
 msgid "Staff accounts can't be suspended here."
 msgstr "管理人員帳號無法在這裡停權。"
 
-#: staff/services.py:77
+#: staff/services.py:93
 msgid "Say why the account is suspended."
 msgstr "請說明停權原因。"
 
-#: staff/services.py:108
+#: staff/services.py:124
 msgid "Choose hobbyist, commercial or pro."
 msgstr "請選擇愛好者、商業或專業方案。"
 
-#: staff/services.py:120
+#: staff/services.py:136
 msgid "Your account is now verified"
 msgstr "你的帳號已通過認證"
 
-#: staff/services.py:120
+#: staff/services.py:136
 msgid "A verified badge now shows on your listings and profile."
 msgstr "你的刊登和個人頁面現在會顯示認證標章。"
 
@@ -2330,31 +2347,31 @@ msgstr "請先設定驗證器 App。"
 msgid "That code is wrong or has expired. Try the newest one."
 msgstr "驗證碼錯誤或已過期,請輸入最新的驗證碼。"
 
-#: staff/views.py:360
+#: staff/views.py:374
 msgid "Choose new, existing or reject."
 msgstr "請選擇新增、併入現有物種或拒絕。"
 
-#: staff/views.py:385
+#: staff/views.py:399
 msgid "Choose approve or reject."
 msgstr "請選擇核准或退回。"
 
-#: staff/views.py:415
+#: staff/views.py:429
 msgid "Choose approve or decline."
 msgstr "請選擇核准或拒絕。"
 
-#: staff/views.py:417
+#: staff/views.py:431
 msgid "This application was already decided."
 msgstr "這份申請已經處理過了。"
 
-#: staff/views.py:478
+#: staff/views.py:492
 msgid "Write the banner in both languages before turning it on."
 msgstr "開啟公告前,請先填寫中英文內容。"
 
-#: staff/views.py:528
+#: staff/views.py:542
 msgid "Unknown switch."
 msgstr "未知的功能開關。"
 
-#: staff/views.py:571
+#: staff/views.py:585
 msgid "Choose dismiss or confirm."
 msgstr "請選擇駁回或確認。"
 
@@ -2363,27 +2380,31 @@ msgstr "請選擇駁回或確認。"
 msgid "You can have %(count)s open wanted ads at a time. Close one first."
 msgstr "你同時最多只能有 %(count)s 則徵求中的徵求刊登，請先關閉一則。"
 
-#: wanted/views.py:76
+#: wanted/views.py:81
 msgid "Only the buyer who posted this can read the replies."
 msgstr "只有張貼這則徵求的買家可以查看回覆。"
 
-#: wanted/views.py:80
+#: wanted/views.py:85
 msgid "You can't reply to your own wanted ad."
 msgstr "你不能回覆自己的徵求。"
 
-#: wanted/views.py:82
+#: wanted/views.py:87
 msgid "This wanted ad is closed."
 msgstr "這則徵求已關閉。"
 
-#: wanted/views.py:84
+#: wanted/views.py:89
 msgid "You can't reply to this buyer."
 msgstr "你無法回覆這位買家。"
 
-#: wanted/views.py:91
+#: wanted/views.py:96
 msgid "You have already replied to this wanted ad."
 msgstr "你已經回覆過這則徵求了。"
 
-#: wanted/views.py:94
+#: wanted/views.py:99
 #, python-format
 msgid "%(seller)s replied to your wanted ad"
 msgstr "%(seller)s 回覆了你的徵求"
+
+#: wanted/views.py:109
+msgid "You can't report your own wanted ad."
+msgstr "你不能檢舉自己的徵求。"

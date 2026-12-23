@@ -9,6 +9,7 @@ urlpatterns = [
     path('dashboard/', views.Dashboard.as_view(), name='staff-dashboard'),
     path('reports/', views.ReportQueue.as_view(), name='staff-reports'),
     path('reports/listings/<str:kind>/<int:pk>/', views.ModerateListing.as_view(), name='staff-moderate-listing'),
+    path('reports/wanted/<int:pk>/', views.ModerateWantedAd.as_view(), name='staff-moderate-wanted'),
     path('reports/accounts/<int:pk>/dismiss/', views.DismissAccountReports.as_view(), name='staff-dismiss-account-reports'),
     path('listings/', views.ListingSearch.as_view(), name='staff-listings'),
     path('listings/<str:kind>/<int:pk>/<str:action>/', views.ListingAction.as_view(), name='staff-listing-action'),

@@ -36,6 +36,25 @@ def hide_if_reported_enough(post):
     return True
 
 
+def hide_wanted_if_reported_enough(ad):
+    """The same rule for wanted ads: hidden from the public list once enough accounts report it."""
+    threshold = settings.REPORT_AUTO_HIDE_THRESHOLD
+    if threshold <= 0 or ad.is_hidden:
+        return False
+    reporters = Report.objects.filter(status=Report.Status.PENDING, wanted_ad=ad).values('reporter').distinct().count()
+    if reporters < threshold:
+        return False
+    ad.is_hidden = True
+    ad.save(update_fields=['is_hidden'])
+    transaction.on_commit(lambda: mail_admins(
+        f'Wanted ad hidden after {threshold} reports: {ad.title}',
+        f'Wanted ad "{ad.title}" (#{ad.pk}, by {ad.account}) was reported by {threshold} accounts and is now hidden. '
+        'Review it on the staff page: Reports.',
+        fail_silently=True,
+    ))
+    return True
+
+
 def set_hidden(post, hidden):
     post.is_hidden = hidden
     post.save(update_fields=['is_hidden', 'updated_at'])

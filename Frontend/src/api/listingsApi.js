@@ -551,9 +551,12 @@ export async function getContactPreview(id, category = "live_animal") {
 }
 
 // `wantsVideo` asks the seller for a feeding video, which they send over LINE or another app: videos
-// aren't uploaded to the site.
-export async function requestSellerContact(id, category = "live_animal", { wantsVideo = false } = {}) {
-  return requestWithAuth(`${listingEndpoint(category, id)}contact/`, { method: "POST", body: JSON.stringify({ wants_video: wantsVideo }) });
+// aren't uploaded to the site. `message` is an optional note only the seller reads (no contact
+// details: the server refuses them, since the buyer's details already go with the inquiry).
+export async function requestSellerContact(id, category = "live_animal", { wantsVideo = false, message = "" } = {}) {
+  const body = { wants_video: wantsVideo };
+  if (message) body.message = message;
+  return requestWithAuth(`${listingEndpoint(category, id)}contact/`, { method: "POST", body: JSON.stringify(body) });
 }
 
 // "Message seller on LINE": the seller's LINE link, for signed-in buyers only (rate-limited server-side).
@@ -585,6 +588,7 @@ function normalizeInquiry(item) {
     createdAt: new Date(item.created_at),
     repliedAt: item.replied_at ? new Date(item.replied_at) : null,
     wantsVideo: Boolean(item.wants_video),
+    message: item.message || "",
   };
 }
 

@@ -184,17 +184,23 @@ class ReportQueue(StaffView):
 
     def get(self, request):
         pending = Report.objects.filter(status=Report.Status.PENDING).select_related(
-            'reporter', 'live_animal_post__account', 'equipment_post__account', 'reported_account',
+            'reporter', 'live_animal_post__account', 'equipment_post__account', 'reported_account', 'wanted_ad__account',
         ).order_by('created_at')
         rows = {}
         for report in pending:
-            target = report.post or report.reported_account
+            target = report.post or report.reported_account or report.wanted_ad
             if target is None:
                 continue
             key = (target._meta.label_lower, target.pk)
             if key not in rows:
                 if report.post is not None:
                     row = {'kind': 'listing', 'listing': _listing_row(report.post)}
+                elif report.wanted_ad is not None:
+                    ad = report.wanted_ad
+                    row = {'kind': 'wanted', 'wanted': {
+                        'id': ad.pk, 'title': ad.title, 'description': ad.description,
+                        'buyer': ad.account.username, 'buyer_id': ad.account_id, 'is_hidden': ad.is_hidden,
+                    }}
                 else:
                     account = report.reported_account
                     row = {'kind': 'account', 'account': {'id': account.pk, 'username': account.username, 'is_active': account.is_active}}
@@ -215,6 +221,14 @@ class ModerateListing(StaffView):
         post = _listing(kind, pk)
         services.moderate_listing(post, request.data.get('decision'), request.user, _reason(request))
         return Response(_listing_row(post))
+
+
+class ModerateWantedAd(StaffView):
+    def post(self, request, pk):
+        from wanted.models import WantedAd
+        ad = get_object_or_404(WantedAd.objects.select_related('account'), pk=pk)
+        services.moderate_wanted_ad(ad, request.data.get('decision'), request.user, _reason(request))
+        return Response({'id': ad.pk, 'is_hidden': ad.is_hidden})
 
 
 class DismissAccountReports(StaffView):

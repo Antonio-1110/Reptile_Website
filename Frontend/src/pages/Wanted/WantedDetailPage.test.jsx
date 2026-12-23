@@ -61,4 +61,30 @@ describe('WantedDetailPage', () => {
     expect(screen.getByRole('link', { name: 'See their listing: Clown' })).toHaveAttribute('href', '/posts/3');
     expect(screen.queryByRole('button', { name: 'Send reply' })).not.toBeInTheDocument();
   });
+
+  it('lets a signed-in visitor report an ad, but not its owner', async () => {
+    localStorage.setItem('accessToken', 'a');
+    const fetchMock = stubApi({
+      'GET /wanted/7/': ad,
+      'GET /posts/live-animals/mine/': { results: [], next: null },
+      'GET /posts/equipment/mine/': { results: [], next: null },
+      'POST /wanted/7/report/': () => json({ detail: 'Thanks, we will look into it.' }),
+    });
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Report this wanted ad' }));
+    fireEvent.click(screen.getByRole('radio', { name: /Scam/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send report' }));
+    expect(await screen.findByText('Thanks, we will look into it.')).toBeInTheDocument();
+    const [, options] = fetchMock.mock.calls.find(([url, init]) => init?.method === 'POST' && String(url).includes('/report/'));
+    expect(JSON.parse(options.body)).toEqual({ reason: 'scam', details: '' });
+  });
+
+  it('offers no report button on your own ad', async () => {
+    localStorage.setItem('accessToken', 'a');
+    stubApi({ 'GET /wanted/7/': { ...ad, is_mine: true }, 'GET /wanted/7/replies/': [] });
+    renderPage();
+    await screen.findByRole('heading', { name: 'Clown ball python' });
+    expect(screen.queryByRole('button', { name: 'Report this wanted ad' })).not.toBeInTheDocument();
+  });
 });
+

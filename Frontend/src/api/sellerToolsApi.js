@@ -85,6 +85,12 @@ export async function getMyWanted() {
   return (await authFetch("/wanted/mine/", { method: "GET" })).map(normalizeWanted);
 }
 
+// Flag a wanted ad for staff, like a listing report ({ reason, details }); returns { detail }.
+export const reportWanted = (id, { reason, details }) => authFetch(`/wanted/${id}/report/`, {
+  method: "POST",
+  body: JSON.stringify({ reason, details }),
+});
+
 export async function getWanted(id) {
   return normalizeWanted(await readWithViewer(`/wanted/${id}/`));
 }

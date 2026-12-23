@@ -33,6 +33,7 @@ from . import search as listing_search
 from rest_framework import viewsets, permissions, filters, serializers, status
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
+from common.contact_text import has_contact_details
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
@@ -131,6 +132,21 @@ class FavoritesMixin:
             transaction.on_commit(lambda: notify_price_drop(post, old_price, self.favorite_field))
 
 
+INQUIRY_MESSAGE_MAX = 500
+
+
+def read_inquiry_message(data):
+    """The buyer's optional note on an inquiry: trimmed, capped, and free of contact details."""
+    message = str(data.get('message') or '').strip()
+    if len(message) > INQUIRY_MESSAGE_MAX:
+        raise ValidationError({'message': [_('Keep the message under %(max)s characters.') % {'max': INQUIRY_MESSAGE_MAX}]})
+    if has_contact_details(message):
+        raise ValidationError({'message': [_(
+            'Leave out phone numbers, emails, LINE IDs and social links: your contact details are already sent with the inquiry.'
+        )]})
+    return message
+
+
 class ContactSellerMixin:
     """
     Adds a `/contact/` action that passes the requester's contact details on to the seller, who then
@@ -169,13 +185,17 @@ class ContactSellerMixin:
             return Response({
                 'contact': requester.contact_details(), 'already_sent': existing is not None,
                 'wants_video': bool(existing and existing.wants_video),
+                'message': existing.message if existing else '',
             })
 
         wants_video = serializers.BooleanField().to_internal_value(request.data.get('wants_video', False))
+        message = read_inquiry_message(request.data)
         # One inquiry per buyer and listing, so repeat clicks can't flood the seller's inbox.
         existing = requests.first()
         if existing is None:
-            ContactRequest.objects.create(requester=requester, wants_video=wants_video, **{self.contact_request_field: post})
+            ContactRequest.objects.create(
+                requester=requester, wants_video=wants_video, message=message, **{self.contact_request_field: post},
+            )
         elif wants_video and not existing.wants_video:
             # Asking for a video later puts the inquiry back in the seller's waiting list.
             existing.wants_video, existing.replied_at = True, None

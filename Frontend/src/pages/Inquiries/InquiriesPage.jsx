@@ -132,6 +132,9 @@ export default function InquiriesPage() {
                       <p className="inquiries-intro">{t('inquiries.receivedIntro')}</p>
                       <ContactLines contact={inquiry.buyer} />
                       {inquiry.wantsVideo && <p className="inquiries-video">{t('listingVideo.sellerAsked')}</p>}
+                      {inquiry.message && (
+                        <blockquote className="inquiries-message" aria-label={t('siteExtras.inquiryNote.fromBuyer')}>{inquiry.message}</blockquote>
+                      )}
                       <SavedReplyCopy replies={savedReplies} listingTitle={inquiry.listing.title} buyerName={inquiry.buyer?.name || inquiry.buyer?.username || ''} />
                       {waiting ? (
                         <div className="inquiries-reply">
@@ -151,6 +154,9 @@ export default function InquiriesPage() {
                         <Link to={`/sellers/${inquiry.seller.id}`}>{t('inquiries.sentTo', { seller: inquiry.seller.displayName })}</Link>
                       </p>
                       {inquiry.wantsVideo && <p className="inquiries-video">{t('listingVideo.buyerAsked')}</p>}
+                      {inquiry.message && (
+                        <blockquote className="inquiries-message" aria-label={t('siteExtras.inquiryNote.yours')}>{inquiry.message}</blockquote>
+                      )}
                       <p className={`inquiries-state${waiting ? '' : ' is-done'}`}>
                         {waiting ? t('inquiries.waitingBuyer') : t('inquiries.repliedBuyer', { date: date(inquiry.repliedAt) })}
                       </p>
