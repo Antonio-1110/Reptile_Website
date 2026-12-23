@@ -262,7 +262,7 @@ class LiveAnimalPostSerializer(RenewalFlagMixin, DuplicateCheckMixin, CompactLis
         fields = [
             'id', 'status', 'title', 'description', 'price', 'location', 'contact_info', 'is_hidden',
             'species', 'species_name', 'requested_species', 'species_review', 'sex', 'genetics', 'genes', 'life_stage',
-            'age_years', 'weight_grams', 'size_cm', 'diets', 'shipping_methods',
+            'age_years', 'weight_grams', 'size_cm', 'diets', 'shipping_methods', 'is_rehoming', 'rehoming_reason',
             'image', 'gallery', 'thumbnail', 'guide_notes', 'created_at', 'updated_at',
             'seller', 'posted_days', 'is_favorite', 'confirm_not_duplicate', 'needs_renewal',
         ]
@@ -291,6 +291,7 @@ class LiveAnimalPostSerializer(RenewalFlagMixin, DuplicateCheckMixin, CompactLis
             raise serializers.ValidationError({'species': _('Choose a species.')})
         if attrs.get('species'):
             attrs['species_request'] = None
+        self._check_rehoming(attrs)
         attrs = self.check_duplicate(attrs)
 
         # An unreviewed species unpublishes the listing, which would pull it out from under the bidders.
@@ -301,6 +302,26 @@ class LiveAnimalPostSerializer(RenewalFlagMixin, DuplicateCheckMixin, CompactLis
                     'species': _("This listing has a running auction, so its species can't be changed to one that still needs review."),
                 })
         return attrs
+
+    def _check_rehoming(self, attrs):
+        """A rehoming listing is a free adoption: its price is 0, and it can't be put up while auctioned."""
+        current = self.instance
+        is_rehoming = attrs.get('is_rehoming', current.is_rehoming if current else False)
+        if not is_rehoming:
+            # Turning rehoming off (or never on) leaves no reason behind to show on a listing for sale.
+            if 'is_rehoming' in attrs or 'rehoming_reason' in attrs:
+                attrs['rehoming_reason'] = ''
+            return
+        price = attrs.get('price')
+        if price:
+            raise serializers.ValidationError({'price': _('Rehoming is free. Leave the price empty, or list the animal for sale instead.')})
+        attrs['price'] = 0
+        if current is not None and not current.is_rehoming:
+            from auction.models import Auction
+            if current.auctions.filter(status=Auction.Status.ACTIVE).exists():
+                raise serializers.ValidationError({
+                    'is_rehoming': _("This listing has a running auction, so it can't be changed to a free rehoming."),
+                })
 
     def _species_request_for(self, name):
         """The request this listing should wait on for `name`; a new one is only created on save."""

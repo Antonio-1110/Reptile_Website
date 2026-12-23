@@ -10,11 +10,13 @@ export function listingShareUrl(id, category, origin = window.location.origin) {
 }
 
 // The ready-to-send post: title, price and place, then the link.
-export function buildLineShareText(t, language, { id, category, title, price, location }, origin) {
+// A rehoming (`isRehoming`) says it's free rather than NT$0.
+export function buildLineShareText(t, language, { id, category, title, price, location, isRehoming = false }, origin) {
   const hasPrice = price != null && price !== "";
+  const priceText = hasPrice ? formatMoney(price, "TWD", language) : t("lineShare.priceOnRequest");
   return t("lineShare.message", {
     title,
-    price: hasPrice ? formatMoney(price, "TWD", language) : t("lineShare.priceOnRequest"),
+    price: isRehoming ? t("rehoming.free") : priceText,
     location: location ? getLocationLabel(t, location) : t("lineShare.anywhere"),
     url: listingShareUrl(id, category, origin),
   });

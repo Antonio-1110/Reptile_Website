@@ -17,6 +17,8 @@ export default function ListingCard({ animal }) {
   // Keepers write sex as male.female(.unsexed) counts: 1.0 is a male, 0.1 a female, 0.0.1 unsexed.
   const sexKey = isEquipment ? null : getSexKey(animal.sex);
   const sexCode = sexKey === 'unsexed' ? '0.0.1' : animal.sex;
+  // A rehoming is a free adoption: it reads "Free" instead of NT$0, and "Adopted" once it's gone.
+  const statusLabel = animal.isRehoming && animal.status === 'sold' ? t('rehoming.adopted') : t(`listingStatus.${animal.status}`);
 
   return (
     // Not a link itself: the seller link inside would be an <a> within an <a>, which is invalid HTML.
@@ -36,7 +38,7 @@ export default function ListingCard({ animal }) {
           <div className="card-image card-image--empty" aria-hidden="true">{isEquipment ? '🧰' : '🦎'}</div>
         )}
         {animal.status && animal.status !== 'available' && (
-          <span className={`card-status card-status--${animal.status}`}>{t(`listingStatus.${animal.status}`)}</span>
+          <span className={`card-status card-status--${animal.status}`}>{statusLabel}</span>
         )}
         <FavoriteButton
           listingId={animal.id}
@@ -61,7 +63,9 @@ export default function ListingCard({ animal }) {
         </div>
 
         <div className="card-footer">
-          <span className="card-price">{formatMoney(animal.price, 'TWD', i18n.resolvedLanguage)}</span>
+          {animal.isRehoming
+            ? <span className="card-price card-price--free" title={t('rehoming.free')}>{t('rehoming.freeShort')}</span>
+            : <span className="card-price">{formatMoney(animal.price, 'TWD', i18n.resolvedLanguage)}</span>}
           {isEquipment ? (
             <span className="card-sex">{t(`createListing.equipment.conditions.${animal.condition}`)}</span>
           ) : (

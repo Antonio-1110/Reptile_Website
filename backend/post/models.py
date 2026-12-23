@@ -222,6 +222,15 @@ class LiveAnimalPost(BasePost):
         JUVENILE = 'juvenile', 'Juvenile'
         SUB_ADULT = 'subAdult', 'Sub-Adult'
         ADULT = 'adult', 'Adult'
+
+    # Why an owner is rehoming the animal (shown on the listing so adopters know what to expect).
+    class RehomingReason(models.TextChoices):
+        MOVING = 'moving', 'Moving or travelling'
+        TIME = 'time', 'No longer has the time'
+        HEALTH = 'health', 'Allergies or health'
+        COST = 'cost', 'Can no longer afford its care'
+        HOUSEHOLD = 'household', 'Family or landlord'
+        OTHER = 'other', 'Something else'
     
     # Exactly one of these is set: a listing whose species is still under review (or was rejected)
     # has no species yet and stays unpublished; approving the request moves it to `species`.
@@ -237,6 +246,11 @@ class LiveAnimalPost(BasePost):
     size_cm = models.FloatField(null=True, blank=True, help_text="Size/Length in centimeters")
     diets = models.JSONField(default=list, help_text="List of diets: ['live', 'frozenThawed', 'pellets']")
     guide_notes = models.TextField(blank=True)
+    # A free adoption rather than a sale (the rehoming section): an owner who can't keep the animal any
+    # more gives it to a new home. Always free, so the price is 0 (a database rule) and it can't be
+    # auctioned; the seller still picks who adopts it through the usual inquiries.
+    is_rehoming = models.BooleanField(default=False)
+    rehoming_reason = models.CharField(max_length=20, choices=RehomingReason.choices, blank=True)
     
     # Listings the public may see: not hidden by moderation, and with a reviewed species. The
     # marketplace, search alerts and auctions all go by this.
@@ -256,6 +270,10 @@ class LiveAnimalPost(BasePost):
                     | models.Q(species__isnull=True, species_request__isnull=False)
                 ),
                 name='live_animal_post_has_species_or_request',
+            ),
+            models.CheckConstraint(
+                condition=models.Q(is_rehoming=False) | models.Q(price__isnull=True) | models.Q(price=0),
+                name='rehoming_listing_is_free',
             ),
         ]
 

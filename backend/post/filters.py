@@ -67,6 +67,8 @@ class LiveAnimalPostFilter(ListingFilter):
     # `species_name=Leopard Geckos,Ball Pythons`: any of these species (by catalog name, any case).
     species_name = CommaListFilter(method='filter_species_names')
     genes = django_filters.CharFilter(method='filter_genes')
+    # `rehoming=true`: only free adoptions (the rehoming section); `false`: only animals for sale.
+    rehoming = django_filters.BooleanFilter(field_name='is_rehoming')
 
     size_min = django_filters.NumberFilter(field_name='size_cm', lookup_expr='gte')
     size_max = django_filters.NumberFilter(field_name='size_cm', lookup_expr='lte')

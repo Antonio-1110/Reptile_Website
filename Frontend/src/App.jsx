@@ -37,6 +37,7 @@ const PairingCalculatorPage = React.lazy(() => import("./pages/PairingCalculator
 const StaffPage = React.lazy(() => import("./pages/Staff/StaffPage"));
 const WantedPage = React.lazy(() => import("./pages/Wanted/WantedPage"));
 const WantedDetailPage = React.lazy(() => import("./pages/Wanted/WantedDetailPage"));
+const RehomingPage = React.lazy(() => import("./pages/Rehoming/RehomingPage"));
 const SpeciesPage = React.lazy(() => import("./pages/Species/SpeciesPage"));
 const ExposPage = React.lazy(() => import("./pages/Expos/ExposPage"));
 const FollowingPage = React.lazy(() => import("./pages/Following/FollowingPage"));
@@ -82,7 +83,7 @@ function StartAuctionRoute() {
 
 function ListingEditorRoute() {
   const [params] = useSearchParams();
-  return <ListingEditorPage editId={params.get("edit")} editCategory={params.get("category")} />;
+  return <ListingEditorPage editId={params.get("edit")} editCategory={params.get("category")} startRehoming={params.get("rehoming") === "1"} />;
 }
 
 // Client-side navigation keeps the scroll position, so a new page starts at the top. Only the path
@@ -97,7 +98,7 @@ function ScrollToTopOnPathChange() {
 
 // Pages redrawn in the paper look (see .paper-theme in index.css). The rest keep the dark look until
 // their hard-coded colours are moved onto the shared tokens.
-const PAPER_PATHS = [/^\/$/, /^\/marketplace$/, /^\/(posts|equipment)\/\d+$/];
+const PAPER_PATHS = [/^\/$/, /^\/marketplace$/, /^\/(posts|equipment)\/\d+$/, /^\/rehoming$/];
 
 export default function App() {
   const location = useLocation();
@@ -161,6 +162,7 @@ export default function App() {
         <Route path="/staff/*" element={<StaffPage />} />
         <Route path="/wanted" element={<WantedPage />} />
         <Route path="/wanted/:id" element={<WithNumericId render={(id) => <WantedDetailPage key={id} adId={id} />} />} />
+        <Route path="/rehoming" element={<RehomingPage />} />
         <Route path="/species/:id" element={<WithNumericId render={(id) => <SpeciesPage key={id} speciesId={id} />} />} />
         <Route path="/expos" element={<ExposPage />} />
         <Route path="/following" element={<RequireSignIn><FollowingPage /></RequireSignIn>} />

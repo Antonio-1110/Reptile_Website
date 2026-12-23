@@ -149,7 +149,7 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
   const showAuction = Boolean(auction) && ((isRunning && auctionsOn) || soldInAuction);
   const endedWithoutSale = Boolean(auction) && phase === 'ended' && !soldInAuction;
   const money = (amount) => formatMoney(amount, auction?.currency || 'TWD', language);
-  const hasPrice = listing.price != null && listing.price !== '';
+  const hasPrice = !listing.isRehoming && listing.price != null && listing.price !== '';
   const headline = showAuction && getHeadlinePrice(auction, phase);
 
   const orMissing = (value, format) => (value == null || value === '' ? t('listingDetail.notProvided') : format(value));
@@ -166,6 +166,7 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
       [t('listingDetail.sex'), t(`createListing.sex.${getSexKey(listing.sex)}`)],
       [t('listingDetail.size'), orMissing(listing.size, (value) => t('listingDetail.sizeValue', { value }))],
       [t('listingDetail.weight'), orMissing(listing.weight, (value) => t('listingDetail.weightValue', { value }))],
+      ...(listing.isRehoming && listing.rehomingReason ? [[t('rehoming.reasonLabel'), t(`rehoming.reasons.${listing.rehomingReason}`)]] : []),
     ]),
     [t('listingDetail.shipping'), listing.shippingMethods.length
       ? listing.shippingMethods.map((method) => t(`createListing.shipping.${method}`)).join(t('listingDetail.listSeparator'))
@@ -214,7 +215,11 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
           <aside className="listing-detail-card listing-detail-summary">
             <div className="listing-detail-summary-top">
               <span className={`listing-detail-kicker${showAuction ? ' listing-detail-kicker--auction' : ` listing-detail-kicker--${listing.status}`}`}>
-                {showAuction ? t('auctions.detail.kicker') : t(listing.status === 'available' ? 'listingDetail.forSale' : `listingStatus.${listing.status}`)}
+                {showAuction ? t('auctions.detail.kicker') : t(
+                  listing.isRehoming && listing.status === 'available' ? 'rehoming.upForAdoption'
+                    : listing.isRehoming && listing.status === 'sold' ? 'rehoming.adopted'
+                      : listing.status === 'available' ? 'listingDetail.forSale' : `listingStatus.${listing.status}`,
+                )}
               </span>
               <div className="listing-detail-summary-actions">
                 {/* The seller's rating (not the listing's), worded like their page so the two always agree. */}
@@ -323,6 +328,12 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
             ) : (
               <>
                 {hasPrice && <div className="listing-detail-price">{money(listing.price)}</div>}
+                {listing.isRehoming && (
+                  <>
+                    <div className="listing-detail-price">{t('rehoming.free')}</div>
+                    {listing.status !== 'sold' && <p className="listing-detail-note">{t('rehoming.detailNote')}</p>}
+                  </>
+                )}
                 {endedWithoutSale && (
                   <p className="listing-detail-note">
                     {t(auction.saleFellThrough ? 'listingDetail.saleFellThrough' : 'listingDetail.auctionEndedNoBids')}
@@ -330,7 +341,7 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                 )}
                 {listing.status === 'reserved' && <p className="listing-detail-note">{t('listingDetail.reservedNote')}</p>}
                 {listing.status === 'sold' || listing.status === 'expired'
-                  ? <p className="listing-detail-note">{t(listing.status === 'sold' ? 'listingDetail.soldNote' : 'sellerTools.expiredNote')}</p>
+                  ? <p className="listing-detail-note">{t(listing.status !== 'sold' ? 'sellerTools.expiredNote' : listing.isRehoming ? 'rehoming.adoptedNote' : 'listingDetail.soldNote')}</p>
                   : (
                     <>
                       {listing.sellerLineChat && <MessageOnLineButton listingId={listingId} category={category} />}
@@ -343,7 +354,7 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
             {!listing.isHidden && !listing.speciesReview && listing.status !== 'sold' && listing.status !== 'expired' && (
               <ShareToLineButton
                 className="listing-detail-share"
-                listing={{ id: listingId, category, title: listing.title, price: hasPrice ? listing.price : null, location: listing.location }}
+                listing={{ id: listingId, category, title: listing.title, price: hasPrice ? listing.price : null, location: listing.location, isRehoming: listing.isRehoming }}
               />
             )}
 

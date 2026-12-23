@@ -34,6 +34,8 @@ const initialFormData = {
   weight: "",
   size: "",
   diets: [],
+  isRehoming: false, // a free adoption (the rehoming section); live animals only
+  rehomingReason: "",
   equipmentCategory: DEFAULT_EQUIPMENT_CATEGORY,
   condition: String(DEFAULT_EQUIPMENT_CONDITION),
   location: "",
@@ -56,6 +58,8 @@ const FIELD_LABEL_KEYS = {
   weight_grams: "createListing.biological.weight",
   size_cm: "createListing.biological.size",
   diets: "createListing.biological.diet",
+  is_rehoming: "rehoming.form.toggle",
+  rehoming_reason: "rehoming.form.reason",
   location: "createListing.logistics.location",
   shipping_methods: "createListing.logistics.shipping",
 };
@@ -72,10 +76,11 @@ function revokePreviews(media) {
   });
 }
 
-export default function ListingEditorPage({ editId = null, editCategory = null }) {
+// `startRehoming`: opened from the rehoming section, so the form starts as a free rehoming.
+export default function ListingEditorPage({ editId = null, editCategory = null, startRehoming = false }) {
   const { t } = useTranslation();
   const isEditing = Boolean(editId);
-  const [formData, setFormData] = useState(initialFormData);
+  const [formData, setFormData] = useState(() => (startRehoming && !editId ? { ...initialFormData, isRehoming: true } : initialFormData));
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState([]);
@@ -146,6 +151,8 @@ export default function ListingEditorPage({ editId = null, editCategory = null }
           weight: raw.weight_grams != null ? String(raw.weight_grams) : "",
           size: raw.size_cm != null ? String(raw.size_cm) : "",
           diets: raw.diets || [],
+          isRehoming: Boolean(raw.is_rehoming),
+          rehomingReason: raw.rehoming_reason || "",
           equipmentCategory: raw.category || DEFAULT_EQUIPMENT_CATEGORY,
           condition: String(raw.condition ?? DEFAULT_EQUIPMENT_CONDITION),
           location: getLocationKey(raw.location),
@@ -173,7 +180,7 @@ export default function ListingEditorPage({ editId = null, editCategory = null }
     setFormData((current) => ({
       ...current,
       category: value,
-      ...(value !== "live_animal" ? { species: "", speciesId: null } : {}),
+      ...(value !== "live_animal" ? { species: "", speciesId: null, isRehoming: false, rehomingReason: "" } : {}),
     }));
     setSubmitted(false);
   };
@@ -277,7 +284,7 @@ export default function ListingEditorPage({ editId = null, editCategory = null }
       const photoError = await uploadPhotos(listing.id, confirmNotDuplicate);
       // The API's category ("equipment"), not the form's "enclosure", so the links below reach the right page.
       const category = formData.category === "live_animal" ? "live_animal" : "equipment";
-      setCreated({ id: listing.id, category, title: listing.title, photoError, speciesReview: listing.species_review, price: formData.price === "" ? null : formData.price, location: formData.location });
+      setCreated({ id: listing.id, category, title: listing.title, photoError, speciesReview: listing.species_review, price: formData.price === "" ? null : formData.price, location: formData.location, isRehoming: category === "live_animal" && formData.isRehoming });
       window.scrollTo(0, 0);
       // The quota only feeds the notice for the next listing; failing to refresh it isn't worth an error.
       getCurrentProfile().then(setQuota).catch(() => {});

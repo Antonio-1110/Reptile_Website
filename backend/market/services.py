@@ -73,7 +73,8 @@ def record_listing_event(post, kind, *, previous_price=None, when=None, keep_lin
         listing_id=post.pk,
         species_id=post.species_id if is_live and keep_links else None,
         category='' if is_live else post.category,
-        price=post.price,
+        # A free adoption isn't an asking price; counting it as NT$0 would drag the species' prices down.
+        price=None if getattr(post, 'is_rehoming', False) else post.price,
         previous_price=previous_price,
         sex=post.sex if is_live else '',
         life_stage=post.life_stage if is_live else '',

@@ -186,6 +186,7 @@ function Header({ searchTerm = '', setSearchTerm, selectedSearchTags = [], setSe
         onClick={(event) => event.target.closest('a') && setMenuOpen(false)}
       >
         {auctionsOn && <Link to="/auctions" className="headerLink">{t('navigation.auctions')}</Link>}
+        <Link to="/rehoming" className="headerLink">{t('rehoming.navLink')}</Link>
         <button type="button" className="headerLink">{t('navigation.community')}</button>
         {isLoggedIn() ? (
           <>

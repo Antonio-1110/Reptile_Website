@@ -37,6 +37,9 @@ function normalizeListing(item) {
     isHidden: Boolean(item.is_hidden), // hidden by moderation; only its owner (and staff) ever see it
     postedDays: item.posted_days ?? 0,
     guideNotes: item.guide_notes || "",
+    // A free adoption (the rehoming section): no price, and "sold" means adopted.
+    isRehoming: Boolean(item.is_rehoming),
+    rehomingReason: item.rehoming_reason || "",
     gallery: item.gallery || [],
   };
 }
@@ -127,6 +130,8 @@ function buildLiveAnimalFields(formData) {
     weight_grams: formData.weight === "" ? null : Number(formData.weight),
     size_cm: formData.size === "" ? null : Number(formData.size),
     diets: formData.diets,
+    is_rehoming: Boolean(formData.isRehoming),
+    rehoming_reason: formData.isRehoming ? formData.rehomingReason || "" : "",
   };
 }
 
@@ -141,7 +146,8 @@ function buildListingPayload(formData) {
   return {
     title: formData.title.trim(),
     description: formData.description.trim(),
-    price: formData.price === "" ? null : Number(formData.price),
+    // A rehoming is free; the server stores 0 and refuses any other price.
+    price: formData.price === "" || (formData.category === "live_animal" && formData.isRehoming) ? null : Number(formData.price),
     location: getLocationCode(formData.location) || formData.location,
     shipping_methods: formData.shippingMethods,
     ...(formData.category === "live_animal" ? buildLiveAnimalFields(formData) : buildEquipmentFields(formData)),
@@ -210,13 +216,15 @@ export async function getMyListings() {
 
 // Marketplace sidebar state → query params understood by backend/post/filters.py. Only the filters
 // that exist for the chosen category are sent; the others keep their values for switching back.
-function buildListingParams({ category = "live_animal", search = "", tags = [], filters = {}, seller = null, staffPick = false }) {
+function buildListingParams({ category = "live_animal", search = "", tags = [], filters = {}, seller = null, staffPick = false, rehoming = false }) {
   const params = new URLSearchParams();
   const set = (key, value) => {
     if (value !== "" && value != null) params.set(key, value);
   };
   set("seller", seller);
   if (staffPick) params.set("staff_pick", "true");
+  // Only free adoptions (the rehoming section).
+  if (rehoming && category !== "equipment") params.set("rehoming", "true");
   const setList = (key, values) => {
     if (values?.length) params.set(key, values.join(","));
   };

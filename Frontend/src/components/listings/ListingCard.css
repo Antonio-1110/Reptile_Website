@@ -232,3 +232,8 @@ html:lang(zh-Hant) .card-title {
     min-height: 0;
   }
 }
+
+/* "Free" on a rehoming: the same marker, in the accent green, so free adoptions stand out from prices. */
+.card-price--free {
+  color: var(--color-accent-strong);
+}
