@@ -35,6 +35,12 @@ ACCESS = {
     'phone-verify': {'POST': 'signed_in'},
     'seller-profile': {'GET': 'public'},
     'seller-reviews': {'GET': 'public', 'POST': 'not_owner', 'DELETE': 'signed_in'},
+    'seller-by-username': {'GET': 'public'},
+    'shop': {'GET': 'signed_in', 'PATCH': 'signed_in'},
+    'shop-banner': {'POST': 'signed_in', 'DELETE': 'signed_in'},
+    'shop-animals': {'GET': 'signed_in', 'POST': 'signed_in'},
+    'shop-animals-order': {'POST': 'signed_in'},
+    'shop-animal-detail': {'PATCH': 'owner', 'DELETE': 'owner'},
 
     'live-animal-list': {'GET': 'public', 'POST': 'signed_in'},
     'live-animal-detail': {'GET': 'public', 'PUT': 'owner', 'PATCH': 'owner', 'DELETE': 'owner'},
@@ -226,6 +232,8 @@ class AccessFixtures(APITestCase):
         self.alert = Alert.objects.create(account=self.owner, text={'en': {'title': 'Price drop', 'body': 'Cheaper now'}})
         from wanted.models import WantedAd
         self.wanted_ad = WantedAd.objects.create(account=self.owner, title='Wanted: a gecko')
+        from shop.models import BreedingAnimal
+        self.breeding_animal = BreedingAnimal.objects.create(account=self.owner, name='Mango')
 
         # A second auction, won by the buyer, for the order routes.
         sold_listing = LiveAnimalPost.objects.create(
@@ -272,6 +280,8 @@ class AccessFixtures(APITestCase):
             return self.alert
         if name.startswith('wanted-'):
             return self.wanted_ad
+        if name.startswith('shop-animal'):
+            return self.breeding_animal
         if name.startswith('gene-'):
             # The gene catalog is seeded by a migration.
             return Gene.objects.order_by('pk').first()
@@ -282,6 +292,8 @@ class AccessFixtures(APITestCase):
         if 'pk>' in path:
             kwargs['pk'] = self.object_for(name).pk
         # Staff routes name a listing type, money kind or action in the path too.
+        if '<str:username>' in path:
+            kwargs['username'] = self.object_for(name).username
         if '<str:kind>' in path:
             kwargs['kind'] = 'deposit' if 'money' in name else 'live_animal'
         if '<str:action>' in path:

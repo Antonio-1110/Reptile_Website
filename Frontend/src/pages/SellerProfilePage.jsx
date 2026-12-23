@@ -5,7 +5,7 @@ import BackLink from '../components/ui/BackLink';
 import usePageMeta from '../hooks/usePageMeta';
 import ListingCard from '../components/listings/ListingCard';
 import ListingGrid from '../components/listings/ListingGrid';
-import { getListingsPage, getSellerProfile } from '../api/listingsApi';
+import { getListingsPage, getSellerProfile, getSellerProfileByUsername } from '../api/listingsApi';
 import { SellerReviewForm, SellerReviewList } from './SellerReviews';
 import { intlLocale } from '../utils/auctionFormat';
 import { errorText, toErrorState } from '../utils/errorState';
@@ -14,24 +14,32 @@ import CategorySwitch from '../components/ui/CategorySwitch';
 import SellerSafetyActions from '../components/trust/SellerSafetyActions';
 import FollowSellerButton from '../components/follow/FollowSellerButton';
 import { MARKETPLACE_CATEGORIES, readMarketplaceCategory } from '../utils/marketplaceSearch';
+import ShopShareBox from '../components/shop/ShopShareBox';
+import BreedingAnimalCard from '../components/shop/BreedingAnimalCard';
+import { shopPath } from '../utils/shopLink';
 
-// A seller's public page: who they are, their badges and rating, and their listings. No contact
-// details: buyers reach a seller through a listing's "Contact seller".
-export default function SellerProfilePage({ sellerId }) {
+// A seller's public page, which doubles as their shop page: banner, who they are, their badges and
+// rating, their story and breeding animals, and their listings. No contact details: buyers reach a
+// seller through a listing's "Contact seller". Opened by id (/sellers/12) or by the short link
+// (/@name, `username`).
+export default function SellerProfilePage({ sellerId = null, username = null }) {
   const { t, i18n } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   // In the URL (?category=equipment) so Back and shared links keep the tab.
   const category = readMarketplaceCategory(location.search);
   const [profile, setProfile] = useState(null); // null loading, false not found
-  usePageMeta(profile?.displayName, profile?.bio);
+  usePageMeta(profile?.displayName, profile?.story || profile?.bio);
+  // By username the id is known once the profile has loaded.
+  const listingSellerId = sellerId ?? (profile ? profile.id : null);
   const [profileError, setProfileError] = useState(null);
   const [feed, setFeed] = useState({ listings: [], nextPage: 1, loading: true, error: null });
   const [reviewsVersion, setReviewsVersion] = useState(0);
 
   const loadListings = useCallback((page) => {
+    if (listingSellerId === null) return;
     setFeed((current) => ({ ...current, loading: true, error: null }));
-    getListingsPage({ seller: sellerId, category, page })
+    getListingsPage({ seller: listingSellerId, category, page })
       .then(({ results, hasMore }) => setFeed((current) => ({
         listings: page === 1 ? results : [...current.listings, ...results],
         nextPage: hasMore ? page + 1 : null,
@@ -39,13 +47,21 @@ export default function SellerProfilePage({ sellerId }) {
         error: null,
       })))
       .catch((error) => setFeed((current) => ({ ...current, loading: false, error: toErrorState(error, 'listings.loadError') })));
-  }, [sellerId, category]);
+  }, [listingSellerId, category]);
 
   const loadProfile = useCallback(() => {
-    getSellerProfile(sellerId)
-      .then(setProfile)
+    (username ? getSellerProfileByUsername(username) : getSellerProfile(sellerId))
+      .then((loaded) => {
+        setProfile(loaded);
+        // An old username (kept working for a while after a change) moves to the current link.
+        if (username && loaded.username.toLowerCase() !== username.toLowerCase()) {
+          navigate(`${shopPath(loaded.username)}${location.search}`, { replace: true });
+        }
+      })
       .catch((error) => (error.status === 404 ? setProfile(false) : setProfileError(toErrorState(error, 'sellerProfile.loadError'))));
-  }, [sellerId]);
+    // location.search is read only when redirecting; it mustn't reload the profile.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sellerId, username, navigate]);
 
   useEffect(() => {
     loadProfile();
@@ -85,6 +101,9 @@ export default function SellerProfilePage({ sellerId }) {
     <div className="seller-page">
       <div className="seller-page-inner">
         <BackLink to="/marketplace">{t('navigation.backToMarketplace')}</BackLink>
+        {profile.bannerUrl && (
+          <img className="shop-banner" src={profile.bannerUrl} alt={t('shop.bannerAlt', { name: profile.displayName })} />
+        )}
         {/* Profile and the "rate this seller" panel side by side, then listings beside the reviews, so a
             long review history doesn't push the listings down the page. */}
         <div className="seller-top">
@@ -109,8 +128,15 @@ export default function SellerProfilePage({ sellerId }) {
               </div>
               <p className="seller-since">{t('sellerProfile.memberSince', { date: since })}</p>
               {profile.bio && <p className="seller-bio">{profile.bio}</p>}
-              <FollowSellerButton key={profile.id} sellerId={profile.id} initialFollowing={profile.isFollowing} initialCount={profile.followerCount} />
-              <SellerSafetyActions sellerId={profile.id} sellerName={profile.displayName || profile.username} />
+              {profile.isOwn ? (
+                <Link className="shop-edit-link" to="/my-shop">{t('shop.editShop')}</Link>
+              ) : (
+                <>
+                  <FollowSellerButton key={profile.id} sellerId={profile.id} initialFollowing={profile.isFollowing} initialCount={profile.followerCount} />
+                  <SellerSafetyActions sellerId={profile.id} sellerName={profile.displayName || profile.username} />
+                </>
+              )}
+              <ShopShareBox username={profile.username} displayName={profile.displayName} />
             </div>
           </section>
           {/* Refreshing the profile after a review updates the rating badge; the list reloads too. */}
@@ -122,6 +148,23 @@ export default function SellerProfilePage({ sellerId }) {
             }}
           />
         </div>
+
+        {profile.story && (
+          <section className="shop-story" aria-labelledby="shop-story-heading">
+            <h2 id="shop-story-heading">{t('shop.storyHeading')}</h2>
+            <p>{profile.story}</p>
+          </section>
+        )}
+
+        {profile.breedingAnimals.length > 0 && (
+          <section className="shop-breeding" aria-labelledby="shop-breeding-heading">
+            <h2 id="shop-breeding-heading">{t('shop.breedingHeading')}</h2>
+            <p className="shop-breeding-intro">{t('shop.breedingIntro')}</p>
+            <ul className="shop-breeding-grid">
+              {profile.breedingAnimals.map((animal) => <BreedingAnimalCard key={animal.id} animal={animal} />)}
+            </ul>
+          </section>
+        )}
 
         <div className="seller-columns">
           <section className="seller-listings" aria-labelledby="seller-listings-heading">

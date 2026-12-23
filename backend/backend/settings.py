@@ -106,6 +106,7 @@ INSTALLED_APPS = [
     'genetics',
     'wanted',
     'staff',
+    'shop',
 ]
 
 MIDDLEWARE = [
@@ -484,6 +485,8 @@ LOGIN_LOCKOUT_MINUTES = env_int('LOGIN_LOCKOUT_MINUTES', 15)
 # for as long, so a name buyers know isn't quickly handed to someone else (account/usernames.py). 0 turns
 # both off.
 USERNAME_CHANGE_DAYS = env_int('USERNAME_CHANGE_DAYS', 30)
+# How many breeding animals a seller's shop page can show (shop app).
+SHOP_MAX_BREEDING_ANIMALS = env_int('SHOP_MAX_BREEDING_ANIMALS', 24)
 
 # Text messages (phone verification codes; account/sms.py). The console backend only logs the message,
 # for local development: set SMS_BACKEND to a real provider's backend before turning auctions on in

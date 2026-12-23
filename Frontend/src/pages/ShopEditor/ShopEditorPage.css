@@ -1,0 +1,92 @@
+.shop-editor-banner {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 1;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--color-surface-muted);
+}
+
+.shop-editor-banner--empty {
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  border: 1px dashed var(--color-border);
+  color: var(--color-text-subtle);
+  text-align: center;
+}
+
+/* A styled label around a visually hidden file input, so the button reads in the page's language. */
+.shop-editor-file {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.shop-editor-file:hover { border-color: var(--color-accent-bright); }
+.shop-editor-file:focus-within { outline: 2px solid var(--color-accent-bright); outline-offset: 2px; }
+.shop-editor-file.is-disabled { opacity: 0.6; cursor: default; }
+
+.shop-editor-file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.shop-editor-share { margin-top: 0; }
+
+.shop-editor-animal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 12px;
+}
+
+.shop-editor-animal > .tool-form { flex: 1 1 100%; }
+
+.shop-editor-animal-photo {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--color-surface-muted);
+}
+
+.shop-editor-animal-text {
+  display: grid;
+  flex: 1 1 160px;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.shop-editor-animal-form {
+  padding: 16px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 12px;
+  background: var(--color-surface-deep);
+}
+
+.shop-editor-animal-form h3 { margin: 0; font-size: 1.05rem; }
+
+.shop-editor-photo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.shop-editor-required { color: #f87171; }

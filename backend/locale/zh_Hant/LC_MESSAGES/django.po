@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 03:27+0800\n"
+"POT-Creation-Date: 2026-12-23 15:09+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -77,24 +77,24 @@ msgstr "輸入錯誤次數過多，請重新索取驗證碼。"
 msgid "That code is not right. Check the text message and try again."
 msgstr "驗證碼不正確，請檢查簡訊後再試一次。"
 
-#: account/serializers.py:194
+#: account/serializers.py:207
 #, python-format
 msgid "You can change your username again on %(date)s."
 msgstr "從 %(date)s 起，你才能再次變更使用者名稱。"
 
-#: account/serializers.py:198 authentication/serializers.py:28
+#: account/serializers.py:211 authentication/serializers.py:28
 msgid "Username already exists."
 msgstr "此使用者名稱已被使用。"
 
-#: account/serializers.py:206
+#: account/serializers.py:219
 msgid "Enter a LINE ID using letters, numbers, dots, dashes or underscores."
 msgstr "LINE ID 只能使用英文字母、數字、句點、連字號或底線。"
 
-#: account/serializers.py:215
+#: account/serializers.py:228
 msgid "Add your LINE ID first."
 msgstr "請先填寫你的 LINE ID。"
 
-#: account/serializers.py:223 authentication/serializers.py:33
+#: account/serializers.py:236 authentication/serializers.py:33
 msgid "Email already registered."
 msgstr "此電子郵件已經註冊過。"
 
@@ -1341,12 +1341,12 @@ msgid ""
 "until the auction ends."
 msgstr "這則刊登正在競標中，競標結束前無法標記為保留或已售出。"
 
-#: post/serializer.py:106
+#: post/serializer.py:106 shop/images.py:22
 #, python-format
 msgid "\"%(name)s\" is larger than 5 MB."
 msgstr "「%(name)s」超過 5 MB。"
 
-#: post/serializer.py:110
+#: post/serializer.py:110 shop/images.py:29
 #, python-format
 msgid "\"%(name)s\" has too many pixels. Use a photo under 50 megapixels."
 msgstr "「%(name)s」的像素過多，請使用 5000 萬像素以下的照片。"
@@ -1512,7 +1512,7 @@ msgstr "謝謝，我們已收到你的檢舉，團隊會審核這則刊登。"
 msgid "Send the photo order as a JSON list."
 msgstr "請以 JSON 陣列傳送照片順序。"
 
-#: post/views.py:275
+#: post/views.py:275 shop/images.py:41
 #, python-format
 msgid "\"%(name)s\" could not be read as an image."
 msgstr "無法讀取「%(name)s」這張圖片。"
@@ -1532,6 +1532,19 @@ msgstr "這個物種還沒有飼養指南。"
 #: post/views.py:613
 msgid "Only the seller can mark an inquiry as replied."
 msgstr "只有賣家可以將詢問標記為已回覆。"
+
+#: shop/views.py:78
+msgid "Choose an image."
+msgstr "請選擇圖片。"
+
+#: shop/views.py:127
+#, python-format
+msgid "A shop page can show up to %(count)s breeding animals."
+msgstr "賣場頁面最多可展示 %(count)s 隻種公種母。"
+
+#: shop/views.py:164
+msgid "List each of your breeding animals exactly once."
+msgstr "每隻種公種母都必須列出，且只能列出一次。"
 
 #: staff/permissions.py:40
 msgid "Confirm your sign-in code to use the staff page."

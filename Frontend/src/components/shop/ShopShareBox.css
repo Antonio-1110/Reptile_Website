@@ -1,0 +1,70 @@
+.shop-share {
+  margin-top: 16px;
+}
+
+.shop-share-label {
+  margin: 0 0 6px;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.shop-share-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.shop-share .shop-share-link {
+  min-width: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 10px;
+  color: var(--color-text);
+  background: var(--color-surface-deep);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.shop-share .shop-share-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-text);
+  background: transparent;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.shop-share-button:hover {
+  border-color: var(--color-accent-bright);
+}
+
+.shop-share-link:focus-visible,
+.shop-share-button:focus-visible {
+  outline: 2px solid var(--color-accent-bright);
+  outline-offset: 2px;
+}
+
+/* Scoped under .shop-share so page-level link colours (e.g. .tool-card a) don't win.
+   LINE's own green; white text on it passes contrast at this weight. */
+.shop-share .shop-share-line {
+  border-color: #06c755;
+  color: #fff;
+  background: #047a35;
+}
+
+.shop-share-status {
+  min-height: 1.2em;
+  margin: 6px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}

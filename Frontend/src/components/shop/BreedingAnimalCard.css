@@ -1,0 +1,60 @@
+.breeding-animal {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+
+.breeding-animal-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--color-surface-muted);
+}
+
+.breeding-animal-photo--empty {
+  display: grid;
+  place-items: center;
+  color: var(--color-text-faint);
+  font-size: 2.5rem;
+  font-weight: 800;
+}
+
+.breeding-animal-body {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px 14px;
+}
+
+.breeding-animal-name {
+  margin: 0;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.breeding-animal-sex--male { color: #93c5fd; }
+.breeding-animal-sex--female { color: #f9a8d4; }
+
+.breeding-animal-meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.breeding-animal-note {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.breeding-animal-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
