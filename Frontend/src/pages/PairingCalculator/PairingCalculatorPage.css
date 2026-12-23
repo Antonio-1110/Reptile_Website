@@ -60,7 +60,7 @@
 .pairing-page .pairing-calculate {
   margin-top: 20px;
   border-color: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
   background: var(--color-accent);
   font-weight: 700;
 }
@@ -86,4 +86,4 @@
 
 .pairing-note { padding: 10px 12px; border-left: 3px solid var(--color-accent); background: var(--color-surface-muted); }
 
-.pairing-error { color: #ef4444; }
+.pairing-error { color: var(--color-danger); }

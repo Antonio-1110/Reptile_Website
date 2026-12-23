@@ -11,8 +11,7 @@
   padding: 0.75rem 1.25rem;
   border: 0;
   border-radius: 25px;
-  /* Light text on the accent green in both themes (AGENTS.md: never --color-text, which is dark on paper pages). */
-  color: #fff;
+  color: var(--color-on-accent);
   background-color: var(--color-accent);
   font-size: 1rem;
   font-weight: 600;
@@ -20,7 +19,7 @@
   cursor: pointer;
 }
 
-.accountMenuToggle:hover { background-color: var(--color-accent-strong); }
+.accountMenuToggle:hover { background-color: var(--color-accent-strong); color: var(--color-on-accent); }
 .accountMenuToggle:focus-visible { outline: 2px solid var(--color-accent-bright); outline-offset: 2px; }
 .accountMenuCaret { font-size: 0.8em; transition: transform 0.15s ease-in-out; }
 .accountMenu.is-open .accountMenuCaret { transform: rotate(180deg); }

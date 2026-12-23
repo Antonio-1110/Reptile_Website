@@ -34,8 +34,8 @@
   overflow-wrap: anywhere;
 }
 
-.breeding-animal-sex--male { color: #93c5fd; }
-.breeding-animal-sex--female { color: #f9a8d4; }
+.breeding-animal-sex--male { color: var(--color-info); }
+.breeding-animal-sex--female { color: var(--color-danger); }
 
 .breeding-animal-meta {
   margin: 0;

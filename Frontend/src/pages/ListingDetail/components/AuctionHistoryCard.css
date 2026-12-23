@@ -10,7 +10,7 @@
 
 .auction-history-muted {
   margin: 12px 0 0;
-  color: #94a3b8;
+  color: var(--color-text-faint);
 }
 
 .auction-history-bids {
@@ -26,7 +26,7 @@
   align-items: center;
   gap: 12px;
   padding: 10px 0;
-  border-bottom: 1px solid #1f2937;
+  border-bottom: 1px solid var(--color-border-muted);
 }
 
 .auction-history-bid:last-child {
@@ -34,13 +34,13 @@
 }
 
 .auction-history-amount {
-  color: #e2e8f0;
+  color: var(--color-text);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .auction-history-bid.is-top .auction-history-amount {
-  color: #4ade80;
+  color: var(--color-success);
   font-size: 18px;
 }
 
@@ -52,20 +52,20 @@
 
 .auction-history-tag {
   padding: 2px 8px;
-  border: 1px solid #334155;
+  border: 1px solid var(--color-border-muted);
   border-radius: 999px;
-  color: #cbd5e1;
+  color: var(--color-text-muted);
   font-size: 11px;
   font-weight: 700;
 }
 
 .auction-history-tag--top {
-  border-color: rgba(74, 222, 128, 0.5);
-  color: #bbf7d0;
+  border-color: var(--color-success-border);
+  color: var(--color-success);
 }
 
 .auction-history-time {
-  color: #94a3b8;
+  color: var(--color-text-faint);
   font-size: 13px;
   white-space: nowrap;
 }
@@ -84,11 +84,11 @@
 
 .auction-history-terms > div:not(:last-child) {
   padding-bottom: 8px;
-  border-bottom: 1px solid #1f2937;
+  border-bottom: 1px solid var(--color-border-muted);
 }
 
 .auction-history-terms dt {
-  color: #94a3b8;
+  color: var(--color-text-faint);
 }
 
 .auction-history-terms dd {

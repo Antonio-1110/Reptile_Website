@@ -53,7 +53,7 @@
   cursor: pointer;
 }
 
-.review-star.is-on { color: #fbbf24; }
+.review-star.is-on { color: var(--color-warning); }
 .review-star:focus-within { outline: 2px solid var(--color-accent-bright); outline-offset: 2px; border-radius: 4px; }
 
 .review-form-comment { display: grid; gap: 6px; font-weight: 700; }
@@ -76,7 +76,7 @@
   padding: 8px 18px;
   border: 0;
   border-radius: 999px;
-  color: var(--color-text);
+  color: var(--color-on-accent);
   background: var(--color-accent);
   font-weight: 700;
   cursor: pointer;
@@ -84,16 +84,16 @@
 
 .review-delete {
   border: 0;
-  color: #fca5a5;
+  color: var(--color-danger);
   background: none;
   text-decoration: underline;
   cursor: pointer;
 }
 
-.review-error { margin: 0; color: #f87171; }
-.review-saved { margin: 0; color: #4ade80; }
+.review-error { margin: 0; color: var(--color-danger); }
+.review-saved { margin: 0; color: var(--color-success); }
 .review-hint { margin: 0; color: var(--color-text-muted); }
-.review-hint a { color: #93c5fd; }
+.review-hint a { color: var(--color-info); }
 
 .review-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 
@@ -113,13 +113,13 @@
 }
 
 .review-item-top time { margin-left: auto; color: var(--color-text-subtle); font-size: 0.85rem; }
-.review-stars { color: #fbbf24; letter-spacing: 1px; }
+.review-stars { color: var(--color-warning); letter-spacing: 1px; }
 
 .review-mine {
   padding: 2px 8px;
   border-radius: 999px;
-  color: #052e16;
-  background: #4ade80;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -127,7 +127,7 @@
 .review-more {
   justify-self: center;
   padding: 8px 16px;
-  border: 1px solid #334155;
+  border: 1px solid var(--color-border-muted);
   border-radius: 999px;
   color: var(--color-text);
   background: transparent;

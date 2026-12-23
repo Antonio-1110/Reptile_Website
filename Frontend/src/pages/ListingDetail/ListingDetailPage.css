@@ -2,8 +2,8 @@
   display: grid;
   place-items: center;
   min-height: 100vh;
-  color: #f8fafc;
-  background: #0b1220;
+  color: var(--color-text);
+  background: var(--color-surface-deep);
 }
 
 .listing-detail-missing-inner {
@@ -12,8 +12,8 @@
 
 .listing-detail-page {
   min-height: 100vh;
-  color: #e5ebf7;
-  background: #0b1220;
+  color: var(--color-text);
+  background: var(--color-surface-deep);
 }
 
 .listing-detail-inner {
@@ -35,12 +35,12 @@
 .listing-detail-topbar .back-link { margin-bottom: 0; }
 
 .listing-detail-seller-tag {
-  color: #94a3b8;
+  color: var(--color-text-faint);
   font-size: 14px;
   text-decoration: none;
 }
 
-.listing-detail-seller-tag:hover { color: #cbd5e1; text-decoration: underline; }
+.listing-detail-seller-tag:hover { color: var(--color-text-muted); text-decoration: underline; }
 
 /* --- Layout ---
    A long left column (photos, then everything you read) and a summary panel on the right that stays
@@ -98,9 +98,9 @@
 }
 
 .listing-detail-card {
-  border: 1px solid #1f2937;
+  border: 1px solid var(--color-border-muted);
   border-radius: 24px;
-  background: #111827;
+  background: var(--color-surface-deep);
 }
 
 /* --- Gallery --- */
@@ -110,9 +110,9 @@
 
 .listing-detail-hero-frame {
   overflow: hidden;
-  border: 1px solid #334155;
+  border: 1px solid var(--color-border-muted);
   border-radius: 18px;
-  background: #0f172a;
+  background: var(--color-surface-deep);
 }
 
 .listing-detail-hero-button {
@@ -138,7 +138,7 @@
   /* Matches the cover crop tool's aspect ratio (COVER_ASPECT_RATIO in ImageCropModal.jsx) and the cards. */
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  background: #0f172a;
+  background: var(--color-surface-deep);
 }
 
 .listing-detail-thumbnails {
@@ -152,14 +152,14 @@
   flex-shrink: 0;
   padding: 0;
   overflow: hidden;
-  border: 1px solid #334155;
+  border: 1px solid var(--color-border-muted);
   border-radius: 12px;
   background: transparent;
   cursor: pointer;
 }
 
 .listing-detail-thumbnail.is-selected {
-  border: 2px solid #60a5fa;
+  border: 2px solid var(--color-info-border);
 }
 
 .listing-detail-thumbnail img {
@@ -184,7 +184,7 @@
 }
 
 .listing-detail-kicker {
-  color: #60a5fa;
+  color: var(--color-info);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 1.2px;
@@ -192,11 +192,11 @@
 }
 
 .listing-detail-kicker--auction {
-  color: #4ade80;
+  color: var(--color-success);
 }
 
-.listing-detail-kicker--reserved { color: #fbbf24; }
-.listing-detail-kicker--sold { color: #f87171; }
+.listing-detail-kicker--reserved { color: var(--color-warning); }
+.listing-detail-kicker--sold { color: var(--color-danger); }
 
 .listing-detail-summary-actions {
   display: flex;
@@ -205,7 +205,7 @@
 }
 
 .listing-detail-rating {
-  color: #fbbf24;
+  color: var(--color-warning);
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
@@ -216,7 +216,7 @@
 .listing-detail-report {
   padding: 0;
   border: none;
-  color: #94a3b8; /* #64748b was 3.1:1 on the panel; this is 6.4:1 */
+  color: var(--color-text-faint); /* #64748b was 3.1:1 on the panel; this is 6.4:1 */
   background: transparent;
   font-size: 12px;
   text-decoration: underline;
@@ -240,7 +240,7 @@
 
 .listing-detail-subtitle {
   margin-top: -8px;
-  color: #cbd5e1;
+  color: var(--color-text-muted);
   font-size: 18px;
 }
 
@@ -252,10 +252,10 @@
 
 .listing-detail-gene {
   padding: 8px 10px;
-  border: 1px solid #334155;
+  border: 1px solid var(--color-border-muted);
   border-radius: 999px;
-  color: #dbeafe;
-  background: #1e293b;
+  color: var(--color-info);
+  background: var(--color-surface);
   font-size: 12px;
 }
 
@@ -267,21 +267,21 @@
 
 .listing-detail-note {
   margin: -4px 0 0;
-  color: #94a3b8;
+  color: var(--color-text-faint);
   font-size: 14px;
 }
 
 .listing-detail-alert {
   margin: 0;
-  color: #fbbf24;
+  color: var(--color-warning);
   font-size: 14px;
 }
 
 .listing-detail-retry {
   padding: 2px 10px;
-  border: 1px solid #22c55e;
+  border: 1px solid var(--color-accent);
   border-radius: 999px;
-  color: #bbf7d0;
+  color: var(--color-success);
   background: transparent;
   cursor: pointer;
 }
@@ -301,12 +301,12 @@
 }
 
 .listing-detail-bid-price span {
-  color: #94a3b8;
+  color: var(--color-text-faint);
   font-size: 14px;
 }
 
 .listing-detail-bid-price strong {
-  color: #4ade80;
+  color: var(--color-success);
   font-size: 40px;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -321,20 +321,20 @@
 
 .listing-detail-stats > div {
   padding: 10px 12px;
-  border: 1px solid #1f2937;
+  border: 1px solid var(--color-border-muted);
   border-radius: 14px;
-  background: #0f172a;
+  background: var(--color-surface-deep);
 }
 
 .listing-detail-stats dt {
   margin-bottom: 4px;
-  color: #94a3b8;
+  color: var(--color-text-faint);
   font-size: 12px;
 }
 
 .listing-detail-stats dd {
   margin: 0;
-  color: #f8fafc;
+  color: var(--color-text);
   font-size: 17px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -346,10 +346,10 @@
   align-items: center;
   width: 100%;
   padding: 14px 16px;
-  border: 1px solid #334155;
+  border: 1px solid var(--color-border-muted);
   border-radius: 14px;
-  color: #dbeafe;
-  background: #0f172a;
+  color: var(--color-info);
+  background: var(--color-surface-deep);
   font-size: 15px;
   font-weight: 700;
   text-decoration: none;
@@ -360,7 +360,7 @@
 .listing-detail-thumbnail:focus-visible,
 .listing-detail-more-link:focus-visible,
 .listing-detail-retry:focus-visible {
-  outline: 2px solid #60a5fa;
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -380,9 +380,9 @@
   width: min(1100px, 92vw);
   max-height: 90vh;
   overflow: hidden;
-  border: 1px solid #334155;
+  border: 1px solid var(--color-border-muted);
   border-radius: 20px;
-  background: #020817;
+  background: var(--color-surface-deep);
 }
 
 .listing-detail-lightbox-close {
@@ -394,7 +394,7 @@
   height: 38px;
   border: none;
   border-radius: 999px;
-  color: #f8fafc;
+  color: #fff;
   background: rgba(15, 23, 42, 0.8);
   font-size: 24px;
   cursor: pointer;
@@ -419,7 +419,7 @@
 
 .listing-detail-about p {
   margin: 0;
-  color: #dbeafe;
+  color: var(--color-info);
   line-height: 1.8;
 }
 
@@ -446,11 +446,11 @@
 
 .listing-detail-fact:not(:last-child) {
   padding-bottom: 8px;
-  border-bottom: 1px solid #1f2937;
+  border-bottom: 1px solid var(--color-border-muted);
 }
 
 .listing-detail-fact dt {
-  color: #94a3b8;
+  color: var(--color-text-faint);
 }
 
 .listing-detail-fact dd {
@@ -538,9 +538,9 @@
   text-transform: none;
 }
 
-.paper-theme .listing-detail-kicker--reserved { color: #8a5a00; }
-.paper-theme .listing-detail-kicker--sold { color: #b91c1c; }
-.paper-theme .listing-detail-rating { color: #8a5a00; }
+.paper-theme .listing-detail-kicker--reserved { color: var(--color-warning); }
+.paper-theme .listing-detail-kicker--sold { color: var(--color-danger); }
+.paper-theme .listing-detail-rating { color: var(--color-warning); }
 .paper-theme .listing-detail-report { color: var(--color-text-subtle); }
 
 .paper-theme .listing-detail-title {
@@ -568,7 +568,7 @@ html:lang(zh-Hant) .paper-theme .listing-detail-title { font-family: inherit; fo
 }
 
 .paper-theme :is(.listing-detail-note, .listing-detail-bid-price span, .listing-detail-stats dt, .listing-detail-fact dt) { color: var(--color-text-subtle); }
-.paper-theme .listing-detail-alert { color: #8a5a00; }
+.paper-theme .listing-detail-alert { color: var(--color-warning); }
 .paper-theme .listing-detail-retry { border-color: var(--color-accent); color: var(--color-accent); }
 .paper-theme .listing-detail-bid-price strong { color: var(--color-text); }
 .paper-theme .listing-detail-stats > div { border-color: var(--color-border-muted); background: var(--color-surface-deep); }

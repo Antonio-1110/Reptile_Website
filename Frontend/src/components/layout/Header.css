@@ -70,14 +70,14 @@
 .searchTags:focus-within { border-color: var(--color-accent-bright); box-shadow: 0 0 0 3px var(--color-focus-ring); }
 .searchTags .searchBar { min-width: 80px; max-width: none; flex: 1; padding: 0.5rem; border: 0; background: transparent; }
 .searchTags .searchBar:focus { box-shadow: none; }
-.searchTag { display: inline-flex; align-items: center; gap: 4px; max-width: 45%; padding: 4px 8px; overflow: hidden; border-radius: 999px; color: var(--color-text); background: var(--color-accent); font-size: 0.75rem; white-space: nowrap; text-overflow: ellipsis; }
+.searchTag { display: inline-flex; align-items: center; gap: 4px; max-width: 45%; padding: 4px 8px; overflow: hidden; border-radius: 999px; color: var(--color-on-accent); background: var(--color-accent); font-size: 0.75rem; white-space: nowrap; text-overflow: ellipsis; }
 .searchTag button { border: 0; color: inherit; background: transparent; cursor: pointer; font-size: 1rem; line-height: 1; }
 .searchSuggestions { position: absolute; z-index: 1001; top: calc(100% + 6px); width: 100%; overflow: hidden; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); box-shadow: 0 8px 20px var(--color-overlay); }
 .searchSuggestions button { display: flex; justify-content: space-between; width: 100%; padding: 8px 12px; border: 0; color: var(--color-text); background: transparent; cursor: pointer; text-align: left; }
-.searchSuggestions button:hover { background: var(--color-accent); }
+.searchSuggestions button:hover { background: var(--color-accent); color: var(--color-on-accent); }
 .searchSuggestions small { color: var(--color-text-subtle); }
-.searchButton { align-self: stretch; padding: 0 18px; white-space: nowrap; border: 0; border-radius: 999px; color: var(--color-text); background: var(--color-accent); cursor: pointer; font-weight: 600; }
-.searchButton:hover { background: var(--color-accent-strong); }
+.searchButton { align-self: stretch; padding: 0 18px; white-space: nowrap; border: 0; border-radius: 999px; color: var(--color-on-accent); background: var(--color-accent); cursor: pointer; font-weight: 600; }
+.searchButton:hover { background: var(--color-accent-strong); color: var(--color-on-accent); }
 
 .searchBar {
   width: 100%;
@@ -177,12 +177,13 @@
   min-width: 5.5rem;
   text-align: center;
   text-decoration: none;
-  color: #fff;
+  color: var(--color-on-accent);
   background-color: var(--color-accent);
 }
 
 .headerButton:hover {
   background-color: var(--color-accent-strong);
+  color: var(--color-on-accent);
   transform: translateY(-1px);
 }
 
@@ -256,7 +257,7 @@
 .paper-theme .searchButton,
 .paper-theme .headerButton,
 .paper-theme .searchTag {
-  color: #fff;
+  color: var(--color-on-accent);
 }
 
 .paper-theme .searchButton,
@@ -267,7 +268,7 @@
 }
 
 .paper-theme .searchSuggestions button:hover {
-  color: #fff;
+  color: var(--color-on-accent);
 }
 
 .paper-theme .searchSuggestions button:hover small {

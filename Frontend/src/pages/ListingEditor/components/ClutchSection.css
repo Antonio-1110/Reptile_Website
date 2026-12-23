@@ -31,7 +31,7 @@
 .clutch-row fieldset {
   min-width: 0;
   padding: 0.75rem;
-  border: 1px solid oklch(37.3% 0.034 259.733);
+  border: 1px solid var(--color-border-muted);
   border-radius: 0.5rem;
 }
 
@@ -54,7 +54,7 @@
 .clutch-remove,
 .clutch-add {
   padding: 0.5rem 0.75rem;
-  border: 1px solid oklch(37.3% 0.034 259.733);
+  border: 1px solid var(--color-border-muted);
   border-radius: 0.5rem;
   font-size: 0.875rem;
   font-weight: 600;
@@ -62,19 +62,19 @@
 
 .clutch-remove {
   margin-top: 0.75rem;
-  color: oklch(70.4% 0.191 22.216);
+  color: var(--color-danger);
   background: transparent;
 }
 
 .clutch-add {
-  color: #fff;
+  color: var(--color-on-accent);
   background-color: var(--color-accent);
   border-color: var(--color-accent);
 }
 
 .clutch-remove:focus-visible,
 .clutch-add:focus-visible {
-  outline: 2px solid oklch(72.3% 0.219 149.579);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 

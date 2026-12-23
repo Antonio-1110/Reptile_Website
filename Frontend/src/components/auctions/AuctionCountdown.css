@@ -20,28 +20,28 @@
 }
 
 .auction-countdown--live {
-  border-color: rgba(74, 222, 128, 0.45);
-  color: #bbf7d0;
-  background: rgba(20, 83, 45, 0.85);
+  border-color: var(--color-success-border);
+  color: var(--color-success);
+  background: var(--color-success-bg);
 }
 
 .auction-countdown--ending {
-  border-color: rgba(251, 146, 60, 0.6);
-  color: #fed7aa;
-  background: rgba(124, 45, 18, 0.9);
+  border-color: var(--color-warning-border);
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
 }
 
 .auction-countdown--upcoming {
-  border-color: rgba(96, 165, 250, 0.5);
-  color: #dbeafe;
-  background: rgba(30, 58, 138, 0.85);
+  border-color: var(--color-info-border);
+  color: var(--color-info);
+  background: var(--color-info-bg);
 }
 
 .auction-countdown--ended,
 .auction-countdown--cancelled {
-  border-color: rgba(148, 163, 184, 0.4);
-  color: #e2e8f0;
-  background: rgba(30, 41, 59, 0.9);
+  border-color: var(--color-border-muted);
+  color: var(--color-text);
+  background: var(--color-surface-muted);
 }
 
 .auction-countdown-dot {

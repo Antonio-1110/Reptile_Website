@@ -1,6 +1,7 @@
 import './Footer.css';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import ThemePicker from '../ui/ThemePicker';
 
 export default function Footer() {
   const { t } = useTranslation();
@@ -18,6 +19,9 @@ export default function Footer() {
         <Link to="/privacy">{t('legal.privacyLink')}</Link>
         <Link to="/terms">{t('legal.termsLink')}</Link>
       </nav>
+      <div className="site-footer-theme">
+        <ThemePicker compact />
+      </div>
     </footer>
   );
 }

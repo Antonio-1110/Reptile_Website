@@ -30,15 +30,15 @@
 }
 
 .language-option {
-  color: oklch(70.7% 0.022 261.325);
+  color: var(--color-text-faint);
 }
 
 .language-option:hover {
-  color: #fff;
+  color: var(--color-text);
 }
 
 .language-option.is-active {
-  color: oklch(79.2% 0.209 151.711);
+  color: var(--color-accent-bright);
 }
 
 .paper-theme .language-option { color: var(--color-text-subtle); }

@@ -89,4 +89,4 @@
   gap: 12px;
 }
 
-.shop-editor-required { color: #f87171; }
+.shop-editor-required { color: var(--color-danger); }
