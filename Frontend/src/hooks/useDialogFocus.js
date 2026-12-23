@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -7,8 +7,10 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
 // focused before (usually the button that opened it).
 export default function useDialogFocus(dialogRef, onClose, initialFocusRef = null) {
   // The latest onClose, so Escape does what the dialog currently wants (e.g. nothing while saving).
+  // A layout effect, so it's current as soon as the DOM is: with a passive effect, an Escape pressed
+  // right after a re-render (say the error that ends saving) could still reach the old onClose.
   const onCloseRef = useRef(onClose);
-  useEffect(() => {
+  useLayoutEffect(() => {
     onCloseRef.current = onClose;
   });
 
