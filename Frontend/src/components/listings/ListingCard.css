@@ -242,3 +242,19 @@ html:lang(zh-Hant) .card-title {
 .card-price--free {
   color: var(--color-accent-strong);
 }
+
+/* "Price dropped (was NT$…)" and "Seller away": small notes under the price. */
+.card-price-drop,
+.card-away {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.card-price-drop {
+  color: var(--color-accent-bright);
+}
+
+.card-away {
+  color: var(--color-text-subtle);
+}

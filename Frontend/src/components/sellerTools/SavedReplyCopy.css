@@ -1,0 +1,53 @@
+.saved-reply-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 8px;
+  font-size: 0.9rem;
+}
+
+.saved-reply-copy label {
+  font-weight: 600;
+}
+
+.saved-reply-copy select {
+  max-width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.saved-reply-copy button {
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.saved-reply-copy button:focus-visible,
+.saved-reply-copy select:focus-visible {
+  outline: 3px solid var(--color-accent-hover);
+  outline-offset: 2px;
+}
+
+.saved-reply-copy-state {
+  color: var(--color-text-subtle);
+}
+
+.saved-reply-copy-empty {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+}
+
+.saved-reply-copy-empty a {
+  color: inherit;
+  text-decoration: underline;
+}

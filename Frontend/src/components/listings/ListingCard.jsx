@@ -81,6 +81,10 @@ export default function ListingCard({ animal }) {
           )}
         </div>
 
+        {animal.priceWas && !clutch && !animal.isRehoming && (
+          <p className="card-price-drop">{t('priceDrop.cardBadge', { price: formatMoney(animal.priceWas, 'TWD', i18n.resolvedLanguage) })}</p>
+        )}
+        {animal.sellerAway && <p className="card-away">{t('awayMode.cardBadge')}</p>}
         <p className="card-location">{locationName}</p>
 
         <div className="card-seller-row">

@@ -171,7 +171,7 @@ describe('createListing and updateListing: the fields sent', () => {
     expect(method).toBe('POST');
     expect(url).toMatch(/\/posts\/live-animals\/$/);
     expect(Object.keys(body).sort()).toEqual([
-      'age_years', 'description', 'diets', 'genetics', 'is_rehoming', 'life_stage', 'location', 'open_to_trades', 'price',
+      'age_years', 'description', 'diets', 'genetics', 'is_rehoming', 'life_stage', 'location', 'open_to_trades', 'permit_number', 'price',
       'rehoming_reason', 'sex', 'shipping_methods', 'size_cm', 'species', 'title', 'trade_wants', 'weight_grams',
     ]);
     expect(body).toMatchObject({ sex: '0.1', genetics: 'Pied', age_years: 2, weight_grams: 1500, size_cm: null, price: null });

@@ -133,6 +133,7 @@ export default function MyListingsPage() {
           <div className="my-listings-header-links">
             {auctionsOn && <Link to="/orders" className="my-listings-orders">{t('myListings.orders')}</Link>}
             {listings?.length > 0 && <Link to="/my-listings/labels" className="my-listings-labels">{t('expoLabels.open')}</Link>}
+            <Link to="/seller-tools" className="my-listings-labels">{t('sellerToolsPage.menuItem')}</Link>
             <Link to="/sell" className="my-listings-new">
               {t('myListings.newListing')}
             </Link>
@@ -193,6 +194,11 @@ export default function MyListingsPage() {
                         title={t(`speciesReview.${listing.species_review.status}Hint`, { name: listing.species_review.name })}
                       >
                         {t(`speciesReview.${listing.species_review.status}Badge`)}
+                      </span>
+                    )}
+                    {['needed', 'pending', 'rejected'].includes(listing.permit_status) && (
+                      <span className="my-listings-species-review my-listings-species-review--pending" title={t(`protectedSpecies.status.${listing.permit_status}`)}>
+                        {t(`protectedSpecies.badge.${listing.permit_status}`)}
                       </span>
                     )}
                   </div>

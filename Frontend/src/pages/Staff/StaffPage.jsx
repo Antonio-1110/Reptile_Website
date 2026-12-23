@@ -12,6 +12,7 @@ import StaffListings from './sections/StaffListings';
 import StaffAccounts from './sections/StaffAccounts';
 import StaffAccountDetail from './sections/StaffAccountDetail';
 import StaffSpecies from './sections/StaffSpecies';
+import StaffPermits from './sections/StaffPermits';
 import StaffApplications from './sections/StaffApplications';
 import StaffMoney from './sections/StaffMoney';
 import StaffShillFlags from './sections/StaffShillFlags';
@@ -24,6 +25,7 @@ const SECTIONS = [
   ['listings', 'listings'],
   ['accounts', 'accounts'],
   ['species', 'species'],
+  ['permits', 'permits', 'protectedSpecies.staff.section'],
   ['applications', 'applications'],
   ['money', 'money'],
   ['shill-flags', 'shillFlags'],
@@ -74,10 +76,10 @@ export default function StaffPage() {
         <nav className="staff-nav" aria-label={t('staff.navLabel')}>
           <p className="staff-nav-title">{t('staff.title')}</p>
           <ul>
-            {SECTIONS.map(([path, key]) => (
+            {SECTIONS.map(([path, key, labelKey]) => (
               <li key={key}>
                 <NavLink end={path === ''} to={path ? `/staff/${path}` : '/staff'} className="staff-nav-link">
-                  {t(`staff.sections.${key}`)}
+                  {t(labelKey || `staff.sections.${key}`)}
                 </NavLink>
               </li>
             ))}
@@ -91,6 +93,7 @@ export default function StaffPage() {
             <Route path="accounts" element={<StaffAccounts />} />
             <Route path="accounts/:id" element={<StaffAccountDetail />} />
             <Route path="species" element={<StaffSpecies />} />
+            <Route path="permits" element={<StaffPermits />} />
             <Route path="applications" element={<StaffApplications />} />
             <Route path="money" element={<StaffMoney />} />
             <Route path="shill-flags" element={<StaffShillFlags />} />
