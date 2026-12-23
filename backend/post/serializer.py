@@ -42,6 +42,14 @@ class RenewalFlagMixin(serializers.Serializer):
     """`needs_renewal`, for the seller only: the listing expired or was flagged as stale (post/expiry.py)."""
     needs_renewal = serializers.SerializerMethodField()
 
+    def update(self, instance, validated_data):
+        # A seller editing a listing that's still on sale shows it's still for sale: the expiry clock
+        # starts again. An expired one still needs "Renew" (post/expiry.py) to come back.
+        if instance.status != 'expired':
+            from django.utils import timezone
+            instance.renewed_at, instance.expiry_warned_at = timezone.now(), None
+        return super().update(instance, validated_data)
+
     def get_needs_renewal(self, obj):
         request = self.context.get('request')
         if not request or getattr(request.user, 'pk', None) != obj.account_id:

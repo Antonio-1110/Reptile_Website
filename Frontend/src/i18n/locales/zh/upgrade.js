@@ -1,5 +1,5 @@
 export default {
-  title: "升級您的賣家帳號",
+  title: "升級你的賣家帳號",
   subtitle: "商業帳號可刊登更多動物、上傳更多照片，並可舉辦拍賣。",
   subtitleNoAuctions: "商業帳號可刊登更多動物、上傳更多照片。",
   back: "返回帳號設定",

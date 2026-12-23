@@ -43,7 +43,7 @@ export default function SellOnReptilianPage() {
               </>
             ) : (
               <>
-                <Link to="/signin?mode=register" className="sell-primary">{t("sellOnReptilian.register")}</Link>
+                <Link to="/signin?mode=register&next=/sell" className="sell-primary">{t("sellOnReptilian.register")}</Link>
                 <Link to={applyLink} className="sell-secondary">{t("sellOnReptilian.apply")}</Link>
               </>
             )}
@@ -98,7 +98,7 @@ export default function SellOnReptilianPage() {
           <ol className="sell-steps">
             {STEPS.map((key) => <li key={key}>{t(`sellOnReptilian.steps.${key}`)}</li>)}
           </ol>
-          <Link to={signedIn ? applyLink : "/signin?mode=register"} className="sell-primary">
+          <Link to={signedIn ? applyLink : "/signin?mode=register&next=/sell"} className="sell-primary">
             {t(signedIn ? "sellOnReptilian.apply" : "sellOnReptilian.register")}
           </Link>
         </div>

@@ -49,6 +49,11 @@
   background: #b91c1c;
 }
 
+.card-status--expired {
+  color: #fff;
+  background: #4b5563;
+}
+
 .card-title-link {
   color: inherit;
   text-decoration: none;

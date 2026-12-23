@@ -113,14 +113,22 @@ export default function SellerProfilePage({ sellerId }) {
               <SellerSafetyActions sellerId={profile.id} sellerName={profile.displayName || profile.username} />
             </div>
           </section>
-          {/* Refreshing the profile after a review updates the rating badge; the list reloads too. */}
-          <SellerReviewForm
-            profile={profile}
-            onChanged={() => {
-              loadProfile();
-              setReviewsVersion((version) => version + 1);
-            }}
-          />
+          {profile.isMe ? (
+            <section className="seller-review-panel">
+              <p className="review-hint">
+                {t('sellerTools.ownPage.body')} <Link to="/settings">{t('sellerTools.ownPage.edit')}</Link>
+              </p>
+            </section>
+          ) : (
+            /* Refreshing the profile after a review updates the rating badge; the list reloads too. */
+            <SellerReviewForm
+              profile={profile}
+              onChanged={() => {
+                loadProfile();
+                setReviewsVersion((version) => version + 1);
+              }}
+            />
+          )}
         </div>
 
         <div className="seller-columns">

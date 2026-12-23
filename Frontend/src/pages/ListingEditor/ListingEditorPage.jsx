@@ -81,6 +81,8 @@ export default function ListingEditorPage({ editId = null, editCategory = null }
   const [submitError, setSubmitError] = useState([]);
   // Set once a new listing is saved; the form is swapped for a summary so it can't be posted twice.
   const [created, setCreated] = useState(null);
+  const [confirmingPhotos, setConfirmingPhotos] = useState(false);
+  const photoDuplicateRef = useRef(false);
   const [quota, setQuota] = useState(null);
   const [quotaLoading, setQuotaLoading] = useState(true);
   const [quotaError, setQuotaError] = useState(null);
@@ -220,8 +222,18 @@ export default function ListingEditorPage({ editId = null, editCategory = null }
       return null;
     } catch (error) {
       if (error.duplicateOf && isEditing) setDuplicate({ message: error.message, duplicateOf: error.duplicateOf });
+      photoDuplicateRef.current = Boolean(error.duplicateOf);
       return error.message;
     }
+  };
+
+  // The new listing is saved but its photos looked like another listing's: the seller says it's a
+  // different animal, so the same photos go up with the confirmation.
+  const confirmCreatedPhotos = async () => {
+    setConfirmingPhotos(true);
+    const photoError = await uploadPhotos(created.id, true);
+    setCreated((current) => ({ ...current, photoError, photoDuplicate: Boolean(photoError) && photoDuplicateRef.current }));
+    setConfirmingPhotos(false);
   };
 
   // A typed name that is exactly a listed species (say its label in the UI language, which the server
@@ -274,10 +286,12 @@ export default function ListingEditorPage({ editId = null, editCategory = null }
     setSubmitting(true);
     try {
       const listing = await createListing(withResolvedSpecies(data));
+      photoDuplicateRef.current = false;
       const photoError = await uploadPhotos(listing.id, confirmNotDuplicate);
+      const photoDuplicate = Boolean(photoError) && photoDuplicateRef.current;
       // The API's category ("equipment"), not the form's "enclosure", so the links below reach the right page.
       const category = formData.category === "live_animal" ? "live_animal" : "equipment";
-      setCreated({ id: listing.id, category, title: listing.title, photoError, speciesReview: listing.species_review, price: formData.price === "" ? null : formData.price, location: formData.location });
+      setCreated({ id: listing.id, category, title: listing.title, photoError, photoDuplicate, speciesReview: listing.species_review, price: formData.price === "" ? null : formData.price, location: formData.location });
       window.scrollTo(0, 0);
       // The quota only feeds the notice for the next listing; failing to refresh it isn't worth an error.
       getCurrentProfile().then(setQuota).catch(() => {});
@@ -321,6 +335,11 @@ export default function ListingEditorPage({ editId = null, editCategory = null }
                 {t("createListing.errors.photos", { reason: created.photoError })}{" "}
                 <Link to={editPath(created.id, created.category)}>{t("createListing.created.addPhotos")}</Link>
               </p>
+            )}
+            {created.photoDuplicate && (
+              <button type="button" onClick={confirmCreatedPhotos} disabled={confirmingPhotos} className="listing-editor-confirm-photos">
+                {confirmingPhotos ? t("sellerTools.saving") : t("sellerTools.confirmPhotos")}
+              </button>
             )}
             {!created.speciesReview && <ShareToLineButton listing={created} />}
             <div className="listing-editor-created-actions">

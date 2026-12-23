@@ -160,3 +160,33 @@ class CareSheetTests(ListingToolsBase):
         CareSheet.objects.create(species=self.species, summary_en='Draft')
         self.assertEqual(self.client.get(reverse('species-care', args=[self.species.pk])).status_code, 404)
         self.assertFalse(self.client.get(reverse('species-detail', args=[self.species.pk])).data['has_care_sheet'])
+
+
+class EditingRenewsTests(ListingToolsBase):
+    def test_editing_a_listing_on_sale_restarts_the_expiry_clock(self):
+        post = make_animal(self.seller, self.species)
+        LiveAnimalPost.objects.filter(pk=post.pk).update(expiry_warned_at=timezone.now())
+        self.client.force_authenticate(self.seller)
+        response = self.client.patch(reverse('live-animal-detail', args=[post.pk]), {'price': '900'}, format='json')
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.data['needs_renewal'])
+        post.refresh_from_db()
+        self.assertIsNone(post.expiry_warned_at)
+        self.assertIsNotNone(post.renewed_at)
+
+    def test_editing_an_expired_listing_leaves_it_expired(self):
+        post = make_animal(self.seller, self.species, status='expired')
+        self.client.force_authenticate(self.seller)
+        response = self.client.patch(reverse('live-animal-detail', args=[post.pk]), {'price': '900'}, format='json')
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.data['needs_renewal'])
+
+
+class OwnSellerPageTests(ListingToolsBase):
+    def test_the_seller_is_told_it_is_their_own_page(self):
+        make_animal(self.seller, self.species)
+        url = reverse('seller-profile', args=[self.seller.pk])
+        self.client.force_authenticate(self.seller)
+        self.assertTrue(self.client.get(url).data['is_me'])
+        self.client.force_authenticate(self.buyer)
+        self.assertFalse(self.client.get(url).data['is_me'])

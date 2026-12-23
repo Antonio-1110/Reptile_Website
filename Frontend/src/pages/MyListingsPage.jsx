@@ -9,6 +9,7 @@ import { deleteListing, getCurrentProfile, getMyListings, isLoggedIn, updateList
 import { getMyAuctions } from '../api/auctionsApi';
 import AuctionStats from '../components/auctions/AuctionStats';
 import { Link } from 'react-router';
+import { formatMoney } from '../utils/auctionFormat';
 import useFeature from '../hooks/useFeature';
 import { getListingPerformance, renewListing } from '../api/sellerToolsApi';
 import SalePricePrompt from './MyListings/SalePricePrompt';
@@ -16,7 +17,7 @@ import SalePricePrompt from './MyListings/SalePricePrompt';
 const STATUSES = ['available', 'reserved', 'sold'];
 
 export default function MyListingsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const auctionsOn = useFeature('auctions');
   const [listings, setListings] = useState(null);
   const [error, setError] = useState(null);
@@ -190,7 +191,7 @@ export default function MyListingsPage() {
                       </span>
                     )}
                   </div>
-                  <p className="my-listings-price">${listing.price ?? '—'}</p>
+                  <p className="my-listings-price">{listing.price == null || listing.price === '' ? '—' : formatMoney(listing.price, 'TWD', i18n.resolvedLanguage)}</p>
                   {listing.needs_renewal && (
                     <p className="my-listings-renewal" role="note">
                       {t(listing.status === 'expired' ? 'sellerTools.expiredHint' : 'sellerTools.renewHint')}

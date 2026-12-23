@@ -344,6 +344,8 @@ LISTING_EXPIRY_GRACE_DAYS = env_int('LISTING_EXPIRY_GRACE_DAYS', 14)
 FOLLOW_ALERT_HOURS = env_int('FOLLOW_ALERT_HOURS', 12)
 # Open wanted ads one buyer may have at a time (wanted app).
 WANTED_MAX_OPEN = env_int('WANTED_MAX_OPEN', 5)
+# Open wanted ads drop off the public list after this many days without an edit.
+WANTED_LIST_DAYS = env_int('WANTED_LIST_DAYS', 60)
 
 
 # Static files (CSS, JavaScript, Images)

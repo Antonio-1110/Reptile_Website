@@ -1,4 +1,8 @@
+from datetime import timedelta
+
+from django.conf import settings
 from django.db import IntegrityError, transaction
+from django.utils import timezone
 from django.db.models import Count, Exists, OuterRef, Q
 from django.utils.translation import gettext as _
 from django_filters.rest_framework import DjangoFilterBackend
@@ -40,7 +44,10 @@ class WantedAdViewSet(viewsets.ModelViewSet):
         ).order_by('-created_at', '-id')
         public = Q(is_hidden=False, account__is_active=True)
         if self.action == 'list':
-            return queryset.filter(public, status=WantedAd.Status.OPEN)
+            # An ad nobody has touched for WANTED_LIST_DAYS is probably settled; the buyer can reopen it
+            # (any edit) to bring it back.
+            fresh = timezone.now() - timedelta(days=settings.WANTED_LIST_DAYS)
+            return queryset.filter(public, status=WantedAd.Status.OPEN, updated_at__gte=fresh)
         if self.action == 'mine':
             return queryset.filter(account=user)
         if user.is_authenticated:

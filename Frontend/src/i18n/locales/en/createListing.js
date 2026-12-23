@@ -58,7 +58,7 @@ export default {
   },
   basic: {
     title: "Basic details",
-    titleLabel: "Listing Title",
+    titleLabel: "Listing title",
     titlePlaceholder: "A captivating title",
     description: "Description",
     descriptionPlaceholder: "Describe the listing and its condition.",
@@ -71,7 +71,7 @@ export default {
     speciesOptions: "Choose a stored species",
   },
   categories: {
-    live_animal: "Live Animal",
+    live_animal: "Live animal",
     enclosure: "Enclosure / Equipment",
     heating: "Heating",
     food: "Food",
@@ -94,9 +94,9 @@ export default {
   biological: {
     title: "Biological data",
     sex: "Sex",
-    genetics: "Genetics / Traits",
+    genetics: "Genetics / traits",
     geneticsPlaceholder: "Separate traits with / (up to 12 traits, 8 words each)",
-    lifeStage: "Age / Life Stage",
+    lifeStage: "Age / life stage",
     ageYears: "Age (years)",
     ageYearsPlaceholder: "I am __ years old",
     weight: "Weight",
@@ -107,13 +107,13 @@ export default {
   },
   sex: { male: "Male", female: "Female", unsexed: "Unconfirmed" },
   lifeStages: { hatchling: "Hatchling", juvenile: "Juvenile", subAdult: "Sub-Adult", adult: "Adult" },
-  diets: { live: "Live", frozenThawed: "Frozen / Thawed", pellets: "Pellets" },
+  diets: { live: "Live", frozenThawed: "Frozen / thawed", pellets: "Pellets" },
   logistics: {
     title: "Logistics & compliance",
     location: "Location",
     locationPlaceholder: "Select a city",
-    shipping: "Shipping Methods",
+    shipping: "Shipping methods",
     compliance: "I confirm this listing complies with local wildlife laws and animal welfare guidelines.",
   },
-  shipping: { localPickup: "Local Pickup", shipping: "Shipping" },
+  shipping: { localPickup: "Local pickup", shipping: "Shipping" },
 };
