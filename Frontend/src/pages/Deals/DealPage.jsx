@@ -14,6 +14,7 @@ import { formatDateTime, formatMoney } from '../../utils/auctionFormat';
 import { errorText, toErrorState } from '../../utils/errorState';
 import ContactLines from '../ListingDetail/components/ContactLines';
 import BuyerRecord from './BuyerRecord';
+import SafetyTips from '../../components/trust/SafetyTips';
 
 const CANCEL_REASONS = ['no_show', 'changed_mind', 'problem', 'other'];
 
@@ -170,6 +171,7 @@ function Meetup({ deal, open, busy, run, sectionError, date }) {
   return (
     <section className="deals-card deals-section">
       <h2>{t('deals.meetup.title')}</h2>
+      {open && <SafetyTips />}
       {deal.meetup_at ? (
         <div className="deals-meetup">
           <p><strong>{date(deal.meetup_at)}</strong></p>

@@ -10,6 +10,7 @@ import MessageOnLineButton from './components/MessageOnLineButton';
 import ImageLightbox from './components/ImageLightbox';
 import ListingQuestions from './components/ListingQuestions';
 import MakeOfferPanel from './components/MakeOfferPanel';
+import SafetyTips from '../../components/trust/SafetyTips';
 import OrderPanel from './components/OrderPanel';
 import SimilarListings from './components/SimilarListings';
 import useListingAuction from './useListingAuction';
@@ -392,6 +393,7 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                       {!listing.isOwn && !listing.isRehoming && listing.status === 'available' && (
                         <MakeOfferPanel listing={listing} category={category} onToast={showToast} />
                       )}
+                      {!listing.isOwn && <SafetyTips />}
                     </>
                   )}
               </>
