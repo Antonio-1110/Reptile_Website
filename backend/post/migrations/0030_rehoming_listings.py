@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("post", "0028_care_sheets"),
+        ("post", "0029_start_expiry_clock"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
