@@ -661,12 +661,12 @@ class GoogleSignInTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.data['created'])
         account = Account.objects.get(email='keeper@gmail.com')
-        self.assertEqual(account.username, 'keeper')
+        self.assertRegex(account.username, r'^keeper\d{6}$')
         self.assertTrue(account.email_verified)
         self.assertFalse(account.has_usable_password())
         self.assertEqual(account.google_id, '1234567890')
         me = self.client.get(reverse('jwt-me'), HTTP_AUTHORIZATION=f"Bearer {response.data['access']}")
-        self.assertEqual(me.data['username'], 'keeper')
+        self.assertEqual(me.data['username'], account.username)
 
     def test_signing_in_again_uses_the_same_account(self):
         self.sign_in()
@@ -676,12 +676,13 @@ class GoogleSignInTests(APITestCase):
         self.assertEqual(Account.objects.filter(google_id='1234567890').count(), 1)
         self.assertFalse(Account.objects.filter(email='renamed@gmail.com').exists())
 
-    def test_a_taken_username_gets_a_number(self):
+    def test_the_new_username_does_not_give_away_the_email_address(self):
         Account.objects.create_user(username='keeper', email='other@example.com', password='pass12345')
 
         self.sign_in()
 
-        self.assertEqual(Account.objects.get(email='keeper@gmail.com').username, 'keeper2')
+        username = Account.objects.get(email='keeper@gmail.com').username
+        self.assertRegex(username, r'^keeper\d{6}$')
 
     def test_an_existing_account_with_the_address_is_signed_in_and_keeps_its_password(self):
         account = Account.objects.create_user(username='olduser', email='Keeper@Gmail.com', password='pass12345')

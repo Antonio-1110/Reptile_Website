@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.utils.translation import gettext as _
 from rest_framework import serializers
+from common.contact_text import NoContactTextMixin
 
 from alerts.services import listing_path
 from post.models import EquipmentPost, LiveAnimalPost
@@ -8,7 +9,8 @@ from post.models import EquipmentPost, LiveAnimalPost
 from .models import WantedAd, WantedReply
 
 
-class WantedAdSerializer(serializers.ModelSerializer):
+class WantedAdSerializer(NoContactTextMixin, serializers.ModelSerializer):
+    contact_free_fields = ('title', 'description')
     # The buyer appears by username only; replying is how sellers reach them.
     buyer = serializers.CharField(source='account.username', read_only=True)
     species_name = serializers.CharField(source='species.name', read_only=True, default=None)

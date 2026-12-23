@@ -1,10 +1,12 @@
 from rest_framework import serializers
+from common.contact_text import NoContactTextMixin
 
 from .images import image_url
 from .models import BreedingAnimal, Shop
 
 
-class BreedingAnimalSerializer(serializers.ModelSerializer):
+class BreedingAnimalSerializer(NoContactTextMixin, serializers.ModelSerializer):
+    contact_free_fields = ('name', 'morph', 'note')
     photo_url = serializers.SerializerMethodField()
 
     class Meta:
@@ -16,7 +18,8 @@ class BreedingAnimalSerializer(serializers.ModelSerializer):
         return image_url(self.context.get('request'), animal.photo)
 
 
-class ShopSerializer(serializers.ModelSerializer):
+class ShopSerializer(NoContactTextMixin, serializers.ModelSerializer):
+    contact_free_fields = ('story',)
     """The signed-in seller's own shop settings (/api/v1/account/shop/)."""
     banner_url = serializers.SerializerMethodField()
 

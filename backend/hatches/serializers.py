@@ -2,6 +2,7 @@ from django.conf import settings
 from django.db.models import Q
 from django.utils.translation import gettext as _
 from rest_framework import serializers
+from common.contact_text import NoContactTextMixin
 
 from alerts.services import listing_path
 from post.models import LiveAnimalPost
@@ -21,7 +22,8 @@ def listing_summary(post):
     return {'title': post.title, 'path': listing_path(post), 'image': post.thumbnail or post.image}
 
 
-class HatchPlanSerializer(serializers.ModelSerializer):
+class HatchPlanSerializer(NoContactTextMixin, serializers.ModelSerializer):
+    contact_free_fields = ('title', 'description', 'female', 'male')
     # The breeder appears by username and id only (a link to their public profile).
     breeder = serializers.CharField(source='account.username', read_only=True)
     breeder_id = serializers.IntegerField(source='account_id', read_only=True)

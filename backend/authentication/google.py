@@ -3,7 +3,7 @@
 Only the OAuth client ID is needed (no client secret): the token is a JWT that Google signs, so checking
 its signature, audience, issuer and expiry proves Google issued it to this site for this person.
 """
-import re
+import secrets
 
 import jwt
 from django.conf import settings
@@ -49,7 +49,9 @@ def verify_id_token(token):
 
 
 def _new_username(email):
-    base = re.sub(r'[^\w.+-]', '', email.split('@')[0])[:30] or 'keeper'
+    # Not the email's first half: usernames are public, and "jane.chen1990" plus "@gmail.com" is an
+    # email address a scraper can guess. The choose-username step after sign-in offers to change it.
+    base = f'keeper{secrets.randbelow(900000) + 100000}'
     username, n = base, 1
     while username_taken(username):
         n += 1

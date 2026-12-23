@@ -2,6 +2,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework import serializers
+from common.contact_text import NoContactTextMixin
 
 from post.models import ClutchAnimal, LiveAnimalPost, Species
 
@@ -18,7 +19,8 @@ def _not_in_future(value):
     return value
 
 
-class PassportEntrySerializer(serializers.ModelSerializer):
+class PassportEntrySerializer(NoContactTextMixin, serializers.ModelSerializer):
+    contact_free_fields = ('food', 'note')
     # breeder / keeper / previous_keeper: whose records these are, without naming later keepers.
     recorded_by_role = serializers.SerializerMethodField()
     can_delete = serializers.SerializerMethodField()
@@ -79,7 +81,8 @@ def _parent_summary(parent, viewer):
     return {'code': parent.code, 'name': parent.name, 'sex': parent.sex, 'genetics': parent.genetics}
 
 
-class PassportSerializer(serializers.ModelSerializer):
+class PassportSerializer(NoContactTextMixin, serializers.ModelSerializer):
+    contact_free_fields = ('name', 'genetics', 'sire_note', 'dam_note', 'origin_note', 'care_notes')
     species = serializers.PrimaryKeyRelatedField(queryset=Species.objects.all(), required=False, allow_null=True)
     species_name = serializers.CharField(source='species.name', read_only=True, default=None)
     # Parents are written as passport codes and must be the keeper's own animals.
@@ -255,7 +258,8 @@ class PassportSerializer(serializers.ModelSerializer):
         return super().update(passport, validated_data)
 
 
-class ClutchSerializer(serializers.Serializer):
+class ClutchSerializer(NoContactTextMixin, serializers.Serializer):
+    contact_free_fields = ('name_prefix', 'sire_note', 'dam_note', 'care_notes')
     count = serializers.IntegerField(min_value=1, max_value=30)
     name_prefix = serializers.CharField(max_length=40, required=False, allow_blank=True)
     species = serializers.PrimaryKeyRelatedField(queryset=Species.objects.all(), required=False, allow_null=True)

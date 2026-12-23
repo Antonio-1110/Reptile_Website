@@ -6,6 +6,7 @@ from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from account.usernames import username_taken
+from common.contact_text import reject_contact_details
 
 from .emails import email_verification_token, password_reset_token, user_from_uid
 
@@ -24,6 +25,8 @@ class RegisterSerializer(serializers.ModelSerializer):
         extra_kwargs = {'email': {'required': True}}
 
     def validate_username(self, value):
+        # Usernames are public on every listing, so they can't carry a phone number or email.
+        reject_contact_details(value)
         if username_taken(value):
             raise serializers.ValidationError(_('Username already exists.'))
         return value

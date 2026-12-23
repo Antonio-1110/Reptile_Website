@@ -3,6 +3,7 @@ from django.conf import settings
 from django.utils import formats, timezone
 from django.utils.translation import gettext as _
 from rest_framework import serializers
+from common.contact_text import NoContactTextMixin, reject_contact_details
 from . import reviews, usernames
 from .models import Account, Review
 
@@ -143,7 +144,8 @@ class SellerProfileSerializer(serializers.ModelSerializer):
         return ReviewSerializer(review, context=self.context).data if review else None
 
 
-class ReviewSerializer(serializers.ModelSerializer):
+class ReviewSerializer(NoContactTextMixin, serializers.ModelSerializer):
+    contact_free_fields = ('comment',)
     """A review as anyone sees it. Reviewers appear by username only: their real name stays private."""
     reviewer = serializers.CharField(source='reviewer.username', read_only=True)
     is_mine = serializers.SerializerMethodField()
@@ -159,9 +161,11 @@ class ReviewSerializer(serializers.ModelSerializer):
         return bool(request and request.user.is_authenticated and review.reviewer_id == request.user.id)
 
 
-class ProfileAccountSerializer(AccountSerializer):
+class ProfileAccountSerializer(NoContactTextMixin, AccountSerializer):
     """The signed-in user's own profile (/api/v1/account/profile/). Private contact fields live only here,
     never on a serializer anyone else can read."""
+    # Shown on the public seller page; the contact fields below are where contact details belong.
+    contact_free_fields = ('first_name', 'last_name', 'bio')
     post_count = serializers.SerializerMethodField()
     remaining_post_count = serializers.SerializerMethodField()
     # The fee an auction started now would keep (null if this account can't start auctions), and when
@@ -205,6 +209,8 @@ class ProfileAccountSerializer(AccountSerializer):
         account = self.instance
         if account is None or value == account.username:
             return value
+        # Usernames are public on every listing, so they can't carry a phone number or email.
+        reject_contact_details(value)
         available = usernames.next_change_at(account)
         if available:
             raise serializers.ValidationError(_('You can change your username again on %(date)s.') % {

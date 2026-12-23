@@ -3,6 +3,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework import serializers
+from common.contact_text import NoContactTextMixin
 from . import clutch as clutch_listing
 from . import duplicates
 from . import species as species_catalog
@@ -223,7 +224,8 @@ class PublicListingFieldsMixin(serializers.Serializer):
         return max(0, (timezone.now() - obj.created_at).days)
 
 
-class EquipmentPostSerializer(RenewalFlagMixin, DuplicateCheckMixin, CompactListMixin, FavoriteFlagMixin, OwnerOnlyContactInfoMixin, PostLimitSerializerMixin, PublicListingFieldsMixin, serializers.ModelSerializer):
+class EquipmentPostSerializer(NoContactTextMixin, RenewalFlagMixin, DuplicateCheckMixin, CompactListMixin, FavoriteFlagMixin, OwnerOnlyContactInfoMixin, PostLimitSerializerMixin, PublicListingFieldsMixin, serializers.ModelSerializer):
+    contact_free_fields = ('title', 'description', 'genetics', 'guide_notes')
     contact_info = ContactInfoField()
 
     class Meta:
@@ -248,7 +250,8 @@ class EquipmentPostSerializer(RenewalFlagMixin, DuplicateCheckMixin, CompactList
         return super().create(validated_data)
 
 
-class ClutchAnimalSerializer(serializers.ModelSerializer):
+class ClutchAnimalSerializer(NoContactTextMixin, serializers.ModelSerializer):
+    contact_free_fields = ('label', 'genetics')
     """One animal of a clutch listing. On write, `id` names an animal the listing already has."""
     id = serializers.IntegerField(required=False)
     genes = serializers.SerializerMethodField()
@@ -319,7 +322,8 @@ class ClutchFieldsMixin(serializers.Serializer):
         return post
 
 
-class LiveAnimalPostSerializer(ClutchFieldsMixin, RenewalFlagMixin, DuplicateCheckMixin, CompactListMixin, FavoriteFlagMixin, OwnerOnlyContactInfoMixin, PostLimitSerializerMixin, PublicListingFieldsMixin, serializers.ModelSerializer):
+class LiveAnimalPostSerializer(NoContactTextMixin, ClutchFieldsMixin, RenewalFlagMixin, DuplicateCheckMixin, CompactListMixin, FavoriteFlagMixin, OwnerOnlyContactInfoMixin, PostLimitSerializerMixin, PublicListingFieldsMixin, serializers.ModelSerializer):
+    contact_free_fields = ('title', 'description', 'genetics', 'guide_notes')
     contact_info = ContactInfoField()
     # Null while the listing's species is under review (see species_review).
     species_name = serializers.CharField(source='species.name', read_only=True, allow_null=True)
