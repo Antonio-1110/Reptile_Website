@@ -269,6 +269,7 @@ class PassportHandOverTests(PassportTestCase):
         self.assertEqual(self.client.post('/api/v1/passports/claim/', {'token': token}, format='json').status_code, 401)
 
 
+@override_settings(AUCTION_PAYMENT_GATEWAY='auction.payments.InstantPaymentGateway')
 class PassportAuctionSaleTests(PassportTestCase):
     def test_a_completed_auction_sale_hands_the_passport_to_the_winner(self):
         from auction import services as auction_services
