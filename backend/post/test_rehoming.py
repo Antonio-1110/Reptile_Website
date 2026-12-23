@@ -122,3 +122,31 @@ class RehomingListingTests(APITestCase):
     def test_a_saved_search_can_follow_the_rehoming_section(self):
         response = self.client.post(reverse('saved-search-list'), {'query': 'rehoming=true'}, format='json')
         self.assertEqual(response.status_code, 201, response.data)
+
+
+class RehomingClutchTests(APITestCase):
+    """A free adoption is one animal, so rehoming and clutch listings don't mix."""
+
+    def setUp(self):
+        self.owner = Account.objects.create_user(username='rehome_clutch', email='rc@example.com', password='pass1234')
+        self.species = Species.objects.create(name='Corn Snakes')
+        self.client.force_authenticate(self.owner)
+        self.animals = [{'label': 'A', 'sex': '1.0', 'price': '1000'}, {'label': 'B', 'sex': '0.1', 'price': '1200'}]
+
+    def test_a_rehoming_listing_cannot_be_a_clutch(self):
+        response = self.client.post(LIST_URL, {
+            'title': 'Babies to give away', 'description': 'x', 'location': 'TPE', 'species': self.species.pk,
+            'is_rehoming': True, 'clutch': self.animals,
+        }, format='json')
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('clutch', response.data)
+        self.assertFalse(LiveAnimalPost.objects.exists())
+
+    def test_a_clutch_listing_cannot_be_turned_into_a_rehoming(self):
+        created = self.client.post(LIST_URL, {
+            'title': 'Clutch', 'description': 'x', 'location': 'TPE', 'species': self.species.pk, 'clutch': self.animals,
+        }, format='json')
+        self.assertEqual(created.status_code, 201, created.data)
+        response = self.client.patch(detail_url(LiveAnimalPost.objects.get()), {'is_rehoming': True}, format='json')
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(LiveAnimalPost.objects.get().is_rehoming)

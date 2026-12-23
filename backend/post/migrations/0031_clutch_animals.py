@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("post", "0028_care_sheets"),
+        ("post", "0030_rehoming_listings"),
     ]
 
     operations = [
