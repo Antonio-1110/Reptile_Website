@@ -225,7 +225,7 @@ class PublicListingFieldsMixin(serializers.Serializer):
 
 
 class EquipmentPostSerializer(NoContactTextMixin, RenewalFlagMixin, DuplicateCheckMixin, CompactListMixin, FavoriteFlagMixin, OwnerOnlyContactInfoMixin, PostLimitSerializerMixin, PublicListingFieldsMixin, serializers.ModelSerializer):
-    contact_free_fields = ('title', 'description', 'genetics', 'guide_notes')
+    contact_free_fields = ('title', 'description', 'genetics', 'guide_notes', 'trade_wants')
     contact_info = ContactInfoField()
 
     class Meta:
@@ -234,6 +234,7 @@ class EquipmentPostSerializer(NoContactTextMixin, RenewalFlagMixin, DuplicateChe
             'id', 'status', 'title', 'description', 'price', 'location', 'contact_info', 'is_hidden',
             'category', 'condition', 'shipping_methods', 'image', 'gallery', 'thumbnail', 'created_at', 'updated_at',
             'seller', 'posted_days', 'is_favorite', 'confirm_not_duplicate', 'needs_renewal',
+            'open_to_trades', 'trade_wants',
         ]
         read_only_fields = [
             'id', 'created_at', 'updated_at', 'seller', 'posted_days', 'is_hidden', 'is_favorite', 'image', 'gallery',
@@ -323,7 +324,7 @@ class ClutchFieldsMixin(serializers.Serializer):
 
 
 class LiveAnimalPostSerializer(NoContactTextMixin, ClutchFieldsMixin, RenewalFlagMixin, DuplicateCheckMixin, CompactListMixin, FavoriteFlagMixin, OwnerOnlyContactInfoMixin, PostLimitSerializerMixin, PublicListingFieldsMixin, serializers.ModelSerializer):
-    contact_free_fields = ('title', 'description', 'genetics', 'guide_notes')
+    contact_free_fields = ('title', 'description', 'genetics', 'guide_notes', 'trade_wants')
     contact_info = ContactInfoField()
     # Null while the listing's species is under review (see species_review).
     species_name = serializers.CharField(source='species.name', read_only=True, allow_null=True)
@@ -351,7 +352,7 @@ class LiveAnimalPostSerializer(NoContactTextMixin, ClutchFieldsMixin, RenewalFla
             'age_years', 'weight_grams', 'size_cm', 'diets', 'shipping_methods', 'is_rehoming', 'rehoming_reason',
             'image', 'gallery', 'thumbnail', 'guide_notes', 'created_at', 'updated_at',
             'seller', 'posted_days', 'is_favorite', 'confirm_not_duplicate', 'needs_renewal', 'passport',
-            'clutch', 'clutch_summary',
+            'clutch', 'clutch_summary', 'open_to_trades', 'trade_wants',
         ]
         read_only_fields = [
             'id', 'created_at', 'updated_at', 'seller', 'is_hidden', 'species_name', 'species_review', 'genes', 'passport',

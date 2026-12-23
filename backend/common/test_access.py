@@ -139,6 +139,28 @@ ACCESS = {
     'passport-clutch': {'POST': 'signed_in'},
     'passport-log': {'POST': 'signed_in'},
     'passport-claim': {'GET': 'signed_in', 'POST': 'signed_in'},
+    'offer-list': {'GET': 'signed_in', 'POST': 'signed_in'},
+    'offer-detail': {'GET': 'party'},
+    'offer-accept': {'POST': 'party'},
+    'offer-decline': {'POST': 'party'},
+    'offer-counter': {'POST': 'party'},
+    'offer-withdraw': {'POST': 'party'},
+    'deal-list': {'GET': 'signed_in', 'POST': 'signed_in'},
+    'deal-summary': {'GET': 'signed_in'},
+    'deal-detail': {'GET': 'party'},
+    'deal-extend': {'POST': 'party'},
+    'deal-cancel': {'POST': 'party'},
+    'deal-meetup': {'POST': 'party'},
+    'deal-meetup-confirm': {'POST': 'party'},
+    'deal-guarantee': {'POST': 'party'},
+    'deal-handover': {'POST': 'party'},
+    'deal-care-notes': {'PATCH': 'party'},
+    'deal-messages': {'GET': 'party', 'POST': 'party'},
+    'listing-question-list': {'GET': 'public', 'POST': 'signed_in'},
+    'listing-question-detail': {'DELETE': 'party'},
+    'listing-question-answer': {'POST': 'owner'},
+    'listing-question-hide': {'POST': 'owner'},
+    'buyer-reviews': {'GET': 'public', 'POST': 'not_owner', 'DELETE': 'signed_in'},
     'site-banner': {'GET': 'public'},
     'site-expos': {'GET': 'public'},
     'vet-clinics': {'GET': 'public'},
@@ -259,6 +281,18 @@ class AccessFixtures(APITestCase):
             passport=self.passport, kind='fed', date=timezone.localdate(), recorded_by=self.owner,
         )
 
+        # An offer, a reservation and a public question, for the deals routes.
+        from deals.models import Deal, ListingQuestion, Offer
+        self.offer = Offer.objects.create(
+            buyer=self.buyer, seller=self.owner, equipment_post=self.equipment_post, title='Glass tank',
+            is_equipment=True, amount=Decimal('800.00'), expires_at=timezone.now() + timedelta(days=1),
+        )
+        self.deal = Deal.objects.create(
+            buyer=self.buyer, seller=self.owner, equipment_post=self.equipment_post, title='Glass tank',
+            is_equipment=True, reserved_until=timezone.now() + timedelta(days=3),
+        )
+        self.question = ListingQuestion.objects.create(asker=self.buyer, live_animal_post=self.live_post, question='Eating well?')
+
         # A second auction, won by the buyer, for the order routes.
         sold_listing = LiveAnimalPost.objects.create(
             account=self.owner, species=species, title='Albino Ball Python', description='Healthy animal', contact_info='{}',
@@ -312,6 +346,15 @@ class AccessFixtures(APITestCase):
             return self.breeding_animal
         if name.startswith('passport-'):
             return self.passport
+        if name.startswith('offer-'):
+            return self.offer
+        if name.startswith('deal-'):
+            return self.deal
+        if name.startswith('listing-question-'):
+            return self.question
+        if name.startswith('buyer-'):
+            # Reviewing the owner as a buyer: the owner can't review themselves (not_owner).
+            return self.owner
         if name.startswith('gene-'):
             # The gene catalog is seeded by a migration.
             return Gene.objects.order_by('pk').first()

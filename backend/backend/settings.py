@@ -110,6 +110,7 @@ INSTALLED_APPS = [
     'vets',
     'hatches',
     'shop',
+    'deals',
 ]
 
 MIDDLEWARE = [
@@ -357,6 +358,17 @@ HATCH_PLAN_MAX_OPEN = env_int('HATCH_PLAN_MAX_OPEN', 10)
 # Animal passports one account may keep, and how long a hand-over link to a buyer works (passports app).
 PASSPORT_MAX_PER_ACCOUNT = env_int('PASSPORT_MAX_PER_ACCOUNT', 1000)
 PASSPORT_TRANSFER_DAYS = env_int('PASSPORT_TRANSFER_DAYS', 14)
+# Offers and deals (deals app): an offer nobody answers closes after OFFER_EXPIRY_HOURS; a buyer may
+# have OFFER_MAX_OPEN offers waiting; one offer allows OFFER_MAX_MOVES offers and counter-offers. An
+# accepted offer reserves the animal for DEAL_RESERVATION_DAYS (the seller may extend once by as much);
+# a seller's health guarantee can be up to DEAL_HEALTH_GUARANTEE_MAX_DAYS.
+OFFER_EXPIRY_HOURS = env_int('OFFER_EXPIRY_HOURS', 48)
+OFFER_MAX_OPEN = env_int('OFFER_MAX_OPEN', 10)
+OFFER_MAX_MOVES = env_int('OFFER_MAX_MOVES', 8)
+DEAL_RESERVATION_DAYS = env_int('DEAL_RESERVATION_DAYS', 3)
+DEAL_HEALTH_GUARANTEE_MAX_DAYS = env_int('DEAL_HEALTH_GUARANTEE_MAX_DAYS', 30)
+# Public questions one account may ask in a day, across all listings (deals app).
+LISTING_QUESTIONS_PER_DAY = env_int('LISTING_QUESTIONS_PER_DAY', 20)
 
 
 # Static files (CSS, JavaScript, Images)
@@ -463,6 +475,8 @@ REST_FRAMEWORK = {
         'email': os.environ.get('DJANGO_THROTTLE_EMAIL', '5/hour'),           # password reset, new verification link
         'sms': os.environ.get('DJANGO_THROTTLE_SMS', '5/hour'),               # phone verification codes
         'search_suggest': os.environ.get('DJANGO_THROTTLE_SEARCH_SUGGEST', '120/minute'),  # search box type-ahead
+        'offers': os.environ.get('DJANGO_THROTTLE_OFFERS', '30/hour'),        # offers, counter-offers, questions
+        'deal_messages': os.environ.get('DJANGO_THROTTLE_DEAL_MESSAGES', '60/hour'),  # messages inside a deal
     },
 }
 

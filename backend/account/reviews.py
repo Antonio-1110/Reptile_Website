@@ -9,7 +9,7 @@ from .models import Account, Review
 
 
 def can_review(reviewer, seller):
-    """Only someone who contacted the seller about a listing, or bought from them at auction."""
+    """Only someone who contacted the seller about a listing, bought from them at auction, or completed a deal."""
     from auction.models import Order
     from post.models import ContactRequest
 
@@ -21,7 +21,10 @@ def can_review(reviewer, seller):
     contacted = ContactRequest.objects.filter(requester=reviewer).filter(
         live_animal_post__account=seller,
     ).exists() or ContactRequest.objects.filter(requester=reviewer, equipment_post__account=seller).exists()
-    return contacted or Order.objects.filter(
+    from deals.services import bought_from
+    if contacted or bought_from(reviewer, seller):
+        return True
+    return Order.objects.filter(
         buyer=reviewer, auction__seller=seller, status=Order.Status.COMPLETED,
     ).exists()
 

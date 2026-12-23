@@ -34,6 +34,8 @@ class ListingFilter(django_filters.FilterSet):
     seller = django_filters.NumberFilter(field_name='account')  # a seller's page lists their listings
     # Listings staff marked as a pick (staff page), for the home page's "Staff picks" row.
     staff_pick = django_filters.BooleanFilter(field_name='is_staff_pick')
+    # `trades=true`: only listings whose seller would take a swap.
+    trades = django_filters.BooleanFilter(field_name='open_to_trades')
     location = CommaListFilter(field_name='location', lookup_expr='in')
     location_exclude = CommaListFilter(field_name='location', lookup_expr='in', exclude=True)
     price_min = django_filters.NumberFilter(field_name='price', lookup_expr='gte')

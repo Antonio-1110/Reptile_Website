@@ -61,6 +61,10 @@ class BasePost(models.Model):
     photo_hashes = models.JSONField(default=dict, blank=True)
     # The seller said this isn't a repost even though it looked like one of their listings; for staff.
     duplicate_confirmed = models.BooleanField(default=False)
+    # Swaps: the seller would take a trade for it, and says what they'd like (shown on the listing, so
+    # it's public text and may not carry contact details). Buyers then propose a swap as an offer.
+    open_to_trades = models.BooleanField(default=False)
+    trade_wants = models.CharField(max_length=300, blank=True)
     # Picked by staff for the home page's "Staff picks" row (staff page).
     is_staff_pick = models.BooleanField(default=False)
     # When the seller last confirmed it's still for sale (renewing it); null means since it was posted.
