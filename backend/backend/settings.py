@@ -106,6 +106,7 @@ INSTALLED_APPS = [
     'genetics',
     'wanted',
     'staff',
+    'vets',
 ]
 
 MIDDLEWARE = [

@@ -29,6 +29,7 @@ from authentication.lockout import LockoutAdminAuthenticationForm, LockoutAuthen
 from features.views import FeatureSwitches
 from post.share import equipment_share, live_animal_share
 from post.sitemap import sitemap
+from vets.views import VetClinicList
 
 admin.site.login_form = LockoutAdminAuthenticationForm
 
@@ -50,6 +51,7 @@ urlpatterns = [
     path('api/v1/staff/', include('staff.urls')),
     path('api/v1/site/banner/', PublicBanner.as_view(), name='site-banner'),
     path('api/v1/site/expos/', PublicExpos.as_view(), name='site-expos'),
+    path('api/v1/vet-clinics/', VetClinicList.as_view(), name='vet-clinics'),
     # Payment provider callbacks (form posts from ECPay, not part of the JSON API).
     path('payments/ecpay/notify/', ecpay.notify, name='ecpay-notify'),
     path('payments/ecpay/result/', ecpay.result, name='ecpay-result'),

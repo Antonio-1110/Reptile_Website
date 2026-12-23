@@ -39,6 +39,7 @@ const WantedPage = React.lazy(() => import("./pages/Wanted/WantedPage"));
 const WantedDetailPage = React.lazy(() => import("./pages/Wanted/WantedDetailPage"));
 const SpeciesPage = React.lazy(() => import("./pages/Species/SpeciesPage"));
 const ExposPage = React.lazy(() => import("./pages/Expos/ExposPage"));
+const VetsPage = React.lazy(() => import("./pages/Vets/VetsPage"));
 const FollowingPage = React.lazy(() => import("./pages/Following/FollowingPage"));
 import useFeature from "./hooks/useFeature";
 import { buildMarketplaceUrl, readMarketplaceCategory, readMarketplaceSearch } from "./utils/marketplaceSearch";
@@ -163,6 +164,7 @@ export default function App() {
         <Route path="/wanted/:id" element={<WithNumericId render={(id) => <WantedDetailPage key={id} adId={id} />} />} />
         <Route path="/species/:id" element={<WithNumericId render={(id) => <SpeciesPage key={id} speciesId={id} />} />} />
         <Route path="/expos" element={<ExposPage />} />
+        <Route path="/vets" element={<VetsPage />} />
         <Route path="/following" element={<RequireSignIn><FollowingPage /></RequireSignIn>} />
         <Route path="/privacy" element={<LegalPage doc="privacy" />} />
         <Route path="/terms" element={<LegalPage doc="terms" />} />
