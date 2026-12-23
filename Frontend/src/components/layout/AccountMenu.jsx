@@ -91,6 +91,7 @@ export default function AccountMenu({ onSignOut }) {
     ['/saved-searches', t('savedSearches.title')],
     ['/following', t('sellerTools.following.title')],
     ['/wanted', t('sellerTools.wanted.title')],
+    ['/rehoming', t('rehoming.title')],
     ['/settings', t('accountSettings.title')],
     isStaff && ['/staff', t('staff.title')],
   ].filter(Boolean);

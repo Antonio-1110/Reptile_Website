@@ -16,7 +16,7 @@ describe('BasicDetailsSection rehoming', () => {
   it('swaps the price for a reason when the animal is being rehomed for free', () => {
     render(<Editor />);
     expect(screen.getByRole('spinbutton', { name: /Price/ })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('checkbox', { name: 'This is a free rehoming (no price)' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Rehome it for free (no charge)' }));
     expect(screen.queryByRole('spinbutton', { name: /Price/ })).not.toBeInTheDocument();
     const reason = screen.getByRole('combobox', { name: 'Why are you rehoming it?' });
     fireEvent.change(reason, { target: { value: 'moving' } });

@@ -1,5 +1,4 @@
 export default {
-  navLink: "Rehoming",
   title: "Rehoming",
   lead: "Free adoptions for reptiles and amphibians whose owners can't keep them any more. No money changes hands: the owner picks a new home they trust.",
   postAction: "Rehome an animal",
@@ -31,7 +30,7 @@ export default {
     other: "Something else",
   },
   form: {
-    toggle: "This is a free rehoming (no price)",
+    toggle: "Rehome it for free (no charge)",
     hint: "For an animal you can't keep any more. It appears in the rehoming section as free to a good home, and you choose who adopts it.",
     reason: "Why are you rehoming it?",
     reasonPlaceholder: "Choose a reason (optional)",

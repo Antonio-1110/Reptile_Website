@@ -1,5 +1,4 @@
 export default {
-  navLink: "送養",
   title: "送養專區",
   lead: "飼主無法繼續照顧的爬蟲與兩棲動物，在這裡免費送養。不涉及金錢，由原飼主挑選信任的新家。",
   postAction: "我要送養",
