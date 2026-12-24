@@ -15,8 +15,9 @@ describe('ListingCard', () => {
     expect(screen.getByText('Pastel')).toBeInTheDocument();
     expect(screen.getByText('Pied')).toBeInTheDocument();
     expect(screen.getByText('NT$9,000')).toBeInTheDocument();
-    // Sex in keeper notation (0.1 is a female), with the word beside it.
-    expect(screen.getByText('0.1')).toBeInTheDocument();
+    // The sex in plain words, without keepers' shorthand (0.1), which confused buyers.
+    expect(screen.getByText('Female')).toBeInTheDocument();
+    expect(screen.queryByText('0.1')).not.toBeInTheDocument();
     expect(screen.getByText(/Taipei City/)).toBeInTheDocument();
     expect(screen.getAllByRole('link').some((link) => link.getAttribute('href') === '/posts/12')).toBe(true);
     expect(screen.getByRole('link', { name: 'apex_exotics' })).toBeInTheDocument();
@@ -32,6 +33,6 @@ describe('ListingCard', () => {
     render(<ListingCard animal={clutch} />, { wrapper: MemoryRouter });
     expect(screen.getByText('From NT$2,500')).toBeInTheDocument();
     expect(screen.getByText('3 of 5 available')).toBeInTheDocument();
-    expect(screen.queryByText('0.1')).not.toBeInTheDocument();
+    expect(screen.queryByText('Female')).not.toBeInTheDocument();
   });
 });

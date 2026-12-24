@@ -9,7 +9,7 @@ import BackLink from '../../components/ui/BackLink';
 import { getSpeciesLabel } from '../../constants/species';
 import usePageMeta from '../../hooks/usePageMeta';
 import { errorText, toErrorState } from '../../utils/errorState';
-import { displayName, sexLabel, sexNotation } from './passportFormat';
+import { displayName, sexLabel } from './passportFormat';
 
 const EMPTY = {
   name: '', species: '', sex: 'unsexed', genetics: '', hatchDate: '', sire: '', dam: '', sireNote: '', damNote: '',
@@ -205,14 +205,14 @@ export default function PassportFormPage({ mode = 'single', code = null }) {
                   <span>{t('passports.sirePick')}</span>
                   <select value={values.sire} onChange={set('sire')}>
                     <option value="">{t('passports.parentNone')}</option>
-                    {sires.map((animal) => <option key={animal.code} value={animal.code}>{displayName(t, animal)} · {sexNotation(animal.sex)}{animal.genetics ? ` · ${animal.genetics}` : ''}</option>)}
+                    {sires.map((animal) => <option key={animal.code} value={animal.code}>{displayName(t, animal)} · {sexLabel(t, animal.sex)}{animal.genetics ? ` · ${animal.genetics}` : ''}</option>)}
                   </select>
                 </label>
                 <label>
                   <span>{t('passports.damPick')}</span>
                   <select value={values.dam} onChange={set('dam')}>
                     <option value="">{t('passports.parentNone')}</option>
-                    {dams.map((animal) => <option key={animal.code} value={animal.code}>{displayName(t, animal)} · {sexNotation(animal.sex)}{animal.genetics ? ` · ${animal.genetics}` : ''}</option>)}
+                    {dams.map((animal) => <option key={animal.code} value={animal.code}>{displayName(t, animal)} · {sexLabel(t, animal.sex)}{animal.genetics ? ` · ${animal.genetics}` : ''}</option>)}
                   </select>
                 </label>
               </div>

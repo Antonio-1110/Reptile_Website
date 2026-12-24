@@ -1,11 +1,10 @@
 import { ageParts, daysSince } from '../../api/passportsApi';
-import { sexNotation, sexWordKey } from '../../utils/expoLabels';
+import { sexWordKey } from '../../utils/expoLabels';
 
-export { sexNotation };
-
-// "Male (1.0)" style label, the notation keepers use with the word for everyone else.
+// The sex in plain words ("Male", "公"). Keepers' shorthand (1.0, 0.1, 0.0.1) confused buyers, so it is
+// kept only on the printed expo labels, where breeders expect it.
 export function sexLabel(t, code) {
-  return `${t(`passports.sexes.${sexWordKey(code)}`)} (${sexNotation(code)})`;
+  return t(`passports.sexes.${sexWordKey(code)}`);
 }
 
 export function ageLabel(t, hatchDate, now) {

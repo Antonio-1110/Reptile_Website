@@ -24,7 +24,7 @@ export default function EndOfResultsCard({ empty = false, onClearFilters }) {
       <div className="end-card-content">
         <div className="end-card-header">
           <h3 className="end-card-title">{t(`listings.endCard.${variant}.title`)}</h3>
-          <span className="end-card-sex" title={t('listings.endCard.sexHint')}>0.0.1</span>
+          <span className="end-card-sex">{t('createListing.sex.unsexed')}</span>
         </div>
 
         <p className="end-card-caption">{t(`listings.endCard.${variant}.caption`)}</p>
