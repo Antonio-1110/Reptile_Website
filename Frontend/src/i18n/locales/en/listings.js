@@ -9,7 +9,6 @@ export default {
   loadMoreError: "Couldn't load more listings.",
   retry: "Try again",
   endCard: {
-    sexHint: "0.0.1 is keeper shorthand for an unsexed animal",
     location: "The bottom of the tank",
     price: "Priceless",
     backToTop: "Back to top ↑",

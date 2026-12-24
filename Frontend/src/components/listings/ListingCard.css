@@ -1,13 +1,13 @@
 /* A listing drawn as the label keepers stick on a deli cup at an expo: photo on top, then the name and
-   genes in condensed type, the price marked with a highlighter, and the sex in keeper notation (1.0,
-   0.1, 0.0.1). Colours come from the shared tokens, so the label follows the page's look (paper or
+   genes in condensed type, the price marked with a highlighter, and the sex in plain words. Colours come from the shared tokens, so the label follows the page's look (paper or
    dark). */
 .card-container {
   position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
-  min-height: 400px;
+  /* No fixed minimum height: with one or two results a tall card left a gap between the title and the
+     price. Cards in a row still match, since grid items stretch to the row's tallest card. */
   overflow: hidden;
   border: 1px solid var(--color-border-muted);
   border-radius: 6px;
@@ -166,29 +166,9 @@ html:lang(zh-Hant) .card-title {
 .card-sex {
   flex-shrink: 0;
   color: var(--color-text-muted);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   font-weight: 600;
   text-align: right;
-}
-
-.card-sex--code {
-  display: grid;
-  justify-items: end;
-  line-height: 1.1;
-}
-
-.card-sex-code {
-  font-family: var(--font-label);
-  font-size: 1.15rem;
-  font-stretch: 80%;
-  font-weight: 700;
-  color: var(--color-text);
-}
-
-.card-sex-word {
-  color: var(--color-text-subtle);
-  font-size: 0.75rem;
-  font-weight: 500;
 }
 
 .card-location {
@@ -270,16 +250,8 @@ html:lang(zh-Hant) .card-title {
     font-size: 1.2rem;
   }
 
-  .card-sex,
-  .card-sex--code {
-    display: flex;
-    align-items: baseline;
-    gap: 0.35rem;
+  .card-sex {
     text-align: left;
-  }
-
-  .card-sex-code {
-    font-size: 0.9rem;
   }
 
   .card-location,

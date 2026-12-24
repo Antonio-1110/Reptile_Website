@@ -14,9 +14,8 @@ export default function ListingCard({ animal }) {
   const isEquipment = animal.kind === 'equipment';
   const detailHref = listingPagePath(animal.id, isEquipment ? 'equipment' : 'live_animal');
   const badges = isEquipment ? [t(`createListing.equipment.types.${animal.equipmentCategory}`)] : animal.genes;
-  // Keepers write sex as male.female(.unsexed) counts: 1.0 is a male, 0.1 a female, 0.0.1 unsexed.
+  // The sex in plain words: keepers' shorthand (1.0 / 0.1 / 0.0.1) confused buyers.
   const sexKey = isEquipment ? null : getSexKey(animal.sex);
-  const sexCode = sexKey === 'unsexed' ? '0.0.1' : animal.sex;
   // A rehoming is a free adoption: it reads "Free" instead of NT$0, and "Adopted" once it's gone.
   const statusLabel = animal.isRehoming && animal.status === 'sold' ? t('rehoming.adopted') : t(`listingStatus.${animal.status}`);
   // A clutch listing: its price is the cheapest animal still for sale, and the count replaces the sex.
@@ -74,10 +73,7 @@ export default function ListingCard({ animal }) {
           ) : isEquipment ? (
             <span className="card-sex">{t(`createListing.equipment.conditions.${animal.condition}`)}</span>
           ) : (
-            <span className="card-sex card-sex--code">
-              <span className="card-sex-code" aria-hidden="true">{sexCode}</span>
-              <span className="card-sex-word">{t(`createListing.sex.${sexKey}`)}</span>
-            </span>
+            <span className="card-sex">{t(`createListing.sex.${sexKey}`)}</span>
           )}
         </div>
 
