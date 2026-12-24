@@ -232,9 +232,76 @@ html:lang(zh-Hant) .card-title {
   text-decoration: underline;
 }
 
-@media (max-width: 560px) {
+/* Phones: two cards a row (ListingGrid.css), about 165px wide on a 375px screen, so the label gets
+   smaller type, one line of genes, and the sex under the price instead of beside it. */
+@media (max-width: 599px) {
   .card-container {
     min-height: 0;
+  }
+
+  .card-content {
+    gap: 0.3rem;
+    padding: 0.6rem 0.6rem 0.65rem;
+  }
+
+  .card-title {
+    font-size: 0.95rem;
+  }
+
+  html:lang(zh-Hant) .card-title {
+    font-size: 0.9rem;
+  }
+
+  .card-genes {
+    -webkit-line-clamp: 1;
+    min-height: 1.35em;
+    font-size: 0.75rem;
+  }
+
+  .card-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    padding-top: 0.2rem;
+  }
+
+  .card-price {
+    padding: 0;
+    font-size: 1.2rem;
+  }
+
+  .card-sex,
+  .card-sex--code {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    text-align: left;
+  }
+
+  .card-sex-code {
+    font-size: 0.9rem;
+  }
+
+  .card-location,
+  .card-seller-row,
+  .card-price-drop,
+  .card-away {
+    font-size: 0.72rem;
+  }
+
+  .card-location {
+    margin-top: 0.15rem;
+    padding-top: 0.35rem;
+  }
+
+  /* The seller's name alone: the "Seller" word doesn't fit beside it. */
+  .card-seller-row > span {
+    display: none;
+  }
+
+  .card-favorite {
+    top: 0.35rem;
+    right: 0.35rem;
   }
 }
 

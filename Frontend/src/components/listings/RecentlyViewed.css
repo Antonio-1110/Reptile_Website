@@ -1,9 +1,9 @@
 .recently-viewed {
-  padding: 24px 16px;
+  padding: 24px var(--page-gutter);
 }
 
 .recently-viewed-inner {
-  max-width: 1180px;
+  max-width: var(--page-max);
   margin: 0 auto;
 }
 

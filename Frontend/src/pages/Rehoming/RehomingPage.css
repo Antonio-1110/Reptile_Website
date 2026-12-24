@@ -1,6 +1,6 @@
 /* Wider than the other tool pages: the animals are shown as marketplace cards. */
 .rehoming-page-inner {
-  max-width: 1180px;
+  max-width: var(--page-max);
 }
 
 .rehoming-page-inner > .tool-page-lead,

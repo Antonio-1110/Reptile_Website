@@ -8,9 +8,9 @@
 .deals-inner {
   display: grid;
   gap: 16px;
-  max-width: 880px;
+  max-width: var(--page-frame);
   margin: 0 auto;
-  padding: 24px 20px 48px;
+  padding: 24px var(--page-gutter) 48px;
 }
 
 .deals-inner h1 {
@@ -85,7 +85,23 @@
 
 .deals-list {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
+  align-items: start;
   gap: 14px;
+}
+
+/* One deal: the summary across the top, then the meet-up, guarantee, handover and review panels two
+   by two on laptops. */
+@media (min-width: 1024px) {
+  .deals-inner--deal {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .deals-inner--deal > :first-child,
+  .deals-inner--deal > .deals-section:first-of-type {
+    grid-column: 1 / -1;
+  }
 }
 
 .deals-card {

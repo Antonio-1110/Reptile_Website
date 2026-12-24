@@ -9,7 +9,7 @@
   flex-direction: column;
   gap: 1.5rem;
   width: 100%;
-  padding: 1.5rem;
+  padding: 1.5rem var(--page-gutter);
 }
 
 .marketplace-main {
@@ -166,7 +166,7 @@
 }
 
 .paper-theme .marketplace-layout {
-  width: min(1440px, 100%);
+  width: min(var(--page-frame), 100%);
   margin: 0 auto;
 }
 

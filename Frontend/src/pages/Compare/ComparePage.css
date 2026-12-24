@@ -1,5 +1,5 @@
 .compare-page-inner {
-  max-width: 1100px;
+  max-width: var(--page-max);
 }
 
 /* The table scrolls inside its box on narrow screens, so the page itself never scrolls sideways. */

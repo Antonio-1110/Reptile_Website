@@ -43,7 +43,7 @@ export default function ClaimPassportPage({ token }) {
 
   return (
     <div className="tool-page">
-      <div className="tool-page-inner">
+      <div className="tool-page-inner tool-page-inner--narrow">
         <h1>{t('passports.claimTitle')}</h1>
         {!signedIn && (
           <div className="tool-card">

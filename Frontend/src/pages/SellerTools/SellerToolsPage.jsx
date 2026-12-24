@@ -262,9 +262,12 @@ export default function SellerToolsPage() {
       <div className="tool-page-inner">
         <h1>{t('sellerToolsPage.title')}</h1>
         <p className="tool-page-lead">{t('sellerToolsPage.lead')}</p>
-        <AwayModeSection />
-        <SavedRepliesSection />
-        <SalesRecordSection />
+        {/* Away mode and saved replies side by side on laptops; the sales record (a table) gets the full width. */}
+        <div className="tool-columns">
+          <AwayModeSection />
+          <SavedRepliesSection />
+          <div className="tool-columns-wide"><SalesRecordSection /></div>
+        </div>
       </div>
     </div>
   );

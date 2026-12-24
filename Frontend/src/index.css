@@ -122,6 +122,21 @@
   --font-label: var(--font-heading);
 }
 
+/* Page widths. Every page lines up with the header: content is at most --page-max wide (all of a
+   1440px laptop screen bar the gutters) and centred beyond that. Only pages that are one form or long
+   reading keep a narrower column (--page-narrow), because lines and inputs that stretch across a laptop
+   screen are harder to read and fill in. Pages use the spare width for columns (side-by-side panels,
+   grids of cards) at the breakpoints below rather than by stretching one column.
+   Breakpoints (custom properties can't be used in media queries, so they're listed here):
+   phones below 600px, tablets 600–1023px, laptops from 1024px, wide screens from 1440px. */
+:root {
+  --page-max: 1360px;
+  --page-narrow: 760px;
+  --page-gutter: clamp(16px, 3.5vw, 40px);
+  /* The width of a page box that carries the gutters as its own padding. */
+  --page-frame: calc(var(--page-max) + 2 * var(--page-gutter));
+}
+
 /* Every page is drawn in the chosen theme (the class name is kept from the paper redesign, whose
    component styles hang off it). */
 .paper-theme {

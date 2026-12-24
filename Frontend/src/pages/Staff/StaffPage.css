@@ -1,13 +1,13 @@
 .staff-page {
   min-height: 70vh;
-  padding: 24px 16px 64px;
+  padding: 24px var(--page-gutter) 64px;
   color: var(--color-text);
 }
 
 .staff-layout {
   display: grid;
   gap: 24px;
-  max-width: 1200px;
+  max-width: var(--page-max);
   margin: 0 auto;
 }
 

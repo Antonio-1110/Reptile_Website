@@ -5,9 +5,9 @@
 }
 
 .inquiries-inner {
-  max-width: 960px;
+  max-width: var(--page-frame);
   margin: 0 auto;
-  padding: 24px 20px 48px;
+  padding: 24px var(--page-gutter) 48px;
 }
 
 .inquiries-inner h1 {
@@ -91,6 +91,9 @@
 
 .inquiries-list {
   display: grid;
+  /* Side by side on laptops: one inquiry is a short card, too narrow to fill a laptop screen alone. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
+  align-items: start;
   gap: 12px;
   margin: 0;
   padding: 0;
