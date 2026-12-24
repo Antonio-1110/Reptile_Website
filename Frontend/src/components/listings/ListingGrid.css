@@ -2,7 +2,7 @@
    full row instead of stretching across the page. */
 .listing-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 1rem;
   width: 100%;
   max-width: none;
