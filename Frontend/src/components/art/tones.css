@@ -1,0 +1,59 @@
+/* Five earthy tints used behind drawings, page headings and badges. `data-tone` on any element gives
+   its children --tone-bg (background), --tone-ink (text and lines, at least 4.5:1 on --tone-bg),
+   --tone-mid, --tone-light and --tone-accent. The kraft look has its own, deeper set, because pastel
+   tints look washed out on brown paper. */
+:root {
+  --tone-moss-bg: #e3ebd3; --tone-moss-ink: #33482a; --tone-moss-mid: #a9bf8a; --tone-moss-light: #f8fbf1; --tone-moss-accent: #c2703d;
+  --tone-amber-bg: #f8e8c3; --tone-amber-ink: #5c4010; --tone-amber-mid: #e2b65a; --tone-amber-light: #fffaec; --tone-amber-accent: #2f6b4a;
+  --tone-clay-bg: #f5e0d3; --tone-clay-ink: #6b3420; --tone-clay-mid: #dba283; --tone-clay-light: #fff8f3; --tone-clay-accent: #3f6b4f;
+  --tone-teal-bg: #d8e9e3; --tone-teal-ink: #1f463f; --tone-teal-mid: #8fbcae; --tone-teal-light: #f3fbf8; --tone-teal-accent: #c98a2b;
+  --tone-plum-bg: #ebe1e8; --tone-plum-ink: #4d3047; --tone-plum-mid: #bd9db4; --tone-plum-light: #fcf7fb; --tone-plum-accent: #b8842f;
+}
+
+:root,
+:root[data-theme="kraft"] {
+  --shadow-tint: 72 50 22;
+}
+
+:root:not([data-theme]),
+:root[data-theme="kraft"] {
+  --tone-moss-bg: #c5cba0; --tone-moss-ink: #2f3f20; --tone-moss-mid: #93a468; --tone-moss-light: #f6f1dc; --tone-moss-accent: #a8522a;
+  --tone-amber-bg: #e9c67c; --tone-amber-ink: #4a320a; --tone-amber-mid: #cf9a3a; --tone-amber-light: #fbf0d6; --tone-amber-accent: #2f5f41;
+  --tone-clay-bg: #dfb08f; --tone-clay-ink: #54250f; --tone-clay-mid: #c17f58; --tone-clay-light: #faeddd; --tone-clay-accent: #3c5f3f;
+  --tone-teal-bg: #afc7b8; --tone-teal-ink: #17382f; --tone-teal-mid: #759e8c; --tone-teal-light: #f1f1e0; --tone-teal-accent: #b0752a;
+  --tone-plum-bg: #cfb3ae; --tone-plum-ink: #45232a; --tone-plum-mid: #a9807f; --tone-plum-light: #f8ebe2; --tone-plum-accent: #8a5a14;
+}
+
+:root[data-theme="soft"] { --shadow-tint: 17 24 39; }
+:root[data-theme="stone"] { --shadow-tint: 41 37 36; }
+:root[data-theme="slate"] { --shadow-tint: 15 23 42; }
+
+[data-tone="moss"] { --tone-bg: var(--tone-moss-bg); --tone-ink: var(--tone-moss-ink); --tone-mid: var(--tone-moss-mid); --tone-light: var(--tone-moss-light); --tone-accent: var(--tone-moss-accent); --tone-paper: var(--tone-moss-light); --tone-deep: var(--tone-moss-ink); }
+[data-tone="amber"] { --tone-bg: var(--tone-amber-bg); --tone-ink: var(--tone-amber-ink); --tone-mid: var(--tone-amber-mid); --tone-light: var(--tone-amber-light); --tone-accent: var(--tone-amber-accent); --tone-paper: var(--tone-amber-light); --tone-deep: var(--tone-amber-ink); }
+[data-tone="clay"] { --tone-bg: var(--tone-clay-bg); --tone-ink: var(--tone-clay-ink); --tone-mid: var(--tone-clay-mid); --tone-light: var(--tone-clay-light); --tone-accent: var(--tone-clay-accent); --tone-paper: var(--tone-clay-light); --tone-deep: var(--tone-clay-ink); }
+[data-tone="teal"] { --tone-bg: var(--tone-teal-bg); --tone-ink: var(--tone-teal-ink); --tone-mid: var(--tone-teal-mid); --tone-light: var(--tone-teal-light); --tone-accent: var(--tone-teal-accent); --tone-paper: var(--tone-teal-light); --tone-deep: var(--tone-teal-ink); }
+[data-tone="plum"] { --tone-bg: var(--tone-plum-bg); --tone-ink: var(--tone-plum-ink); --tone-mid: var(--tone-plum-mid); --tone-light: var(--tone-plum-light); --tone-accent: var(--tone-plum-accent); --tone-paper: var(--tone-plum-light); --tone-deep: var(--tone-plum-ink); }
+
+/* Light drawing on a dark shape. (--tone-ink can't be set from --tone-light directly: swapping the two
+   on one element would make each depend on the other.) */
+.tone-inverse { --tone-ink: var(--tone-paper); --tone-light: var(--tone-deep); }
+
+.reptile-art,
+.scene-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.species-tile {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  background: var(--tone-bg);
+}
+
+.species-tile > .reptile-art {
+  width: 72%;
+  max-height: 100%;
+}

@@ -10,15 +10,24 @@
      price. Cards in a row still match, since grid items stretch to the row's tallest card. */
   overflow: hidden;
   border: 1px solid var(--color-border-muted);
-  border-radius: 6px;
+  border-radius: var(--radius-m);
   color: var(--color-text);
   background: var(--color-surface);
+  box-shadow: var(--shadow-card);
   text-decoration: none;
+  transition: transform 0.18s, box-shadow 0.18s;
 }
 
-/* Only the edge answers the pointer: the whole label is the link's hit area. */
+/* The whole label is the link's hit area, so the whole label answers the pointer. */
 .card-container:hover {
-  border-color: var(--color-text-subtle);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-raised);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-container:hover {
+    transform: none;
+  }
 }
 
 /* The keyboard focus ring goes around the whole card, since the whole card is the link's hit area. */
@@ -86,6 +95,16 @@
   height: auto;
   object-fit: cover;
   background: var(--color-surface-muted);
+}
+
+.card-image.species-tile {
+  display: grid;
+  border-radius: 0;
+  background: var(--tone-bg);
+}
+
+.card-image.species-tile > .reptile-art {
+  width: 52%;
 }
 
 .card-image--empty {

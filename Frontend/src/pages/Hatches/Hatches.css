@@ -39,3 +39,141 @@ dl.hatch-parents dd {
 .seller-hatch-plans {
   margin: 1.5rem 0;
 }
+
+/* A plan's card: its species' colour across the top, then the pair, the stage and the line. */
+.hatch-card {
+  grid-template-rows: auto auto auto auto 1fr;
+  gap: 14px;
+  overflow: hidden;
+  padding-top: 0;
+}
+
+.hatch-card-top {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  margin: 0 calc(-1 * clamp(18px, 1.6vw, 26px));
+  padding: 10px clamp(18px, 1.6vw, 26px);
+  color: var(--tone-ink);
+  background: var(--tone-bg);
+}
+
+.hatch-card-top .species-tile > .reptile-art {
+  width: 100%;
+}
+
+.hatch-card-species {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.875rem;
+}
+
+.hatch-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.hatch-pair > span:last-child {
+  text-align: right;
+}
+
+.hatch-pair-cross {
+  color: var(--color-text-faint);
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+/* Three steps joined by a line; the ones behind us are filled in. */
+.hatch-stages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-subtle);
+  font-size: 0.8125rem;
+  list-style: none;
+  text-align: center;
+}
+
+.hatch-stages li {
+  position: relative;
+  padding-top: 20px;
+}
+
+.hatch-stages li::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 15px;
+  border: 2px solid var(--color-border);
+  border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%;
+  background: var(--color-surface);
+}
+
+.hatch-stages li + li::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  right: calc(50% + 10px);
+  width: calc(100% - 20px);
+  height: 2px;
+  background: var(--color-border-muted);
+}
+
+.hatch-stages .is-reached::before {
+  border-color: var(--color-accent-bright);
+  background: var(--color-accent-bright);
+}
+
+.hatch-stages .is-reached + .is-reached::after {
+  background: var(--color-accent-bright);
+}
+
+.hatch-stages [aria-current] {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.hatch-card-foot {
+  display: grid;
+  align-content: end;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border-muted);
+}
+
+.hatch-price {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.hatch-line {
+  display: grid;
+  gap: 6px;
+  color: var(--color-text-subtle);
+  font-size: 0.875rem;
+}
+
+.hatch-line-bar {
+  display: block;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-surface-muted);
+}
+
+.hatch-line-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent-bright);
+}

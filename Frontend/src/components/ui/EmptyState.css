@@ -2,9 +2,9 @@
   display: grid;
   justify-items: center;
   gap: 0.5rem;
-  padding: 2rem 1.25rem;
-  border: 1px dashed var(--color-border);
-  border-radius: 1rem;
+  padding: clamp(2rem, 4vw, 3.25rem) 1.25rem;
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-l);
   color: var(--color-text-subtle);
   background: var(--color-surface-deep);
   text-align: center;
@@ -14,15 +14,37 @@
   border-color: var(--color-danger-border);
 }
 
+.empty-state-art {
+  display: grid;
+  place-items: center;
+  width: 128px;
+  height: 128px;
+  margin-bottom: 0.5rem;
+  border-radius: 50%;
+  background: var(--tone-bg);
+}
+
+.empty-state-art > .reptile-art {
+  width: 66%;
+}
+
+.empty-state-art--scene {
+  width: min(100%, 250px);
+  height: auto;
+  padding: 14px 18px;
+  border-radius: var(--radius-l);
+}
+
 .empty-state-icon {
-  font-size: 2rem;
+  font-size: 2.75rem;
   line-height: 1;
 }
 
 .empty-state-title {
   margin: 0;
   color: var(--color-text);
-  font-size: 1.1rem;
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
   font-weight: 700;
 }
 
@@ -44,8 +66,8 @@
 .empty-state-actions > button {
   display: inline-flex;
   align-items: center;
-  min-height: 2.5rem;
-  padding: 0.5rem 1rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
   border: 1px solid var(--color-border);
   border-radius: 999px;
   color: var(--color-text);

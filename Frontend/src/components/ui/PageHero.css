@@ -1,0 +1,116 @@
+.page-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(220px, 28vw, 400px);
+  align-items: center;
+  gap: clamp(16px, 4vw, 72px);
+  overflow: hidden;
+  padding: clamp(24px, 3vw, 44px) clamp(20px, 4vw, 72px);
+  border-radius: var(--radius-l);
+  color: var(--tone-ink);
+  background: var(--tone-bg);
+}
+
+/* Scales, fading out towards the words. */
+.page-hero::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 0, transparent 17px, var(--tone-mid) 17.5px 18.5px, transparent 19px) 0 0 / 38px 22px,
+    radial-gradient(circle at 50% 0, transparent 17px, var(--tone-mid) 17.5px 18.5px, transparent 19px) 19px 11px / 38px 22px;
+  opacity: 0.5;
+  mask-image: linear-gradient(100deg, transparent 45%, #000);
+}
+
+.page-hero-text {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.page-hero h1 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 1.4rem + 2vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+html:lang(zh-Hant) .page-hero h1 {
+  font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.9rem);
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+.page-hero-lead {
+  max-width: 58ch;
+  margin: 0;
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.15rem);
+  line-height: 1.6;
+}
+
+.page-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+/* Two selectors deep, so a page's own button styles (.tool-page button) don't recolour these. */
+.page-hero .page-hero-actions > :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 22px;
+  border: 1.5px solid var(--tone-ink);
+  border-radius: 999px;
+  color: var(--tone-ink);
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.page-hero .page-hero-actions > :is(a, button):first-child,
+.page-hero .page-hero-actions > :is(a, button):hover:not(:disabled) {
+  color: var(--tone-light);
+  background: var(--tone-ink);
+}
+
+.page-hero .page-hero-actions > :is(a, button):first-child:hover:not(:disabled) {
+  border-color: var(--tone-ink);
+  color: var(--tone-ink);
+  background: var(--tone-light);
+}
+
+.page-hero .page-hero-actions > :is(a, button):focus-visible {
+  outline: 3px solid var(--tone-ink);
+  outline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .page-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 18px 20px 24px;
+  }
+
+  .page-hero-art {
+    order: -1;
+    width: min(62%, 230px);
+    margin-left: auto;
+  }
+
+  .page-hero::before {
+    mask-image: linear-gradient(200deg, #000, transparent 50%);
+  }
+}

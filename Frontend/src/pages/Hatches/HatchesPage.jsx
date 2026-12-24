@@ -6,6 +6,9 @@ import { Link, useLocation } from 'react-router';
 import { isLoggedIn } from '../../api/authApi';
 import { getHatchPlansPage, getJoinedHatchPlans, getMyHatchPlans } from '../../api/hatchesApi';
 import { errorText, toErrorState } from '../../utils/errorState';
+import EmptyState from '../../components/ui/EmptyState';
+import PageHero from '../../components/ui/PageHero';
+import SectionHeading from '../../components/ui/SectionHeading';
 import HatchPlanCard from './HatchPlanCard';
 import HatchPlanForm from './HatchPlanForm';
 
@@ -50,39 +53,43 @@ export default function HatchesPage() {
   return (
     <div className="tool-page">
       <div className="tool-page-inner">
-        <h1>{t('hatches.title')}</h1>
-        <p className="tool-page-lead">{t('hatches.lead')}</p>
-        <div className="tool-actions">
-          {signedIn
-            ? <button type="button" className="tool-primary" onClick={() => setShowForm((open) => !open)} aria-expanded={showForm}>{t('hatches.announce')}</button>
-            : <Link to={`/signin?next=${encodeURIComponent(location.pathname)}`}>{t('hatches.signInToAnnounce')}</Link>}
-        </div>
+        <PageHero
+          title={t('hatches.title')}
+          lead={t('hatches.lead')}
+          scene="hatches"
+          tone="moss"
+          actions={(
+            <>
+              {signedIn
+                ? <button type="button" onClick={() => setShowForm((open) => !open)} aria-expanded={showForm}>{t('hatches.announce')}</button>
+                : <Link to={`/signin?next=${encodeURIComponent(location.pathname)}`}>{t('hatches.signInToAnnounce')}</Link>}
+              <Link to="/tools/pairing-calculator">{t('pairing.footerLink')}</Link>
+            </>
+          )}
+        />
         {announced && <p className="tool-success" role="status">{t('hatches.announced')}</p>}
         {showForm && <HatchPlanForm onCreated={created} />}
 
         {joined.length > 0 && (
           <section aria-labelledby="hatches-joined">
-            <h2 id="hatches-joined">{t('hatches.joined')}</h2>
+            <SectionHeading id="hatches-joined" title={t('hatches.joined')} count={joined.length} />
             <ul className="tool-list">{joined.map((plan) => <HatchPlanCard key={plan.id} plan={plan} />)}</ul>
           </section>
         )}
 
         {mine.length > 0 && (
           <section aria-labelledby="hatches-mine">
-            <h2 id="hatches-mine">{t('hatches.mine')}</h2>
+            <SectionHeading id="hatches-mine" title={t('hatches.mine')} count={mine.length} />
             <ul className="tool-list">{mine.map((plan) => <HatchPlanCard key={plan.id} plan={plan} showBreeder={false} />)}</ul>
           </section>
         )}
 
         <section aria-labelledby="hatches-all">
-          <h2 id="hatches-all">{t('hatches.open')}</h2>
+          <SectionHeading id="hatches-all" title={t('hatches.open')} />
           {feed.error && (
-            <div className="tool-card">
-              <p className="tool-error" role="alert">{errorText(t, feed.error)}</p>
-              <div className="tool-actions"><button type="button" onClick={() => loadPage(1)}>{t('hatches.retry')}</button></div>
-            </div>
+            <EmptyState tone="error" title={errorText(t, feed.error)} actions={<button type="button" onClick={() => loadPage(1)}>{t('hatches.retry')}</button>} />
           )}
-          {!feed.loading && !feed.error && feed.plans.length === 0 && <p className="tool-page-lead">{t('hatches.empty')}</p>}
+          {!feed.loading && !feed.error && feed.plans.length === 0 && <EmptyState art="snake" title={t('hatches.empty')} />}
           <ul className="tool-list">{feed.plans.map((plan) => <HatchPlanCard key={plan.id} plan={plan} />)}</ul>
           {feed.loading && <p className="tool-page-lead" role="status">{t('hatches.loading')}</p>}
           {!feed.loading && feed.next && (

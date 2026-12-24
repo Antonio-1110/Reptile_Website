@@ -253,7 +253,8 @@ export default function MarketplacePage({ searchTerm = "", searchTags = [], onCl
               </div>
             )}
 
-            <div ref={sentinelRef} className="marketplace-sentinel" aria-hidden="true" />
+            {/* data-more-to-come keeps the footer away until the last page is in (Footer.css). */}
+            <div ref={sentinelRef} className="marketplace-sentinel" aria-hidden="true" data-more-to-come={!feed.failedPage && !reachedEnd} />
             {isLoadingMore && (
               <p className="marketplace-status marketplace-status--more" role="status">{t("listings.loadingMore")}</p>
             )}
