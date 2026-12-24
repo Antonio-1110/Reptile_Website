@@ -1,4 +1,4 @@
-Django==5.2.8
+Django==5.2.20
 djangorestframework==3.14.0
 djangorestframework-simplejwt==5.5.1
 # RS256 signature checks for Google sign-in ID tokens (PyJWT, already installed with SimpleJWT, needs it)
