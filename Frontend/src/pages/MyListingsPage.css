@@ -27,9 +27,9 @@
 }
 
 .my-listings-inner {
-  max-width: 960px;
+  max-width: var(--page-frame);
   margin: 0 auto;
-  padding: 24px 20px 48px;
+  padding: 24px var(--page-gutter) 48px;
 }
 
 .my-listings-header {
@@ -83,6 +83,9 @@
 
 .my-listings-list {
   display: grid;
+  /* Two columns on laptops, so a seller sees twice as many listings at once; each row then puts its
+     buttons under the title. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 580px), 1fr));
   gap: 12px;
 }
 
@@ -246,4 +249,35 @@
   background: var(--color-accent);
   font-size: 14px;
   cursor: pointer;
+}
+
+/* Phones: the buttons share the row's width in a tidy two-column grid instead of wrapping one or two
+   to a line at whatever width they happen to be. */
+@media (max-width: 599px) {
+  .my-listings-row {
+    padding: 14px;
+  }
+
+  .my-listings-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  .my-listings-actions > * {
+    min-width: 0;
+    padding-inline: 8px;
+    text-align: center;
+  }
+
+  .my-listings-actions > .my-listings-auction-running,
+  .my-listings-actions > .my-listings-renew {
+    grid-column: 1 / -1;
+  }
+
+  .my-listings-status-picker select {
+    flex: 1;
+    min-width: 0;
+  }
 }

@@ -1,7 +1,7 @@
 .account-settings-page {
-  max-width: 900px;
+  max-width: var(--page-frame);
   margin: 0 auto;
-  padding: 32px 20px 60px;
+  padding: 32px var(--page-gutter) 60px;
 }
 
 .account-settings-header {
@@ -35,6 +35,28 @@
 .account-settings-section {
   display: grid;
   gap: 18px;
+}
+
+/* Laptops: the sections flow down two columns (in reading order, top to bottom then the next column)
+   instead of one long column of inputs as wide as the screen. The save button stays under both. */
+@media (min-width: 1100px) {
+  .account-settings-form {
+    display: block;
+    columns: 2;
+    column-gap: 48px;
+  }
+
+  .account-settings-form > * {
+    break-inside: avoid;
+    margin-bottom: 28px;
+  }
+
+  .account-settings-form > .account-settings-footer {
+    column-span: all;
+    margin-bottom: 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-border-muted);
+  }
 }
 
 .account-settings-section-title {

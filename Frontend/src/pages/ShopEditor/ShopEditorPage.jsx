@@ -47,18 +47,21 @@ export default function ShopEditorPage() {
       <div className="tool-page-inner">
         <h1>{t('shop.editor.title')}</h1>
         <p className="tool-page-lead">{t('shop.editor.intro')}</p>
-        <section className="tool-card">
-          <h2>{t('shop.editor.linkHeading')}</h2>
-          <p>{t('shop.editor.publicNote')}</p>
-          <p className="tool-meta">{t('shop.editor.usernameNote', { count: account.username_change_days })}</p>
-          <ShopShareBox username={account.username} displayName={account.first_name || account.username} className="shop-editor-share" />
-          <div className="tool-actions">
-            <Link to={shopPath(account.username)}>{t('shop.editor.view')}</Link>
-          </div>
-        </section>
-        <BannerSection shop={shop} onChange={setShop} />
-        <StorySection shop={shop} onChange={setShop} />
-        <AnimalsSection animals={animals} onChange={setAnimals} />
+        {/* Two columns on laptops: link and banner, then the story beside the breeding animals. */}
+        <div className="tool-columns">
+          <section className="tool-card">
+            <h2>{t('shop.editor.linkHeading')}</h2>
+            <p>{t('shop.editor.publicNote')}</p>
+            <p className="tool-meta">{t('shop.editor.usernameNote', { count: account.username_change_days })}</p>
+            <ShopShareBox username={account.username} displayName={account.first_name || account.username} className="shop-editor-share" />
+            <div className="tool-actions">
+              <Link to={shopPath(account.username)}>{t('shop.editor.view')}</Link>
+            </div>
+          </section>
+          <BannerSection shop={shop} onChange={setShop} />
+          <StorySection shop={shop} onChange={setShop} />
+          <AnimalsSection animals={animals} onChange={setAnimals} />
+        </div>
       </div>
     </div>
   );

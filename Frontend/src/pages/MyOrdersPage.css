@@ -5,9 +5,9 @@
 }
 
 .my-orders-inner {
-  max-width: 960px;
+  max-width: var(--page-frame);
   margin: 0 auto;
-  padding: 24px 20px 48px;
+  padding: 24px var(--page-gutter) 48px;
 }
 
 .my-orders-inner h1 {
