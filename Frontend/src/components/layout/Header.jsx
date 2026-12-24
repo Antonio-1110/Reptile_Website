@@ -230,7 +230,6 @@ function Header({ searchTerm = '', setSearchTerm, selectedSearchTags = [], setSe
                   ref={inputRef}
                   type="text"
                   placeholder={draftTags.length ? t('searchTags.addMore') : t('search.placeholder')}
-                  aria-label={t('search.placeholder')}
                   className="searchBar"
                   value={draftTerm}
                   onChange={(event) => { setDraftTerm(event.target.value); setSuggestionsOpen(true); setActive(-1); }}

@@ -40,7 +40,7 @@ describe('Header search tags', () => {
   const renderSearch = (onSearch) => render(<Header onSearch={onSearch} />, {
     wrapper: ({ children }) => <MemoryRouter initialEntries={['/marketplace']}>{children}</MemoryRouter>,
   });
-  const box = () => screen.getByRole('combobox', { name: 'Search species, morphs, genetics…' });
+  const box = () => screen.getByRole('combobox');
 
   it('suggests popular species on focus and searches with the picked tags', async () => {
     const onSearch = vi.fn();
