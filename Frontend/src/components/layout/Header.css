@@ -228,6 +228,12 @@
   }
 }
 
+/* The logo and the account button line up with the page's content edges (--page-max in index.css), so
+   on a wide screen the header doesn't reach further out than everything under it. */
+.header {
+  padding-inline: max(var(--page-gutter), calc((100% - var(--page-max)) / 2));
+}
+
 /* --- Paper look (see .paper-theme in index.css) ---
    A flat strip of paper ruled off from the page, the search box drawn like a label, and squarer corners
    to match the listing labels. Buttons on the moss accent need white text, which the dark look gets

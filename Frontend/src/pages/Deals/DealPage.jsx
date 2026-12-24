@@ -78,7 +78,7 @@ export default function DealPage({ dealId }) {
 
   return (
     <div className="deals-page">
-      <div className="deals-inner">
+      <div className="deals-inner deals-inner--deal">
         <BackLink to="/offers?tab=deals">{t('deals.deal.back')}</BackLink>
 
         <section className="deals-card deals-section">

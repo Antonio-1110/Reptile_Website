@@ -1,7 +1,7 @@
 .pairing-page {
-  max-width: 960px;
+  max-width: var(--page-frame);
   margin: 0 auto;
-  padding: 32px 20px 64px;
+  padding: 32px var(--page-gutter) 64px;
   color: var(--color-text);
 }
 

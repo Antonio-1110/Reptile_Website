@@ -7,9 +7,9 @@
 .expo-labels-inner {
   display: grid;
   gap: 32px;
-  max-width: 1240px;
+  max-width: var(--page-frame);
   margin: 0 auto;
-  padding: 24px 20px 48px;
+  padding: 24px var(--page-gutter) 48px;
 }
 
 @media (min-width: 1100px) {

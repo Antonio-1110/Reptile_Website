@@ -141,7 +141,7 @@ export default function PassportFormPage({ mode = 'single', code = null }) {
 
   return (
     <div className="tool-page">
-      <div className="tool-page-inner">
+      <div className="tool-page-inner tool-page-inner--narrow">
         <BackLink to={back}>{code ? t('passports.pageTitle') : t('passports.back')}</BackLink>
         <h1>{title}</h1>
         {clutch && <p className="tool-page-lead">{t('passports.clutchIntro')}</p>}

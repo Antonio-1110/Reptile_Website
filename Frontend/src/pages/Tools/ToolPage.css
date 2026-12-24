@@ -1,7 +1,7 @@
 /* Shared layout for the smaller buyer and seller pages (wanted ads, species, expos, following). */
 .tool-page {
   min-height: 100vh;
-  padding: 24px 16px 56px;
+  padding: 24px var(--page-gutter) 56px;
   color: var(--color-text);
   background: var(--color-page);
 }
@@ -11,7 +11,7 @@
   /* minmax(0, …): a long unbreakable line (a link, say) wraps instead of widening the page. */
   grid-template-columns: minmax(0, 1fr);
   gap: 18px;
-  max-width: 860px;
+  max-width: var(--page-max);
   margin: 0 auto;
 }
 
@@ -21,8 +21,40 @@
 }
 
 .tool-page-lead {
+  max-width: 72ch;
   margin: 0;
   color: var(--color-text-muted);
+}
+
+/* Pages that are one form or one item to read: a centred column, since inputs and lines stretched
+   across a laptop screen are harder to use. */
+.tool-page-inner--narrow {
+  max-width: var(--page-narrow);
+}
+
+/* A form on a wide page keeps a usable width too. */
+.tool-page-inner > form,
+.tool-page-inner > .tool-form {
+  max-width: var(--page-narrow);
+}
+
+/* Panels side by side on laptops (Seller tools); one column on phones and tablets. Each panel keeps
+   its own height, so a short panel doesn't stretch to match a long one. */
+.tool-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .tool-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tool-columns > .tool-columns-wide {
+    grid-column: 1 / -1;
+  }
 }
 
 .tool-card {
@@ -64,10 +96,19 @@
 
 .tool-list {
   display: grid;
+  /* Cards side by side as the page widens: one column on phones, two on tablets, three on laptops. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
   gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* A list inside a panel (saved replies, a shop's animals) stays one column: the panel is already one
+   column of the page. */
+.tool-card .tool-list,
+.tool-page-inner--narrow .tool-list {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .tool-form {
