@@ -201,7 +201,12 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
           <section className="listing-detail-card listing-detail-gallery">
             <div className="listing-detail-hero-frame">
               {selectedImage ? (
-                <button type="button" className="listing-detail-hero-button" onClick={() => setExpandedImage(selectedImage)}>
+                <button
+                  type="button"
+                  className="listing-detail-hero-button"
+                  style={{ '--photo': `url(${JSON.stringify(selectedImage)})` }}
+                  onClick={() => setExpandedImage(selectedImage)}
+                >
                   <img className="listing-detail-hero-image" src={selectedImage} alt={listing.title} />
                 </button>
               ) : (

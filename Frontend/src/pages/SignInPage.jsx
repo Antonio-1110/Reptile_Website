@@ -8,6 +8,7 @@ import PasswordRules from '../components/ui/PasswordRules';
 import { safeNextPath } from '../utils/nextPath';
 import GoogleSignInButton from './SignIn/GoogleSignInButton';
 import LineSignInButton from './SignIn/LineSignInButton';
+import SceneArt from '../components/art/SceneArt';
 
 const getNextPath = () => safeNextPath(window.location.search);
 
@@ -120,6 +121,9 @@ export default function SignInPage() {
 
   return (
     <div className="authPage">
+      <div className="authScene" data-tone="moss" aria-hidden="true">
+        <SceneArt scene="home" />
+      </div>
       <div className="authCard authCardSplit">
         <div className="authTabs" role="tablist">
           <button type="button" role="tab" aria-selected={!isRegister} className={!isRegister ? 'active' : ''} onClick={() => switchMode('signin')}>

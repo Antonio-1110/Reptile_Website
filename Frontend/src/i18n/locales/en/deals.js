@@ -39,7 +39,7 @@ export default {
     sent: "Offer sent.",
     sentToast: "Offer sent. We'll let you know when the seller answers.",
     viewOffers: "See your offers",
-    signIn: "Sign in to make an offer.",
+    signIn: "Sign in to make an offer",
     error: "Unable to send your offer.",
   },
 
@@ -228,7 +228,7 @@ export default {
     publicHint: "Questions and answers are public, so everyone browsing sees the answer. Don't include contact details.",
     ask: "Ask",
     askError: "Unable to send your question.",
-    signIn: "Sign in to ask a question.",
+    signIn: "Sign in to ask a question",
     answerLabel: "Your answer",
     answerPlaceholder: "Answer for everyone who looks at this listing",
     answer: "Answer",

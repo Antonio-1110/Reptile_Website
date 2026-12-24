@@ -2,7 +2,7 @@ import './ActionPanels.css';
 import './MakeOfferPanel.css';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { isLoggedIn } from '../../../api/listingsApi';
 import { makeOffer } from '../../../api/dealsApi';
 
@@ -11,6 +11,7 @@ import { makeOffer } from '../../../api/dealsApi';
 // once the seller accepts. For a clutch, the buyer picks which animal.
 export default function MakeOfferPanel({ listing, category, onToast }) {
   const { t } = useTranslation();
+  const location = useLocation();
   const animals = listing.clutch.filter((animal) => animal.status === 'available');
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState('price');
@@ -22,7 +23,10 @@ export default function MakeOfferPanel({ listing, category, onToast }) {
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
 
-  if (!isLoggedIn()) return <div className="action-panel-hint">{t('deals.offer.signIn')}</div>;
+  if (!isLoggedIn()) {
+    const next = encodeURIComponent(`${location.pathname}${location.search}`);
+    return <Link className="action-panel-secondary action-panel-link" to={`/signin?next=${next}`}>{t('deals.offer.signIn')}</Link>;
+  }
   if (sent) {
     return (
       <div className="action-panel-hint" role="status">

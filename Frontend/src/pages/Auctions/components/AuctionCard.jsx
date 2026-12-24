@@ -5,6 +5,7 @@ import { getSexKey, listingPagePath } from '../../../api/listingsApi';
 import { getSpeciesLabel } from '../../../constants/species';
 import { formatMoney, getAuctionPhase, getHeadlinePrice } from '../../../utils/auctionFormat';
 import { Link } from 'react-router';
+import { SpeciesTile } from '../../../components/art/ReptileArt';
 
 const MAX_GENES = 3;
 
@@ -24,7 +25,7 @@ export default function AuctionCard({ auction, now }) {
       <div className="auction-card-media">
         {listing.image
           ? <img src={listing.image} alt={listing.title} className="auction-card-image" loading="lazy" decoding="async" />
-          : <div className="auction-card-image auction-card-image--empty" aria-hidden="true">🦎</div>}
+          : <SpeciesTile name={listing.species} className="auction-card-image" />}
         <div className="auction-card-countdown">
           <AuctionCountdown auction={auction} now={now} />
         </div>

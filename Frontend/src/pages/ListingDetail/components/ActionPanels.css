@@ -235,3 +235,20 @@
   font-weight: 400;
   opacity: 0.8;
 }
+
+/* Signed-out calls to action: links that look and act like the buttons they stand in for. */
+.action-panel-link {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+}
+
+.paper-theme a.action-panel-primary:hover { color: var(--color-on-accent); }
+.paper-theme a.action-panel-secondary { border-width: 1.5px; border-color: var(--color-accent); }
+.paper-theme a.action-panel-secondary:hover { color: var(--color-on-accent); background: var(--color-accent); }

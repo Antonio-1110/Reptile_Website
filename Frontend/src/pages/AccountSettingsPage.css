@@ -1,68 +1,46 @@
 .account-settings-page {
-  max-width: var(--page-frame);
+  max-width: var(--page-max);
+  min-height: 100vh;
   margin: 0 auto;
-  padding: 32px var(--page-gutter) 60px;
+  padding: 24px var(--page-gutter) 72px;
+  color: var(--color-text);
 }
 
 .account-settings-header {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
   margin-bottom: 24px;
 }
 
-.account-settings-kicker {
-  margin: 0;
-  color: var(--color-info);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .account-settings-title {
-  margin: 8px 0 0;
+  margin: 0;
   color: var(--color-text);
-  font-size: 32px;
-}
-
-.account-settings-form {
-  display: grid;
-  gap: 20px;
-  padding: 24px;
-  border: 1px solid var(--color-border-muted);
-  border-radius: 18px;
-  background: var(--color-surface-deep);
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
 }
 
 .account-settings-section {
-  display: grid;
+  align-content: start;
   gap: 18px;
+  margin-bottom: 20px;
 }
 
-/* Laptops: the sections flow down two columns (in reading order, top to bottom then the next column)
-   instead of one long column of inputs as wide as the screen. The save button stays under both. */
-@media (min-width: 1100px) {
+/* Wide screens: the cards flow down columns (in reading order) instead of one column of inputs as wide
+   as the screen. The save button stays under them all. */
+@media (min-width: 900px) {
   .account-settings-form {
-    display: block;
-    columns: 2;
-    column-gap: 48px;
+    columns: 28rem;
+    column-gap: 20px;
   }
 
-  .account-settings-form > * {
+  .account-settings-section {
     break-inside: avoid;
-    margin-bottom: 28px;
-  }
-
-  .account-settings-form > .account-settings-footer {
-    column-span: all;
-    margin-bottom: 0;
-    padding-top: 20px;
-    border-top: 1px solid var(--color-border-muted);
   }
 }
 
 .account-settings-section-title {
-  margin: 0;
   color: var(--color-text);
-  font-size: 20px;
 }
 
 .account-settings-row {
@@ -73,18 +51,22 @@
 
 .account-settings-field {
   display: grid;
+  align-content: start;
   gap: 8px;
-  color: var(--color-text-muted);
+  color: var(--color-text);
+  font-weight: 600;
 }
 
 .account-settings-input {
   width: 100%;
   padding: 12px 14px;
-  border: 1px solid var(--color-border-muted);
-  border-radius: 10px;
+  min-height: 46px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
   color: var(--color-text);
   background: var(--color-surface-deep);
   font-size: 15px;
+  font-weight: 400;
 }
 
 .account-settings-textarea {
@@ -94,23 +76,21 @@
 
 .account-settings-identity {
   padding: 16px;
-  border: 1px solid var(--color-border-muted);
-  border-radius: 12px;
-  background: var(--color-surface-deep);
+  border-radius: var(--radius-m);
+  background: var(--color-surface-muted);
 }
 
 .account-settings-identity-label {
   margin: 0 0 6px;
-  color: var(--color-info);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  color: var(--color-text-subtle);
+  font-size: 0.8125rem;
 }
 
 .account-settings-identity-tag {
   margin: 0;
   color: var(--color-text);
-  font-size: 22px;
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
   font-weight: 700;
   /* Usernames have no spaces, so a long one would otherwise widen the page on a phone. */
   overflow-wrap: anywhere;
@@ -123,21 +103,29 @@
 }
 
 .account-settings-footer {
+  margin-top: 4px;
+  column-span: all;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border-muted);
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
 }
 
 .account-settings-save {
-  padding: 12px 20px;
+  min-height: 48px;
+  padding: 12px 32px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 999px;
   color: var(--color-on-accent);
-  background: var(--color-info-strong);
+  background: var(--color-accent);
   font-weight: 700;
   cursor: pointer;
+}
+
+.account-settings-save:hover:not(:disabled) {
+  background: var(--color-accent-strong);
 }
 
 .account-settings-saved {
@@ -189,7 +177,7 @@
 .account-settings-security-link {
   justify-self: start;
   margin-top: 4px;
-  color: var(--color-info);
+  color: var(--color-accent-bright);
   font-size: 13px;
   font-weight: 600;
   text-decoration: underline;
@@ -198,15 +186,16 @@
 
 .account-settings-upgrade-link:hover,
 .account-settings-security-link:hover {
-  color: var(--color-info);
+  color: var(--color-accent-bright);
 }
 
 .account-settings-checkbox {
   display: flex;
   align-items: flex-start;
   gap: 0.6rem;
-  margin-top: 1rem;
+  min-height: 32px;
   font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .account-settings-checkbox input {
@@ -215,3 +204,12 @@
   margin-top: 0.1rem;
   flex: none;
 }
+
+/* Help text belongs to the checkbox above it. */
+#line-chat-help,
+#weekly-digest-help {
+  margin-top: -12px;
+}
+
+/* The look picker's legend is this card's heading. */
+.account-settings-page .theme-picker-legend { font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700; }

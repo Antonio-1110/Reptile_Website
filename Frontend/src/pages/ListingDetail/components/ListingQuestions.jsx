@@ -1,6 +1,7 @@
 import './ListingQuestions.css';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link, useLocation } from 'react-router';
 import { isLoggedIn } from '../../../api/listingsApi';
 import { answerQuestion, askQuestion, deleteQuestion, getQuestions, hideQuestion } from '../../../api/dealsApi';
 import { errorText, toErrorState } from '../../../utils/errorState';
@@ -11,6 +12,8 @@ import { errorText, toErrorState } from '../../../utils/errorState';
 export default function ListingQuestions({ listing, category, className = '' }) {
   const { t, i18n } = useTranslation();
   const isOwn = listing.isOwn;
+  const location = useLocation();
+  const signInPath = `/signin?next=${encodeURIComponent(`${location.pathname}${location.search}`)}`;
   const [questions, setQuestions] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [text, setText] = useState('');
@@ -119,7 +122,7 @@ export default function ListingQuestions({ listing, category, className = '' }) 
           <button type="submit" disabled={sending || text.trim().length < 3}>{sending ? t('auctions.pleaseWait') : t('deals.questions.ask')}</button>
         </form>
       ) : (
-        <p className="listing-questions-muted">{t('deals.questions.signIn')}</p>
+        <Link className="listing-questions-signin" to={signInPath}>{t('deals.questions.signIn')}</Link>
       ))}
     </section>
   );

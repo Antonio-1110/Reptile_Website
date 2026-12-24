@@ -28,7 +28,7 @@ export default {
   sellerRating: "Seller rating",
   moreFromSeller: "More listings from this seller",
   contactSeller: "Contact seller",
-  loginToContact: "Log in to contact the seller.",
+  loginToContact: "Log in to contact the seller",
   contactFields: { username: "Username", name: "Display name", phone: "Phone", email: "Email", line: "LINE", instagram: "Instagram", facebook: "Facebook" },
   about: "About this listing",
   care: "Care and logistics",

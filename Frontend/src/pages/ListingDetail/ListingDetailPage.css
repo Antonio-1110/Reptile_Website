@@ -107,21 +107,34 @@
 }
 
 /* --- Gallery --- */
-.listing-detail-gallery { padding: 12px; }
+.listing-detail-gallery { overflow: hidden; }
 
 .listing-detail-hero-frame {
   overflow: hidden;
-  border-radius: var(--radius-m);
   background: var(--color-surface-muted);
 }
 
 .listing-detail-hero-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: block;
   width: 100%;
   padding: 0;
   border: none;
   background: transparent;
   cursor: zoom-in;
+}
+
+/* The photo is shown whole, so wide screens leave room at its sides: a soft copy of it fills that. */
+.listing-detail-hero-button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -40px;
+  background: var(--photo) center / cover;
+  filter: blur(28px) saturate(1.1);
+  opacity: 0.75;
 }
 
 /* Stands in for the photo on listings without one (same size as a photo). */
@@ -149,7 +162,7 @@
   display: flex;
   gap: 10px;
   overflow-x: auto;
-  padding-top: 12px;
+  padding: 12px;
 }
 
 .listing-detail-thumbnail {
@@ -248,6 +261,7 @@ html:lang(zh-Hant) .listing-detail-title { font-size: 1.9rem; line-height: 1.25;
 
 .listing-detail-price {
   justify-self: start;
+  margin-top: 8px;
   font-family: var(--font-heading);
   font-size: clamp(2.6rem, 2rem + 1.6vw, 3.4rem);
   font-weight: 700;
@@ -439,6 +453,9 @@ html:lang(zh-Hant) .listing-detail-title { font-size: 1.9rem; line-height: 1.25;
   outline: 2px solid var(--color-accent-bright);
   outline-offset: 2px;
 }
+
+/* The frame clips, so the photo's ring sits inside it. */
+.listing-detail-hero-button:focus-visible { outline-offset: -4px; }
 
 /* --- Lightbox --- */
 .listing-detail-lightbox {

@@ -151,3 +151,21 @@
 }
 
 .paper-theme .listing-questions-error { color: var(--color-danger); }
+
+/* Most visitors are signed out, so this has to read as a button, not a footnote. */
+.listing-questions-signin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 8px 22px;
+  border: 1.5px solid var(--color-accent);
+  border-radius: 999px;
+  color: var(--color-text);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.listing-questions-signin:hover { color: var(--color-on-accent); background: var(--color-accent); }
+.listing-questions-signin:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }

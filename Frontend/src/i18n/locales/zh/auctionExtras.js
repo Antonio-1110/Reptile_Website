@@ -36,7 +36,7 @@ export default {
   },
   stats: {
     heading: "你的拍賣",
-    summary: "已結束的 {{ended}} 場中賣出 {{sold}} 場({{rate}}),總計 {{total}}。",
+    summary: "已結束的 {{ended}} 場中賣出 {{sold}} 場（{{rate}}），總計 {{total}}。",
     overStart: "平均成交價為起標價的 {{ratio}}。",
     active: "{{count}} 場進行中",
   },

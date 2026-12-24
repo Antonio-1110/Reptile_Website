@@ -53,7 +53,7 @@ export default function PhoneVerificationSection({ profile, onVerified }) {
   const strikes = profile.bidding_strikes || 0;
 
   return (
-    <section className="account-settings-section" id="phone">
+    <section className="account-settings-section tool-card" id="phone">
       <h2 className="account-settings-section-title">{t("directAuctions.phone.sectionTitle")}</h2>
       <p className="account-settings-plan-limits">{t("directAuctions.phone.intro")}</p>
 
