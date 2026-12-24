@@ -110,6 +110,8 @@ INSTALLED_APPS = [
     'vets',
     'hatches',
     'shop',
+    'deals',
+    'sellertools',
 ]
 
 MIDDLEWARE = [
@@ -332,6 +334,11 @@ BACKEND_URL = os.environ.get('DJANGO_BACKEND_URL', 'http://localhost:8000').rstr
 # People who saved a listing get at most one price-drop email per listing in this many hours, so a
 # seller can't mass-email them by lowering the price a little at a time.
 PRICE_DROP_EMAIL_HOURS = env_int('PRICE_DROP_EMAIL_HOURS', 24)
+# How long after a price cut cards and the listing page say "Price dropped" (post/views.PriceDropMixin).
+PRICE_DROP_BADGE_DAYS = env_int('PRICE_DROP_BADGE_DAYS', 14)
+# Seller tools (sellertools app): how many saved replies a seller keeps, and how far ahead away mode may end.
+SAVED_REPLIES_MAX = env_int('SAVED_REPLIES_MAX', 30)
+AWAY_MAX_DAYS = env_int('AWAY_MAX_DAYS', 90)
 # Most notices (price drops, saved-search matches, species reviews) are alerts on the site, not emails.
 # An account gets one summary email once it has at least ALERT_DIGEST_MIN_UNREAD unread alerts and
 # the oldest has waited ALERT_DIGEST_MIN_DAYS (`manage.py send_alert_digests`). Alerts are deleted
@@ -339,6 +346,11 @@ PRICE_DROP_EMAIL_HOURS = env_int('PRICE_DROP_EMAIL_HOURS', 24)
 ALERT_DIGEST_MIN_UNREAD = env_int('ALERT_DIGEST_MIN_UNREAD', 5)
 ALERT_DIGEST_MIN_DAYS = env_int('ALERT_DIGEST_MIN_DAYS', 3)
 ALERT_RETENTION_DAYS = env_int('ALERT_RETENTION_DAYS', 90)
+# The opt-in weekly "new this week" email (`manage.py send_weekly_digest`, run daily: each account gets
+# at most one a week). It lists up to WEEKLY_DIGEST_LISTINGS new listings, and one run sends at most
+# WEEKLY_DIGEST_MAX_PER_RUN emails so a free email plan's daily cap isn't used up; the rest go next day.
+WEEKLY_DIGEST_LISTINGS = env_int('WEEKLY_DIGEST_LISTINGS', 12)
+WEEKLY_DIGEST_MAX_PER_RUN = env_int('WEEKLY_DIGEST_MAX_PER_RUN', 80)
 # Market statistics (the `market` app) tag listings by these accounts as the site's own stock, so trends
 # can be read with or without them. Comma-separated usernames.
 MARKET_HOUSE_USERNAMES = set(env_list('MARKET_HOUSE_USERNAMES'))
@@ -357,6 +369,17 @@ HATCH_PLAN_MAX_OPEN = env_int('HATCH_PLAN_MAX_OPEN', 10)
 # Animal passports one account may keep, and how long a hand-over link to a buyer works (passports app).
 PASSPORT_MAX_PER_ACCOUNT = env_int('PASSPORT_MAX_PER_ACCOUNT', 1000)
 PASSPORT_TRANSFER_DAYS = env_int('PASSPORT_TRANSFER_DAYS', 14)
+# Offers and deals (deals app): an offer nobody answers closes after OFFER_EXPIRY_HOURS; a buyer may
+# have OFFER_MAX_OPEN offers waiting; one offer allows OFFER_MAX_MOVES offers and counter-offers. An
+# accepted offer reserves the animal for DEAL_RESERVATION_DAYS (the seller may extend once by as much);
+# a seller's health guarantee can be up to DEAL_HEALTH_GUARANTEE_MAX_DAYS.
+OFFER_EXPIRY_HOURS = env_int('OFFER_EXPIRY_HOURS', 48)
+OFFER_MAX_OPEN = env_int('OFFER_MAX_OPEN', 10)
+OFFER_MAX_MOVES = env_int('OFFER_MAX_MOVES', 8)
+DEAL_RESERVATION_DAYS = env_int('DEAL_RESERVATION_DAYS', 3)
+DEAL_HEALTH_GUARANTEE_MAX_DAYS = env_int('DEAL_HEALTH_GUARANTEE_MAX_DAYS', 30)
+# Public questions one account may ask in a day, across all listings (deals app).
+LISTING_QUESTIONS_PER_DAY = env_int('LISTING_QUESTIONS_PER_DAY', 20)
 
 
 # Static files (CSS, JavaScript, Images)
@@ -418,6 +441,8 @@ CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
 CORS_ALLOW_CREDENTIALS = True
 # The staff page sends its second-step session token in its own header (staff/permissions.py).
 CORS_ALLOW_HEADERS = (*default_headers, 'x-staff-session')
+# The sales record download names its file (with the date) in this header; browsers hide it cross-origin otherwise.
+CORS_EXPOSE_HEADERS = ['Content-Disposition']
 
 # Rest Framework Configuration
 # Staff page (staff app): staff confirm a code from an authenticator app before using it, then stay
@@ -463,6 +488,9 @@ REST_FRAMEWORK = {
         'email': os.environ.get('DJANGO_THROTTLE_EMAIL', '5/hour'),           # password reset, new verification link
         'sms': os.environ.get('DJANGO_THROTTLE_SMS', '5/hour'),               # phone verification codes
         'search_suggest': os.environ.get('DJANGO_THROTTLE_SEARCH_SUGGEST', '120/minute'),  # search box type-ahead
+        'offers': os.environ.get('DJANGO_THROTTLE_OFFERS', '30/hour'),        # offers, counter-offers, questions
+        'deal_messages': os.environ.get('DJANGO_THROTTLE_DEAL_MESSAGES', '60/hour'),  # messages inside a deal
+        'share_photo': os.environ.get('DJANGO_THROTTLE_SHARE_PHOTO', '60/hour'),  # photo for a listing's share image
     },
 }
 

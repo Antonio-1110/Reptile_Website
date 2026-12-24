@@ -47,6 +47,19 @@ function normalizeListing(item) {
     // `needs_renewal` is only filled in (true or false) for the listing's own seller.
     isOwn: typeof item.needs_renewal === "boolean",
     passport: item.passport || null, // the animal's public passport code, on the listing page only
+    // Swaps: the seller would take a trade, and says what for (public text, no contact details).
+    openToTrades: Boolean(item.open_to_trades),
+    tradeWants: item.trade_wants || "",
+    // The price before a recent cut ("Price dropped"), or null.
+    priceWas: item.price_was ?? null,
+    // Away mode: { until, message } while the seller is away (no inquiries), else null.
+    sellerAway: item.seller?.away || null,
+    // Species that need a permit or are on a CITES appendix: { rule, note, cites }, else null.
+    speciesTrade: item.species_trade || null,
+    // "", "needed", "pending", "approved" or "rejected"; the number and note only reach the seller.
+    permitStatus: item.permit_status || "",
+    permitNumber: item.permit_number || "",
+    permitNote: item.permit_note || "",
   };
 }
 
@@ -160,6 +173,8 @@ function buildLiveAnimalFields(formData) {
     diets: formData.diets,
     is_rehoming: Boolean(formData.isRehoming),
     rehoming_reason: formData.isRehoming ? formData.rehomingReason || "" : "",
+    // Only species that need one ask for it; the server ignores it for the rest.
+    permit_number: (formData.permitNumber || "").trim(),
   };
 }
 
@@ -180,6 +195,9 @@ function buildListingPayload(formData) {
     }),
     location: getLocationCode(formData.location) || formData.location,
     shipping_methods: formData.shippingMethods,
+    // A rehoming is free, so there's nothing to swap for.
+    open_to_trades: Boolean(formData.openToTrades) && !(formData.category === "live_animal" && formData.isRehoming),
+    trade_wants: formData.openToTrades ? (formData.tradeWants || "").trim() : "",
     ...(formData.category === "live_animal" ? buildLiveAnimalFields(formData) : buildEquipmentFields(formData)),
     // The seller said it isn't a repost of one of their listings (see DuplicateNotice).
     ...(formData.confirmNotDuplicate ? { confirm_not_duplicate: true } : {}),
@@ -219,6 +237,14 @@ export async function saveListingPhotos(id, category, items, { confirmNotDuplica
   });
   body.append("order", JSON.stringify(order));
   return requestWithAuth(`${listingEndpoint(category, id)}photos/`, { method: "POST", body });
+}
+
+// The cover photo as the share image draws it: through the API when it's one of ours, so the canvas
+// may read it; a linked photo (seeded listings) is loaded from where it is.
+export function sharePhotoUrl(listing, category = "live_animal") {
+  const photo = listing.image || "";
+  if (photo && !photo.includes("/media/")) return photo;
+  return `${API_URL}${listingEndpoint(category, listing.id)}share-photo/`;
 }
 
 // status: "available", "reserved" or "sold" (sold listings leave the marketplace but keep their page).
@@ -455,6 +481,7 @@ function normalizeSellerProfile(profile) {
     bannerUrl: shop.banner_url || "",
     story: shop.story || "",
     breedingAnimals: (shop.breeding_animals || []).map(normalizeBreedingAnimal),
+    away: profile.away || null,
   };
 }
 
@@ -517,14 +544,19 @@ export async function getSimilarListings(id, category = "live_animal") {
   return items.map(category === "equipment" ? normalizeEquipment : normalizeListing);
 }
 
-// What "Contact seller" would send: the signed-in user's own contact details ({contact, already_sent}).
+// What "Contact seller" would send: the signed-in user's own contact details ({contact, already_sent, wants_video}).
 // The seller's details are never returned; the seller gets in touch with the buyer.
 export async function getContactPreview(id, category = "live_animal") {
   return requestWithAuth(`${listingEndpoint(category, id)}contact/`, { method: "GET" });
 }
 
-export async function requestSellerContact(id, category = "live_animal") {
-  return requestWithAuth(`${listingEndpoint(category, id)}contact/`, { method: "POST" });
+// `wantsVideo` asks the seller for a feeding video, which they send over LINE or another app: videos
+// aren't uploaded to the site. `message` is an optional note only the seller reads (no contact
+// details: the server refuses them, since the buyer's details already go with the inquiry).
+export async function requestSellerContact(id, category = "live_animal", { wantsVideo = false, message = "" } = {}) {
+  const body = { wants_video: wantsVideo };
+  if (message) body.message = message;
+  return requestWithAuth(`${listingEndpoint(category, id)}contact/`, { method: "POST", body: JSON.stringify(body) });
 }
 
 // "Message seller on LINE": the seller's LINE link, for signed-in buyers only (rate-limited server-side).
@@ -555,6 +587,8 @@ function normalizeInquiry(item) {
     buyer: item.buyer,
     createdAt: new Date(item.created_at),
     repliedAt: item.replied_at ? new Date(item.replied_at) : null,
+    wantsVideo: Boolean(item.wants_video),
+    message: item.message || "",
   };
 }
 

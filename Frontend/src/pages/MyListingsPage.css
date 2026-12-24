@@ -2,8 +2,8 @@
   display: grid;
   place-items: center;
   min-height: 100vh;
-  color: #f8fafc;
-  background: #0b1220;
+  color: var(--color-text);
+  background: var(--color-surface-deep);
 }
 
 .my-listings-signed-out-inner {
@@ -17,13 +17,13 @@
 .my-listings-signed-out-inner a {
   display: inline-block;
   margin-top: 16px;
-  color: #93c5fd;
+  color: var(--color-info);
 }
 
 .my-listings-page {
   min-height: 100vh;
-  color: #e5ebf7;
-  background: #0b1220;
+  color: var(--color-text);
+  background: var(--color-surface-deep);
 }
 
 .my-listings-inner {
@@ -48,7 +48,7 @@
 
 .my-listings-header p {
   margin: 0;
-  color: #94a3b8;
+  color: var(--color-text-faint);
   font-size: 14px;
 }
 
@@ -62,9 +62,9 @@
 .my-listings-orders,
 .my-listings-labels {
   padding: 10px 18px;
-  border: 1px solid #334155;
+  border: 1px solid var(--color-border-muted);
   border-radius: 999px;
-  color: #e5ebf7;
+  color: var(--color-text);
   font-weight: 700;
   text-decoration: none;
 }
@@ -72,8 +72,8 @@
 .my-listings-new {
   padding: 10px 18px;
   border-radius: 999px;
-  color: #08111f;
-  background: #60a5fa;
+  color: var(--color-on-accent);
+  background: var(--color-info-strong);
   font-weight: 700;
   text-decoration: none;
 }
@@ -93,9 +93,9 @@
   align-items: center;
   gap: 16px;
   padding: 18px;
-  border: 1px solid #1f2937;
+  border: 1px solid var(--color-border-muted);
   border-radius: 16px;
-  background: #111827;
+  background: var(--color-surface-deep);
 }
 
 .my-listings-row-heading {
@@ -113,8 +113,8 @@
 .my-listings-category {
   padding: 4px 8px;
   border-radius: 999px;
-  color: #93c5fd;
-  background: #1e293b;
+  color: var(--color-info);
+  background: var(--color-surface);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.6px;
@@ -123,7 +123,7 @@
 
 .my-listings-price {
   margin: 0;
-  color: #94a3b8;
+  color: var(--color-text-faint);
   font-size: 14px;
 }
 
@@ -138,17 +138,17 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #94a3b8;
+  color: var(--color-text-faint);
   font-size: 13px;
 }
 
 .my-listings-status-picker select {
   min-height: 36px;
   padding: 4px 8px;
-  border: 1px solid #334155;
+  border: 1px solid var(--color-border-muted);
   border-radius: 8px;
-  color: #e5ebf7;
-  background: #0b1220;
+  color: var(--color-text);
+  background: var(--color-surface-deep);
 }
 
 .my-listings-edit,
@@ -159,14 +159,14 @@
 }
 
 .my-listings-edit {
-  border: 1px solid #334155;
-  color: #dbeafe;
+  border: 1px solid var(--color-border-muted);
+  color: var(--color-info);
   text-decoration: none;
 }
 
 .my-listings-delete {
-  border: 1px solid #7f1d1d;
-  color: #f87171;
+  border: 1px solid var(--color-danger-border);
+  color: var(--color-danger);
   background: transparent;
   cursor: pointer;
 }
@@ -178,9 +178,9 @@
 
 .my-listings-auction {
   padding: 8px 14px;
-  border: 1px solid #22c55e;
+  border: 1px solid var(--color-accent);
   border-radius: 999px;
-  color: #4ade80;
+  color: var(--color-success);
   font-weight: 700;
   text-decoration: none;
 }
@@ -188,8 +188,8 @@
 .my-listings-auction-running {
   padding: 8px 14px;
   border-radius: 999px;
-  color: #1c1400;
-  background: #fbbf24;
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
   font-size: 0.85rem;
   font-weight: 700;
 }
@@ -197,8 +197,8 @@
 .my-listings-hidden {
   padding: 4px 8px;
   border-radius: 999px;
-  color: #fff;
-  background: #b91c1c;
+  color: var(--color-on-accent);
+  background: var(--color-danger-strong);
   font-size: 11px;
   font-weight: 700;
 }
@@ -211,13 +211,13 @@
 }
 
 .my-listings-species-review--pending {
-  color: #1c1400;
-  background: #fbbf24;
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
 }
 
 .my-listings-species-review--rejected {
-  color: #fff;
-  background: #b91c1c;
+  color: var(--color-on-accent);
+  background: var(--color-danger-strong);
 }
 
 .my-listings-skeleton-text {
@@ -228,7 +228,7 @@
 
 .my-listings-renewal {
   margin: 6px 0 0;
-  color: #fbbf24;
+  color: var(--color-warning);
   font-size: 14px;
 }
 
@@ -242,7 +242,7 @@
   padding: 8px 14px;
   border: 1px solid var(--color-accent);
   border-radius: 10px;
-  color: #fff;
+  color: var(--color-on-accent);
   background: var(--color-accent);
   font-size: 14px;
   cursor: pointer;

@@ -57,6 +57,22 @@ def moderate_listing(post, decision, actor, reason=''):
 
 
 @transaction.atomic
+def moderate_wanted_ad(ad, decision, actor, reason=''):
+    """Close a wanted ad's pending reports: 'hide' takes it off the list, 'dismiss' puts it back."""
+    reports = Report.objects.filter(wanted_ad=ad)
+    if decision == 'hide':
+        ad.is_hidden = True
+        moderation.review_reports(reports, Report.Status.RESOLVED, actor, reason)
+    elif decision == 'dismiss':
+        ad.is_hidden = False
+        moderation.review_reports(reports, Report.Status.DISMISSED, actor, reason)
+    else:
+        raise ValidationError({'decision': [_('Choose hide or dismiss.')]})
+    ad.save(update_fields=['is_hidden'])
+    log(actor, f'wanted.{decision}', f'{decision} wanted ad "{ad.title}" by {ad.account.username}', ad, reason)
+
+
+@transaction.atomic
 def set_listing_hidden(post, hidden, actor, reason=''):
     moderation.set_hidden(post, hidden)
     log(actor, 'listing.hide' if hidden else 'listing.unhide', f'{"Hid" if hidden else "Unhid"} "{post.title}"', post, reason)

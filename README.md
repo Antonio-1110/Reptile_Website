@@ -201,6 +201,32 @@ and the seller bond are refused with a 400/403; auctions and orders already unde
   and `BIDDING_STRIKE_LIMIT` strikes stop them bidding), and `POST /orders/<id>/accept/` (a runner-up
   taking the seller's offer)
 
+### Wanted ads (`/api/v1/wanted/`)
+
+- `GET /`, `GET /<id>/` — public open ads (`?species=`, `?location=`); `POST /` — a verified buyer
+- `GET /mine/`; `GET`/`POST /<id>/replies/` — sellers answer, only the buyer reads the answers
+- `POST /<id>/report/` — same reasons as a listing report; enough reporters hide the ad until staff review it
+
+### Offers, deals and questions (`/api/v1/offers/`, `/api/v1/deals/`, `/api/v1/questions/`)
+
+- Offers (a price or a swap) go back and forth until the seller accepts, which opens a deal: a
+  reservation, a meet-up, a two-sided handover checklist and messages after handover. Each side sees the
+  other's contact details only on the deal page once the seller accepts.
+- Questions on a listing become public once the seller answers; contact details are refused.
+
+### Staff (`/api/v1/staff/`)
+
+Staff accounts only, after confirming an authenticator code (`2fa/`). Every change is written to the
+audit log. Queues: `reports/` (listings, accounts and wanted ads), `species-requests/`, `permits/`,
+`applications/`, `money/`, `shill-flags/`; plus `listings/`, `accounts/`, `banner/`, `switches/`, `audit/`.
+
+### More
+
+- `/api/v1/seller-tools/` (saved replies, away mode, sales and CSV), `/api/v1/passports/` (animal
+  passports), `/api/v1/hatch-plans/` and `/api/v1/waitlist-spots/` (hatch waitlists),
+  `/api/v1/genetics/` (genes, pairing calculator), `/api/v1/account/shop/` (shop page),
+  `/api/v1/vet-clinics/`, `/api/v1/site/banner/` and `/api/v1/site/expos/` (public).
+
 ### Alerts (`/api/v1/alerts/`, auth required)
 
 - `GET /` — the user's alerts, newest first (`title`, `body` in the request's language, `link`, `is_read`)

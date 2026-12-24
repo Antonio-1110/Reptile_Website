@@ -11,15 +11,15 @@
 .action-panel-primary {
   width: 100%;
   border: none;
-  color: #08111f;
-  background: linear-gradient(135deg, #60a5fa, #3b82f6);
+  color: var(--color-on-accent);
+  background: linear-gradient(135deg, var(--color-info-strong), var(--color-info-strong));
   box-shadow: 0 16px 48px rgba(59, 130, 246, 0.3);
 }
 
 .action-panel-secondary {
-  border: 1px solid #3b82f6;
-  color: #dbeafe;
-  background: #0f172a;
+  border: 1px solid var(--color-info-border);
+  color: var(--color-info);
+  background: var(--color-surface-deep);
   white-space: nowrap;
 }
 
@@ -31,36 +31,36 @@
 
 .action-panel-primary:focus-visible,
 .action-panel-secondary:focus-visible {
-  outline: 2px solid #93c5fd;
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
 .action-panel-hint {
   padding: 14px 16px;
-  border: 1px solid #334155;
+  border: 1px solid var(--color-border-muted);
   border-radius: 14px;
-  color: #94a3b8;
-  background: #0f172a;
+  color: var(--color-text-faint);
+  background: var(--color-surface-deep);
   font-size: 14px;
   text-align: center;
 }
 
 .action-panel-card {
   padding: 18px;
-  border: 1px solid #1d4ed8;
+  border: 1px solid var(--color-info-border);
   border-radius: 16px;
-  background: #0f172a;
+  background: var(--color-surface-deep);
 }
 
 .action-panel-heading {
   margin-bottom: 12px;
-  color: #dbeafe;
+  color: var(--color-info);
   font-weight: 700;
 }
 
 .action-panel-card p {
   margin: 0 0 12px;
-  color: #94a3b8;
+  color: var(--color-text-faint);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -78,12 +78,12 @@
 }
 
 .action-panel-lines dt {
-  color: #94a3b8;
+  color: var(--color-text-faint);
 }
 
 .action-panel-lines dd {
   margin: 0;
-  color: #f8fafc;
+  color: var(--color-text);
   font-weight: 600;
   text-align: right;
   overflow-wrap: anywhere;
@@ -94,7 +94,7 @@
 }
 
 .action-panel-small a {
-  color: #93c5fd;
+  color: var(--color-info);
 }
 
 .action-panel-row {
@@ -110,7 +110,7 @@
 
 /* Buy now */
 .action-panel-card--buy-now {
-  border-color: #1e3a8a;
+  border-color: var(--color-info-border);
 }
 
 .action-panel-price {
@@ -123,26 +123,26 @@
 }
 
 .action-panel-price strong {
-  color: #dbeafe;
+  color: var(--color-info);
   font-size: 24px;
   font-variant-numeric: tabular-nums;
 }
 
 .action-panel-card .action-panel-race {
   padding: 10px 12px;
-  border: 1px solid rgba(251, 146, 60, 0.5);
+  border: 1px solid var(--color-warning-border);
   border-radius: 12px;
-  color: #fed7aa;
-  background: rgba(124, 45, 18, 0.35);
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
 }
 
 .action-panel-card .action-panel-confirm {
-  color: #f8fafc;
+  color: var(--color-text);
   font-weight: 600;
 }
 
 .action-panel-card--success {
-  border-color: rgba(74, 222, 128, 0.55);
+  border-color: var(--color-success-border);
 }
 
 .action-panel-subheading {
@@ -152,7 +152,7 @@
 .action-panel-label {
   display: block;
   margin-bottom: 6px;
-  color: #cbd5e1;
+  color: var(--color-text-muted);
   font-size: 13px;
   font-weight: 600;
 }
@@ -162,23 +162,23 @@
   width: 100%;
   margin-bottom: 10px;
   padding: 10px 12px;
-  border: 1px solid #334155;
+  border: 1px solid var(--color-border-muted);
   border-radius: 10px;
-  color: #f8fafc;
-  background: #111827;
+  color: var(--color-text);
+  background: var(--color-surface-deep);
   font: inherit;
   font-size: 14px;
   resize: vertical;
 }
 
 .action-panel-input:focus {
-  border-color: #60a5fa;
-  outline: 3px solid rgb(96 165 250 / 20%);
+  border-color: var(--color-info-border);
+  outline: 3px solid var(--color-focus-ring);
 }
 
 .action-panel-error {
   margin: 8px 0 0;
-  color: #f87171;
+  color: var(--color-danger);
   font-size: 13px;
 }
 
@@ -198,12 +198,12 @@
 }
 
 .action-panel-card .action-panel-warning {
-  color: #fb923c;
+  color: var(--color-warning);
 }
 
 /* --- Paper look (see .paper-theme in index.css): one moss button, plain outlined secondaries. --- */
-.paper-theme .action-panel-primary { border-radius: 8px; color: #fff; background: var(--color-accent); box-shadow: none; }
-.paper-theme .action-panel-primary:hover:not(:disabled) { background: var(--color-accent-strong); }
+.paper-theme .action-panel-primary { border-radius: 8px; color: var(--color-on-accent); background: var(--color-accent); box-shadow: none; }
+.paper-theme .action-panel-primary:hover:not(:disabled) { background: var(--color-accent-strong); color: var(--color-on-accent); }
 .paper-theme .action-panel-secondary { border-color: var(--color-border); border-radius: 8px; color: var(--color-text); background: transparent; }
 .paper-theme .action-panel-secondary:focus-visible { outline-color: var(--color-accent); }
 .paper-theme .action-panel-hint { border-color: var(--color-border-muted); border-radius: 8px; color: var(--color-text-subtle); background: var(--color-surface-deep); }
@@ -211,8 +211,27 @@
 .paper-theme :is(.action-panel-heading, .action-panel-price strong, .action-panel-lines dd, .action-panel-card .action-panel-confirm) { color: var(--color-text); }
 .paper-theme :is(.action-panel-card p, .action-panel-lines dt, .action-panel-label) { color: var(--color-text-subtle); }
 .paper-theme .action-panel-small a { color: var(--color-accent); }
-.paper-theme .action-panel-card .action-panel-race { border-color: #e8b98a; color: #7c2d12; background: #fdf1e6; }
+.paper-theme .action-panel-card .action-panel-race { border-color: var(--color-warning-border); color: var(--color-warning); background: var(--color-warning-bg); }
 .paper-theme .action-panel-card--success { border-color: var(--color-accent); }
 .paper-theme .action-panel-input { border-color: var(--color-border); color: var(--color-text); background: var(--color-surface); }
 .paper-theme .action-panel-input:focus { border-color: var(--color-accent); outline-color: var(--color-focus-ring); }
-.paper-theme .action-panel-error { color: #b91c1c; }
+.paper-theme .action-panel-error { color: var(--color-danger); }
+
+.action-panel-check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin: 0.75rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.action-panel-check input {
+  margin-top: 0.2rem;
+}
+
+.action-panel-check small {
+  display: block;
+  font-weight: 400;
+  opacity: 0.8;
+}

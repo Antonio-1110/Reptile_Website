@@ -15,6 +15,8 @@ from rest_framework.throttling import ScopedRateThrottle
 from account.models import Block
 from alerts.services import notify
 from authentication.permissions import HasVerifiedEmail
+from post import moderation
+from post.models import Report
 
 from .models import WantedAd, WantedReply
 from .serializers import WantedAdSerializer, WantedReplySerializer
@@ -59,6 +61,9 @@ class WantedAdViewSet(viewsets.ModelViewSet):
     def get_throttles(self):
         if self.action == 'replies' and self.request.method == 'POST':
             return [ScopedRateThrottle()]
+        if self.action == 'report':
+            self.throttle_scope = 'report'
+            return [ScopedRateThrottle()]
         return super().get_throttles()
 
     def perform_create(self, serializer):
@@ -95,3 +100,15 @@ class WantedAdViewSet(viewsets.ModelViewSet):
             title,
         ), link=f'/wanted/{ad.pk}'))
         return Response(WantedReplySerializer(reply, context={'request': request}).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated, HasVerifiedEmail])
+    def report(self, request, pk=None):
+        """Flag a wanted ad for staff (same reasons as a listing); enough reporters hide it until reviewed."""
+        ad = self.get_object()
+        if ad.account_id == request.user.id:
+            raise ValidationError({'detail': _("You can't report your own wanted ad.")})
+        reason, details = moderation.read_report(request.data)
+        if not Report.objects.filter(reporter=request.user, wanted_ad=ad, status=Report.Status.PENDING).exists():
+            Report.objects.create(reporter=request.user, wanted_ad=ad, reason=reason, details=details)
+            moderation.hide_wanted_if_reported_enough(ad)
+        return Response({'detail': _("Thanks — we've received your report and our team will look into it.")})

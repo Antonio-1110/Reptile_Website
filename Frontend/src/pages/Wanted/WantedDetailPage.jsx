@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { isLoggedIn } from '../../api/authApi';
 import { getMyListings } from '../../api/listingsApi';
-import { deleteWanted, getWanted, getWantedReplies, replyToWanted, setWantedStatus } from '../../api/sellerToolsApi';
+import { deleteWanted, getWanted, getWantedReplies, replyToWanted, reportWanted, setWantedStatus } from '../../api/sellerToolsApi';
+import ReportDialog from '../../components/trust/ReportDialog';
 import BackLink from '../../components/ui/BackLink';
 import { getLocationKey, getLocationLabel } from '../../constants/locations';
 import { getSpeciesLabel } from '../../constants/species';
@@ -79,6 +80,8 @@ export default function WantedDetailPage({ adId }) {
   const [replies, setReplies] = useState(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState('');
+  const [reporting, setReporting] = useState(false);
+  const [reportMessage, setReportMessage] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -124,6 +127,12 @@ export default function WantedDetailPage({ adId }) {
       setActionError(caught.message);
       setBusy(false);
     }
+  };
+
+  const submitReport = async (report) => {
+    const result = await reportWanted(ad.id, report);
+    setReporting(false);
+    setReportMessage(result.detail);
   };
 
   return (
@@ -176,6 +185,16 @@ export default function WantedDetailPage({ adId }) {
           ad.replied ? <p className="tool-success" role="status">{t('sellerTools.wanted.youReplied')}</p>
             : signedIn ? <ReplyForm adId={ad.id} onSent={() => setAd({ ...ad, replied: true })} />
               : <Link to={`/signin?next=${encodeURIComponent(location.pathname)}`}>{t('sellerTools.wanted.signInToReply')}</Link>
+        )}
+
+        {!ad.isMine && signedIn && (
+          <div className="tool-actions">
+            <button type="button" onClick={() => setReporting(true)}>{t('siteExtras.wantedReport.button')}</button>
+          </div>
+        )}
+        {reportMessage && <p className="tool-success" role="status">{reportMessage}</p>}
+        {reporting && (
+          <ReportDialog title={t('siteExtras.wantedReport.title', { title: ad.title })} onSubmit={submitReport} onClose={() => setReporting(false)} />
         )}
       </div>
     </div>

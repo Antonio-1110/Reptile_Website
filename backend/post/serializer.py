@@ -6,6 +6,7 @@ from rest_framework import serializers
 from common.contact_text import NoContactTextMixin
 from . import clutch as clutch_listing
 from . import duplicates
+from . import protected
 from . import species as species_catalog
 from .models import ClutchAnimal, ContactRequest, EquipmentPost, LiveAnimalPost, SavedSearch, Species
 from account.serializers import PublicSellerSerializer
@@ -168,7 +169,9 @@ class SpeciesSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Species
-        fields = ['id', 'name', 'aliases', 'listing_count', 'has_care_sheet']
+        # trade_rule is "allowed" or "permit" here (prohibited species aren't listed), so the editor can
+        # ask for a permit number as soon as one is picked.
+        fields = ['id', 'name', 'aliases', 'listing_count', 'has_care_sheet', 'trade_rule', 'trade_rule_note', 'cites_appendix']
 
 
 class ContactInfoField(serializers.Field):
@@ -219,13 +222,21 @@ class PublicListingFieldsMixin(serializers.Serializer):
     """Read-only fields the listing detail page shows for both listing types."""
     seller = PublicSellerSerializer(source='account', read_only=True)
     posted_days = serializers.SerializerMethodField()
+    # The price before the latest cut, while the cut is recent (PriceDropMixin annotates it), else null.
+    price_was = serializers.SerializerMethodField()
+
+    def get_price_was(self, obj):
+        was = getattr(obj, 'price_was', None)
+        if was is None or obj.price is None or was <= obj.price or obj.status != obj.Status.AVAILABLE:
+            return None
+        return str(was)
 
     def get_posted_days(self, obj):
         return max(0, (timezone.now() - obj.created_at).days)
 
 
 class EquipmentPostSerializer(NoContactTextMixin, RenewalFlagMixin, DuplicateCheckMixin, CompactListMixin, FavoriteFlagMixin, OwnerOnlyContactInfoMixin, PostLimitSerializerMixin, PublicListingFieldsMixin, serializers.ModelSerializer):
-    contact_free_fields = ('title', 'description', 'genetics', 'guide_notes')
+    contact_free_fields = ('title', 'description', 'genetics', 'guide_notes', 'trade_wants')
     contact_info = ContactInfoField()
 
     class Meta:
@@ -234,6 +245,8 @@ class EquipmentPostSerializer(NoContactTextMixin, RenewalFlagMixin, DuplicateChe
             'id', 'status', 'title', 'description', 'price', 'location', 'contact_info', 'is_hidden',
             'category', 'condition', 'shipping_methods', 'image', 'gallery', 'thumbnail', 'created_at', 'updated_at',
             'seller', 'posted_days', 'is_favorite', 'confirm_not_duplicate', 'needs_renewal',
+            'open_to_trades', 'trade_wants',
+            'price_was',
         ]
         read_only_fields = [
             'id', 'created_at', 'updated_at', 'seller', 'posted_days', 'is_hidden', 'is_favorite', 'image', 'gallery',
@@ -323,7 +336,7 @@ class ClutchFieldsMixin(serializers.Serializer):
 
 
 class LiveAnimalPostSerializer(NoContactTextMixin, ClutchFieldsMixin, RenewalFlagMixin, DuplicateCheckMixin, CompactListMixin, FavoriteFlagMixin, OwnerOnlyContactInfoMixin, PostLimitSerializerMixin, PublicListingFieldsMixin, serializers.ModelSerializer):
-    contact_free_fields = ('title', 'description', 'genetics', 'guide_notes')
+    contact_free_fields = ('title', 'description', 'genetics', 'guide_notes', 'trade_wants')
     contact_info = ContactInfoField()
     # Null while the listing's species is under review (see species_review).
     species_name = serializers.CharField(source='species.name', read_only=True, allow_null=True)
@@ -337,6 +350,7 @@ class LiveAnimalPostSerializer(NoContactTextMixin, ClutchFieldsMixin, RenewalFla
     )
     requested_species = serializers.CharField(write_only=True, required=False, max_length=100)
     species_review = serializers.SerializerMethodField()
+    species_trade = serializers.SerializerMethodField()
     
     # Convert genetics string to list on serialization
     genes = serializers.SerializerMethodField()
@@ -351,12 +365,32 @@ class LiveAnimalPostSerializer(NoContactTextMixin, ClutchFieldsMixin, RenewalFla
             'age_years', 'weight_grams', 'size_cm', 'diets', 'shipping_methods', 'is_rehoming', 'rehoming_reason',
             'image', 'gallery', 'thumbnail', 'guide_notes', 'created_at', 'updated_at',
             'seller', 'posted_days', 'is_favorite', 'confirm_not_duplicate', 'needs_renewal', 'passport',
-            'clutch', 'clutch_summary',
+            'clutch', 'clutch_summary', 'open_to_trades', 'trade_wants', 'permit_number', 'permit_status', 'permit_note', 'species_trade',
+            'price_was',
         ]
         read_only_fields = [
             'id', 'created_at', 'updated_at', 'seller', 'is_hidden', 'species_name', 'species_review', 'genes', 'passport',
-            'posted_days', 'is_favorite', 'image', 'gallery', 'thumbnail', 'clutch_summary',
+            'posted_days', 'is_favorite', 'image', 'gallery', 'thumbnail', 'clutch_summary', 'permit_status', 'permit_note',
         ]
+        extra_kwargs = {'permit_number': {'required': False, 'allow_blank': True, 'max_length': 80}}
+
+    # The permit number and staff's note are between the seller and staff; buyers only see that it was checked.
+    OWNER_ONLY_FIELDS = ('permit_number', 'permit_note')
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        request = self.context.get('request')
+        if not request or instance.account_id != request.user.id:
+            for field in self.OWNER_ONLY_FIELDS:
+                data.pop(field, None)
+        return data
+
+    def get_species_trade(self, obj):
+        """Whether the species needs a permit, and its CITES appendix (post/protected.py), or null."""
+        species = obj.species
+        if species is None or (species.trade_rule == Species.TradeRule.ALLOWED and not species.cites_appendix):
+            return None
+        return {'rule': species.trade_rule, 'note': species.trade_rule_note, 'cites': species.cites_appendix}
     
     def get_passport(self, obj):
         # Lists skip it (one query per card); the listing page needs it for its passport link.
@@ -385,6 +419,7 @@ class LiveAnimalPostSerializer(NoContactTextMixin, ClutchFieldsMixin, RenewalFla
             raise serializers.ValidationError({'species': _('Choose a species.')})
         if attrs.get('species'):
             attrs['species_request'] = None
+        self._check_protected(attrs, requested)
         self._check_rehoming(attrs)
         attrs = self.check_duplicate(attrs)
 
@@ -396,6 +431,37 @@ class LiveAnimalPostSerializer(NoContactTextMixin, ClutchFieldsMixin, RenewalFla
                     'species': _("This listing has a running auction, so its species can't be changed to one that still needs review."),
                 })
         return attrs
+
+    def _check_protected(self, attrs, requested):
+        """
+        Refuse protected and banned species, and send listings of species that need a permit to staff
+        (post/protected.py). Listings already up when staff changed a rule are left to apply_rule, so a
+        seller can still mark one sold.
+        """
+        current = self.instance
+        species_changed = 'species' in attrs and (current is None or attrs['species'] != current.species)
+        species = attrs['species'] if 'species' in attrs else (current.species if current else None)
+        if requested and species is None and protected.banned_group(requested):
+            raise serializers.ValidationError({'species': protected.group_ban_message(requested)})
+        if species is not None and species.trade_rule == Species.TradeRule.PROHIBITED and species_changed:
+            raise serializers.ValidationError({'species': protected.prohibited_message(species)})
+        number = attrs.get('permit_number', current.permit_number if current else '').strip()
+        if 'permit_number' in attrs:
+            attrs['permit_number'] = number
+        needs_permit = species is not None and species.trade_rule == Species.TradeRule.PERMIT
+        if needs_permit and not number and (species_changed or 'permit_number' in attrs):
+            note = species.trade_rule_note
+            raise serializers.ValidationError({'permit_number': [
+                _('%(name)s needs a permit to be sold (%(note)s). Enter the permit or approval number.') % {'name': species.name, 'note': note}
+                if note else _('%(name)s needs a permit to be sold. Enter the permit or approval number.') % {'name': species.name}
+            ]})
+        previous = current.permit_status if current else ''
+        # A new number, or a different species, means staff look again.
+        if species_changed or (current is not None and number != current.permit_number):
+            previous = ''
+        attrs['permit_status'] = protected.permit_status_for(species, number, previous)
+        if attrs['permit_status'] != LiveAnimalPost.PermitStatus.REJECTED:
+            attrs['permit_note'] = ''
 
     def _check_rehoming(self, attrs):
         """A rehoming listing is a free adoption: its price is 0, and it can't be put up while auctioned."""
@@ -515,7 +581,7 @@ class InquirySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ContactRequest
-        fields = ['id', 'role', 'listing', 'seller', 'buyer', 'created_at', 'replied_at']
+        fields = ['id', 'role', 'listing', 'seller', 'buyer', 'created_at', 'replied_at', 'wants_video', 'message']
         read_only_fields = fields
 
     def _is_seller(self, inquiry):

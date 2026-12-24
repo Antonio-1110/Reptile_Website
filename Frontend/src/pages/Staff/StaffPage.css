@@ -59,10 +59,15 @@
 
 .staff-nav-link.active {
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
 }
 
-.staff-main h1 {
+.staff-signin p {
+  color: var(--color-text-muted);
+}
+
+.staff-main h1,
+.staff-signin h1 {
   margin: 0 0 12px;
   font-size: 1.6rem;
 }
@@ -85,11 +90,11 @@
 }
 
 .staff-error {
-  color: #f87171;
+  color: var(--color-danger);
 }
 
 .paper-theme .staff-error {
-  color: #b91c1c;
+  color: var(--color-danger);
 }
 
 .staff-success {
@@ -128,13 +133,13 @@
 .staff-button.is-primary {
   border-color: var(--color-accent);
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
 }
 
 .staff-button.is-danger {
-  border-color: #b91c1c;
-  background: #b91c1c;
-  color: #fff;
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-strong);
+  color: var(--color-on-accent);
 }
 
 .staff-actions {
@@ -276,13 +281,13 @@ section.staff-card {
 }
 
 .staff-tag.is-danger {
-  background: #b91c1c;
-  color: #fff;
+  background: var(--color-danger-strong);
+  color: var(--color-on-accent);
 }
 
 .staff-tag.is-good {
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
 }
 
 .staff-report-list,
@@ -397,6 +402,7 @@ section.staff-card {
   min-height: 2px;
   border-radius: 2px 2px 0 0;
   background: var(--color-accent-bright);
+  color: var(--color-on-accent);
 }
 
 .staff-table-wrap {
@@ -456,7 +462,7 @@ section.staff-card {
 .staff-toggle.is-on {
   border-color: var(--color-accent);
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
 }
 
 .staff-signin,

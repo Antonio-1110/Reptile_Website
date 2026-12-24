@@ -97,7 +97,8 @@ async function refreshAccessToken() {
 }
 
 // fetch() against the API with the JWT attached; retries once after refreshing an expired token.
-export async function authFetch(path, options = {}) {
+// `raw: true` resolves to the Response itself (for a file download) instead of its JSON.
+export async function authFetch(path, { raw = false, ...options } = {}) {
   const send = () => {
     const token = getAccessToken();
     return apiFetch(`${API_URL}${path}`, {
@@ -124,6 +125,7 @@ export async function authFetch(path, options = {}) {
     }
     throw error;
   }
+  if (raw) return response;
   if (response.status === 204) return null;
   return response.json();
 }

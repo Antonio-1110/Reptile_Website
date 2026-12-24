@@ -21,7 +21,7 @@
   padding: 6px 14px;
   border: 0;
   border-radius: 999px;
-  color: var(--color-text);
+  color: var(--color-on-accent);
   background-color: var(--color-accent);
   cursor: pointer;
   font: inherit;
@@ -30,6 +30,7 @@
 
 .emailVerificationBanner button:hover:not(:disabled) {
   background-color: var(--color-accent-strong);
+  color: var(--color-on-accent);
 }
 
 .emailVerificationBanner button:disabled {
@@ -42,5 +43,5 @@
 }
 
 .emailVerificationBannerError {
-  color: #f87171;
+  color: var(--color-danger);
 }

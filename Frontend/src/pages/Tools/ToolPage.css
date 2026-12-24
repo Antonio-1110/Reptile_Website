@@ -8,6 +8,8 @@
 
 .tool-page-inner {
   display: grid;
+  /* minmax(0, …): a long unbreakable line (a link, say) wraps instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
   max-width: 860px;
   margin: 0 auto;
@@ -25,6 +27,7 @@
 
 .tool-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   padding: 16px;
   border: 1px solid var(--color-border-muted);
@@ -46,7 +49,8 @@
   color: var(--color-accent-hover);
 }
 
-.paper-theme .tool-card a {
+/* Filled buttons inside a card keep their own text colour. */
+.paper-theme .tool-card a:not(.tool-primary, .shop-share-button) {
   color: var(--color-accent);
 }
 
@@ -98,7 +102,7 @@
 
 .tool-error {
   margin: 0;
-  color: #f87171;
+  color: var(--color-danger);
 }
 
 .tool-success {
@@ -136,7 +140,7 @@
 .tool-page button[type="submit"],
 .tool-page .tool-primary {
   border-color: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
   background: var(--color-accent);
 }
 

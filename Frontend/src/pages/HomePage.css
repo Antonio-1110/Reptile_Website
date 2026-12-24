@@ -72,13 +72,14 @@ html:lang(zh-Hant) .home-hero h1 {
 
 .home-primary-action {
   border: 1px solid var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
   background: var(--color-accent);
 }
 
 .home-primary-action:hover {
   border-color: var(--color-accent-strong);
   background: var(--color-accent-strong);
+  color: var(--color-on-accent);
 }
 
 .home-secondary-action,

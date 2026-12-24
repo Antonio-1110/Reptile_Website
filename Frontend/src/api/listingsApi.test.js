@@ -171,8 +171,8 @@ describe('createListing and updateListing: the fields sent', () => {
     expect(method).toBe('POST');
     expect(url).toMatch(/\/posts\/live-animals\/$/);
     expect(Object.keys(body).sort()).toEqual([
-      'age_years', 'description', 'diets', 'genetics', 'is_rehoming', 'life_stage', 'location', 'price', 'rehoming_reason',
-      'sex', 'shipping_methods', 'size_cm', 'species', 'title', 'weight_grams',
+      'age_years', 'description', 'diets', 'genetics', 'is_rehoming', 'life_stage', 'location', 'open_to_trades', 'permit_number', 'price',
+      'rehoming_reason', 'sex', 'shipping_methods', 'size_cm', 'species', 'title', 'trade_wants', 'weight_grams',
     ]);
     expect(body).toMatchObject({ sex: '0.1', genetics: 'Pied', age_years: 2, weight_grams: 1500, size_cm: null, price: null });
   });
@@ -209,7 +209,7 @@ describe('createListing and updateListing: the fields sent', () => {
     const { url, method, body } = await sent(() => updateListing(7, form));
     expect(method).toBe('PATCH');
     expect(url).toMatch(/\/posts\/equipment\/7\/$/);
-    expect(Object.keys(body).sort()).toEqual(['category', 'condition', 'description', 'location', 'price', 'shipping_methods', 'title']);
+    expect(Object.keys(body).sort()).toEqual(['category', 'condition', 'description', 'location', 'open_to_trades', 'price', 'shipping_methods', 'title', 'trade_wants']);
     expect(body).toMatchObject({ category: 'heating', condition: 1 });
   });
 });

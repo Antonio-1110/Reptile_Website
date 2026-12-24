@@ -85,6 +85,12 @@ export async function getMyWanted() {
   return (await authFetch("/wanted/mine/", { method: "GET" })).map(normalizeWanted);
 }
 
+// Flag a wanted ad for staff, like a listing report ({ reason, details }); returns { detail }.
+export const reportWanted = (id, { reason, details }) => authFetch(`/wanted/${id}/report/`, {
+  method: "POST",
+  body: JSON.stringify({ reason, details }),
+});
+
 export async function getWanted(id) {
   return normalizeWanted(await readWithViewer(`/wanted/${id}/`));
 }
@@ -126,4 +132,63 @@ export function getSpeciesInfo(speciesId) {
 
 export function getExpos() {
   return publicGet("/site/expos/");
+}
+
+// --- Seller tools page: away mode, saved replies and the sales record (/api/v1/seller-tools/) ---
+
+// { away, away_until, away_message, away_since }
+export function getAwayMode() {
+  return authFetch("/seller-tools/away/", { method: "GET" });
+}
+
+// `until` is a yyyy-mm-dd date or "" (no end date).
+export function setAwayMode({ away, until = "", message = "" }) {
+  return authFetch("/seller-tools/away/", {
+    method: "PUT",
+    body: JSON.stringify(away ? { away: true, away_until: until || null, away_message: message } : { away: false }),
+  });
+}
+
+export async function getSavedReplies() {
+  const data = await authFetch("/seller-tools/saved-replies/", { method: "GET" });
+  // The list isn't paginated, but accept a page object too rather than crash on one.
+  return Array.isArray(data) ? data : (data?.results || []);
+}
+
+export function createSavedReply({ title, body }) {
+  return authFetch("/seller-tools/saved-replies/", { method: "POST", body: JSON.stringify({ title, body }) });
+}
+
+export function updateSavedReply(id, { title, body }) {
+  return authFetch(`/seller-tools/saved-replies/${id}/`, { method: "PATCH", body: JSON.stringify({ title, body }) });
+}
+
+export function deleteSavedReply(id) {
+  return authFetch(`/seller-tools/saved-replies/${id}/`, { method: "DELETE" });
+}
+
+// { summary: { count, priced_count, sale_total }, results: [{ type, listing_id, title, label, species,
+// genetics, sex, asking_price, sale_price, sold_at }] }
+export function getSalesRecord() {
+  return authFetch("/seller-tools/sales/", { method: "GET" });
+}
+
+// Downloads the sales record as a CSV spreadsheet (it needs the sign-in token, so a plain link won't do).
+export async function downloadSalesRecord() {
+  const response = await authFetch("/seller-tools/sales/download/", { method: "GET", raw: true });
+  const blob = await response.blob();
+  const match = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") || "");
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = match ? match[1] : "reptilian-sales.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Fills a saved reply's {listing} and {buyer} placeholders for one conversation.
+export function fillSavedReply(body, { listing = "", buyer = "" } = {}) {
+  return body.replaceAll("{listing}", listing).replaceAll("{buyer}", buyer);
 }

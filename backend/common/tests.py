@@ -9,7 +9,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from account.models import Account
 from post.models import LiveAnimalPost, Species
 
-LOW_RATES = {'auth': '2/minute', 'contact': '2/hour', 'report': '2/hour', 'payments': '2/hour', 'email': '2/hour'}
+LOW_RATES = {'auth': '2/minute', 'contact': '2/hour', 'report': '2/hour', 'payments': '2/hour', 'email': '2/hour', 'share_photo': '2/hour'}
 
 
 # The test settings use a cache that stores nothing (so limits never trip elsewhere in the suite);
@@ -34,6 +34,11 @@ class RateLimitTests(APITestCase):
     def test_contact_requests_are_limited(self):
         self.client.force_authenticate(self.buyer)
         url = reverse('live-animal-contact', args=[self.post.id])
+        codes = [self.client.get(url).status_code for _ in range(3)]
+        self.assertEqual(codes, [200, 200, 429])
+
+    def test_share_photos_are_limited_for_anonymous_visitors(self):
+        url = reverse('live-animal-share-photo', args=[self.post.id])
         codes = [self.client.get(url).status_code for _ in range(3)]
         self.assertEqual(codes, [200, 200, 429])
 
@@ -107,5 +112,6 @@ class ApiConventionTests(APITestCase):
         self.assertEqual(set(data['seller']), {
             'id', 'username', 'display_name', 'is_commercial', 'verified_seller', 'seller_rating', 'total_reviews',
             'line_chat',  # a yes/no only; the LINE ID comes from the line-chat action
+            'away',  # away mode: the date they're back and their note, or null
         })
         self.assertFalse({'seller_id', 'seller_name', 'seller_rating'} & set(data))

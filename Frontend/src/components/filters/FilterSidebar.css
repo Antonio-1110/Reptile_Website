@@ -70,7 +70,7 @@
     padding: 2px 8px;
     border-radius: 999px;
     background: var(--color-accent);
-    color: #fff;
+    color: var(--color-on-accent);
     font-size: 12px;
   }
 

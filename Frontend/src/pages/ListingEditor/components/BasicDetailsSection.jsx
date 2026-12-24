@@ -168,6 +168,26 @@ export default function BasicDetailsSection({ formData, onChange, onSpeciesChang
                 {t("speciesReview.notListed", { name: typedSpecies })}
               </p>
             )}
+            {selectedSpecies?.trade_rule === "permit" && (
+              <div className="basic-details-permit">
+                <p id="listing-permit-hint" className="listing-form-hint basic-details-species-review">
+                  {t("protectedSpecies.editorNotice", { name: getSpeciesLabel(t, selectedSpecies.name) })}
+                  {selectedSpecies.trade_rule_note && <> {t("protectedSpecies.basis", { note: selectedSpecies.trade_rule_note })}</>}
+                </p>
+                <label htmlFor="listing-permit" className="listing-form-label">{t("protectedSpecies.permitLabel")}<RequiredMark /></label>
+                <input
+                  id="listing-permit"
+                  name="permitNumber"
+                  value={formData.permitNumber || ""}
+                  onChange={onChange}
+                  maxLength={80}
+                  required
+                  aria-describedby="listing-permit-hint"
+                  placeholder={t("protectedSpecies.permitPlaceholder")}
+                  className="listing-form-input"
+                />
+              </div>
+            )}
           </div>
         )}
       </div>

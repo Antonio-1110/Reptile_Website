@@ -4,6 +4,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
+from django.utils import timezone
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import MinValueValidator, MaxValueValidator
 
@@ -26,6 +27,10 @@ class Account(AbstractUser):
     # seller on LINE"). Off by default: a LINE ID is a contact detail (AGENTS.md §3), so it's handed out
     # only with the seller's consent, one buyer at a time, rate-limited (post.views.LineChatMixin).
     line_chat_enabled = models.BooleanField(default=False)
+    # Opted in to the weekly "new this week" email (post/weekly.py). Off by default: nobody is mailed
+    # something they didn't ask for.
+    weekly_digest = models.BooleanField(default=False)
+    weekly_digest_sent_at = models.DateTimeField(null=True, blank=True)
     # Contact details buyers may use; separate from the login `email`, which stays private.
     contact_email = models.EmailField(blank=True)
     instagram = models.CharField(max_length=60, blank=True, help_text="Instagram handle, e.g. @geckogarden")
@@ -63,6 +68,11 @@ class Account(AbstractUser):
     # No reward is attached yet. The code is made the first time the user opens their invite link.
     referral_code = models.CharField(max_length=12, unique=True, null=True, blank=True, editable=False)
     referred_by = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, blank=True, editable=False, related_name='referrals')
+    # Away mode (seller tools): while a seller is away (a holiday, an expo) their listings stay up but say
+    # so, and buyers can't send inquiries. `away_until` is the last day away; it ends by itself after it.
+    away_since = models.DateTimeField(null=True, blank=True, editable=False)
+    away_until = models.DateField(null=True, blank=True)
+    away_message = models.CharField(max_length=200, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -137,6 +147,13 @@ class Account(AbstractUser):
         # Official accounts are "@name"; personal LINE IDs are opened with a "~" prefix.
         handle = line_id if line_id.startswith('@') else f'~{line_id}'
         return f'https://line.me/R/ti/p/{quote(handle, safe="@~")}'
+
+    @property
+    def is_away(self):
+        """Whether away mode is on today (it ends by itself once `away_until` has passed)."""
+        if self.away_since is None:
+            return False
+        return self.away_until is None or self.away_until >= timezone.localdate()
 
     @property
     def line_linked(self):

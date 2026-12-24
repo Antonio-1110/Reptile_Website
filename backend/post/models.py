@@ -61,6 +61,10 @@ class BasePost(models.Model):
     photo_hashes = models.JSONField(default=dict, blank=True)
     # The seller said this isn't a repost even though it looked like one of their listings; for staff.
     duplicate_confirmed = models.BooleanField(default=False)
+    # Swaps: the seller would take a trade for it, and says what they'd like (shown on the listing, so
+    # it's public text and may not carry contact details). Buyers then propose a swap as an offer.
+    open_to_trades = models.BooleanField(default=False)
+    trade_wants = models.CharField(max_length=300, blank=True)
     # Picked by staff for the home page's "Staff picks" row (staff page).
     is_staff_pick = models.BooleanField(default=False)
     # When the seller last confirmed it's still for sale (renewing it); null means since it was posted.
@@ -95,7 +99,27 @@ class BasePost(models.Model):
         super().save(*args, **kwargs)
 
 class Species(models.Model):
+    """
+    A species sellers can choose. `trade_rule` says whether it may be sold here at all (post/protected.py):
+    protected and banned species are refused, and some may only be listed with a permit staff checked.
+    """
+    class TradeRule(models.TextChoices):
+        ALLOWED = 'allowed', 'Can be listed'
+        PERMIT = 'permit', 'Needs a permit number, checked by staff before the listing shows'
+        PROHIBITED = 'prohibited', "Can't be listed"
+
+    class CitesAppendix(models.TextChoices):
+        NONE = '', 'Not listed'
+        I = 'I', 'Appendix I'
+        II = 'II', 'Appendix II'
+        III = 'III', 'Appendix III'
+
     name = models.CharField(max_length=100)
+    trade_rule = models.CharField(max_length=20, choices=TradeRule.choices, default=TradeRule.ALLOWED)
+    # Why, in a few words with the law or list behind it, shown to sellers who pick the species.
+    trade_rule_note = models.CharField(max_length=300, blank=True, help_text='The law or list behind the rule, shown to sellers, e.g. "野生動物保育法 第35條；陸域保育類 第I級"')
+    # For information on the listing page: international trade needs CITES papers, so buyers may ask for them.
+    cites_appendix = models.CharField(max_length=3, choices=CitesAppendix.choices, blank=True, default='')
 
     class Meta:
         ordering = ['name']
@@ -252,9 +276,25 @@ class LiveAnimalPost(BasePost):
     is_rehoming = models.BooleanField(default=False)
     rehoming_reason = models.CharField(max_length=20, choices=RehomingReason.choices, blank=True)
     
-    # Listings the public may see: not hidden by moderation, and with a reviewed species. The
-    # marketplace, search alerts and auctions all go by this.
-    PUBLISHED = models.Q(is_hidden=False, species__isnull=False, account__is_active=True)
+    # A species that needs a permit (Species.TradeRule.PERMIT): the listing waits until staff check the
+    # permit number its seller gave (post/protected.py).
+    class PermitStatus(models.TextChoices):
+        NOT_NEEDED = '', 'Not needed'
+        NEEDED = 'needed', 'Waiting for the seller to add a permit number'
+        PENDING = 'pending', 'Waiting for a staff check'
+        APPROVED = 'approved', 'Checked'
+        REJECTED = 'rejected', 'Turned down'
+
+    permit_number = models.CharField(max_length=80, blank=True)
+    permit_status = models.CharField(max_length=20, choices=PermitStatus.choices, blank=True, default='')
+    # Shown to the seller when the permit is turned down.
+    permit_note = models.CharField(max_length=500, blank=True)
+
+    # Listings the public may see: not hidden by moderation, with a reviewed species, and with a checked
+    # permit where the species needs one. The marketplace, search alerts and auctions all go by this.
+    PUBLISHED = models.Q(
+        is_hidden=False, species__isnull=False, account__is_active=True, permit_status__in=['', 'approved'],
+    )
 
     class Meta:
         verbose_name = 'Live Animal Post'
@@ -341,6 +381,12 @@ class ContactRequest(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     # When the seller said they'd got in touch; null while the buyer is still waiting.
     replied_at = models.DateTimeField(null=True, blank=True)
+    # The buyer asked to see a feeding video. Videos aren't stored on the site (storage costs money);
+    # the seller sends one over LINE or another app, using the details this inquiry gives them.
+    wants_video = models.BooleanField(default=False)
+    # A short note from the buyer ("Is she eating frozen-thawed?"). Only the seller reads it, and it
+    # may not carry contact details: the buyer's details already travel with the inquiry.
+    message = models.TextField(blank=True, max_length=500)
 
     class Meta:
         verbose_name = 'Contact Request'
@@ -368,10 +414,12 @@ class Report(models.Model):
         OTHER = 'other', 'Something else'
 
     reporter = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='reports_filed')
-    # What is reported: exactly one of a listing (the pair of FKs) or an account.
+    # What is reported: exactly one of a listing (the pair of FKs), an account or a wanted ad.
     live_animal_post = models.ForeignKey(LiveAnimalPost, on_delete=models.CASCADE, null=True, blank=True, related_name='reports')
     equipment_post = models.ForeignKey(EquipmentPost, on_delete=models.CASCADE, null=True, blank=True, related_name='reports')
     reported_account = models.ForeignKey(Account, on_delete=models.CASCADE, null=True, blank=True, related_name='reports_received')
+    # ...or a wanted ad (a string reference: the wanted app imports this one).
+    wanted_ad = models.ForeignKey('wanted.WantedAd', on_delete=models.CASCADE, null=True, blank=True, related_name='reports')
     reason = models.CharField(max_length=30, choices=Reason.choices, default=Reason.OTHER)
     details = models.TextField(blank=True, max_length=1000)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)

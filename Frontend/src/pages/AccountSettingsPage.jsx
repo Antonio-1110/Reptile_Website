@@ -11,6 +11,7 @@ import LineSignInButton from "./SignIn/LineSignInButton";
 import PhoneVerificationSection from "./AccountSettings/PhoneVerificationSection";
 import InviteSection from "./AccountSettings/InviteSection";
 import { lineLoginEnabled } from "../utils/lineLogin";
+import ThemePicker from "../components/ui/ThemePicker";
 
 // Form field → the profile API field whose validation errors belong under it.
 const FIELD_ERROR_KEYS = {
@@ -19,6 +20,7 @@ const FIELD_ERROR_KEYS = {
   phoneNumber: "phone_number",
   lineId: "line_id",
   lineChatEnabled: "line_chat_enabled",
+  weeklyDigest: "weekly_digest",
   contactEmail: "contact_email",
   instagram: "instagram",
   facebook: "facebook",
@@ -32,6 +34,7 @@ function toForm(profile) {
     phoneNumber: profile.phone_number || "",
     lineId: profile.line_id || "",
     lineChatEnabled: Boolean(profile.line_chat_enabled),
+    weeklyDigest: Boolean(profile.weekly_digest),
     contactEmail: profile.contact_email || "",
     instagram: profile.instagram || "",
     facebook: profile.facebook || "",
@@ -84,6 +87,7 @@ function AccountSettingsPage() {
       phone_number: form.phoneNumber.trim(),
       line_id: form.lineId.trim(),
       line_chat_enabled: form.lineChatEnabled,
+      weekly_digest: form.weeklyDigest,
       contact_email: form.contactEmail.trim(),
       instagram: form.instagram.trim(),
       facebook: form.facebook.trim(),
@@ -237,6 +241,18 @@ function AccountSettingsPage() {
           <p id="line-chat-help" className="account-settings-plan-limits">{t("lineChat.settingHelp")}</p>
           {fieldError("lineChatEnabled")}
 
+          <label className="account-settings-checkbox">
+            <input
+              type="checkbox"
+              checked={form.weeklyDigest}
+              onChange={(event) => updateField("weeklyDigest", event.target.checked)}
+              aria-describedby="weekly-digest-help"
+            />
+            <span>{t("siteExtras.weekly.label")}</span>
+          </label>
+          <p id="weekly-digest-help" className="account-settings-plan-limits">{t("siteExtras.weekly.help")}</p>
+          {fieldError("weeklyDigest")}
+
           <div className="account-settings-row">
             <label className="account-settings-field">
               {t("accountSettings.contactEmail")}
@@ -258,6 +274,10 @@ function AccountSettingsPage() {
               {fieldError("facebook")}
             </label>
           </div>
+        </section>
+
+        <section className="account-settings-section">
+          <ThemePicker />
         </section>
 
         <section className="account-settings-section">

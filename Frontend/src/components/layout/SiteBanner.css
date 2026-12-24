@@ -1,12 +1,12 @@
 .site-banner {
   padding: 10px 16px;
   background: var(--color-accent-strong);
-  color: #fff;
+  color: var(--color-on-accent);
   text-align: center;
 }
 
 .site-banner.is-warning {
-  background: #92400e;
+  background: var(--color-warning-bg);
 }
 
 .site-banner p {

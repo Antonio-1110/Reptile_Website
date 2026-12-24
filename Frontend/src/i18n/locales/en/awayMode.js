@@ -1,0 +1,23 @@
+// Away mode (seller tools): listings stay up, marked away, and buyers can't send inquiries.
+export default {
+  heading: "Away mode",
+  lead: "Going on holiday or to an expo? Your listings stay up but say you're away, buyers can't send inquiries, and they don't expire while you're gone.",
+  loadError: "Couldn't load away mode. Try again.",
+  saveError: "Couldn't save away mode. Try again.",
+  savedOn: "Away mode is on.",
+  savedOff: "Away mode is off. Buyers can contact you again.",
+  on: "You're away until you turn it off.",
+  onUntil: "You're away until {{date}}.",
+  until: "Back on (optional)",
+  untilHint: "Away mode ends by itself after this day.",
+  message: "Note for buyers (optional)",
+  messagePlaceholder: "e.g. At the Taichung expo, back on Monday",
+  messageHint: "Shown on your listings. No phone numbers, emails or LINE IDs.",
+  turnOn: "Turn on away mode",
+  update: "Save changes",
+  turnOff: "I'm back",
+  listingNote: "The seller is away for now and not taking inquiries.",
+  listingNoteUntil: "The seller is away until {{date}} and not taking inquiries until then.",
+  messageQuote: "“{{message}}”",
+  cardBadge: "Seller away",
+};

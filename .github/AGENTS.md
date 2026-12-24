@@ -31,6 +31,16 @@ Django apps in `backend/`:
 - `common/` — dev-only auth bypass middleware
 - `features/` — feature switches staff flip in the admin (`/api/v1/features/`); `auctions` starts off
 - `market/` — market statistics (listing events, daily view counts, search demand per distinct searcher); recorded by signals and best effort, staff-only, totals only
+- `applications/` — in-site applications for a Commercial account, approved by staff
+- `deals/` — offers (price or swap), reservations, meet-ups, the two-sided handover checklist, public listing questions, buyer reviews (`/api/v1/offers/`, `deals/`, `questions/`, `buyers/<id>/reviews/`)
+- `genetics/` — gene catalog and pairing calculator (`/api/v1/genetics/`)
+- `hatches/` — hatch waitlists: planned pairings buyers queue for, no deposit (`/api/v1/hatch-plans/`, `waitlist-spots/`)
+- `passports/` — one page per animal with a feeding/shed/weight log, handed to the buyer (`/api/v1/passports/`)
+- `sellertools/` — saved replies, away mode, sales record and CSV (`/api/v1/seller-tools/`)
+- `shop/` — breeder shop pages (banner, story, breeding animals; `reptilian.app/@name`)
+- `staff/` — the in-site staff page (`/api/v1/staff/`, staff with a confirmed sign-in code only), its audit log, site banner and expo calendar
+- `vets/` — the reptile vet list (`/api/v1/vet-clinics/`)
+- `wanted/` — wanted ads, sellers' replies to them, and reports (`/api/v1/wanted/`)
 - `backend/` — settings and root URLs
 
 Per-app detail: [README.md](../README.md), [backend/README.md](../backend/README.md),
@@ -67,6 +77,9 @@ cd backend
 ../.venv/bin/python manage.py send_alert_digests       # email a summary of unread alerts that have piled up
 ../.venv/bin/python manage.py make_thumbnails          # card-sized copies of cover photos uploaded before they existed
 ../.venv/bin/python manage.py backfill_market_events  # once: market history for listings from before recording began
+../.venv/bin/python manage.py expire_listings         # daily: ask sellers to renew stale listings, expire unrenewed ones
+../.venv/bin/python manage.py send_weekly_digest      # daily: the opt-in "new this week" email (at most one a week each)
+../.venv/bin/python manage.py find_contact_details    # list old public text that still holds contact details
 ../.venv/bin/python manage.py makemessages -l zh_Hant  # after adding translatable strings
 ../.venv/bin/python manage.py compilemessages         # .mo isn't committed; start-dev.sh and tests run this
 ../.venv/bin/python manage.py check --deploy           # production settings audit
@@ -161,6 +174,10 @@ These are invariants. If a task seems to require breaking one, stop and ask the 
 | `/api/v1/sellers/<id>/` | seller's public profile (no contact details) | public |
 | `/api/v1/auctions/` | auctions, deposits, bids, `bidding-status/`, `orders/` (direct auctions add `accept/`, `payment-received/`, `report-non-payment/`) | read: public; write: authenticated |
 | `/api/v1/alerts/` | the user's site alerts, `unread-count/`, `read-all/`, `<id>/read/` | JWT (own alerts only) |
+| `/api/v1/wanted/` | wanted ads, `mine/`, `<id>/replies/`, `<id>/report/` | read: public; write: owner; replies/report: signed in |
+| `/api/v1/offers/`, `/api/v1/deals/`, `/api/v1/questions/` | offers, reservations and handovers between one buyer and one seller; public Q&A on a listing | the two sides (questions: public once answered) |
+| `/api/v1/staff/` | the staff page: dashboard, reports, listings, accounts, species, permits, applications, money, banner, switches, audit | staff with a confirmed sign-in code |
+| `/api/v1/seller-tools/`, `/api/v1/passports/`, `/api/v1/hatch-plans/` | seller tools, animal passports, hatch waitlists | JWT (own data); passports and hatch plans have public pages |
 
 API conventions (keep new endpoints to them): everything under `/api/v1/`, plural kebab-case URL
 segments, `snake_case` fields; errors are `{"detail": "one string"}` and/or `{"field": ["…"]}`

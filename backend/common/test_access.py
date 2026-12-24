@@ -54,6 +54,7 @@ ACCESS = {
     'live-animal-report': {'POST': 'not_owner'},
     'live-animal-line-chat': {'POST': 'not_owner'},
     'live-animal-photos': {'POST': 'owner'},
+    'live-animal-share-photo': {'GET': 'public'},
     'live-animal-similar': {'GET': 'public'},
     'live-animal-facets': {'GET': 'public'},
     'equipment-list': {'GET': 'public', 'POST': 'signed_in'},
@@ -68,6 +69,7 @@ ACCESS = {
     'equipment-report': {'POST': 'not_owner'},
     'equipment-line-chat': {'POST': 'not_owner'},
     'equipment-photos': {'POST': 'owner'},
+    'equipment-share-photo': {'GET': 'public'},
     'equipment-similar': {'GET': 'public'},
     'equipment-facets': {'GET': 'public'},
     'gene-list': {'GET': 'public'},
@@ -124,6 +126,7 @@ ACCESS = {
     'wanted-detail': {'GET': 'public', 'PUT': 'owner', 'PATCH': 'owner', 'DELETE': 'owner'},
     'wanted-mine': {'GET': 'signed_in'},
     'wanted-replies': {'GET': 'owner', 'POST': 'not_owner'},
+    'wanted-report': {'POST': 'not_owner'},
     'hatch-plan-list': {'GET': 'public', 'POST': 'signed_in'},
     'hatch-plan-detail': {'GET': 'public', 'PUT': 'owner', 'PATCH': 'owner', 'DELETE': 'owner'},
     'hatch-plan-mine': {'GET': 'signed_in'},
@@ -139,6 +142,28 @@ ACCESS = {
     'passport-clutch': {'POST': 'signed_in'},
     'passport-log': {'POST': 'signed_in'},
     'passport-claim': {'GET': 'signed_in', 'POST': 'signed_in'},
+    'offer-list': {'GET': 'signed_in', 'POST': 'signed_in'},
+    'offer-detail': {'GET': 'party'},
+    'offer-accept': {'POST': 'party'},
+    'offer-decline': {'POST': 'party'},
+    'offer-counter': {'POST': 'party'},
+    'offer-withdraw': {'POST': 'party'},
+    'deal-list': {'GET': 'signed_in', 'POST': 'signed_in'},
+    'deal-summary': {'GET': 'signed_in'},
+    'deal-detail': {'GET': 'party'},
+    'deal-extend': {'POST': 'party'},
+    'deal-cancel': {'POST': 'party'},
+    'deal-meetup': {'POST': 'party'},
+    'deal-meetup-confirm': {'POST': 'party'},
+    'deal-guarantee': {'POST': 'party'},
+    'deal-handover': {'POST': 'party'},
+    'deal-care-notes': {'PATCH': 'party'},
+    'deal-messages': {'GET': 'party', 'POST': 'party'},
+    'listing-question-list': {'GET': 'public', 'POST': 'signed_in'},
+    'listing-question-detail': {'DELETE': 'party'},
+    'listing-question-answer': {'POST': 'owner'},
+    'listing-question-hide': {'POST': 'owner'},
+    'buyer-reviews': {'GET': 'public', 'POST': 'not_owner', 'DELETE': 'signed_in'},
     'site-banner': {'GET': 'public'},
     'site-expos': {'GET': 'public'},
     'vet-clinics': {'GET': 'public'},
@@ -149,6 +174,7 @@ ACCESS = {
     'staff-reports': {'GET': 'staff'},
     'staff-moderate-listing': {'POST': 'staff'},
     'staff-dismiss-account-reports': {'POST': 'staff'},
+    'staff-moderate-wanted': {'POST': 'staff'},
     'staff-listings': {'GET': 'staff'},
     'staff-listing-action': {'POST': 'staff'},
     'staff-accounts': {'GET': 'staff'},
@@ -156,6 +182,8 @@ ACCESS = {
     'staff-account-action': {'POST': 'staff'},
     'staff-species-requests': {'GET': 'staff'},
     'staff-species-request': {'POST': 'staff'},
+    'staff-permits': {'GET': 'staff'},
+    'staff-permit': {'POST': 'staff'},
     'staff-applications': {'GET': 'staff'},
     'staff-application': {'POST': 'staff'},
     'staff-money': {'GET': 'staff'},
@@ -165,6 +193,11 @@ ACCESS = {
     'staff-audit': {'GET': 'staff'},
     'staff-shill-flags': {'GET': 'staff'},
     'staff-shill-flag': {'POST': 'staff'},
+    'saved-reply-list': {'GET': 'signed_in', 'POST': 'signed_in'},
+    'saved-reply-detail': {'GET': 'owner', 'PUT': 'owner', 'PATCH': 'owner', 'DELETE': 'owner'},
+    'seller-away': {'GET': 'signed_in', 'PUT': 'signed_in'},
+    'seller-sales': {'GET': 'signed_in'},
+    'seller-sales-download': {'GET': 'signed_in'},
 }
 
 # Sign-in, registration and token endpoints are public by design; authentication/tests.py covers them.
@@ -251,6 +284,8 @@ class AccessFixtures(APITestCase):
         from hatches.models import HatchPlan, WaitlistSpot
         self.hatch_plan = HatchPlan.objects.create(account=self.owner, title='Pied x Pied', species=species, female='Pied', male='Pied')
         self.waitlist_spot = WaitlistSpot.objects.create(plan=self.hatch_plan, account=self.buyer)
+        from sellertools.models import SavedReply
+        self.saved_reply = SavedReply.objects.create(account=self.owner, title='Eating?', body='Yes, weekly on f/t mice.')
         from shop.models import BreedingAnimal
         self.breeding_animal = BreedingAnimal.objects.create(account=self.owner, name='Mango')
         from passports.models import Passport, PassportEntry
@@ -258,6 +293,18 @@ class AccessFixtures(APITestCase):
         self.passport_entry = PassportEntry.objects.create(
             passport=self.passport, kind='fed', date=timezone.localdate(), recorded_by=self.owner,
         )
+
+        # An offer, a reservation and a public question, for the deals routes.
+        from deals.models import Deal, ListingQuestion, Offer
+        self.offer = Offer.objects.create(
+            buyer=self.buyer, seller=self.owner, equipment_post=self.equipment_post, title='Glass tank',
+            is_equipment=True, amount=Decimal('800.00'), expires_at=timezone.now() + timedelta(days=1),
+        )
+        self.deal = Deal.objects.create(
+            buyer=self.buyer, seller=self.owner, equipment_post=self.equipment_post, title='Glass tank',
+            is_equipment=True, reserved_until=timezone.now() + timedelta(days=3),
+        )
+        self.question = ListingQuestion.objects.create(asker=self.buyer, live_animal_post=self.live_post, question='Eating well?')
 
         # A second auction, won by the buyer, for the order routes.
         sold_listing = LiveAnimalPost.objects.create(
@@ -312,6 +359,17 @@ class AccessFixtures(APITestCase):
             return self.breeding_animal
         if name.startswith('passport-'):
             return self.passport
+        if name.startswith('offer-'):
+            return self.offer
+        if name.startswith('deal-'):
+            return self.deal
+        if name.startswith('listing-question-'):
+            return self.question
+        if name.startswith('buyer-'):
+            # Reviewing the owner as a buyer: the owner can't review themselves (not_owner).
+            return self.owner
+        if name.startswith('saved-reply-'):
+            return self.saved_reply
         if name.startswith('gene-'):
             # The gene catalog is seeded by a migration.
             return Gene.objects.order_by('pk').first()
@@ -430,6 +488,11 @@ class PublicPrivacySweepTests(AccessFixtures):
                 with self.subTest(route=name, viewer=getattr(viewer, 'username', 'anonymous')):
                     response = self.call(viewer, 'GET', url)
                     self.assertEqual(response.status_code, 200)
+                    if not response['Content-Type'].startswith('application/json'):
+                        # A file (a share photo): only the secrets themselves can leak.
+                        for secret in secrets:
+                            self.assertNotIn(secret.encode(), response.content)
+                        continue
                     body = response.content.decode()
                     self.assertEqual(private_keys_in(json.loads(body)), [])
                     for secret in secrets:

@@ -8,6 +8,9 @@ import ClutchAnimals from './components/ClutchAnimals';
 import ContactSellerPanel from './components/ContactSellerPanel';
 import MessageOnLineButton from './components/MessageOnLineButton';
 import ImageLightbox from './components/ImageLightbox';
+import ListingQuestions from './components/ListingQuestions';
+import MakeOfferPanel from './components/MakeOfferPanel';
+import SafetyTips from '../../components/trust/SafetyTips';
 import OrderPanel from './components/OrderPanel';
 import SimilarListings from './components/SimilarListings';
 import useListingAuction from './useListingAuction';
@@ -18,6 +21,8 @@ import Skeleton from '../../components/ui/Skeleton';
 import Toast from '../../components/ui/Toast';
 import FavoriteButton from '../../components/listings/FavoriteButton';
 import ShareToLineButton from '../../components/listings/ShareToLineButton';
+import ShareImageButton from '../../components/listings/ShareImageButton';
+import CompareButton from '../../components/listings/CompareButton';
 import { getListing, getSexKey, isLoggedIn, reportListing, sellerPagePath } from '../../api/listingsApi';
 import ReportDialog from '../../components/trust/ReportDialog';
 import { getLocationLabel } from '../../constants/locations';
@@ -257,6 +262,12 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                 {listing.speciesReview.status === 'rejected' && listing.speciesReview.note && <> {t('speciesReview.reason', { note: listing.speciesReview.note })}</>}
               </p>
             )}
+            {listing.isOwn && ['needed', 'pending', 'rejected'].includes(listing.permitStatus) && (
+              <p className="listing-detail-alert" role="status">
+                {t(`protectedSpecies.status.${listing.permitStatus}`)}
+                {listing.permitStatus === 'rejected' && listing.permitNote && <> {t('speciesReview.reason', { note: listing.permitNote })}</>}
+              </p>
+            )}
             <h1 className="listing-detail-title">{listing.title}</h1>
             <div className="listing-detail-subtitle">
               {isEquipment ? (
@@ -337,6 +348,11 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                     {isClutch ? t('clutch.fromPrice', { price: money(listing.price) }) : money(listing.price)}
                   </div>
                 )}
+                {hasPrice && listing.priceWas && !isClutch && (
+                  <p className="listing-detail-price-was">
+                    {t('priceDrop.badge')} <s>{t('priceDrop.was', { price: money(listing.priceWas) })}</s>
+                  </p>
+                )}
                 {isClutch && (
                   <p className="listing-detail-note">
                     {t('clutch.available', { available: listing.clutchSummary.available, count: listing.clutchSummary.count })}
@@ -354,23 +370,59 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                   </p>
                 )}
                 {listing.status === 'reserved' && <p className="listing-detail-note">{t('listingDetail.reservedNote')}</p>}
+                {listing.openToTrades && listing.status !== 'sold' && (
+                  <p className="listing-detail-note listing-detail-trades">
+                    <strong>{t('deals.trades.badge')}</strong>
+                    {listing.tradeWants && <> {t('deals.trades.sellerWants', { wants: listing.tradeWants })}</>}
+                  </p>
+                )}
                 {listing.status === 'sold' || listing.status === 'expired'
                   ? <p className="listing-detail-note">{t(listing.status !== 'sold' ? 'sellerTools.expiredNote' : listing.isRehoming ? 'rehoming.adoptedNote' : 'listingDetail.soldNote')}</p>
-                  : (
+                  : listing.sellerAway && !listing.isOwn ? (
+                    <p className="listing-detail-note listing-detail-away" role="status">
+                      {listing.sellerAway.until
+                        ? t('awayMode.listingNoteUntil', { date: new Date(`${listing.sellerAway.until}T00:00:00`).toLocaleDateString(language) })
+                        : t('awayMode.listingNote')}
+                      {listing.sellerAway.message && <> {t('awayMode.messageQuote', { message: listing.sellerAway.message })}</>}
+                    </p>
+                  ) : (
                     <>
                       {listing.sellerLineChat && <MessageOnLineButton listingId={listingId} category={category} />}
                       <ContactSellerPanel listingId={listingId} category={category} onToast={showToast} />
+                      {/* Offers are for priced sales; a rehoming is free and the seller picks an adopter from inquiries. */}
+                      {!listing.isOwn && !listing.isRehoming && listing.status === 'available' && (
+                        <MakeOfferPanel listing={listing} category={category} onToast={showToast} />
+                      )}
+                      {!listing.isOwn && <SafetyTips />}
                     </>
                   )}
               </>
             )}
 
-            {!listing.isHidden && !listing.speciesReview && listing.status !== 'sold' && listing.status !== 'expired' && (
-              <ShareToLineButton
-                className="listing-detail-share"
-                listing={{ id: listingId, category, title: listing.title, price: hasPrice ? listing.price : null, location: listing.location, isRehoming: listing.isRehoming }}
-              />
+            {!isEquipment && listing.speciesTrade && (
+              <p className="listing-detail-note listing-detail-trade">
+                {listing.speciesTrade.rule === 'permit' && listing.permitStatus === 'approved' && <>{t('protectedSpecies.checkedBadge')} </>}
+                {listing.speciesTrade.cites && t('protectedSpecies.citesNote', { appendix: listing.speciesTrade.cites })}
+              </p>
             )}
+
+            {!listing.isHidden && !listing.speciesReview && !['needed', 'pending', 'rejected'].includes(listing.permitStatus) && listing.status !== 'sold' && listing.status !== 'expired' && (
+              <div className="listing-detail-share-row">
+                <ShareToLineButton
+                  className="listing-detail-share"
+                  listing={{ id: listingId, category, title: listing.title, price: hasPrice ? listing.price : null, location: listing.location, isRehoming: listing.isRehoming }}
+                />
+                <ShareImageButton
+                  className="listing-detail-share"
+                  listing={{
+                    id: listingId, category, title: listing.title, price: hasPrice ? listing.price : null, location: listing.location,
+                    isRehoming: listing.isRehoming, image: listing.image, genes: listing.genes, sexKey: isEquipment || isClutch ? '' : getSexKey(listing.sex),
+                  }}
+                />
+              </div>
+            )}
+
+            {!isEquipment && !listing.isOwn && <CompareButton listingId={Number(listingId)} className="listing-detail-compare" />}
 
             <Link
               to={sellerPagePath(listing.sellerId)}
@@ -409,6 +461,10 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                 </div>
               )}
             </section>
+
+            {!listing.isHidden && !listing.speciesReview && (
+              <ListingQuestions listing={listing} category={category} className="listing-detail-card listing-detail-section" />
+            )}
 
             {listing.passport && (
               <section className="listing-detail-card listing-detail-section">

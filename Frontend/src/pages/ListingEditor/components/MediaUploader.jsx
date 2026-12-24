@@ -4,6 +4,7 @@ import "./ListingFormSection.css";
 import "./MediaUploader.css";
 import ImageCropModal, { COVER_ASPECT_RATIO } from "../../../components/ui/ImageCropModal";
 import { isBlobUrl, newItemId } from "../mediaItems";
+import { shrinkPhoto } from "../../../utils/shrinkPhoto";
 
 export const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 export const MAX_IMAGE_COUNT = 3;
@@ -14,14 +15,22 @@ export default function MediaUploader({ files, coverIndex, maxCount = MAX_IMAGE_
   const { t } = useTranslation();
   const [error, setError] = useState("");
   const [cropRequest, setCropRequest] = useState(null); // { index, imageSrc, fileName }
+  const [preparing, setPreparing] = useState(false);
   const hasReachedLimit = files.length >= maxCount;
 
-  const handleFileChange = (event) => {
-    const selectedFiles = Array.from(event.target.files || []);
+  // Phone photos are shrunk in the browser first (utils/shrinkPhoto), so a 9 MB camera photo fits
+  // the 5 MB limit and uploads quickly on mobile data instead of being refused.
+  const handleFileChange = async (event) => {
+    const input = event.target;
+    const chosen = Array.from(input.files || []);
+    input.value = "";
     const availableSlots = maxCount - files.length;
+    setPreparing(true);
+    const selectedFiles = await Promise.all(chosen.slice(0, Math.max(availableSlots, 0)).map((file) => shrinkPhoto(file)));
+    setPreparing(false);
     const validFiles = selectedFiles.filter((file) => file.type.startsWith("image/") && file.size <= MAX_IMAGE_SIZE_BYTES);
 
-    if (selectedFiles.length > availableSlots || validFiles.length !== selectedFiles.length) {
+    if (chosen.length > availableSlots || validFiles.length !== selectedFiles.length) {
       setError(t("createListing.media.validation", { count: maxCount, size: "5 MB" }));
     } else {
       setError("");
@@ -41,7 +50,6 @@ export default function MediaUploader({ files, coverIndex, maxCount = MAX_IMAGE_
       };
     });
     onChange([...files, ...newFiles]);
-    event.target.value = "";
   };
 
   // Switching the cover away from a cropped new photo puts that photo back to its original file.
@@ -115,8 +123,9 @@ export default function MediaUploader({ files, coverIndex, maxCount = MAX_IMAGE_
       <p className="listing-form-hint">{t("createListing.media.guidance", { count: maxCount, size: "5 MB" })}</p>
       <label className={`media-dropzone${hasReachedLimit ? " is-disabled" : ""}`} aria-disabled={hasReachedLimit}>
         <span className="media-dropzone-text">{t("createListing.media.upload")}</span>
-        <input type="file" accept="image/*" multiple className="media-file-input" onChange={handleFileChange} disabled={hasReachedLimit} />
+        <input type="file" accept="image/*" multiple className="media-file-input" onChange={handleFileChange} disabled={hasReachedLimit || preparing} />
       </label>
+      {preparing && <p role="status" className="listing-form-hint">{t("quickListing.preparing")}</p>}
       {error && <p role="alert" className="listing-form-error">{error}</p>}
       {files.length > 0 && (
         <>

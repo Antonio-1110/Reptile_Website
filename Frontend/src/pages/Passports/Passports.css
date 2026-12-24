@@ -235,7 +235,7 @@
 }
 
 .passport-entry-refused .passport-entry-kind {
-  color: #f87171;
+  color: var(--color-danger);
 }
 
 .passport-entry-detail {

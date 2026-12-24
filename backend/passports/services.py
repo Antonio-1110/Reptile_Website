@@ -104,12 +104,16 @@ def claim(token, account):
     return passport
 
 
-def hand_over_for_sale(post, buyer):
+def hand_over_for_sale(post, buyer, clutch_animal=None):
     """
-    An auction sale completed on the site: the seller's passports for that listing go to the buyer
-    without a link, since the order already proves who bought it. Call inside the order's transaction.
+    A sale completed on the site (an auction order, or a deal both sides confirmed): the seller's
+    passports for that listing go to the buyer without a link, since the sale already proves who bought
+    it. For one animal of a clutch, only that animal's passports move. Call inside the sale's transaction.
     """
-    passports = list(Passport.objects.select_for_update().filter(live_animal_post=post, owner_id=post.account_id))
+    passports = Passport.objects.select_for_update().filter(live_animal_post=post, owner_id=post.account_id)
+    if clutch_animal is not None:
+        passports = passports.filter(clutch_animal=clutch_animal)
+    passports = list(passports)
     for passport in passports:
         passport.transfers.filter(claimed_at__isnull=True).delete()
         transfer = PassportTransfer.objects.create(

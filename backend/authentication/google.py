@@ -3,7 +3,6 @@
 Only the OAuth client ID is needed (no client secret): the token is a JWT that Google signs, so checking
 its signature, audience, issuer and expiry proves Google issued it to this site for this person.
 """
-import secrets
 
 import jwt
 from django.conf import settings
@@ -11,7 +10,7 @@ from django.contrib.auth import get_user_model
 from django.db import transaction
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 
-from account.usernames import username_taken
+from account.usernames import placeholder_username
 
 GOOGLE_CERTS_URL = 'https://www.googleapis.com/oauth2/v3/certs'
 GOOGLE_ISSUERS = ('accounts.google.com', 'https://accounts.google.com')
@@ -48,17 +47,6 @@ def verify_id_token(token):
     return claims
 
 
-def _new_username(email):
-    # Not the email's first half: usernames are public, and "jane.chen1990" plus "@gmail.com" is an
-    # email address a scraper can guess. The choose-username step after sign-in offers to change it.
-    base = f'keeper{secrets.randbelow(900000) + 100000}'
-    username, n = base, 1
-    while username_taken(username):
-        n += 1
-        username = f'{base}{n}'
-    return username
-
-
 @transaction.atomic
 def account_for_google(claims):
     """The account the Google identity signs in to, linking or creating it. Returns (account, created)."""
@@ -68,7 +56,7 @@ def account_for_google(claims):
 
     account = Account.objects.select_for_update().filter(email__iexact=claims['email']).first()
     if account is None:
-        account = Account(username=_new_username(claims['email']), email=claims['email'], email_verified=True)
+        account = Account(username=placeholder_username(), email=claims['email'], email_verified=True)
         account.set_unusable_password()
         account.google_id = claims['sub']
         account.save()

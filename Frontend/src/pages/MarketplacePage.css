@@ -1,7 +1,7 @@
 .marketplace-page {
   min-height: 100vh;
-  color: oklch(96.7% 0.003 264.542);
-  background-color: oklch(21% 0.034 264.665);
+  color: var(--color-text);
+  background-color: var(--color-page);
 }
 
 .marketplace-layout {
@@ -50,7 +50,7 @@
 }
 
 .marketplace-status {
-  color: oklch(70.7% 0.022 261.325);
+  color: var(--color-text-faint);
 }
 
 .marketplace-status--more {
@@ -60,9 +60,9 @@
 
 .marketplace-retry {
   padding: 0.25rem 0.75rem;
-  border: 1px solid oklch(72.3% 0.219 149.579);
+  border: 1px solid var(--color-accent);
   border-radius: 999px;
-  color: oklch(87.1% 0.15 154.449);
+  color: var(--color-accent-bright);
   cursor: pointer;
 }
 
@@ -79,8 +79,8 @@
 
 .marketplace-save-search { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem 1rem; }
 .marketplace-save-search p { margin: 0; font-size: 0.9rem; }
-.marketplace-save-search [role="status"] { color: #4ade80; }
-.marketplace-save-search [role="status"] a { color: #93c5fd; }
+.marketplace-save-search [role="status"] { color: var(--color-success); }
+.marketplace-save-search [role="status"] a { color: var(--color-info); }
 
 /* A small callout under the button rather than a line in the heading row, which used to grow the
    row (and push the listings down) whenever a warning appeared. */
@@ -92,10 +92,10 @@
   width: max-content;
   max-width: min(20rem, calc(100vw - 3rem));
   padding: 0.5rem 0.75rem;
-  border: 1px solid #7f1d1d;
+  border: 1px solid var(--color-danger-border);
   border-radius: 0.5rem;
-  color: #fecaca;
-  background: #1f1113;
+  color: var(--color-danger);
+  background: var(--color-danger-bg);
   box-shadow: 0 8px 20px var(--color-overlay);
 }
 
@@ -104,15 +104,15 @@
   .marketplace-save-message { right: auto; left: 0; }
 }
 
-.marketplace-save-cancel { color: #93c5fd; font-size: 0.9rem; }
+.marketplace-save-cancel { color: var(--color-info); font-size: 0.9rem; }
 
 .marketplace-editing-note {
   margin: 0 0 1rem;
   padding: 0.6rem 0.9rem;
-  border: 1px solid #1e3a8a;
+  border: 1px solid var(--color-info-border);
   border-radius: 0.5rem;
-  color: #bfdbfe;
-  background: rgb(30 58 138 / 25%);
+  color: var(--color-info);
+  background: var(--color-info-bg);
   font-size: 0.9rem;
 }
 
@@ -121,7 +121,7 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.4rem 0.9rem;
-  border: 1px solid #334155;
+  border: 1px solid var(--color-border-muted);
   border-radius: 999px;
   color: inherit;
   background: transparent;
@@ -129,11 +129,11 @@
   cursor: pointer;
 }
 
-.marketplace-save-search button:hover:not(:disabled) { border-color: #22c55e; }
-.marketplace-save-search button:focus-visible { outline: 2px solid #22c55e; outline-offset: 2px; }
+.marketplace-save-search button:hover:not(:disabled) { border-color: var(--color-accent); }
+.marketplace-save-search button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 
 .marketplace-saved-link {
-  color: #fb7185;
+  color: var(--color-danger);
   font-weight: 700;
   text-decoration: none;
 }
@@ -197,8 +197,8 @@ html:lang(zh-Hant) .paper-theme .marketplace-heading {
 .paper-theme .marketplace-save-search button { border-color: var(--color-border); border-radius: 8px; }
 .paper-theme .marketplace-save-search button:hover:not(:disabled) { border-color: var(--color-text-subtle); background: var(--color-surface-muted); }
 .paper-theme .marketplace-save-search button:focus-visible { outline-color: var(--color-accent); }
-.paper-theme .marketplace-saved-link { color: #a3214a; }
-.paper-theme .marketplace-save-message { border-color: #e7b3b3; color: #7f1d1d; background: #fdf0ef; }
+.paper-theme .marketplace-saved-link { color: var(--color-danger); }
+.paper-theme .marketplace-save-message { border-color: var(--color-danger-border); color: var(--color-danger); background: var(--color-danger-bg); }
 .paper-theme .marketplace-editing-note { border-color: var(--color-border-muted); color: var(--color-text-muted); background: var(--color-surface); }
 .paper-theme .marketplace-sort select { background: var(--color-surface); border-radius: 6px; }
 

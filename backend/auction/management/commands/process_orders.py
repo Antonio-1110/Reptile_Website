@@ -8,6 +8,7 @@ next to close_auctions, e.g. every 5 minutes from cron:
 from django.core.management.base import BaseCommand
 
 from auction.orders import process_due_orders
+from deals.services import expire_due
 
 
 class Command(BaseCommand):
@@ -16,3 +17,6 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         changed = process_due_orders()
         self.stdout.write(f'Updated {changed} order(s).')
+        # Offers and reservations (deals app) also run out on their own; doing it here means the
+        # Heroku Scheduler job that already runs every 10 minutes covers them, with no new job to add.
+        self.stdout.write(f'Closed {expire_due()} offer(s) and reservation(s).')

@@ -76,7 +76,21 @@ def tell_followers(post):
 def _published(post):
     if post.is_hidden or not post.account.is_active:
         return False
-    return getattr(post, 'species_id', True) is not None
+    if post._meta.model_name != 'liveanimalpost':
+        return True
+    # Live animals also wait for species review and, for species that need one, a permit check.
+    return post.species_id is not None and post.permit_status in ('', 'approved')
+
+
+def tell_followers_when_published(posts):
+    """
+    Listings that just went live after waiting (species review, permit check): followers hear about
+    them now, since they weren't told at creation. Re-read so a listing hidden meanwhile stays quiet.
+    """
+    from post.models import LiveAnimalPost
+    for post in LiveAnimalPost.objects.filter(pk__in=[post.pk for post in posts]).select_related('account'):
+        if _published(post):
+            tell_followers(post)
 
 
 def listing_created(sender, instance, created, raw=False, **kwargs):

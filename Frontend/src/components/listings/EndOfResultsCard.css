@@ -4,10 +4,10 @@
   width: 100%;
   min-height: 420px;
   overflow: hidden;
-  border: 1px dashed rgba(74, 222, 128, 0.45);
+  border: 1px dashed var(--color-success-border);
   border-radius: 1rem;
-  color: #f8fafc;
-  background: #111827;
+  color: var(--color-text);
+  background: var(--color-surface-deep);
 }
 
 /* The grid's only item: span the whole row so it can centre, capped so it doesn't stretch. */
@@ -24,15 +24,15 @@
   aspect-ratio: 4 / 3;
   overflow: hidden;
   background:
-    radial-gradient(circle at 78% 22%, rgba(250, 204, 21, 0.18), transparent 28%),
-    linear-gradient(180deg, #0b1437 0%, #13294b 65%, #1f3a2e 100%);
+    radial-gradient(circle at 78% 22%, var(--color-warning-bg), transparent 28%),
+    linear-gradient(180deg, var(--color-info-bg) 0%, var(--color-info-bg) 65%, var(--color-success-bg) 100%);
 }
 
 .end-card-moon {
   position: absolute;
   top: 12%;
   right: 16%;
-  color: #fde68a;
+  color: var(--color-warning);
   font-size: 2.25rem;
   line-height: 1;
 }
@@ -58,7 +58,7 @@
   bottom: 45%;
   display: flex;
   gap: 0.15rem;
-  color: #bfdbfe;
+  color: var(--color-info);
   font-weight: 700;
 }
 
@@ -78,7 +78,7 @@
   background:
     radial-gradient(circle at 20% 30%, rgba(0, 0, 0, 0.25) 0 3px, transparent 4px),
     radial-gradient(circle at 70% 60%, rgba(0, 0, 0, 0.2) 0 2px, transparent 3px),
-    #6b4f2a;
+    var(--color-warning-bg);
 }
 
 /* --- Faux listing details --- */
@@ -108,8 +108,8 @@
   flex-shrink: 0;
   padding: 0.3rem 0.5rem;
   border-radius: 999px;
-  color: #dbeafe;
-  background: rgba(148, 163, 184, 0.12);
+  color: var(--color-info);
+  background: var(--color-surface-muted);
   font-size: 0.68rem;
   font-weight: 700;
   cursor: help;
@@ -117,7 +117,7 @@
 
 .end-card-caption {
   margin: 0;
-  color: #94a3b8;
+  color: var(--color-text-faint);
   font-size: 0.8rem;
   line-height: 1.5;
 }
@@ -130,10 +130,10 @@
 
 .end-card-gene {
   padding: 0.25rem 0.5rem;
-  border: 1px solid rgba(74, 222, 128, 0.4);
+  border: 1px solid var(--color-success-border);
   border-radius: 0.45rem;
-  color: #bbf7d0;
-  background: rgba(20, 83, 45, 0.35);
+  color: var(--color-success);
+  background: var(--color-success-bg);
   font-size: 0.68rem;
   line-height: 1.2;
 }
@@ -144,17 +144,17 @@
   justify-content: space-between;
   gap: 0.5rem;
   padding-top: 0.75rem;
-  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  border-top: 1px solid var(--color-border-muted);
 }
 
 .end-card-location {
   margin: 0;
-  color: #94a3b8;
+  color: var(--color-text-faint);
   font-size: 0.78rem;
 }
 
 .end-card-price {
-  color: #4ade80;
+  color: var(--color-success);
   font-size: 1.15rem;
   font-weight: 800;
   font-style: italic;
@@ -164,9 +164,9 @@
 .end-card-action {
   justify-self: start;
   padding: 0.45rem 0.9rem;
-  border: 1px solid #22c55e;
+  border: 1px solid var(--color-accent);
   border-radius: 999px;
-  color: #bbf7d0;
+  color: var(--color-success);
   background: transparent;
   font-size: 0.8rem;
   font-weight: 600;
@@ -174,8 +174,8 @@
 }
 
 .end-card-action:hover {
-  color: #f8fafc;
-  background: #16a34a;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
 }
 
 @keyframes end-card-breathe {
@@ -216,4 +216,4 @@
 .paper-theme .end-card-footer { border-top-color: var(--color-border-muted); }
 .paper-theme .end-card-price { color: var(--color-text); background: linear-gradient(transparent 52%, var(--color-highlight) 52%, var(--color-highlight) 92%, transparent 92%); }
 .paper-theme .end-card-action { border-color: var(--color-accent); border-radius: 8px; color: var(--color-accent); }
-.paper-theme .end-card-action:hover { color: #fff; background: var(--color-accent); }
+.paper-theme .end-card-action:hover { color: var(--color-on-accent); background: var(--color-accent); }

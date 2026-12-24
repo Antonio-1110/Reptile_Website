@@ -26,6 +26,8 @@ class ListingEvent(models.Model):
         RESERVED = 'reserved', 'Reserved'
         AVAILABLE = 'available', 'Available again'
         SOLD = 'sold', 'Sold'
+        # Not renewed in time (post/expiry.py): off the marketplace, probably sold elsewhere or kept.
+        EXPIRED = 'expired', 'Expired'
         DELETED = 'deleted', 'Deleted'
         FAVORITED = 'favorited', 'Saved by a buyer'
         INQUIRED = 'inquired', 'Inquiry sent'

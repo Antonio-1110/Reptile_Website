@@ -5,6 +5,8 @@
   color: var(--color-text);
 }
 
+.pairing-page h1 { margin: 0 0 8px; font-size: 1.75rem; }
+
 .pairing-intro, .pairing-muted { color: var(--color-text-muted); }
 
 .pairing-species { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 24px 0; font-weight: 700; }
@@ -58,7 +60,7 @@
 .pairing-page .pairing-calculate {
   margin-top: 20px;
   border-color: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
   background: var(--color-accent);
   font-weight: 700;
 }
@@ -84,4 +86,4 @@
 
 .pairing-note { padding: 10px 12px; border-left: 3px solid var(--color-accent); background: var(--color-surface-muted); }
 
-.pairing-error { color: #ef4444; }
+.pairing-error { color: var(--color-danger); }

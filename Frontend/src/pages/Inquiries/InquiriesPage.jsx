@@ -7,6 +7,9 @@ import { INQUIRIES_CHANGED } from '../../components/layout/AccountMenu';
 import { formatDateTime } from '../../utils/auctionFormat';
 import { errorText, toErrorState } from '../../utils/errorState';
 import ContactLines from '../ListingDetail/components/ContactLines';
+import ReserveForBuyer from '../Deals/ReserveForBuyer';
+import SavedReplyCopy from '../../components/sellerTools/SavedReplyCopy';
+import { getSavedReplies } from '../../api/sellerToolsApi';
 
 const TABS = ['seller', 'buyer'];
 
@@ -22,6 +25,13 @@ export default function InquiriesPage() {
   const [feed, setFeed] = useState({ inquiries: null, nextPage: 1, loading: true, error: null });
   const [updating, setUpdating] = useState(null);
   const [rowMessage, setRowMessage] = useState({});
+  // The seller's saved replies, to copy into a LINE chat with the buyer (null until loaded, or if they can't be).
+  const [savedReplies, setSavedReplies] = useState(null);
+
+  useEffect(() => {
+    if (!isLoggedIn() || role !== 'seller' || savedReplies) return;
+    getSavedReplies().then(setSavedReplies).catch(() => setSavedReplies(null));
+  }, [role, savedReplies]);
 
   const load = useCallback((page, currentRole) => {
     setFeed((current) => ({ ...current, loading: true, error: null }));
@@ -121,6 +131,11 @@ export default function InquiriesPage() {
                     <>
                       <p className="inquiries-intro">{t('inquiries.receivedIntro')}</p>
                       <ContactLines contact={inquiry.buyer} />
+                      {inquiry.wantsVideo && <p className="inquiries-video">{t('listingVideo.sellerAsked')}</p>}
+                      {inquiry.message && (
+                        <blockquote className="inquiries-message" aria-label={t('siteExtras.inquiryNote.fromBuyer')}>{inquiry.message}</blockquote>
+                      )}
+                      <SavedReplyCopy replies={savedReplies} listingTitle={inquiry.listing.title} buyerName={inquiry.buyer?.name || inquiry.buyer?.username || ''} />
                       {waiting ? (
                         <div className="inquiries-reply">
                           <button type="button" className="inquiries-primary" disabled={updating === inquiry.id} onClick={() => markReplied(inquiry)}>
@@ -131,12 +146,17 @@ export default function InquiriesPage() {
                       ) : (
                         <p className="inquiries-state is-done">{t('inquiries.repliedSeller', { date: date(inquiry.repliedAt) })}</p>
                       )}
+                      <ReserveForBuyer inquiry={inquiry} />
                     </>
                   ) : (
                     <>
                       <p className="inquiries-intro">
                         <Link to={`/sellers/${inquiry.seller.id}`}>{t('inquiries.sentTo', { seller: inquiry.seller.displayName })}</Link>
                       </p>
+                      {inquiry.wantsVideo && <p className="inquiries-video">{t('listingVideo.buyerAsked')}</p>}
+                      {inquiry.message && (
+                        <blockquote className="inquiries-message" aria-label={t('siteExtras.inquiryNote.yours')}>{inquiry.message}</blockquote>
+                      )}
                       <p className={`inquiries-state${waiting ? '' : ' is-done'}`}>
                         {waiting ? t('inquiries.waitingBuyer') : t('inquiries.repliedBuyer', { date: date(inquiry.repliedAt) })}
                       </p>

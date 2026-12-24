@@ -15,6 +15,7 @@ STATUS_EVENTS = {
     'available': ListingEvent.Kind.AVAILABLE,
     'reserved': ListingEvent.Kind.RESERVED,
     'sold': ListingEvent.Kind.SOLD,
+    'expired': ListingEvent.Kind.EXPIRED,
 }
 
 

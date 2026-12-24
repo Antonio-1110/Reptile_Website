@@ -10,6 +10,8 @@ import MyListingsPage from "./pages/MyListingsPage";
 import ExpoLabelsPage from "./pages/ExpoLabels/ExpoLabelsPage";
 import MyOrdersPage from "./pages/MyOrdersPage";
 import InquiriesPage from "./pages/Inquiries/InquiriesPage";
+import OffersPage from "./pages/Deals/OffersPage";
+import DealPage from "./pages/Deals/DealPage";
 import AlertsPage from "./pages/Alerts/AlertsPage";
 import SellerProfilePage from "./pages/SellerProfilePage";
 import SavedSearchesPage from "./pages/SavedSearchesPage";
@@ -49,6 +51,8 @@ const MyPassportsPage = React.lazy(() => import("./pages/Passports/MyPassportsPa
 const PassportPage = React.lazy(() => import("./pages/Passports/PassportPage"));
 const PassportFormPage = React.lazy(() => import("./pages/Passports/PassportFormPage"));
 const ClaimPassportPage = React.lazy(() => import("./pages/Passports/ClaimPassportPage"));
+const SellerToolsPage = React.lazy(() => import("./pages/SellerTools/SellerToolsPage"));
+const ComparePage = React.lazy(() => import("./pages/Compare/ComparePage"));
 import useFeature from "./hooks/useFeature";
 import { buildMarketplaceUrl, readMarketplaceCategory, readMarketplaceSearch } from "./utils/marketplaceSearch";
 
@@ -119,7 +123,14 @@ function StartAuctionRoute() {
 
 function ListingEditorRoute() {
   const [params] = useSearchParams();
-  return <ListingEditorPage editId={params.get("edit")} editCategory={params.get("category")} startRehoming={params.get("rehoming") === "1"} />;
+  return (
+    <ListingEditorPage
+      editId={params.get("edit")}
+      editCategory={params.get("category")}
+      copyId={params.get("copy")}
+      startRehoming={params.get("rehoming") === "1"}
+    />
+  );
 }
 
 // Client-side navigation keeps the scroll position, so a new page starts at the top. Only the path
@@ -131,10 +142,6 @@ function ScrollToTopOnPathChange() {
   }, [pathname]);
   return null;
 }
-
-// Pages redrawn in the paper look (see .paper-theme in index.css). The rest keep the dark look until
-// their hard-coded colours are moved onto the shared tokens.
-const PAPER_PATHS = [/^\/$/, /^\/marketplace$/, /^\/(posts|equipment)\/\d+$/, /^\/rehoming$/];
 
 export default function App() {
   const location = useLocation();
@@ -150,10 +157,9 @@ export default function App() {
     navigate(buildMarketplaceUrl(term, tags, category), { replace: onMarketplace });
   };
 
-  const paper = PAPER_PATHS.some((pattern) => pattern.test(location.pathname));
-
   return (
-    <div className={paper ? "paper-theme" : undefined}>
+    // Every page is drawn in the visitor's chosen look (index.css, theme/theme.js).
+    <div className="paper-theme">
       <ScrollToTopOnPathChange />
       <Header
         // Remount when the committed search changes so the search box reflects it (e.g. after "Clear all filters").
@@ -183,6 +189,8 @@ export default function App() {
         <Route path="/my-listings/labels" element={<RequireSignIn><ExpoLabelsPage /></RequireSignIn>} />
         <Route path="/orders" element={<RequireFeature name="auctions"><MyOrdersPage /></RequireFeature>} />
         <Route path="/inquiries" element={<InquiriesPage />} />
+        <Route path="/offers" element={<OffersPage />} />
+        <Route path="/deals/:id" element={<RequireSignIn><WithNumericId render={(id) => <DealPage key={id} dealId={id} />} /></RequireSignIn>} />
         <Route path="/alerts" element={<AlertsPage />} />
         <Route path="/saved-searches" element={<SavedSearchesPage />} />
         <Route path="/saved" element={<SavedListingsPage />} />
@@ -214,6 +222,8 @@ export default function App() {
         <Route path="/privacy" element={<LegalPage doc="privacy" />} />
         <Route path="/terms" element={<LegalPage doc="terms" />} />
         <Route path="/my-shop" element={<RequireSignIn><ShopEditorPage /></RequireSignIn>} />
+        <Route path="/seller-tools" element={<RequireSignIn><SellerToolsPage /></RequireSignIn>} />
+        <Route path="/compare" element={<ComparePage />} />
         {/* Shop link previews (/s/shops/…) are served by the backend in production; here they open the shop. */}
         <Route path="/s/shops/:username" element={<ShopShareRedirect />} />
         <Route path="/:handle" element={<ShopHandleRoute />} />

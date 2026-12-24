@@ -1,0 +1,65 @@
+.seller-tools-hint {
+  color: var(--color-text-subtle);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.seller-tools-status {
+  font-weight: 600;
+}
+
+.seller-tools-reply {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 8px;
+}
+
+.seller-tools-reply h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.seller-tools-reply-body {
+  color: var(--color-text-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.seller-tools-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.seller-tools-table-wrap:focus-visible {
+  outline: 3px solid var(--color-accent-hover);
+  outline-offset: 2px;
+}
+
+.seller-tools-table {
+  width: 100%;
+  min-width: 480px;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.seller-tools-table th,
+.seller-tools-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--color-border-muted);
+  text-align: left;
+  vertical-align: top;
+}
+
+.seller-tools-table td:nth-child(3),
+.seller-tools-table td:nth-child(4) {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.seller-tools-sub {
+  display: block;
+  color: var(--color-text-subtle);
+  font-size: 0.85rem;
+}

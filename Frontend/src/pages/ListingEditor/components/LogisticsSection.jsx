@@ -30,6 +30,22 @@ export default function LogisticsSection({ formData, onChange, onShippingChange 
           ))}
         </div>
       </fieldset>
+      {/* Swaps: a rehoming is free, so it has nothing to trade for. */}
+      {!(formData.category === "live_animal" && formData.isRehoming) && (
+        <div className="logistics-trades">
+          <label className="listing-form-check-card">
+            <input type="checkbox" name="openToTrades" checked={Boolean(formData.openToTrades)} onChange={onChange} className="listing-form-checkbox" aria-describedby="listing-trades-hint" />
+            <span>{t("deals.trades.toggle")}</span>
+          </label>
+          <p id="listing-trades-hint" className="listing-form-hint">{t("deals.trades.hint")}</p>
+          {formData.openToTrades && (
+            <>
+              <label htmlFor="listing-trade-wants" className="listing-form-label">{t("deals.trades.wantsLabel")}</label>
+              <input id="listing-trade-wants" name="tradeWants" type="text" maxLength={300} value={formData.tradeWants || ""} onChange={onChange} className="listing-form-input" placeholder={t("deals.trades.wantsPlaceholder")} />
+            </>
+          )}
+        </div>
+      )}
       <label className="logistics-compliance">
         <input type="checkbox" name="legalAgreed" checked={formData.legalAgreed} onChange={onChange} className="logistics-compliance-checkbox" required />
         <span>{t("createListing.logistics.compliance")}</span>

@@ -66,6 +66,7 @@ export const getDashboard = () => get("/dashboard/");
 
 export const getReports = () => get("/reports/");
 export const moderateListing = (listing, decision, reason) => post(`/reports/listings/${listing.type}/${listing.id}/`, { decision, reason });
+export const moderateWanted = (adId, decision, reason) => post(`/reports/wanted/${adId}/`, { decision, reason });
 export const dismissAccountReports = (accountId, reason) => post(`/reports/accounts/${accountId}/dismiss/`, { reason });
 
 export const searchListings = (params) => get("/listings/", params);
@@ -77,6 +78,8 @@ export const accountAction = (id, action, body = {}) => post(`/accounts/${id}/${
 
 export const getSpeciesRequests = () => get("/species-requests/");
 export const decideSpeciesRequest = (id, body) => post(`/species-requests/${id}/`, body);
+export const getPermits = () => get("/permits/");
+export const decidePermit = (id, body) => post(`/permits/${id}/`, body);
 
 export const getApplications = () => get("/applications/");
 export const decideApplication = (id, decision, reason = "") => post(`/applications/${id}/`, { decision, reason });

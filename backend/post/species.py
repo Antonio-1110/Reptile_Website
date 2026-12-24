@@ -96,8 +96,14 @@ def approve(species_request, species, staff_user):
     listings = list(species_request.listings.select_related('account'))
     species_request.listings.update(species=species, species_request=None)
     search.refresh(LiveAnimalPost.objects.filter(species=species))
+    if species.trade_rule != Species.TradeRule.ALLOWED:
+        # A name staff mapped to a protected species, or one that needs a permit: same rules as picking it.
+        from . import protected
+        protected.apply_rule(species)
     market.species_resolved([listing.pk for listing in listings], species)
     transaction.on_commit(lambda: _alert_approved(listings, species_request.name, species.name))
+    from account import follows
+    transaction.on_commit(lambda: follows.tell_followers_when_published(listings))
     return len(listings)
 
 

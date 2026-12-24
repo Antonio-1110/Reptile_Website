@@ -5,6 +5,7 @@ from django.utils import timezone
 
 from . import clutch
 from . import moderation
+from . import protected
 from . import species as species_catalog
 from .models import CareSheet, ClutchAnimal, Species, SpeciesAlias, SpeciesRequest, LiveAnimalPost, EquipmentPost, ContactRequest, Favorite, Report
 
@@ -22,9 +23,22 @@ class CareSheetInline(admin.StackedInline):
 
 @admin.register(Species)
 class SpeciesAdmin(admin.ModelAdmin):
-    list_display = ('id', 'name', 'alias_names')
+    """
+    Besides names, each species has a trade rule (post/protected.py): changing it to "Can't be listed"
+    hides the species' listings still for sale, and "Needs a permit" takes them off the marketplace until
+    staff check each permit (Live animal posts, filter "Permit status").
+    """
+    list_display = ('id', 'name', 'alias_names', 'trade_rule', 'cites_appendix')
+    list_filter = ('trade_rule', 'cites_appendix')
     search_fields = ('name', 'aliases__name')
     inlines = (SpeciesAliasInline, CareSheetInline)
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        if change and 'trade_rule' in form.changed_data:
+            count = protected.apply_rule(obj)
+            if count:
+                self.message_user(request, f'{count} listing(s) of {obj.name} changed; their sellers were told.', messages.WARNING)
 
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related('aliases')
@@ -165,6 +179,19 @@ class ClutchAnimalInline(admin.TabularInline):
 
 class LiveAnimalPostAdmin(ListingAdmin):
     inlines = (ClutchAnimalInline,)
+    list_display = ListingAdmin.list_display + ('permit_status',)
+    list_filter = ListingAdmin.list_filter + ('permit_status',)
+    actions = ListingAdmin.actions + ('approve_permits', 'reject_permits')
+
+    @admin.action(description='Permit checked: publish the selected listings')
+    def approve_permits(self, request, queryset):
+        for listing in queryset.filter(permit_status=LiveAnimalPost.PermitStatus.PENDING):
+            protected.decide_permit(listing, True)
+
+    @admin.action(description='Permit not accepted (fill in "Permit note" on the listing first to give a reason)')
+    def reject_permits(self, request, queryset):
+        for listing in queryset.filter(permit_status=LiveAnimalPost.PermitStatus.PENDING):
+            protected.decide_permit(listing, False, listing.permit_note)
 
     def save_related(self, request, form, formsets, change):
         super().save_related(request, form, formsets, change)

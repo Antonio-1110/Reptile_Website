@@ -21,7 +21,7 @@
 
 .phone-verify-button {
   padding: 0.6rem 1rem;
-  border: 1px solid var(--color-accent, #16a34a);
+  border: 1px solid var(--color-accent, var(--color-accent));
   border-radius: 0.6rem;
   background: transparent;
   color: inherit;
@@ -36,11 +36,11 @@
 
 .phone-verify-done {
   margin: 0;
-  color: #4ade80;
+  color: var(--color-success);
   font-weight: 600;
 }
 
 .phone-verify-strikes {
   margin: 0.75rem 0 0;
-  color: #fb923c;
+  color: var(--color-warning);
 }
