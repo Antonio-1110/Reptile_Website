@@ -1,0 +1,172 @@
+/* A wanted ad is a notice: what the buyer will pay is the biggest thing on it, on the species' colour. */
+.wanted-card {
+  grid-template-rows: auto auto 1fr;
+  gap: 14px;
+  overflow: hidden;
+  padding-top: 0;
+}
+
+.wanted-card-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px;
+  align-items: center;
+  gap: 14px;
+  margin: 0 calc(-1 * clamp(18px, 1.6vw, 26px));
+  padding: 12px clamp(18px, 1.6vw, 26px);
+  color: var(--tone-ink);
+  background: var(--tone-bg);
+}
+
+.wanted-card-top .species-tile > .reptile-art {
+  width: 100%;
+}
+
+.wanted-species {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.wanted-budget {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.45rem, 1.2rem + 0.8vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.wanted-card-foot {
+  display: grid;
+  align-self: end;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border-muted);
+}
+
+.wanted-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wanted-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px clamp(14px, 2vw, 28px);
+  padding: clamp(18px, 3vw, 40px);
+  border-radius: var(--radius-l);
+  color: var(--tone-ink);
+  background: var(--tone-bg);
+}
+
+.wanted-head h1,
+.wanted-head p {
+  margin: 0;
+}
+
+.wanted-head h1 {
+  overflow-wrap: anywhere;
+}
+
+.wanted-head > .species-tile {
+  width: clamp(72px, 11vw, 160px);
+  aspect-ratio: 1;
+  background: var(--tone-light);
+}
+
+.wanted-head-species {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.wanted-head-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 8px;
+  font-size: 0.9rem;
+}
+
+.wanted-head > .wanted-head-budget {
+  grid-column: 1 / -1;
+  padding: 14px 24px;
+  border-radius: var(--radius-m);
+  background: var(--tone-light);
+  text-align: center;
+}
+
+.wanted-head-budget .wanted-budget {
+  font-size: clamp(1.75rem, 1.2rem + 1.8vw, 3rem);
+}
+
+@media (min-width: 900px) {
+  .wanted-head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .wanted-head > .wanted-head-budget {
+    grid-column: auto;
+    padding: 24px 40px;
+  }
+}
+
+.wanted-text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.wanted-about {
+  gap: 18px;
+}
+
+.wanted-about > .wanted-text {
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+.wanted-about > .wanted-text + .tool-facts {
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border-muted);
+}
+
+.wanted-wide > * {
+  flex: 1;
+}
+
+.wanted-replies {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wanted-reply-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+
+.paper-theme .tool-card .wanted-reply-head a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.paper-theme .tool-card a.wanted-reply-listing {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: var(--radius-s);
+  color: var(--tone-ink);
+  background: var(--tone-bg);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}

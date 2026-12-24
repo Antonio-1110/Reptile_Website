@@ -1,4 +1,7 @@
 import './SavedSearchesPage.css';
+import { speciesTone } from '../components/art/speciesArt';
+import EmptyState from '../components/ui/EmptyState';
+import PageHero from '../components/ui/PageHero';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { deleteSavedSearch, getSavedSearches, isLoggedIn, updateSavedSearch } from '../api/listingsApi';
@@ -30,9 +33,10 @@ export default function SavedSearchesPage() {
 
   if (!isLoggedIn()) {
     return (
-      <div className="saved-searches-page saved-searches-page--center">
-        <h1>{t('savedSearches.signedOutTitle')}</h1>
-        <Link to="/signin?next=/saved-searches">{t('auth.signIn')}</Link>
+      <div className="saved-searches-page">
+        <div className="saved-searches-inner">
+          <PageHero title={t('savedSearches.signedOutTitle')} scene="wanted" tone="teal" actions={<Link to="/signin?next=/saved-searches">{t('auth.signIn')}</Link>} />
+        </div>
       </div>
     );
   }
@@ -67,15 +71,22 @@ export default function SavedSearchesPage() {
   return (
     <div className="saved-searches-page">
       <div className="saved-searches-inner">
-        <h1>{t('savedSearches.title')}</h1>
-        <p className="saved-searches-subtitle">{t('savedSearches.subtitle')}</p>
+        <PageHero
+          title={t('savedSearches.title')}
+          lead={t('savedSearches.subtitle')}
+          scene="wanted"
+          tone="teal"
+          actions={searches?.length > 0 && <Link to="/marketplace">{t('navigation.browseMarketplace')}</Link>}
+        />
         {error && <p role="alert" className="saved-searches-error">{errorText(t, error)}</p>}
-        {searches === null && !error && <p className="saved-searches-status">{t('savedSearches.loading')}</p>}
+        {searches === null && !error && <p className="saved-searches-status" role="status">{t('savedSearches.loading')}</p>}
         {searches && searches.length === 0 && (
-          <div className="saved-searches-empty">
-            <p>{t('savedSearches.empty')}</p>
-            <Link to="/marketplace">{t('navigation.browseMarketplace')}</Link>
-          </div>
+          <EmptyState
+            scene="wanted"
+            color="teal"
+            title={t('savedSearches.empty')}
+            actions={<Link className="empty-state-primary" to="/marketplace">{t('navigation.browseMarketplace')}</Link>}
+          />
         )}
         {searches && searches.length > 0 && (
           <ul className="saved-searches-list">
@@ -83,6 +94,9 @@ export default function SavedSearchesPage() {
               const filters = filterCount(search.query);
               return (
                 <li key={search.id}>
+                  <span className="saved-searches-mark" data-tone={speciesTone(search.name)} aria-hidden="true">
+                    <BookmarkIcon />
+                  </span>
                   <div className="saved-searches-details">
                     {renaming?.id === search.id ? (
                       <form className="saved-searches-rename" onSubmit={rename}>
@@ -100,12 +114,11 @@ export default function SavedSearchesPage() {
                         <button type="button" onClick={() => setRenaming(null)}>{t('savedSearches.cancel')}</button>
                       </form>
                     ) : (
-                      <h2><BookmarkIcon className="saved-search-icon" /> {search.name}</h2>
+                      <h2>{search.name}</h2>
                     )}
                     <p>
-                      {filters > 0 ? t('savedSearches.filters', { count: filters }) : t('savedSearches.noFilters')}
-                      {' · '}
-                      {t('savedSearches.since', { date: formatDateTime(search.createdAt, i18n.resolvedLanguage) })}
+                      <span className="saved-searches-count">{filters > 0 ? t('savedSearches.filters', { count: filters }) : t('savedSearches.noFilters')}</span>
+                      <span>{t('savedSearches.since', { date: formatDateTime(search.createdAt, i18n.resolvedLanguage) })}</span>
                     </p>
                   </div>
                   <div className="saved-searches-actions">

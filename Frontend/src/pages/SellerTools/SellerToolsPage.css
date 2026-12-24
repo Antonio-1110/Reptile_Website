@@ -1,3 +1,50 @@
+/* Away mode beside saved replies, then the sales record across the page. */
+.seller-tools-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+}
+
+@media (min-width: 1024px) {
+  .seller-tools-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .seller-panel-sales {
+    grid-column: 1 / -1;
+  }
+}
+
+.seller-panel {
+  container-type: inline-size;
+  align-content: start;
+  gap: 16px;
+  overflow: hidden;
+  padding-top: 0;
+}
+
+.seller-panel-head {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  margin: 0 calc(-1 * clamp(18px, 1.6vw, 26px));
+  padding: 16px clamp(18px, 1.6vw, 26px);
+  color: var(--tone-ink);
+  background: var(--tone-bg);
+}
+
+.seller-panel .seller-panel-head h2 {
+  margin: 0 0 4px;
+  font-size: 1.4rem;
+}
+
+.seller-panel-head p {
+  max-width: 80ch;
+  font-size: 0.95rem;
+}
+
 .seller-tools-hint {
   color: var(--color-text-subtle);
   font-size: 0.875rem;
@@ -5,26 +52,80 @@
 }
 
 .seller-tools-status {
-  font-weight: 600;
+  justify-self: start;
+}
+
+.tool-badge.seller-tools-status {
+  padding: 8px 16px;
+  border-radius: var(--radius-m);
+  font-size: 1.15rem;
+}
+
+.seller-tools-none {
+  padding: 16px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-m);
+  color: var(--color-text-subtle);
+}
+
+/* The replies beside the form for a new one, once the panel is wide enough for both. */
+.seller-tools-replies {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+@container (min-width: 720px) {
+  .seller-tools-replies {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.tool-card .seller-tools-replies h3 {
+  font-size: 1.05rem;
 }
 
 .seller-tools-reply {
   display: grid;
-  gap: 6px;
-  padding: 12px;
+  gap: 8px;
+  padding: 14px 16px;
   border: 1px solid var(--color-border-muted);
-  border-radius: 8px;
-}
-
-.seller-tools-reply h3 {
-  margin: 0;
-  font-size: 1rem;
+  border-radius: var(--radius-m);
+  background: var(--color-surface-deep);
 }
 
 .seller-tools-reply-body {
   color: var(--color-text-muted);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.seller-tools-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 56px;
+  margin: 0;
+}
+
+.seller-tools-figures dt {
+  color: var(--color-text-subtle);
+  font-size: 0.875rem;
+}
+
+.seller-tools-figures dd {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 1.6rem + 1.6vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.seller-tools-figures .seller-tools-figure-note {
+  color: var(--color-text-subtle);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 400;
 }
 
 .seller-tools-table-wrap {
@@ -39,17 +140,22 @@
 
 .seller-tools-table {
   width: 100%;
-  min-width: 480px;
   border-collapse: collapse;
   font-size: 0.95rem;
 }
 
 .seller-tools-table th,
 .seller-tools-table td {
-  padding: 8px 10px;
+  padding: 12px;
   border-bottom: 1px solid var(--color-border-muted);
   text-align: left;
   vertical-align: top;
+}
+
+.seller-tools-table th {
+  color: var(--color-text-subtle);
+  font-size: 0.8125rem;
+  background: var(--color-surface-deep);
 }
 
 .seller-tools-table td:nth-child(3),
@@ -58,8 +164,59 @@
   white-space: nowrap;
 }
 
+.seller-tools-table td:nth-child(4) {
+  font-weight: 700;
+}
+
 .seller-tools-sub {
   display: block;
   color: var(--color-text-subtle);
   font-size: 0.85rem;
+}
+
+/* On phones each sale is a block: the listing first, then its date and prices with their names. */
+@container (max-width: 520px) {
+  .seller-tools-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .seller-tools-table,
+  .seller-tools-table tbody,
+  .seller-tools-table td {
+    display: block;
+  }
+
+  .seller-tools-table tr {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-border-muted);
+  }
+
+  .seller-tools-table td {
+    padding: 2px 0;
+    border: none;
+  }
+
+  .seller-tools-table td[data-label] {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .seller-tools-table td[data-label]::before {
+    content: attr(data-label);
+    color: var(--color-text-subtle);
+    font-weight: 400;
+  }
+
+  .seller-tools-table td:nth-child(2) {
+    order: -1;
+    padding-bottom: 8px;
+    font-weight: 700;
+  }
 }

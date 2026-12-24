@@ -1,4 +1,6 @@
+import '../Tools/ToolPage.css';
 import './Deals.css';
+import './DealPage.css';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -14,6 +16,8 @@ import { formatDateTime, formatMoney } from '../../utils/auctionFormat';
 import { errorText, toErrorState } from '../../utils/errorState';
 import ContactLines from '../ListingDetail/components/ContactLines';
 import BuyerRecord from './BuyerRecord';
+import ListingMedia from './ListingMedia';
+import { STATUS_TONES } from './statusTones';
 import SafetyTips from '../../components/trust/SafetyTips';
 
 const CANCEL_REASONS = ['no_show', 'changed_mind', 'problem', 'other'];
@@ -60,92 +64,113 @@ export default function DealPage({ dealId }) {
 
   if (loadError) {
     return (
-      <div className="deals-page">
-        <div className="deals-inner">
+      <div className="tool-page">
+        <div className="tool-page-inner">
           <EmptyState tone="error" title={errorText(t, loadError)} actions={<Link to="/offers?tab=deals">{t('deals.deal.back')}</Link>} />
         </div>
       </div>
     );
   }
-  if (!deal) return <div className="deals-page"><div className="deals-inner"><p role="status" className="deals-muted">{t('deals.loading')}</p></div></div>;
+  if (!deal) return <div className="tool-page"><div className="tool-page-inner"><p role="status" className="tool-page-lead">{t('deals.loading')}</p></div></div>;
 
   const money = (value) => formatMoney(value, 'TWD', language);
   const date = (value) => formatDateTime(new Date(value), language);
   const isSeller = deal.my_side === 'seller';
   const open = deal.status === 'reserved';
+  const over = deal.status === 'cancelled' || deal.status === 'expired';
   const other = deal.counterpart;
   const sectionError = (section) => errors[section] && <p role="alert" className="deals-error">{errors[section]}</p>;
 
   return (
-    <div className="deals-page">
-      <div className="deals-inner deals-inner--deal">
+    <div className="tool-page deal-page">
+      <div className="tool-page-inner">
         <BackLink to="/offers?tab=deals">{t('deals.deal.back')}</BackLink>
 
-        <section className="deals-card deals-section">
-          <div className="deals-card-head">
-            {deal.listing.thumbnail && <img src={deal.listing.thumbnail} alt="" className="deals-thumb" />}
-            <div>
-              <h1>{deal.listing.path ? <Link to={deal.listing.path}>{deal.listing.title}</Link> : deal.listing.title}</h1>
-              <p className="deals-muted">
-                {isSeller ? t('deals.deal.soldTo', { name: other.username }) : t('deals.deal.boughtFrom', { name: other.username })}
-                {deal.price != null && <> · {money(deal.price)}</>}
-              </p>
-              {deal.swap_description && <p className="deals-muted">{t('deals.offers.swapFor', { what: deal.swap_description })}</p>}
+        <header className="deal-head" data-tone={STATUS_TONES[deal.status] ?? 'clay'}>
+          <ListingMedia image={deal.listing.thumbnail} title={deal.listing.title} />
+          <div className="deal-head-text">
+            <div className="record-badges">
+              <span className="tool-badge record-flag">{t(`deals.deal.status.${deal.status}`)}</span>
             </div>
-            <span className={`deals-status deals-status--${deal.status}`}>{t(`deals.deal.status.${deal.status}`)}</span>
+            <h1>{deal.listing.path ? <Link to={deal.listing.path}>{deal.listing.title}</Link> : deal.listing.title}</h1>
+            <p>{isSeller ? t('deals.deal.soldTo', { name: other.username }) : t('deals.deal.boughtFrom', { name: other.username })}</p>
+            {deal.price != null && <p className="deal-head-price">{money(deal.price)}</p>}
+            {deal.swap_description && <p>{t('deals.offers.swapFor', { what: deal.swap_description })}</p>}
+            {open && (
+              <p className="deal-head-reserved">
+                {t('deals.deal.reservedUntil', { date: date(deal.reserved_until) })}
+                {isSeller && !deal.extended && (
+                  <> <button type="button" className="deals-link-button" disabled={busy === 'extend'} onClick={() => run('extend', () => extendDeal(deal.id))}>{t('deals.deal.extend')}</button></>
+                )}
+              </p>
+            )}
+            {deal.status === 'cancelled' && <p>{t('deals.deal.cancelledBecause', { reason: t(`deals.deal.cancelReasons.${deal.cancel_reason}`) })}{deal.cancel_note && <> “{deal.cancel_note}”</>}</p>}
+            {deal.status === 'expired' && <p>{t('deals.deal.expiredNote')}</p>}
+            {sectionError('extend')}
           </div>
-          {open && (
-            <p className="deals-note">
-              {t('deals.deal.reservedUntil', { date: date(deal.reserved_until) })}
-              {isSeller && !deal.extended && (
-                <> <button type="button" className="deals-link-button" disabled={busy === 'extend'} onClick={() => run('extend', () => extendDeal(deal.id))}>{t('deals.deal.extend')}</button></>
-              )}
-            </p>
-          )}
-          {deal.status === 'cancelled' && <p className="deals-note">{t('deals.deal.cancelledBecause', { reason: t(`deals.deal.cancelReasons.${deal.cancel_reason}`) })}{deal.cancel_note && <> “{deal.cancel_note}”</>}</p>}
-          {deal.status === 'expired' && <p className="deals-note">{t('deals.deal.expiredNote')}</p>}
-          {sectionError('extend')}
-          <div className="deals-contact">
-            <h2>{t('deals.deal.contactTitle', { name: other.username })}</h2>
-            {other.contact ? (
-              <>
-                <ContactLines contact={other.contact} />
-                <p className="deals-muted">{t('deals.deal.contactPrivate')}</p>
-              </>
-            ) : <p className="deals-muted">{t('deals.deal.contactGone')}</p>}
-            {isSeller && <BuyerRecord record={other.buyer_record} />}
+        </header>
+
+        <div className="tool-split">
+          <div className="tool-stack">
+            {!over && <Progress deal={deal} />}
+            <Meetup deal={deal} open={open} busy={busy} run={run} sectionError={sectionError} date={date} />
+            <Handover deal={deal} open={open} busy={busy} run={run} sectionError={sectionError} date={date} />
+            {!over && <Messages deal={deal} />}
+            {deal.can_review && <ReviewOther deal={deal} />}
           </div>
-        </section>
 
-        <Meetup deal={deal} open={open} busy={busy} run={run} sectionError={sectionError} date={date} />
+          <aside className="tool-stack">
+            <section className="tool-card deals-contact">
+              <h2>{t('deals.deal.contactTitle', { name: other.username })}</h2>
+              {other.contact ? (
+                <>
+                  <ContactLines contact={other.contact} />
+                  <p className="deals-muted">{t('deals.deal.contactPrivate')}</p>
+                </>
+              ) : <p className="deals-muted">{t('deals.deal.contactGone')}</p>}
+              {isSeller && <BuyerRecord record={other.buyer_record} />}
+            </section>
 
-        <section className="deals-card deals-section">
-          <h2>{t('deals.guarantee.title')}</h2>
-          {deal.health_guarantee_days > 0 ? (
-            <p>
-              {deal.guarantee_until
-                ? t('deals.guarantee.until', { count: deal.health_guarantee_days, date: date(deal.guarantee_until) })
-                : t('deals.guarantee.days', { count: deal.health_guarantee_days })}
-              {deal.guarantee_terms && <> “{deal.guarantee_terms}”</>}
-            </p>
-          ) : <p className="deals-muted">{t('deals.guarantee.none')}</p>}
-          {isSeller && open && !deal.buyer_confirmed_at && <GuaranteeForm deal={deal} busy={busy} run={run} />}
-          {sectionError('guarantee')}
-        </section>
+            <section className="tool-card">
+              <h2>{t('deals.guarantee.title')}</h2>
+              {deal.health_guarantee_days > 0 ? (
+                <p>
+                  {deal.guarantee_until
+                    ? t('deals.guarantee.until', { count: deal.health_guarantee_days, date: date(deal.guarantee_until) })
+                    : t('deals.guarantee.days', { count: deal.health_guarantee_days })}
+                  {deal.guarantee_terms && <> “{deal.guarantee_terms}”</>}
+                </p>
+              ) : <p className="deals-muted">{t('deals.guarantee.none')}</p>}
+              {isSeller && open && !deal.buyer_confirmed_at && <GuaranteeForm deal={deal} busy={busy} run={run} />}
+              {sectionError('guarantee')}
+            </section>
 
-        <Handover deal={deal} open={open} busy={busy} run={run} sectionError={sectionError} date={date} />
+            {!over && <CareNotes deal={deal} isSeller={isSeller} busy={busy} run={run} sectionError={sectionError} />}
 
-        {deal.status !== 'cancelled' && deal.status !== 'expired' && (
-          <CareNotes deal={deal} isSeller={isSeller} busy={busy} run={run} sectionError={sectionError} />
-        )}
-
-        {deal.status !== 'cancelled' && deal.status !== 'expired' && <Messages deal={deal} />}
-
-        {deal.can_review && <ReviewOther deal={deal} />}
-
-        {open && <CancelDeal deal={deal} busy={busy} run={run} sectionError={sectionError} />}
+            {open && <CancelDeal deal={deal} busy={busy} run={run} sectionError={sectionError} />}
+          </aside>
+        </div>
       </div>
     </div>
+  );
+}
+
+// Where the deal stands: reserved, meet-up agreed, handed over.
+function Progress({ deal }) {
+  const { t } = useTranslation();
+  const done = deal.status === 'completed';
+  const steps = [
+    { label: t('deals.deal.status.reserved'), reached: true },
+    { label: t('dealsView.meetupAgreed'), reached: done || Boolean(deal.meetup_confirmed_at) },
+    { label: t('deals.deal.status.completed'), reached: done },
+  ];
+  const next = steps.findIndex((step) => !step.reached);
+  return (
+    <ol className="deal-progress">
+      {steps.map((step, index) => (
+        <li key={step.label} className={step.reached ? 'is-reached' : ''} aria-current={index === next ? 'step' : undefined}>{step.label}</li>
+      ))}
+    </ol>
   );
 }
 
@@ -169,30 +194,33 @@ function Meetup({ deal, open, busy, run, sectionError, date }) {
   };
 
   return (
-    <section className="deals-card deals-section">
+    <section className="tool-card">
       <h2>{t('deals.meetup.title')}</h2>
-      {open && <SafetyTips />}
       {deal.meetup_at ? (
         <div className="deals-meetup">
-          <p><strong>{date(deal.meetup_at)}</strong></p>
+          <p className="deals-meetup-when">{date(deal.meetup_at)}</p>
           {deal.meetup_expo && <p>{t('deals.meetup.atExpo', { name: expoName(deal.meetup_expo) })}{deal.meetup_expo.venue && <> · {deal.meetup_expo.venue}</>}</p>}
           {deal.meetup_place && <p>{deal.meetup_place}</p>}
           <p className="deals-muted">
             {deal.meetup_confirmed_at ? t('deals.meetup.confirmed')
               : deal.meetup_proposed_by_me ? t('deals.meetup.waitingOther') : t('deals.meetup.waitingYou')}
           </p>
-          {open && !deal.meetup_confirmed_at && !deal.meetup_proposed_by_me && (
-            <button type="button" className="deals-button" disabled={busy === 'meetup'} onClick={() => run('meetup', () => confirmMeetup(deal.id))}>{t('deals.meetup.confirm')}</button>
-          )}
         </div>
       ) : <p className="deals-muted">{t('deals.meetup.none')}</p>}
-      {open && !editing && (
-        <button type="button" className="deals-button is-quiet" onClick={() => setEditing(true)}>
-          {deal.meetup_at ? t('deals.meetup.change') : t('deals.meetup.suggest')}
-        </button>
+      {open && (
+        <div className="tool-actions">
+          {deal.meetup_at && !deal.meetup_confirmed_at && !deal.meetup_proposed_by_me && (
+            <button type="button" className="tool-primary" disabled={busy === 'meetup'} onClick={() => run('meetup', () => confirmMeetup(deal.id))}>{t('deals.meetup.confirm')}</button>
+          )}
+          {!editing && (
+            <button type="button" onClick={() => setEditing(true)}>
+              {deal.meetup_at ? t('deals.meetup.change') : t('deals.meetup.suggest')}
+            </button>
+          )}
+        </div>
       )}
       {open && editing && (
-        <form className="deals-form" onSubmit={submit}>
+        <form className="tool-form deals-form" onSubmit={submit}>
           <label>
             <span>{t('deals.meetup.when')}</span>
             <input type="datetime-local" value={at} onChange={(event) => setAt(event.target.value)} required />
@@ -212,12 +240,13 @@ function Meetup({ deal, open, busy, run, sectionError, date }) {
             <small>{t('deals.meetup.privateHint')}</small>
           </label>
           <div className="deals-actions">
-            <button type="submit" className="deals-button" disabled={busy === 'meetup'}>{t('deals.meetup.send')}</button>
-            <button type="button" className="deals-button is-quiet" onClick={() => setEditing(false)}>{t('deals.cancel')}</button>
+            <button type="submit" className="tool-primary deals-self-start" disabled={busy === 'meetup'}>{t('deals.meetup.send')}</button>
+            <button type="button" className="deals-self-start" onClick={() => setEditing(false)}>{t('deals.cancel')}</button>
           </div>
         </form>
       )}
       {sectionError('meetup')}
+      {open && <SafetyTips />}
     </section>
   );
 }
@@ -227,7 +256,7 @@ function GuaranteeForm({ deal, busy, run }) {
   const [days, setDays] = useState(String(deal.health_guarantee_days || 0));
   const [terms, setTerms] = useState(deal.guarantee_terms || '');
   return (
-    <form className="deals-form" onSubmit={(event) => { event.preventDefault(); run('guarantee', () => setGuarantee(deal.id, days, terms)); }}>
+    <form className="tool-form deals-form" onSubmit={(event) => { event.preventDefault(); run('guarantee', () => setGuarantee(deal.id, days, terms)); }}>
       <label>
         <span>{t('deals.guarantee.daysLabel')}</span>
         <input type="number" min="0" max="30" value={days} onChange={(event) => setDays(event.target.value)} />
@@ -236,7 +265,7 @@ function GuaranteeForm({ deal, busy, run }) {
         <span>{t('deals.guarantee.termsLabel')}</span>
         <input type="text" maxLength={500} value={terms} onChange={(event) => setTerms(event.target.value)} placeholder={t('deals.guarantee.termsPlaceholder')} />
       </label>
-      <button type="submit" className="deals-button is-quiet" disabled={busy === 'guarantee'}>{t('deals.guarantee.save')}</button>
+      <button type="submit" className="deals-self-start" disabled={busy === 'guarantee'}>{t('deals.guarantee.save')}</button>
     </form>
   );
 }
@@ -251,11 +280,11 @@ function Handover({ deal, open, busy, run, sectionError, date }) {
   const label = (key) => deal.checklist.find((item) => item.key === key)?.label || key;
 
   return (
-    <section className="deals-card deals-section">
+    <section className="tool-card">
       <h2>{t('deals.handover.title')}</h2>
       <p className="deals-muted">{t('deals.handover.intro')}</p>
       {open && !mine ? (
-        <form className="deals-form" onSubmit={(event) => { event.preventDefault(); run('handover', () => confirmHandover(deal.id, checks, note)); }}>
+        <form className="tool-form deals-form" onSubmit={(event) => { event.preventDefault(); run('handover', () => confirmHandover(deal.id, checks, note)); }}>
           <fieldset className="deals-checklist">
             <legend className="sr-only">{t('deals.handover.title')}</legend>
             {deal.checklist.map((item) => (
@@ -269,7 +298,7 @@ function Handover({ deal, open, busy, run, sectionError, date }) {
             <span>{t('deals.handover.noteLabel')}</span>
             <textarea rows={2} maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} placeholder={t('deals.handover.notePlaceholder')} />
           </label>
-          <button type="submit" className="deals-button" disabled={busy === 'handover'}>
+          <button type="submit" className="tool-primary deals-self-start" disabled={busy === 'handover'}>
             {side === 'buyer' ? t('deals.handover.confirmBuyer') : t('deals.handover.confirmSeller')}
           </button>
         </form>
@@ -306,17 +335,17 @@ function CareNotes({ deal, isSeller, busy, run, sectionError }) {
   const [text, setText] = useState(deal.care_notes || '');
   const [saved, setSaved] = useState(false);
   return (
-    <section className="deals-card deals-section">
+    <section className="tool-card">
       <h2>{t('deals.care.title')}</h2>
       {isSeller ? (
-        <form className="deals-form" onSubmit={async (event) => {
+        <form className="tool-form deals-form" onSubmit={async (event) => {
           event.preventDefault();
           setSaved(await run('care', () => saveCareNotes(deal.id, text)));
         }}>
           <p className="deals-muted">{t('deals.care.sellerIntro')}</p>
           <label className="sr-only" htmlFor="deal-care-notes">{t('deals.care.title')}</label>
           <textarea id="deal-care-notes" rows={5} maxLength={3000} value={text} onChange={(event) => { setText(event.target.value); setSaved(false); }} />
-          <button type="submit" className="deals-button is-quiet" disabled={busy === 'care'}>{t('deals.care.save')}</button>
+          <button type="submit" className="deals-self-start" disabled={busy === 'care'}>{t('deals.care.save')}</button>
           {saved && <p role="status" className="deals-muted">{t('deals.care.saved')}</p>}
         </form>
       ) : (
@@ -357,7 +386,7 @@ function Messages({ deal }) {
   };
 
   return (
-    <section className="deals-card deals-section">
+    <section className="tool-card">
       <h2>{after ? t('deals.messages.afterTitle') : t('deals.messages.title')}</h2>
       <p className="deals-muted">{after ? (deal.my_side === 'buyer' ? t('deals.messages.afterBuyer') : t('deals.messages.afterSeller')) : t('deals.messages.intro')}</p>
       {messages === null ? <p className="deals-muted">{t('deals.loading')}</p> : (
@@ -370,10 +399,10 @@ function Messages({ deal }) {
           ))}
         </ul>
       )}
-      <form className="deals-form" onSubmit={send}>
+      <form className="tool-form deals-form" onSubmit={send}>
         <label className="sr-only" htmlFor="deal-message">{t('deals.messages.label')}</label>
         <textarea id="deal-message" rows={2} maxLength={1000} value={text} onChange={(event) => setText(event.target.value)} placeholder={after && deal.my_side === 'buyer' ? t('deals.messages.updatePlaceholder') : t('deals.messages.placeholder')} />
-        <button type="submit" className="deals-button" disabled={sending || !text.trim()}>{sending ? t('auctions.pleaseWait') : t('deals.messages.send')}</button>
+        <button type="submit" className="tool-primary deals-self-start" disabled={sending || !text.trim()}>{sending ? t('auctions.pleaseWait') : t('deals.messages.send')}</button>
       </form>
       {error && <p role="alert" className="deals-error">{error}</p>}
     </section>
@@ -413,9 +442,9 @@ function ReviewOther({ deal }) {
   };
 
   return (
-    <section className="deals-card deals-section">
+    <section className="tool-card">
       <h2>{isSeller ? t('deals.review.buyerTitle', { name: deal.counterpart.username }) : t('deals.review.sellerTitle', { name: deal.counterpart.username })}</h2>
-      <form className="deals-form" onSubmit={submit}>
+      <form className="tool-form deals-form" onSubmit={submit}>
         <fieldset className="deals-stars">
           <legend>{t('deals.review.rating')}</legend>
           {[1, 2, 3, 4, 5].map((value) => (
@@ -436,7 +465,7 @@ function ReviewOther({ deal }) {
           <textarea rows={2} maxLength={1000} value={comment} onChange={(event) => setComment(event.target.value)} />
           <small>{t('deals.review.publicHint')}</small>
         </label>
-        <button type="submit" className="deals-button" disabled={state.busy}>{t('deals.review.save')}</button>
+        <button type="submit" className="tool-primary deals-self-start" disabled={state.busy}>{t('deals.review.save')}</button>
         {state.done && <p role="status" className="deals-muted">{t('deals.review.saved')}</p>}
         {state.error && <p role="alert" className="deals-error">{state.error}</p>}
       </form>
@@ -450,11 +479,11 @@ function CancelDeal({ deal, busy, run, sectionError }) {
   const [reason, setReason] = useState('');
   const [note, setNote] = useState('');
   return (
-    <section className="deals-card deals-section">
+    <section className={open ? 'tool-card' : undefined}>
       {!open ? (
-        <button type="button" className="deals-button is-danger" onClick={() => setOpen(true)}>{t('deals.deal.cancel')}</button>
+        <button type="button" className="deals-self-start is-danger" onClick={() => setOpen(true)}>{t('deals.deal.cancel')}</button>
       ) : (
-        <form className="deals-form" onSubmit={(event) => { event.preventDefault(); run('cancel', () => cancelDeal(deal.id, reason, note)); }}>
+        <form className="tool-form deals-form" onSubmit={(event) => { event.preventDefault(); run('cancel', () => cancelDeal(deal.id, reason, note)); }}>
           <h2>{t('deals.deal.cancelTitle')}</h2>
           <p className="deals-muted">{t('deals.deal.cancelIntro')}</p>
           <label>
@@ -469,8 +498,8 @@ function CancelDeal({ deal, busy, run, sectionError }) {
             <input type="text" maxLength={300} value={note} onChange={(event) => setNote(event.target.value)} />
           </label>
           <div className="deals-actions">
-            <button type="submit" className="deals-button is-danger" disabled={busy === 'cancel'}>{t('deals.deal.cancelConfirm')}</button>
-            <button type="button" className="deals-button is-quiet" onClick={() => setOpen(false)}>{t('deals.deal.keep')}</button>
+            <button type="submit" className="deals-self-start is-danger" disabled={busy === 'cancel'}>{t('deals.deal.cancelConfirm')}</button>
+            <button type="button" className="deals-self-start" onClick={() => setOpen(false)}>{t('deals.deal.keep')}</button>
           </div>
         </form>
       )}

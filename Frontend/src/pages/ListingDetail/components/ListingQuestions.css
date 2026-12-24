@@ -1,6 +1,3 @@
-.listing-questions h2 {
-  margin: 0 0 12px;
-}
 
 .listing-questions-list {
   display: grid;
@@ -11,7 +8,9 @@
 }
 
 .listing-questions-item {
-  padding-bottom: 14px;
+  display: grid;
+  justify-items: start;
+  padding-bottom: 16px;
   border-bottom: 1px solid var(--color-border-muted);
 }
 
@@ -32,17 +31,42 @@
 }
 
 .listing-questions-a {
-  margin-top: 6px;
-  color: var(--color-text-muted);
+  justify-self: stretch;
+  margin-top: 8px;
+  margin-left: 36px;
+  padding: 10px 14px;
+  border-radius: 4px var(--radius-m) var(--radius-m) var(--radius-m);
+  background: var(--color-surface-deep);
 }
 
-.listing-questions-q span,
+.listing-questions-q {
+  font-size: 1.05rem;
+}
+
+.listing-questions-q span {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-right: 8px;
+  border-radius: 50%;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  font-size: 0.875rem;
+}
+
 .listing-questions-a span {
   display: inline-block;
-  min-width: 1.4em;
-  color: var(--color-accent);
+  min-width: 1.6em;
+  color: var(--color-accent-bright);
   font-weight: 800;
 }
+
+.listing-questions-item > .listing-questions-meta,
+.listing-questions-item > .listing-questions-muted { margin-left: 36px; }
+.listing-questions-item > .listing-questions-owner { justify-self: stretch; }
+.listing-questions-item .listing-questions-actions { margin-left: 36px; }
+.listing-questions-owner .listing-questions-actions { margin-left: 0; }
 
 .listing-questions-meta,
 .listing-questions-muted {
@@ -94,9 +118,10 @@
 .listing-questions-actions button,
 .listing-questions-form button {
   justify-self: start;
-  padding: 8px 14px;
+  min-height: 44px;
+  padding: 8px 22px;
   border: 1px solid var(--color-accent);
-  border-radius: 10px;
+  border-radius: 999px;
   color: var(--color-on-accent);
   background: var(--color-accent);
   font-weight: 700;
@@ -104,9 +129,13 @@
 }
 
 .listing-questions-actions button.is-quiet {
-  border-color: var(--color-border);
-  color: var(--color-text-muted);
+  min-height: 44px;
+  padding: 4px 2px;
+  border-color: transparent;
+  color: var(--color-text-subtle);
   background: transparent;
+  font-weight: 600;
+  text-decoration: underline;
 }
 
 .listing-questions-actions button:focus-visible,

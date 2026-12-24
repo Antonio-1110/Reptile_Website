@@ -5,6 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { isLoggedIn } from '../../api/authApi';
 import { claimPassport, previewClaim } from '../../api/passportsApi';
+import { SpeciesTile } from '../../components/art/ReptileArt';
+import SceneArt from '../../components/art/SceneArt';
+import EmptyState from '../../components/ui/EmptyState';
 import { getSpeciesLabel } from '../../constants/species';
 import usePageMeta from '../../hooks/usePageMeta';
 import { errorText, toErrorState } from '../../utils/errorState';
@@ -44,7 +47,10 @@ export default function ClaimPassportPage({ token }) {
   return (
     <div className="tool-page">
       <div className="tool-page-inner tool-page-inner--narrow">
-        <h1>{t('passports.claimTitle')}</h1>
+        <header className="passport-form-head" data-tone="teal">
+          <div><h1>{t('passports.claimTitle')}</h1></div>
+          <SceneArt scene="passports" />
+        </header>
         {!signedIn && (
           <div className="tool-card">
             <p>{t('passports.claimSignIn')}</p>
@@ -54,9 +60,10 @@ export default function ClaimPassportPage({ token }) {
           </div>
         )}
         {signedIn && !preview && !error && <p role="status">{t('passports.loading')}</p>}
-        {error && <p className="tool-error" role="alert">{errorText(t, error)}</p>}
+        {error && <EmptyState tone="error" title={errorText(t, error)} />}
         {preview && (
-          <div className="tool-card">
+          <div className="tool-card passport-claim">
+            <SpeciesTile name={preview.species_name} />
             <h2>{displayName(t, preview)}</h2>
             <div className="tool-meta">
               {preview.species_name && <span>{getSpeciesLabel(t, preview.species_name)}</span>}

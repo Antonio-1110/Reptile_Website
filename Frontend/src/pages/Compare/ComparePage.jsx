@@ -4,6 +4,9 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { getListing, getSexKey, listingPagePath } from '../../api/listingsApi';
+import { SpeciesTile } from '../../components/art/ReptileArt';
+import EmptyState from '../../components/ui/EmptyState';
+import PageHero from '../../components/ui/PageHero';
 import { getLocationLabel } from '../../constants/locations';
 import { getSpeciesLabel } from '../../constants/species';
 import useCompareList from '../../hooks/useCompareList';
@@ -78,17 +81,31 @@ export default function ComparePage() {
   return (
     <div className="tool-page">
       <div className="tool-page-inner compare-page-inner">
-        <h1>{t('compare.title')}</h1>
-        <p className="tool-page-lead">{t('compare.lead')}</p>
+        <PageHero
+          title={t('compare.title')}
+          lead={t('compare.lead')}
+          scene="compare"
+          tone="moss"
+          actions={shown.length > 0 && (
+            <>
+              <Link to="/marketplace">{t('sellerTools.following.browse')}</Link>
+              <button type="button" onClick={clearCompare}>{t('compare.clear')}</button>
+            </>
+          )}
+        />
         {ids.length === 0 && (
-          <p className="tool-page-lead">{t('compare.empty')} <Link to="/marketplace">{t('sellerTools.following.browse')}</Link></p>
+          <EmptyState
+            scene="compare"
+            title={t('compare.empty')}
+            actions={<Link className="empty-state-primary" to="/marketplace">{t('sellerTools.following.browse')}</Link>}
+          />
         )}
         {loading && <p role="status">{t('sellerTools.loading')}</p>}
         {failed.length > 0 && <p className="tool-error" role="alert">{t('compare.loadError')}</p>}
         {shown.length > 0 && (
           <>
             <div className="compare-table-wrap" tabIndex={0} role="region" aria-label={t('compare.tableLabel')}>
-              <table className="compare-table">
+              <table className="compare-table" style={{ '--compare-count': shown.length }}>
                 <thead>
                   <tr>
                     <td />
@@ -97,7 +114,7 @@ export default function ComparePage() {
                         <Link to={listingPagePath(item.id)} className="compare-head-link">
                           {item.thumbnail || item.image
                             ? <img src={item.thumbnail || item.image} alt="" className="compare-photo" />
-                            : <span className="compare-photo compare-photo--empty" aria-hidden="true">🦎</span>}
+                            : <SpeciesTile name={item.species} className="compare-photo" />}
                           <span>{item.title}</span>
                         </Link>
                         <button type="button" className="compare-remove" onClick={() => removeFromCompare(item.id)}>
@@ -109,16 +126,13 @@ export default function ComparePage() {
                 </thead>
                 <tbody>
                   {rows.map(([label, render]) => (
-                    <tr key={label}>
+                    <tr key={label} className={label === t('compare.rows.price') ? 'is-price' : undefined}>
                       <th scope="row">{label}</th>
                       {shown.map((item) => <td key={item.id}>{render(item)}</td>)}
                     </tr>
                   ))}
                 </tbody>
               </table>
-            </div>
-            <div className="tool-actions">
-              <button type="button" onClick={clearCompare}>{t('compare.clear')}</button>
             </div>
           </>
         )}

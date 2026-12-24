@@ -3,6 +3,7 @@ import './Hatches.css';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getHatchPlansPage } from '../../api/hatchesApi';
+import SectionHeading from '../../components/ui/SectionHeading';
 import HatchPlanCard from './HatchPlanCard';
 
 // A breeder's open planned pairings on their public profile. Shows nothing when they have none, or if
@@ -22,7 +23,7 @@ export default function SellerHatchPlans({ sellerId }) {
   if (plans.length === 0) return null;
   return (
     <section className="seller-hatch-plans" aria-labelledby="seller-hatch-plans">
-      <h2 id="seller-hatch-plans">{t('hatches.sellerHeading')}</h2>
+      <SectionHeading id="seller-hatch-plans" title={t('hatches.sellerHeading')} count={plans.length} />
       <ul className="tool-list">{plans.map((plan) => <HatchPlanCard key={plan.id} plan={plan} showBreeder={false} />)}</ul>
     </section>
   );

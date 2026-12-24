@@ -15,6 +15,10 @@ import CategorySwitch from '../components/ui/CategorySwitch';
 import SellerSafetyActions from '../components/trust/SellerSafetyActions';
 import FollowSellerButton from '../components/follow/FollowSellerButton';
 import SellerHatchPlans from './Hatches/SellerHatchPlans';
+import SectionHeading from '../components/ui/SectionHeading';
+import EmptyState from '../components/ui/EmptyState';
+import ReptileArt from '../components/art/ReptileArt';
+import SceneArt from '../components/art/SceneArt';
 import { MARKETPLACE_CATEGORIES, readMarketplaceCategory } from '../utils/marketplaceSearch';
 import ShopShareBox from '../components/shop/ShopShareBox';
 import BreedingAnimalCard from '../components/shop/BreedingAnimalCard';
@@ -91,6 +95,7 @@ export default function SellerProfilePage({ sellerId = null, username = null }) 
     return (
       <div className="seller-page">
         <div className="seller-page-missing">
+          <span className="seller-page-missing-art" data-tone="amber" aria-hidden="true"><ReptileArt kind="turtle" /></span>
           <h1>{t('sellerProfile.notFound')}</h1>
           <Link to="/marketplace">{t('navigation.backToMarketplace')}</Link>
         </div>
@@ -103,84 +108,80 @@ export default function SellerProfilePage({ sellerId = null, username = null }) 
     <div className="seller-page">
       <div className="seller-page-inner">
         <BackLink to="/marketplace">{t('navigation.backToMarketplace')}</BackLink>
-        {profile.bannerUrl && (
-          <img className="shop-banner" src={profile.bannerUrl} alt={t('shop.bannerAlt', { name: profile.displayName })} />
-        )}
-        {/* Profile and the "rate this seller" panel side by side, then listings beside the reviews, so a
-            long review history doesn't push the listings down the page. */}
-        <div className="seller-top">
-          <section className="seller-card">
+        <section className="shop-hero">
+          {profile.bannerUrl ? (
+            <img className="shop-banner" src={profile.bannerUrl} alt={t('shop.bannerAlt', { name: profile.displayName })} />
+          ) : (
+            <div className="shop-banner-fallback" data-tone="amber" aria-hidden="true"><SceneArt scene="shop" /></div>
+          )}
+          <div className="seller-card">
             <div className="seller-avatar" aria-hidden="true">{(profile.displayName || profile.username).slice(0, 1).toUpperCase()}</div>
             <div className="seller-card-body">
               <h1>{profile.displayName}</h1>
               <p className="seller-username">@{profile.username}</p>
               <div className="seller-badges">
-                {profile.verified && <span className="seller-badge seller-badge--verified">✓ {t('sellerProfile.verified')}</span>}
-                <span className="seller-badge">{t(profile.isCommercial ? 'sellerProfile.commercial' : 'sellerProfile.hobbyist')}</span>
-                <span className="seller-badge">
+                <span className="seller-badge seller-badge--rating" data-tone="amber">
                   {profile.totalReviews > 0
                     ? t('sellerProfile.rating', { rating: profile.rating.toFixed(1), count: profile.totalReviews })
                     : t('sellerProfile.noReviews')}
                 </span>
+                {profile.verified && <span className="seller-badge seller-badge--verified">✓ {t('sellerProfile.verified')}</span>}
+                <span className="seller-badge" data-tone="moss">{t(profile.isCommercial ? 'sellerProfile.commercial' : 'sellerProfile.hobbyist')}</span>
                 {profile.biddingStrikes > 0 && (
                   <span className="seller-badge seller-badge--warning" title={t('directAuctions.strikes.profileHelp')}>
                     {t('directAuctions.strikes.profile', { count: profile.biddingStrikes })}
                   </span>
                 )}
               </div>
-              <p className="seller-since">{t('sellerProfile.memberSince', { date: since })}</p>
               {profile.bio && <p className="seller-bio">{profile.bio}</p>}
+              <p className="seller-since">{t('sellerProfile.memberSince', { date: since })}</p>
+            </div>
+            <div className="seller-card-actions">
               {profile.isOwn ? (
-                <Link className="shop-edit-link" to="/my-shop">{t('shop.editShop')}</Link>
-              ) : (
                 <>
-                  <FollowSellerButton key={profile.id} sellerId={profile.id} initialFollowing={profile.isFollowing} initialCount={profile.followerCount} />
-                  <SellerSafetyActions sellerId={profile.id} sellerName={profile.displayName || profile.username} />
+                  <Link className="shop-edit-link" to="/my-shop">{t('shop.editShop')}</Link>
+                  <p className="review-hint">
+                    {t('sellerTools.ownPage.body')} <Link to="/settings">{t('sellerTools.ownPage.edit')}</Link>
+                  </p>
                 </>
+              ) : (
+                <FollowSellerButton key={profile.id} sellerId={profile.id} initialFollowing={profile.isFollowing} initialCount={profile.followerCount} />
               )}
               <ShopShareBox username={profile.username} displayName={profile.displayName} />
+              {!profile.isOwn && <SellerSafetyActions sellerId={profile.id} sellerName={profile.displayName || profile.username} />}
             </div>
-          </section>
-          {profile.isOwn ? (
-            <section className="seller-review-panel">
-              <p className="review-hint">
-                {t('sellerTools.ownPage.body')} <Link to="/settings">{t('sellerTools.ownPage.edit')}</Link>
-              </p>
-            </section>
-          ) : (
-            /* Refreshing the profile after a review updates the rating badge; the list reloads too. */
-            <SellerReviewForm
-              profile={profile}
-              onChanged={() => {
-                loadProfile();
-                setReviewsVersion((version) => version + 1);
-              }}
-            />
-          )}
-        </div>
+          </div>
+        </section>
 
-        {profile.story && (
-          <section className="shop-story" aria-labelledby="shop-story-heading">
-            <h2 id="shop-story-heading">{t('shop.storyHeading')}</h2>
-            <p>{profile.story}</p>
-          </section>
-        )}
-
-        {profile.breedingAnimals.length > 0 && (
-          <section className="shop-breeding" aria-labelledby="shop-breeding-heading">
-            <h2 id="shop-breeding-heading">{t('shop.breedingHeading')}</h2>
-            <p className="shop-breeding-intro">{t('shop.breedingIntro')}</p>
-            <ul className="shop-breeding-grid">
-              {profile.breedingAnimals.map((animal) => <BreedingAnimalCard key={animal.id} animal={animal} />)}
-            </ul>
-          </section>
+        {(profile.story || profile.breedingAnimals.length > 0) && (
+          <div className={`shop-about${profile.story && profile.breedingAnimals.length > 0 ? ' shop-about--both' : ''}`}>
+            {profile.story && (
+              <section className="shop-story" data-tone="moss" aria-labelledby="shop-story-heading">
+                <h2 id="shop-story-heading">{t('shop.storyHeading')}</h2>
+                <p>{profile.story}</p>
+              </section>
+            )}
+            {profile.breedingAnimals.length > 0 && (
+              <section className="shop-breeding" aria-labelledby="shop-breeding-heading">
+                <SectionHeading
+                  id="shop-breeding-heading"
+                  title={t('shop.breedingHeading')}
+                  count={profile.breedingAnimals.length}
+                  note={t('shop.breedingIntro')}
+                />
+                <ul className="shop-breeding-grid">
+                  {profile.breedingAnimals.map((animal) => <BreedingAnimalCard key={animal.id} animal={animal} />)}
+                </ul>
+              </section>
+            )}
+          </div>
         )}
 
         <SellerHatchPlans key={profile.id} sellerId={profile.id} />
 
         <div className="seller-columns">
           <section className="seller-listings" aria-labelledby="seller-listings-heading">
-            <h2 id="seller-listings-heading" className="seller-listings-heading">{t('sellerProfile.listingsHeading')}</h2>
+            <SectionHeading id="seller-listings-heading" title={t('sellerProfile.listingsHeading')}>
             <CategorySwitch
               className="seller-category"
               labelClassName="seller-category-label"
@@ -192,6 +193,7 @@ export default function SellerProfilePage({ sellerId = null, username = null }) 
               value={category}
               onChange={changeCategory}
             />
+            </SectionHeading>
             {feed.error && (
               <p role="alert" className="seller-page-error">
                 {errorText(t, feed.error)}{' '}
@@ -199,7 +201,14 @@ export default function SellerProfilePage({ sellerId = null, username = null }) 
               </p>
             )}
             {feed.loading && feed.listings.length === 0 && <p className="seller-page-status">{t('listings.loading')}</p>}
-            {!feed.loading && !feed.error && feed.listings.length === 0 && <p className="seller-page-empty">{t(category === 'equipment' ? 'sellerProfile.noEquipment' : 'sellerProfile.noListings')}</p>}
+            {!feed.loading && !feed.error && feed.listings.length === 0 && (
+              <EmptyState
+                scene="shop"
+                color="amber"
+                title={t(category === 'equipment' ? 'sellerProfile.noEquipment' : 'sellerProfile.noListings')}
+                actions={<Link to="/marketplace">{t('navigation.backToMarketplace')}</Link>}
+              />
+            )}
             {feed.listings.length > 0 && (
               <ListingGrid>
                 {feed.listings.map((listing) => <ListingCard key={listing.id} animal={listing} />)}
@@ -211,8 +220,20 @@ export default function SellerProfilePage({ sellerId = null, username = null }) 
               </button>
             )}
           </section>
-          <SellerReviewList sellerId={profile.id} totalReviews={profile.totalReviews} version={reviewsVersion} />
-          <BuyerReviewsSection accountId={profile.id} />
+          <div className="seller-aside">
+            <SellerReviewList sellerId={profile.id} totalReviews={profile.totalReviews} rating={profile.rating} version={reviewsVersion} />
+            {/* Refreshing the profile after a review updates the rating badge; the list reloads too. */}
+            {!profile.isOwn && (
+              <SellerReviewForm
+                profile={profile}
+                onChanged={() => {
+                  loadProfile();
+                  setReviewsVersion((version) => version + 1);
+                }}
+              />
+            )}
+            <BuyerReviewsSection accountId={profile.id} />
+          </div>
         </div>
       </div>
     </div>

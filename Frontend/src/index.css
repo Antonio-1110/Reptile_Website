@@ -186,6 +186,17 @@ html:lang(zh-Hant) :is(h1, h2, h3) {
   overflow-wrap: anywhere;
 }
 
+/* Tailwind's reset strips headings of their weight; put it back once for every page. In the base layer,
+   so any component style still wins. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+  }
+}
+
 body {
   margin: 0;
   background-color: var(--color-page);

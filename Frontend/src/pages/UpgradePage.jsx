@@ -7,12 +7,14 @@ import { getSellerApplication } from "../api/sellerApplicationApi";
 import SellerApplicationForm from "./SellerApplicationForm";
 import { errorText, toErrorState } from "../utils/errorState";
 import BackLink from "../components/ui/BackLink";
+import PageHero from "../components/ui/PageHero";
 import { formatDate, formatPercent } from "../utils/auctionFormat";
 import { SUPPORT_EMAIL } from "../constants/site";
 import useFeature from "../hooks/useFeature";
 
 // Plans in upgrade order, so anything after the current plan counts as an upgrade.
 const PLAN_ORDER = ["hobbyist", "commercial", "commercial_paid"];
+const PLAN_TONES = { hobbyist: "moss", commercial: "amber", commercial_paid: "teal" };
 
 // The marketplace fee on auction sales comes from the API (a share such as "0.05"); 0 is advertised as free.
 function auctionFeeText(t, language, rate) {
@@ -61,9 +63,12 @@ export default function UpgradePage() {
   const header = (
     <div className="upgrade-header">
       <BackLink to="/settings">{t("upgrade.back")}</BackLink>
-      <p className="upgrade-kicker">{t("navigation.account")}</p>
-      <h1 className="upgrade-title">{t("upgrade.title")}</h1>
-      <p className="upgrade-subtitle">{t(auctionsOn ? "upgrade.subtitle" : "upgrade.subtitleNoAuctions")}</p>
+      <PageHero
+        title={t("upgrade.title")}
+        lead={t(auctionsOn ? "upgrade.subtitle" : "upgrade.subtitleNoAuctions")}
+        scene="shop"
+        tone="amber"
+      />
     </div>
   );
 
@@ -103,12 +108,14 @@ export default function UpgradePage() {
           const isCurrent = planIndex === currentIndex;
           const isUpgrade = planIndex > currentIndex;
           return (
-            <section key={plan.id} className={`upgrade-plan${isCurrent ? " is-current" : ""}`}>
+            <section key={plan.id} className={`upgrade-plan${isCurrent ? " is-current" : ""}`} data-tone={PLAN_TONES[plan.id] ?? "moss"}>
+              <div className="upgrade-plan-head">
               <div className="upgrade-plan-top">
                 <h2 className="upgrade-plan-name">{t(`upgrade.plans.${plan.id}.name`)}</h2>
                 {isCurrent && <span className="upgrade-plan-badge">{t("upgrade.current")}</span>}
               </div>
               <p className="upgrade-plan-price">{priceText(t, plan)}</p>
+              </div>
               <p className="upgrade-plan-description">
                 {/* Plans whose description mentions auctions have a version without them. */}
                 {t(auctionsOn ? `upgrade.plans.${plan.id}.description` : [`upgrade.plans.${plan.id}.descriptionNoAuctions`, `upgrade.plans.${plan.id}.description`])}

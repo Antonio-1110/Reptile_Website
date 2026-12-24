@@ -23,8 +23,19 @@
   }
 }
 
+.staff-nav {
+  padding: 14px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
 .staff-nav-title {
   margin: 0 0 8px;
+  padding: 0 10px;
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
   font-weight: 700;
 }
 
@@ -45,8 +56,8 @@
 
 .staff-nav-link {
   display: block;
-  padding: 6px 10px;
-  border-radius: 6px;
+  padding: 8px 12px;
+  border-radius: 999px;
   color: var(--color-text-muted);
   text-decoration: none;
 }
@@ -69,12 +80,16 @@
 .staff-main h1,
 .staff-signin h1 {
   margin: 0 0 12px;
-  font-size: 1.6rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.15;
 }
 
 .staff-main h2 {
   margin: 24px 0 10px;
-  font-size: 1.15rem;
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
 }
 
 .staff-intro,
@@ -105,9 +120,9 @@
   display: inline-flex;
   align-items: center;
   min-height: 36px;
-  padding: 6px 12px;
+  padding: 6px 16px;
   border: 1px solid var(--color-border);
-  border-radius: 6px;
+  border-radius: 999px;
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
@@ -166,10 +181,10 @@
 .staff-signin-form input {
   box-sizing: border-box;
   width: 100%;
-  min-height: 36px;
-  padding: 6px 10px;
+  min-height: 40px;
+  padding: 6px 12px;
   border: 1px solid var(--color-border);
-  border-radius: 6px;
+  border-radius: var(--radius-s);
   background: var(--color-surface-deep);
   color: var(--color-text);
   font: inherit;
@@ -229,10 +244,11 @@
 }
 
 .staff-card {
-  padding: 14px;
+  padding: 18px;
   border: 1px solid var(--color-border-muted);
-  border-radius: 10px;
+  border-radius: var(--radius-l);
   background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
 
 section.staff-card {
@@ -330,16 +346,19 @@ section.staff-card {
 .staff-tiles a {
   display: grid;
   gap: 2px;
-  padding: 12px;
+  padding: 16px;
   border: 1px solid var(--color-border-muted);
-  border-radius: 10px;
+  border-radius: var(--radius-m);
   background: var(--color-surface);
+  box-shadow: var(--shadow-card);
   color: var(--color-text);
   text-decoration: none;
 }
 
 .staff-tiles strong {
-  font-size: 1.6rem;
+  font-family: var(--font-heading);
+  font-size: 2.2rem;
+  line-height: 1.1;
 }
 
 .staff-tiles .is-waiting a {
@@ -354,8 +373,8 @@ section.staff-card {
 }
 
 .staff-stats div {
-  padding: 10px;
-  border-radius: 8px;
+  padding: 14px;
+  border-radius: var(--radius-m);
   background: var(--color-surface);
 }
 
@@ -468,8 +487,16 @@ section.staff-card {
 .staff-signin,
 .staff-denied {
   max-width: 440px;
-  margin: 0 auto;
+  margin: clamp(8px, 5vh, 56px) auto 0;
+  padding: clamp(20px, 4vw, 36px);
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
+
+.staff-signin .staff-button { min-height: 46px; justify-content: center; }
+.staff-signin > .staff-button { margin-top: 8px; }
 
 .staff-signin-form {
   display: grid;

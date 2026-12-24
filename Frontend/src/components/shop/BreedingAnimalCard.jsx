@@ -1,5 +1,6 @@
 import "./BreedingAnimalCard.css";
 import { useTranslation } from "react-i18next";
+import { SpeciesTile } from "../art/ReptileArt";
 
 const SEX_MARK = { male: "♂", female: "♀" };
 
@@ -11,7 +12,7 @@ export default function BreedingAnimalCard({ animal }) {
       {animal.photoUrl ? (
         <img className="breeding-animal-photo" src={animal.photoUrl} alt={animal.name} loading="lazy" />
       ) : (
-        <div className="breeding-animal-photo breeding-animal-photo--empty" aria-hidden="true">{animal.name.slice(0, 1).toUpperCase()}</div>
+        <SpeciesTile name={animal.species} className="breeding-animal-photo" />
       )}
       <div className="breeding-animal-body">
         <h3 className="breeding-animal-name">

@@ -50,7 +50,7 @@ export default function ReserveForBuyer({ inquiry }) {
   if (!open) {
     return (
       <div className="deals-reserve">
-        <button type="button" className="deals-button is-quiet" disabled={busy} onClick={start}>
+        <button type="button" disabled={busy} onClick={start}>
           {busy ? t('auctions.pleaseWait') : t('deals.reserve.open')}
         </button>
         {error && <p role="alert" className="deals-error">{error}</p>}
@@ -59,7 +59,7 @@ export default function ReserveForBuyer({ inquiry }) {
   }
 
   return (
-    <form className="deals-reserve deals-form" onSubmit={reserve}>
+    <form className="deals-reserve tool-form deals-form" onSubmit={reserve}>
       <p className="deals-muted">{t('deals.reserve.intro')}</p>
       {animals.length > 0 && (
         <label>
@@ -76,8 +76,8 @@ export default function ReserveForBuyer({ inquiry }) {
       </label>
       {error && <p role="alert" className="deals-error">{error}</p>}
       <div className="deals-actions">
-        <button type="submit" className="deals-button" disabled={busy}>{busy ? t('auctions.pleaseWait') : t('deals.reserve.confirm')}</button>
-        <button type="button" className="deals-button is-quiet" disabled={busy} onClick={() => setOpen(false)}>{t('deals.cancel')}</button>
+        <button type="submit" disabled={busy}>{busy ? t('auctions.pleaseWait') : t('deals.reserve.confirm')}</button>
+        <button type="button" disabled={busy} onClick={() => setOpen(false)}>{t('deals.cancel')}</button>
       </div>
     </form>
   );

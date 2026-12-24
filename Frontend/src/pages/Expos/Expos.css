@@ -1,0 +1,104 @@
+/* Each expo is a ticket: the date on a coloured stub, a tear line, then where to go. */
+.tool-card.expo-ticket {
+  grid-template-columns: clamp(92px, 9vw, 132px) minmax(0, 1fr);
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.expo-date {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  padding: 18px 8px;
+  border-right: 2px dashed var(--tone-mid);
+  color: var(--tone-ink);
+  background: var(--tone-bg);
+  font-size: 0.875rem;
+}
+
+.expo-date-month {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.expo-date-day {
+  font-family: var(--font-heading);
+  font-size: clamp(2.8rem, 2rem + 2.4vw, 4.2rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.expo-body {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 8px;
+  padding: clamp(18px, 1.6vw, 26px);
+}
+
+.expo-when {
+  color: var(--color-text-subtle);
+  font-size: 0.875rem;
+}
+
+.expo-where {
+  display: grid;
+  gap: 2px;
+  font-weight: 700;
+}
+
+.expo-where > span + span {
+  color: var(--color-text-subtle);
+  font-weight: 400;
+}
+
+.expo-body .tool-actions {
+  margin-top: 6px;
+}
+
+.expo-labels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 28px;
+  padding: clamp(20px, 2.4vw, 34px) clamp(20px, 4vw, 72px);
+  border-radius: var(--radius-l);
+  color: var(--tone-ink);
+  background: var(--tone-bg);
+}
+
+.expo-labels p {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.35rem, 1.2rem + 0.8vw, 1.9rem);
+  font-weight: 700;
+}
+
+.expo-labels a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  color: var(--tone-light);
+  background: var(--tone-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.expo-labels a:focus-visible {
+  outline: 3px solid var(--tone-ink);
+  outline-offset: 3px;
+}
+
+.tool-card.expo-ticket h2 {
+  margin: 0;
+}
+
+/* auto-fit, so the few expos on the calendar share the whole width. */
+.tool-list.expo-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+}

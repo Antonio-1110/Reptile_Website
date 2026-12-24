@@ -1,6 +1,8 @@
 import './SavedListingsPage.css';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import EmptyState from '../components/ui/EmptyState';
+import PageHero from '../components/ui/PageHero';
 import ListingCard from '../components/listings/ListingCard';
 import ListingGrid from '../components/listings/ListingGrid';
 import { getFavoritesPage, isLoggedIn } from '../api/listingsApi';
@@ -32,9 +34,10 @@ export default function SavedListingsPage() {
 
   if (!isLoggedIn()) {
     return (
-      <div className="saved-page saved-page--center">
-        <h1>{t('favorites.signedOutTitle')}</h1>
-        <Link to="/signin?next=/saved">{t('auth.signIn')}</Link>
+      <div className="saved-page">
+        <div className="saved-page-inner">
+          <PageHero title={t('favorites.signedOutTitle')} scene="home" tone="clay" actions={<Link to="/signin?next=/saved">{t('auth.signIn')}</Link>} />
+        </div>
       </div>
     );
   }
@@ -43,20 +46,28 @@ export default function SavedListingsPage() {
   return (
     <div className="saved-page">
       <div className="saved-page-inner">
-        <h1>{t('favorites.title')}</h1>
-        <p className="saved-page-subtitle">{t('favorites.subtitle')}</p>
+        <PageHero
+          title={t('favorites.title')}
+          lead={t('favorites.subtitle')}
+          scene="home"
+          tone="clay"
+          actions={listings?.length > 0 && <Link to="/marketplace">{t('navigation.browseMarketplace')}</Link>}
+        />
         {feed.error && (
-          <p role="alert" className="saved-page-error">
-            {errorText(t, feed.error)}{' '}
-            <button type="button" className="saved-page-retry" onClick={() => load(listings ? feed.nextPage || 1 : 1)}>{t('listings.retry')}</button>
-          </p>
+          <EmptyState
+            tone="error"
+            title={errorText(t, feed.error)}
+            actions={<button type="button" onClick={() => load(listings ? feed.nextPage || 1 : 1)}>{t('listings.retry')}</button>}
+          />
         )}
-        {listings === null && feed.loading && <p className="saved-page-status">{t('listings.loading')}</p>}
+        {listings === null && feed.loading && <p className="saved-page-status" role="status">{t('listings.loading')}</p>}
         {listings && listings.length === 0 && (
-          <div className="saved-page-empty">
-            <p>{t('favorites.empty')}</p>
-            <Link to="/marketplace">{t('navigation.browseMarketplace')}</Link>
-          </div>
+          <EmptyState
+            art="chameleon"
+            color="clay"
+            title={t('favorites.empty')}
+            actions={<Link className="empty-state-primary" to="/marketplace">{t('navigation.browseMarketplace')}</Link>}
+          />
         )}
         {listings && listings.length > 0 && (
           <ListingGrid>

@@ -1,20 +1,73 @@
+.shop-editor-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "banner" "story" "animals" "link";
+  align-items: start;
+  gap: 22px;
+}
+
+.shop-editor-banner-card { grid-area: banner; }
+.shop-editor-story { grid-area: story; }
+.shop-editor-animals { grid-area: animals; }
+.shop-editor-link { grid-area: link; }
+
+@media (min-width: 1024px) {
+  .shop-editor-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "banner banner"
+      "story animals"
+      "link animals";
+  }
+}
+
+.shop-editor-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.shop-editor-step > span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  font-weight: 700;
+}
+
+.tool-page .shop-editor-step h2 { margin: 0; }
+
 .shop-editor-banner {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 1;
-  border-radius: 12px;
+  max-height: 340px;
+  border-radius: var(--radius-m);
   object-fit: cover;
   background: var(--color-surface-muted);
 }
 
 .shop-editor-banner--empty {
-  display: grid;
-  place-items: center;
-  padding: 12px;
-  border: 1px dashed var(--color-border);
-  color: var(--color-text-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 3vw, 40px);
+  aspect-ratio: auto;
+  min-height: 130px;
+  padding: 16px;
+  color: var(--tone-ink);
+  background: var(--tone-bg);
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 700;
   text-align: center;
 }
+
+.shop-editor-banner--empty > .scene-art { width: min(40%, 190px); }
 
 /* A styled label around a visually hidden file input, so the button reads in the page's language. */
 .shop-editor-file {
@@ -50,20 +103,22 @@
   align-items: center;
   gap: 12px;
   padding: 12px;
-  border: 1px solid var(--color-border-muted);
-  border-radius: 12px;
+  border-radius: var(--radius-m);
+  background: var(--color-surface-deep);
 }
 
 .shop-editor-animal > .tool-form { flex: 1 1 100%; }
 
 .shop-editor-animal-photo {
-  flex: 0 0 64px;
-  width: 64px;
-  height: 64px;
+  flex: 0 0 76px;
+  width: 76px;
+  height: 76px;
   border-radius: 10px;
   object-fit: cover;
   background: var(--color-surface-muted);
 }
+
+.shop-editor-animal-photo.species-tile { background: var(--tone-bg); }
 
 .shop-editor-animal-text {
   display: grid;
@@ -72,6 +127,13 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+.shop-editor-animal-text strong {
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+}
+
+.shop-editor-animal .tool-actions button { min-width: 44px; padding: 8px 14px; }
 
 .shop-editor-animal-form {
   padding: 16px;

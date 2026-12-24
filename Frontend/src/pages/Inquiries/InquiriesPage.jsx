@@ -1,3 +1,5 @@
+import '../Tools/ToolPage.css';
+import '../Deals/Deals.css';
 import './InquiriesPage.css';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +10,9 @@ import { formatDateTime } from '../../utils/auctionFormat';
 import { errorText, toErrorState } from '../../utils/errorState';
 import ContactLines from '../ListingDetail/components/ContactLines';
 import ReserveForBuyer from '../Deals/ReserveForBuyer';
+import ListingMedia from '../Deals/ListingMedia';
+import EmptyState from '../../components/ui/EmptyState';
+import PageHero from '../../components/ui/PageHero';
 import SavedReplyCopy from '../../components/sellerTools/SavedReplyCopy';
 import { getSavedReplies } from '../../api/sellerToolsApi';
 
@@ -71,28 +76,44 @@ export default function InquiriesPage() {
 
   if (!isLoggedIn()) {
     return (
-      <div className="inquiries-signed-out">
-        <h1>{t('inquiries.signedOutTitle')}</h1>
-        <Link to={`/signin?next=${encodeURIComponent(`/inquiries?role=${role}`)}`}>{t('auth.signIn')}</Link>
+      <div className="tool-page">
+        <div className="tool-page-inner">
+          <PageHero
+            title={t('inquiries.signedOutTitle')}
+            scene="alerts"
+            tone="teal"
+            actions={<Link to={`/signin?next=${encodeURIComponent(`/inquiries?role=${role}`)}`}>{t('auth.signIn')}</Link>}
+          />
+        </div>
       </div>
     );
   }
 
   const { inquiries } = feed;
   return (
-    <div className="inquiries-page">
-      <div className="inquiries-inner">
-        <h1>{t('inquiries.title')}</h1>
-        <p className="inquiries-subtitle">{t('inquiries.subtitle')}</p>
+    <div className="tool-page">
+      <div className="tool-page-inner">
+        <PageHero
+          title={t('inquiries.title')}
+          lead={t('inquiries.subtitle')}
+          scene="alerts"
+          tone="teal"
+          actions={(
+            <>
+              <Link to="/marketplace">{t('inquiries.browse')}</Link>
+              <Link to="/seller-tools">{t('sellerToolsPage.title')}</Link>
+            </>
+          )}
+        />
 
-        <div className="inquiries-tabs" role="tablist" aria-label={t('inquiries.tabsLabel')}>
+        <div className="deals-tabs" role="tablist" aria-label={t('inquiries.tabsLabel')}>
           {TABS.map((tab) => (
             <button
               key={tab}
               type="button"
               role="tab"
               aria-selected={role === tab}
-              className={`inquiries-tab${role === tab ? ' is-selected' : ''}`}
+              className={`deals-tab${role === tab ? ' is-selected' : ''}`}
               onClick={() => setSearchParams({ role: tab }, { replace: true })}
             >
               {t(`inquiries.tabs.${tab}`)}
@@ -101,47 +122,61 @@ export default function InquiriesPage() {
         </div>
 
         {feed.error && (
-          <p role="alert" className="inquiries-error">
-            {errorText(t, feed.error)}{' '}
-            <button type="button" className="inquiries-retry" onClick={() => load(inquiries ? feed.nextPage || 1 : 1, role)}>{t('listings.retry')}</button>
-          </p>
+          <EmptyState
+            tone="error"
+            title={errorText(t, feed.error)}
+            actions={<button type="button" onClick={() => load(inquiries ? feed.nextPage || 1 : 1, role)}>{t('listings.retry')}</button>}
+          />
         )}
-        {inquiries === null && feed.loading && <p className="inquiries-status">{t('inquiries.loading')}</p>}
+        {inquiries === null && feed.loading && <p className="tool-page-lead">{t('inquiries.loading')}</p>}
         {inquiries && inquiries.length === 0 && !feed.loading && (
-          <div className="inquiries-empty">
-            <p>{t(`inquiries.empty.${role}`)}</p>
-            {role === 'buyer' && <Link to="/marketplace">{t('inquiries.browse')}</Link>}
-          </div>
+          <EmptyState
+            art="chameleon"
+            color="teal"
+            title={t(`inquiries.tabs.${role}`)}
+            actions={role === 'buyer'
+              ? <Link to="/marketplace">{t('inquiries.browse')}</Link>
+              : <Link to="/my-listings">{t('salesRecord.myListings')}</Link>}
+          >
+            {t(`inquiries.empty.${role}`)}
+          </EmptyState>
         )}
 
         {inquiries && inquiries.length > 0 && (
-          <ul className={`inquiries-list${feed.loading ? ' is-refreshing' : ''}`}>
+          <ul className={`record-list${feed.loading ? ' is-refreshing' : ''}`}>
             {inquiries.map((inquiry) => {
               const date = (value) => formatDateTime(value, language);
               const waiting = !inquiry.repliedAt;
               const message = rowMessage[inquiry.id];
+              const needsReply = waiting && role === 'seller';
               return (
-                <li key={inquiry.id} className={`inquiries-row${waiting && role === 'seller' ? ' needs-action' : ''}`}>
-                  <div className="inquiries-row-head">
-                    <h2><Link to={inquiry.listingPath}>{inquiry.listing.title}</Link></h2>
-                    <span className="inquiries-date">{t('inquiries.sentAt', { date: date(inquiry.createdAt) })}</span>
+                <li key={inquiry.id} className={`tool-card inquiries-row${needsReply ? ' needs-action' : ''}`} data-tone={needsReply ? 'amber' : undefined}>
+                  <div className="record-head">
+                    <ListingMedia image={inquiry.listing.image} title={inquiry.listing.title} />
+                    <div className="record-head-text">
+                      {needsReply && <div className="record-badges"><span className="tool-badge record-flag">{t('myOrders.actionNeeded')}</span></div>}
+                      <h2><Link to={inquiry.listingPath}>{inquiry.listing.title}</Link></h2>
+                      <span className="deals-muted">{t('inquiries.sentAt', { date: date(inquiry.createdAt) })}</span>
+                    </div>
                   </div>
 
                   {role === 'seller' ? (
                     <>
-                      <p className="inquiries-intro">{t('inquiries.receivedIntro')}</p>
-                      <ContactLines contact={inquiry.buyer} />
-                      {inquiry.wantsVideo && <p className="inquiries-video">{t('listingVideo.sellerAsked')}</p>}
                       {inquiry.message && (
                         <blockquote className="inquiries-message" aria-label={t('siteExtras.inquiryNote.fromBuyer')}>{inquiry.message}</blockquote>
                       )}
+                      {inquiry.wantsVideo && <p className="inquiries-video">{t('listingVideo.sellerAsked')}</p>}
+                      <div className="inquiries-contact">
+                        <p className="deals-muted">{t('inquiries.receivedIntro')}</p>
+                        <ContactLines contact={inquiry.buyer} />
+                      </div>
                       <SavedReplyCopy replies={savedReplies} listingTitle={inquiry.listing.title} buyerName={inquiry.buyer?.name || inquiry.buyer?.username || ''} />
                       {waiting ? (
                         <div className="inquiries-reply">
-                          <button type="button" className="inquiries-primary" disabled={updating === inquiry.id} onClick={() => markReplied(inquiry)}>
+                          <button type="button" className="tool-primary" disabled={updating === inquiry.id} onClick={() => markReplied(inquiry)}>
                             {updating === inquiry.id ? t('auctions.pleaseWait') : t('inquiries.markReplied')}
                           </button>
-                          <span className="inquiries-hint">{t('inquiries.markRepliedHint')}</span>
+                          <span className="deals-muted">{t('inquiries.markRepliedHint')}</span>
                         </div>
                       ) : (
                         <p className="inquiries-state is-done">{t('inquiries.repliedSeller', { date: date(inquiry.repliedAt) })}</p>
@@ -150,7 +185,7 @@ export default function InquiriesPage() {
                     </>
                   ) : (
                     <>
-                      <p className="inquiries-intro">
+                      <p>
                         <Link to={`/sellers/${inquiry.seller.id}`}>{t('inquiries.sentTo', { seller: inquiry.seller.displayName })}</Link>
                       </p>
                       {inquiry.wantsVideo && <p className="inquiries-video">{t('listingVideo.buyerAsked')}</p>}
@@ -163,7 +198,7 @@ export default function InquiriesPage() {
                     </>
                   )}
                   {message?.ok && <p role="status" className="inquiries-state is-done">{t('inquiries.repliedToast')}</p>}
-                  {message && !message.ok && <p role="alert" className="inquiries-error">{t('inquiries.markRepliedError')}</p>}
+                  {message && !message.ok && <p role="alert" className="deals-error">{t('inquiries.markRepliedError')}</p>}
                 </li>
               );
             })}
@@ -171,9 +206,11 @@ export default function InquiriesPage() {
         )}
 
         {inquiries && feed.nextPage && !feed.error && (
-          <button type="button" className="inquiries-more" disabled={feed.loading} onClick={() => load(feed.nextPage, role)}>
-            {feed.loading ? t('inquiries.loading') : t('inquiries.loadMore')}
-          </button>
+          <div className="tool-actions">
+            <button type="button" disabled={feed.loading} onClick={() => load(feed.nextPage, role)}>
+              {feed.loading ? t('inquiries.loading') : t('inquiries.loadMore')}
+            </button>
+          </div>
         )}
       </div>
     </div>

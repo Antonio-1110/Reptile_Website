@@ -11,6 +11,9 @@ import {
 import ShopShareBox from '../../components/shop/ShopShareBox';
 import { errorText, toErrorState } from '../../utils/errorState';
 import { shopPath } from '../../utils/shopLink';
+import PageHero from '../../components/ui/PageHero';
+import SceneArt from '../../components/art/SceneArt';
+import { SpeciesTile } from '../../components/art/ReptileArt';
 import BreedingAnimalForm from './BreedingAnimalForm';
 
 // Matches Shop.story's max_length (backend shop/models.py); the server enforces it.
@@ -45,24 +48,36 @@ export default function ShopEditorPage() {
   return (
     <div className="tool-page">
       <div className="tool-page-inner">
-        <h1>{t('shop.editor.title')}</h1>
-        <p className="tool-page-lead">{t('shop.editor.intro')}</p>
-        {/* Two columns on laptops: link and banner, then the story beside the breeding animals. */}
-        <div className="tool-columns">
-          <section className="tool-card">
-            <h2>{t('shop.editor.linkHeading')}</h2>
-            <p>{t('shop.editor.publicNote')}</p>
-            <p className="tool-meta">{t('shop.editor.usernameNote', { count: account.username_change_days })}</p>
-            <ShopShareBox username={account.username} displayName={account.first_name || account.username} className="shop-editor-share" />
-            <div className="tool-actions">
-              <Link to={shopPath(account.username)}>{t('shop.editor.view')}</Link>
-            </div>
-          </section>
+        <PageHero
+          title={t('shop.editor.title')}
+          lead={t('shop.editor.intro')}
+          scene="shop"
+          tone="amber"
+          actions={<Link to={shopPath(account.username)}>{t('shop.editor.view')}</Link>}
+        />
+        {/* The steps in the order a new seller does them: banner, story, animals, then share the link. */}
+        <div className="shop-editor-steps">
           <BannerSection shop={shop} onChange={setShop} />
           <StorySection shop={shop} onChange={setShop} />
           <AnimalsSection animals={animals} onChange={setAnimals} />
+          <section className="tool-card shop-editor-link">
+            <StepHeading number={4}>{t('shop.editor.linkHeading')}</StepHeading>
+            <p>{t('shop.editor.publicNote')}</p>
+            <p className="tool-meta">{t('shop.editor.usernameNote', { count: account.username_change_days })}</p>
+            <ShopShareBox username={account.username} displayName={account.first_name || account.username} className="shop-editor-share" />
+          </section>
         </div>
       </div>
+    </div>
+  );
+}
+
+// The number is only for the eye: the heading's name stays the plain title.
+function StepHeading({ number, id, children }) {
+  return (
+    <div className="shop-editor-step">
+      <span aria-hidden="true">{number}</span>
+      <h2 id={id}>{children}</h2>
     </div>
   );
 }
@@ -87,13 +102,16 @@ function BannerSection({ shop, onChange }) {
   };
 
   return (
-    <section className="tool-card" aria-labelledby="shop-banner-heading">
-      <h2 id="shop-banner-heading">{t('shop.editor.bannerHeading')}</h2>
+    <section className="tool-card shop-editor-banner-card" aria-labelledby="shop-banner-heading">
+      <StepHeading number={1} id="shop-banner-heading">{t('shop.editor.bannerHeading')}</StepHeading>
       <p className="tool-meta">{t('shop.editor.bannerHint')}</p>
       {shop.bannerUrl ? (
         <img className="shop-editor-banner" src={shop.bannerUrl} alt={t('shop.editor.bannerPreview')} />
       ) : (
-        <div className="shop-editor-banner shop-editor-banner--empty">{t('shop.editor.noBanner')}</div>
+        <div className="shop-editor-banner shop-editor-banner--empty" data-tone="amber">
+          <SceneArt scene="shop" />
+          <span>{t('shop.editor.noBanner')}</span>
+        </div>
       )}
       {error && <p className="tool-error" role="alert">{errorText(t, error)}</p>}
       <div className="tool-actions">
@@ -137,8 +155,8 @@ function StorySection({ shop, onChange }) {
   };
 
   return (
-    <section className="tool-card" aria-labelledby="shop-story-editor-heading">
-      <h2 id="shop-story-editor-heading">{t('shop.editor.storyHeading')}</h2>
+    <section className="tool-card shop-editor-story" aria-labelledby="shop-story-editor-heading">
+      <StepHeading number={2} id="shop-story-editor-heading">{t('shop.editor.storyHeading')}</StepHeading>
       <form className="tool-form" onSubmit={save}>
         <label>
           {t('shop.editor.storyLabel')}
@@ -208,8 +226,8 @@ function AnimalsSection({ animals, onChange }) {
   });
 
   return (
-    <section className="tool-card" aria-labelledby="shop-animals-heading">
-      <h2 id="shop-animals-heading">{t('shop.editor.animalsHeading')}</h2>
+    <section className="tool-card shop-editor-animals" aria-labelledby="shop-animals-heading">
+      <StepHeading number={3} id="shop-animals-heading">{t('shop.editor.animalsHeading')}</StepHeading>
       <p className="tool-meta">{t('shop.editor.animalsHint')}</p>
       {error && <p className="tool-error" role="alert">{errorText(t, error)}</p>}
       {animals.length === 0 && editing !== 'new' && <p>{t('shop.editor.noAnimals')}</p>}
@@ -223,7 +241,7 @@ function AnimalsSection({ animals, onChange }) {
                 <>
                   {animal.photoUrl
                     ? <img className="shop-editor-animal-photo" src={animal.photoUrl} alt="" />
-                    : <div className="shop-editor-animal-photo" aria-hidden="true" />}
+                    : <SpeciesTile name={animal.species} className="shop-editor-animal-photo" />}
                   <div className="shop-editor-animal-text">
                     <strong>{animal.name}</strong>
                     <span className="tool-meta">{[animal.species, animal.morph, t(`shop.sex.${animal.sex}`)].filter(Boolean).join(' · ')}</span>

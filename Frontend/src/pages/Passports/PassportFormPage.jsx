@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
 import { getListing, getMyListings, getSpecies } from '../../api/listingsApi';
 import { createClutch, createPassport, getMyPassports, getPassport, todayIso, updatePassport } from '../../api/passportsApi';
+import SceneArt from '../../components/art/SceneArt';
 import BackLink from '../../components/ui/BackLink';
 import { getSpeciesLabel } from '../../constants/species';
 import usePageMeta from '../../hooks/usePageMeta';
@@ -143,8 +144,13 @@ export default function PassportFormPage({ mode = 'single', code = null }) {
     <div className="tool-page">
       <div className="tool-page-inner tool-page-inner--narrow">
         <BackLink to={back}>{code ? t('passports.pageTitle') : t('passports.back')}</BackLink>
-        <h1>{title}</h1>
-        {clutch && <p className="tool-page-lead">{t('passports.clutchIntro')}</p>}
+        <header className="passport-form-head" data-tone={clutch ? 'moss' : 'teal'}>
+          <div>
+            <h1>{title}</h1>
+            {clutch && <p>{t('passports.clutchIntro')}</p>}
+          </div>
+          <SceneArt scene={clutch ? 'hatches' : 'passports'} />
+        </header>
         {prefilledFrom && <p className="tool-success" role="status">{t('passports.fromListing', { title: prefilledFrom })}</p>}
         {!loaded && !error && <p role="status">{t('passports.loading')}</p>}
 

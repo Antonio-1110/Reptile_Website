@@ -7,12 +7,16 @@ import { isLoggedIn } from '../../api/authApi';
 import {
   addEntry, cancelTransfer, claimUrl, deleteEntry, deletePassport, getPassport, passportUrl, startTransfer, todayIso,
 } from '../../api/passportsApi';
+import { SpeciesTile } from '../../components/art/ReptileArt';
+import { speciesTone } from '../../components/art/speciesArt';
 import BackLink from '../../components/ui/BackLink';
+import EmptyState from '../../components/ui/EmptyState';
 import { getSpeciesLabel } from '../../constants/species';
 import usePageMeta from '../../hooks/usePageMeta';
 import { formatDate, formatDateTime } from '../../utils/auctionFormat';
 import { errorText, toErrorState } from '../../utils/errorState';
 import EntryFields from './EntryFields';
+import WeightChart from './WeightChart';
 import QrCode from './QrCode';
 import { ageLabel, displayName, emptyEntry, entryPayload, sexLabel } from './passportFormat';
 
@@ -21,28 +25,50 @@ function isoToDate(iso) {
   return new Date(year, month - 1, day);
 }
 
-function ParentCard({ label, info, note }) {
+function ParentCard({ label, info, note, species }) {
   const { t } = useTranslation();
-  return (
-    <div className="passport-parent">
-      <span className="passport-label">{label}</span>
-      {info ? (
-        <Link to={`/passports/${info.code}`}>
-          {info.name || info.code} · {sexLabel(t, info.sex)}{info.genetics ? ` · ${info.genetics}` : ''}
-        </Link>
-      ) : <span>{note || t('passports.unknownParent')}</span>}
-    </div>
+  const body = (
+    <>
+      <SpeciesTile name={species} />
+      <span className="passport-parent-text">
+        <span className="passport-label">{label}</span>
+        {info ? (
+          <>
+            <strong>{info.name || info.code}</strong>
+            <span className="passport-label">{sexLabel(t, info.sex)}{info.genetics ? ` · ${info.genetics}` : ''}</span>
+          </>
+        ) : <strong className={note ? '' : 'passport-unknown'}>{note || t('passports.unknownParent')}</strong>}
+      </span>
+    </>
   );
+  return info
+    ? <Link className="passport-parent is-linked" to={`/passports/${info.code}`}>{body}</Link>
+    : <div className="passport-parent">{body}</div>;
 }
+
+// One shape per kind, so the log can be scanned without reading (the word is still next to it).
+const KIND_MARKS = {
+  fed: ['moss', 'M5 12l5 5 9-10'],
+  refused: ['clay', 'M7 7l10 10M17 7L7 17'],
+  shed: ['plum', 'M12 12a3 3 0 1 1 3-3c0 6-9 7-9 1a7 7 0 0 1 13-1'],
+  weight: ['teal', 'M5 19h14l-2-10H7zM9.5 9a2.5 2.5 0 1 1 5 0'],
+  note: ['amber', 'M6 18l1-4 9-9 3 3-9 9z'],
+};
 
 function EntryLine({ entry, language, onDelete }) {
   const { t } = useTranslation();
   const detail = [entry.food, entry.weight_grams != null ? `${Number(entry.weight_grams)} g` : '', entry.note].filter(Boolean).join(' · ');
+  const [tone, path] = KIND_MARKS[entry.kind] || KIND_MARKS.note;
   return (
     <li className={`passport-entry passport-entry-${entry.kind}`}>
-      <time dateTime={entry.date}>{formatDate(isoToDate(entry.date), language)}</time>
-      <span className="passport-entry-kind">{t(`passports.kinds.${entry.kind}`)}</span>
-      <span className="passport-entry-detail">{detail}</span>
+      <span className="passport-entry-mark" data-tone={tone} aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d={path} /></svg>
+      </span>
+      <span className="passport-entry-main">
+        <span className="passport-entry-kind">{t(`passports.kinds.${entry.kind}`)}</span>
+        {detail && <span className="passport-entry-detail">{detail}</span>}
+        <time dateTime={entry.date}>{formatDate(isoToDate(entry.date), language)}</time>
+      </span>
       <span className="passport-entry-by">
         {entry.recorded_by_role === 'breeder' && <span className="tool-badge">{t('passports.byBreeder')}</span>}
         {entry.recorded_by_role === 'previous_keeper' && <span className="tool-badge">{t('passports.byPreviousKeeper')}</span>}
@@ -134,7 +160,10 @@ export default function PassportPage({ code }) {
     return (
       <div className="tool-page"><div className="tool-page-inner">
         {backLink}
-        <p className="tool-error" role="alert">{error === 'notFound' ? t('passports.notFound') : errorText(t, error)}</p>
+        <EmptyState
+          tone="error"
+          title={error === 'notFound' ? t('passports.notFound') : errorText(t, error)}
+        />
       </div></div>
     );
   }
@@ -186,113 +215,130 @@ export default function PassportPage({ code }) {
     !passport.bred_by && passport.origin_note && [t('passports.origin'), passport.origin_note],
   ].filter(Boolean);
 
+  const listing = passport.listing_info && (
+    <section className="tool-card tool-tint passport-no-print passport-listing" data-tone="amber">
+      <span className="tool-badge">{passport.listing_info.status === 'sold' ? t('passports.listingSold') : t('passports.listing')}</span>
+      <Link to={passport.listing_info.path}>{passport.listing_info.title}</Link>
+    </section>
+  );
+  const family = (
+    <section className="tool-card" aria-labelledby="passport-parents">
+      <h2 id="passport-parents">{t('passports.parents')}</h2>
+      <div className="passport-tree">
+        <div className="passport-parents">
+          <ParentCard label={t('passports.sire')} info={passport.sire_info} note={passport.sire_note} species={passport.species_name} />
+          <ParentCard label={t('passports.dam')} info={passport.dam_info} note={passport.dam_note} species={passport.species_name} />
+        </div>
+        <span className="passport-tree-child" aria-hidden="true">{name}</span>
+      </div>
+    </section>
+  );
+  const care = passport.care_notes && (
+      <section className="tool-card tool-tint" data-tone="moss" aria-labelledby="passport-care">
+        <h2 id="passport-care">{t('passports.careNotes')}</h2>
+        <p className="passport-pre">{passport.care_notes}</p>
+      </section>
+    );
+  const log = (
+    <section className="tool-card" aria-labelledby="passport-log">
+      <h2 id="passport-log">{t('passports.log')}</h2>
+      <WeightChart entries={passport.entries} />
+      {passport.is_mine && (
+        <form className="tool-form passport-no-print passport-add" onSubmit={submitEntry} noValidate>
+          <EntryFields values={entry} onChange={setEntry} />
+          {entryError && <p className="tool-error" role="alert">{entryError}</p>}
+          <div className="tool-actions">
+            <button type="submit" disabled={saving}>{saving ? t('passports.saving') : t('passports.addEntry')}</button>
+          </div>
+        </form>
+      )}
+      {passport.entries.length === 0 ? <p className="tool-page-lead">{t('passports.logEmpty')}</p> : (
+        <ul className="passport-entries">
+          {passport.entries.map((line) => <EntryLine key={line.id} entry={line} language={language} onDelete={removeEntry} />)}
+        </ul>
+      )}
+      {passport.entry_count > passport.entries.length && (
+        <p className="tool-meta">{t('passports.logShowing', { shown: passport.entries.length, total: passport.entry_count })}</p>
+      )}
+    </section>
+  );
+  const offspring = passport.offspring.length > 0 && (
+      <section className="tool-card passport-no-print" aria-labelledby="passport-offspring">
+        <h2 id="passport-offspring">{t('passports.offspring')}</h2>
+        <ul className="passport-offspring">
+          {passport.offspring.map((child) => (
+            <li key={child.code}>
+              <Link to={`/passports/${child.code}`}>{child.name || child.code}</Link>
+              <span className="tool-meta">{sexLabel(t, child.sex)}{child.genetics ? ` · ${child.genetics}` : ''}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+
   return (
     <div className="tool-page passport-page">
       <div className="tool-page-inner">
         <div className="passport-no-print">{backLink}</div>
 
-        <article className="tool-card passport-card">
-          <div className="passport-head">
-            {passport.photo && <img src={passport.photo} alt={name} className="passport-photo" />}
-            <div className="passport-head-text">
-              <p className="passport-kicker">{t('passports.pageTitle')}</p>
-              <h1>{name}</h1>
-              <p className="tool-meta">
-                <span>{t('passports.code', { code: passport.code })}</span>
-                <span>{t('passports.keepers', { count: passport.keepers })}</span>
-                {!passport.is_public && <span className="tool-badge">{t('passports.private')}</span>}
-              </p>
-              {passport.bred_by && (
-                <p className="passport-bred-by">
-                  {t('passports.bredBy')} <Link to={`/sellers/${passport.bred_by.id}`}>@{passport.bred_by.username}</Link>
-                </p>
-              )}
-            </div>
-            <QrCode text={passportUrl(passport.code)} label={t('passports.qrAlt', { code: passport.code })} size={112} />
+        <article className="passport-identity" data-tone={speciesTone(passport.species_name)}>
+          <div className="passport-picture">
+            {passport.photo
+              ? <img src={passport.photo} alt={name} />
+              : <SpeciesTile name={passport.species_name} />}
           </div>
-
-          <dl className="passport-facts">
-            {facts.map(([label, value]) => (
-              <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
-            ))}
-          </dl>
-
-          <section aria-labelledby="passport-parents">
-            <h2 id="passport-parents">{t('passports.parents')}</h2>
-            <div className="passport-parents">
-              <ParentCard label={t('passports.sire')} info={passport.sire_info} note={passport.sire_note} />
-              <ParentCard label={t('passports.dam')} info={passport.dam_info} note={passport.dam_note} />
-            </div>
-          </section>
-
-          {passport.care_notes && (
-            <section aria-labelledby="passport-care">
-              <h2 id="passport-care">{t('passports.careNotes')}</h2>
-              <p className="passport-pre">{passport.care_notes}</p>
-            </section>
-          )}
-
-          {passport.listing_info && (
-            <p className="passport-no-print">
-              <span className="tool-badge">{passport.listing_info.status === 'sold' ? t('passports.listingSold') : t('passports.listing')}</span>{' '}
-              <Link to={passport.listing_info.path}>{passport.listing_info.title}</Link>
+          <div className="passport-identity-text">
+            <p className="passport-kicker">{t('passports.pageTitle')}</p>
+            <h1>{name}</h1>
+            <dl className="tool-facts passport-facts">
+              {facts.map(([label, value]) => (
+                <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+              ))}
+            </dl>
+            {passport.bred_by && (
+              <p className="passport-bred-by">
+                {t('passports.bredBy')} <Link to={`/sellers/${passport.bred_by.id}`}>@{passport.bred_by.username}</Link>
+              </p>
+            )}
+            <p className="passport-status">
+              <span>{t('passports.keepers', { count: passport.keepers })}</span>
+              {!passport.is_public && <span className="tool-badge">{t('passports.private')}</span>}
             </p>
-          )}
+          </div>
+          <div className="passport-scan">
+            <QrCode text={passportUrl(passport.code)} label={t('passports.qrAlt', { code: passport.code })} size={128} />
+            <span>{t('passports.code', { code: passport.code })}</span>
+          </div>
         </article>
 
         {passport.is_mine && !passport.is_public && <p className="tool-meta">{t('passports.privateNote')}</p>}
 
-        <section className="tool-card" aria-labelledby="passport-log">
-          <h2 id="passport-log">{t('passports.log')}</h2>
-          {passport.is_mine && (
-            <form className="tool-form passport-no-print" onSubmit={submitEntry} noValidate>
-              <EntryFields values={entry} onChange={setEntry} />
-              {entryError && <p className="tool-error" role="alert">{entryError}</p>}
-              <div className="tool-actions">
-                <button type="submit" disabled={saving}>{saving ? t('passports.saving') : t('passports.addEntry')}</button>
+        {/* The keeper gets their tools in a side column; a visitor gets the log beside the family. */}
+        {!passport.is_mine ? (
+          <div className="tool-columns">
+            <div className="tool-stack">{listing}{family}{care}{offspring}</div>
+            {log}
+          </div>
+        ) : (
+          <div className="tool-split">
+            <div className="tool-stack">{family}{care}{log}{offspring}</div>
+            <aside className="tool-stack">
+              {listing}
+              <HandOver passport={passport} onChange={setPassport} />
+              <section className="tool-card passport-no-print" aria-labelledby="passport-qr">
+                <h2 id="passport-qr">{t('passports.qrTitle')}</h2>
+                <p>{t('passports.qrHint')}</p>
+                <div className="tool-actions">
+                  <button type="button" onClick={() => window.print()}>{t('passports.print')}</button>
+                </div>
+              </section>
+              <div className="tool-actions passport-no-print">
+                <Link to={`/passports/${passport.code}/edit`}>{t('passports.edit')}</Link>
+                <button type="button" onClick={remove}>{t('passports.delete')}</button>
               </div>
-            </form>
-          )}
-          {passport.entries.length === 0 ? <p className="tool-page-lead">{t('passports.logEmpty')}</p> : (
-            <ul className="passport-entries">
-              {passport.entries.map((line) => <EntryLine key={line.id} entry={line} language={language} onDelete={removeEntry} />)}
-            </ul>
-          )}
-          {passport.entry_count > passport.entries.length && (
-            <p className="tool-meta">{t('passports.logShowing', { shown: passport.entries.length, total: passport.entry_count })}</p>
-          )}
-        </section>
-
-        {passport.offspring.length > 0 && (
-          <section className="tool-card passport-no-print" aria-labelledby="passport-offspring">
-            <h2 id="passport-offspring">{t('passports.offspring')}</h2>
-            <ul className="passport-offspring">
-              {passport.offspring.map((child) => (
-                <li key={child.code}>
-                  <Link to={`/passports/${child.code}`}>{child.name || child.code}</Link>
-                  <span className="tool-meta"> {sexLabel(t, child.sex)}{child.genetics ? ` · ${child.genetics}` : ''}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {passport.is_mine && (
-          <>
-            <section className="tool-card passport-no-print" aria-labelledby="passport-qr">
-              <h2 id="passport-qr">{t('passports.qrTitle')}</h2>
-              <p>{t('passports.qrHint')}</p>
-              <div className="tool-actions">
-                <button type="button" onClick={() => window.print()}>{t('passports.print')}</button>
-              </div>
-            </section>
-            <HandOver passport={passport} onChange={setPassport} />
-            <div className="tool-actions passport-no-print">
-              <Link to={`/passports/${passport.code}/edit`}>{t('passports.edit')}</Link>
-              <button type="button" onClick={remove}>{t('passports.delete')}</button>
-            </div>
-            {actionError && <p className="tool-error" role="alert">{actionError}</p>}
-          </>
+              {actionError && <p className="tool-error" role="alert">{actionError}</p>}
+            </aside>
+          </div>
         )}
       </div>
     </div>

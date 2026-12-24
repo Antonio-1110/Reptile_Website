@@ -11,10 +11,25 @@ import { listingPagePath } from '../../api/listingsApi';
 import usePageMeta from '../../hooks/usePageMeta';
 import { formatMoney } from '../../utils/auctionFormat';
 import { errorText, toErrorState } from '../../utils/errorState';
+import PageHero from '../../components/ui/PageHero';
+import ReptileArt from '../../components/art/ReptileArt';
 
 function todayIso() {
   const now = new Date();
   return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+// Each tool's heading: its own colour and animal, so the three areas are told apart at a glance.
+function PanelHead({ id, tone, art, title, lead }) {
+  return (
+    <div className="seller-panel-head" data-tone={tone}>
+      <ReptileArt kind={art} />
+      <div>
+        <h2 id={id}>{title}</h2>
+        <p>{lead}</p>
+      </div>
+    </div>
+  );
 }
 
 function AwayModeSection() {
@@ -54,12 +69,11 @@ function AwayModeSection() {
   const untilLabel = state?.away_until ? new Date(`${state.away_until}T00:00:00`).toLocaleDateString(i18n.resolvedLanguage) : '';
 
   return (
-    <section className="tool-card" aria-labelledby="away-heading">
-      <h2 id="away-heading">{t('awayMode.heading')}</h2>
-      <p>{t('awayMode.lead')}</p>
+    <section className="tool-card seller-panel seller-panel-away" aria-labelledby="away-heading">
+      <PanelHead id="away-heading" tone="amber" art="gecko" title={t('awayMode.heading')} lead={t('awayMode.lead')} />
       {state === null && !error && <p role="status">{t('sellerTools.loading')}</p>}
       {state?.away && (
-        <p className="seller-tools-status" role="status">
+        <p className="seller-tools-status tool-badge" data-tone="amber" role="status">
           {untilLabel ? t('awayMode.onUntil', { date: untilLabel }) : t('awayMode.on')}
         </p>
       )}
@@ -132,11 +146,11 @@ function SavedRepliesSection() {
   };
 
   return (
-    <section className="tool-card" aria-labelledby="saved-replies-heading">
-      <h2 id="saved-replies-heading">{t('savedReplies.heading')}</h2>
-      <p>{t('savedReplies.lead')}</p>
+    <section className="tool-card seller-panel seller-panel-replies" aria-labelledby="saved-replies-heading">
+      <PanelHead id="saved-replies-heading" tone="teal" art="chameleon" title={t('savedReplies.heading')} lead={t('savedReplies.lead')} />
       {replies === null && !error && <p role="status">{t('sellerTools.loading')}</p>}
-      {replies?.length === 0 && <p className="seller-tools-hint">{t('savedReplies.empty')}</p>}
+      <div className="seller-tools-replies">
+      {replies?.length === 0 && <p className="seller-tools-none">{t('savedReplies.empty')}</p>}
       {replies?.length > 0 && (
         <ul className="tool-list">
           {replies.map((reply) => (
@@ -169,6 +183,7 @@ function SavedRepliesSection() {
           </div>
         </form>
       )}
+      </div>
       {error && <p className="tool-error" role="alert">{errorText(t, error)}</p>}
     </section>
   );
@@ -200,18 +215,26 @@ function SalesRecordSection() {
   const money = (value) => (value == null ? '—' : formatMoney(value, 'TWD', language));
 
   return (
-    <section className="tool-card" aria-labelledby="sales-heading">
-      <h2 id="sales-heading">{t('salesRecord.heading')}</h2>
-      <p>{t('salesRecord.lead')}</p>
+    <section className="tool-card seller-panel seller-panel-sales" aria-labelledby="sales-heading">
+      <PanelHead id="sales-heading" tone="moss" art="snake" title={t('salesRecord.heading')} lead={t('salesRecord.lead')} />
       {record === null && !error && <p role="status">{t('sellerTools.loading')}</p>}
       {record && (
         <>
-          <p className="seller-tools-status">
-            {t('salesRecord.summary', { count: record.summary.count })}
-            {record.summary.priced_count > 0 && <> {t('salesRecord.total', { total: money(record.summary.sale_total), count: record.summary.priced_count })}</>}
-          </p>
+          <dl className="seller-tools-figures">
+            {record.summary.priced_count > 0 && (
+              <div>
+                <dt>{t('dealsView.salesTotal')}</dt>
+                <dd>{money(record.summary.sale_total)}</dd>
+                <dd className="seller-tools-figure-note">{t('salesRecord.total', { total: money(record.summary.sale_total), count: record.summary.priced_count })}</dd>
+              </div>
+            )}
+            <div>
+              <dt>{t('dealsView.salesCount')}</dt>
+              <dd>{record.summary.count}</dd>
+            </div>
+          </dl>
           {record.results.length === 0 ? (
-            <p className="seller-tools-hint">{t('salesRecord.empty')} <Link to="/my-listings">{t('salesRecord.myListings')}</Link></p>
+            <p className="seller-tools-none">{t('salesRecord.empty')} <Link to="/my-listings">{t('salesRecord.myListings')}</Link></p>
           ) : (
             <div className="seller-tools-table-wrap" tabIndex={0} role="region" aria-label={t('salesRecord.heading')}>
               <table className="seller-tools-table">
@@ -226,14 +249,14 @@ function SalesRecordSection() {
                 <tbody>
                   {record.results.map((row) => (
                     <tr key={`${row.type}-${row.listing_id}-${row.animal_id || ''}`}>
-                      <td>{new Date(row.sold_at).toLocaleDateString(language)}</td>
+                      <td data-label={t('salesRecord.columns.date')}>{new Date(row.sold_at).toLocaleDateString(language)}</td>
                       <td>
                         <Link to={listingPagePath(row.listing_id, row.type)}>{row.title}</Link>
                         {row.label && <span className="seller-tools-sub">{t('salesRecord.animal', { label: row.label })}</span>}
                         {row.genetics && <span className="seller-tools-sub">{row.genetics}</span>}
                       </td>
-                      <td>{money(row.asking_price)}</td>
-                      <td>{money(row.sale_price)}</td>
+                      <td data-label={t('salesRecord.columns.asking')}>{money(row.asking_price)}</td>
+                      <td data-label={t('salesRecord.columns.sold')}>{money(row.sale_price)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -260,13 +283,22 @@ export default function SellerToolsPage() {
   return (
     <div className="tool-page">
       <div className="tool-page-inner">
-        <h1>{t('sellerToolsPage.title')}</h1>
-        <p className="tool-page-lead">{t('sellerToolsPage.lead')}</p>
-        {/* Away mode and saved replies side by side on laptops; the sales record (a table) gets the full width. */}
-        <div className="tool-columns">
+        <PageHero
+          title={t('sellerToolsPage.title')}
+          lead={t('sellerToolsPage.lead')}
+          scene="tools"
+          tone="plum"
+          actions={(
+            <>
+              <Link to="/inquiries">{t('inquiries.title')}</Link>
+              <Link to="/my-listings">{t('salesRecord.myListings')}</Link>
+            </>
+          )}
+        />
+        <div className="seller-tools-grid">
           <AwayModeSection />
           <SavedRepliesSection />
-          <div className="tool-columns-wide"><SalesRecordSection /></div>
+          <SalesRecordSection />
         </div>
       </div>
     </div>

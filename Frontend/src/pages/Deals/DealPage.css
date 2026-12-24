@@ -1,0 +1,237 @@
+/* One deal: a toned header, then the steps to the hand-over beside who, what's promised and the care
+   notes. */
+.deal-page .tool-page-inner .back-link {
+  margin-bottom: 0;
+}
+
+.deal-head {
+  display: grid;
+  grid-template-columns: clamp(96px, 22vw, 260px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(14px, 3vw, 40px);
+  padding: clamp(16px, 2.4vw, 32px);
+  border-radius: var(--radius-l);
+  color: var(--tone-ink);
+  background: var(--tone-bg);
+}
+
+.deal-head .species-tile {
+  background: var(--tone-light);
+}
+
+.deal-head-text {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.deal-head p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.deal-head h1 {
+  overflow-wrap: anywhere;
+}
+
+.deal-head h1 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.deal-head h1 a:hover {
+  text-decoration: underline;
+}
+
+.deal-head .deal-head-price {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 1.6rem + 1.4vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.deal-head .deal-head-reserved {
+  font-weight: 700;
+}
+
+/* The side column is taller than most screens once the seller's forms are in it, so it scrolls with
+   the page. */
+.deal-page .tool-split > aside {
+  position: static;
+}
+
+.deal-progress {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 20px 8px 16px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-l);
+  color: var(--color-text-subtle);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  list-style: none;
+  text-align: center;
+}
+
+.deal-progress li {
+  position: relative;
+  padding: 32px 4px 0;
+}
+
+.deal-progress li::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(50% - 11px);
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+}
+
+.deal-progress li + li::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  right: calc(50% + 17px);
+  width: calc(100% - 34px);
+  height: 3px;
+  background: var(--color-border-muted);
+}
+
+.deal-progress .is-reached {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.deal-progress .is-reached::before {
+  border-color: var(--color-accent-bright);
+  background: var(--color-accent-bright);
+}
+
+.deal-progress .is-reached + .is-reached::after {
+  background: var(--color-accent-bright);
+}
+
+.deal-progress [aria-current]::before {
+  border-color: var(--color-accent-bright);
+  border-width: 5px;
+}
+
+.deals-meetup {
+  display: grid;
+  gap: 6px;
+}
+
+.tool-card .deals-meetup-when {
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.deals-checklist,
+.deals-stars {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.deals-checklist {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 4px 20px;
+}
+
+.deals-stars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.deals-stars legend {
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.tool-page .deals-form .deals-stars label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+}
+
+.deals-handover-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+}
+
+.deals-handover-sides > div {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 12px 16px;
+  border-radius: var(--radius-m);
+  background: var(--color-surface-deep);
+}
+
+.tool-card .deals-handover-sides h3 {
+  font-size: 1.05rem;
+}
+
+.deals-ticks {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  list-style: none;
+}
+
+.deals-ticks .is-ticked span[aria-hidden] {
+  color: var(--color-accent-bright);
+  font-weight: 700;
+}
+
+.deals-ticks .is-unticked {
+  color: var(--color-text-subtle);
+}
+
+.deals-contact dl {
+  display: grid;
+  margin: 0;
+}
+
+.deals-contact dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-border-muted);
+}
+
+.deals-contact dt {
+  color: var(--color-text-subtle);
+}
+
+.deals-contact dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .deal-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .deal-head .deals-media {
+    aspect-ratio: 16 / 10;
+  }
+}

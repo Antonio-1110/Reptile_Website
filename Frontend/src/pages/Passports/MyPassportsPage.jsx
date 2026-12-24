@@ -4,6 +4,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { getMyPassports, logForMany, todayIso } from '../../api/passportsApi';
+import { SpeciesTile } from '../../components/art/ReptileArt';
+import EmptyState from '../../components/ui/EmptyState';
+import PageHero from '../../components/ui/PageHero';
 import { getSpeciesLabel } from '../../constants/species';
 import usePageMeta from '../../hooks/usePageMeta';
 import { errorText, toErrorState } from '../../utils/errorState';
@@ -66,71 +69,92 @@ export default function MyPassportsPage() {
     }
   };
 
+  const picking = selected.size > 0;
+
   return (
     <div className="tool-page">
       <div className="tool-page-inner">
-        <h1>{t('passports.title')}</h1>
-        <p className="tool-page-lead">{t('passports.intro')}</p>
-        <div className="tool-actions">
-          <Link className="tool-primary" to="/passports/new">{t('passports.newPassport')}</Link>
-          <Link to="/passports/clutch">{t('passports.newClutch')}</Link>
-        </div>
+        <PageHero
+          title={t('passports.title')}
+          lead={t('passports.intro')}
+          scene="passports"
+          tone="teal"
+          actions={(
+            <>
+              <Link to="/passports/new">{t('passports.newPassport')}</Link>
+              <Link to="/passports/clutch">{t('passports.newClutch')}</Link>
+            </>
+          )}
+        />
 
-        {error && <p className="tool-error" role="alert">{errorText(t, error)}</p>}
+        {error && <EmptyState tone="error" title={errorText(t, error)} />}
         {!error && passports === null && <p role="status">{t('passports.loading')}</p>}
         {passports?.length === 0 && (
-          <div className="tool-card">
-            <h2>{t('passports.empty')}</h2>
-            <p>{t('passports.emptyBody')}</p>
-          </div>
+          <EmptyState
+            scene="passports"
+            color="teal"
+            title={t('passports.empty')}
+            actions={<Link className="empty-state-primary" to="/passports/new">{t('passports.newPassport')}</Link>}
+          >
+            {t('passports.emptyBody')}
+          </EmptyState>
         )}
 
         {passports?.length > 0 && (
           <>
-            <form className="tool-card tool-form" onSubmit={submitLog} noValidate>
-              <h2>{t('passports.logTitle', { count: selected.size })}</h2>
-              <p className="tool-page-lead">{t('passports.logHint')}</p>
-              <EntryFields values={entry} onChange={setEntry} allowWeight={false} />
+            <div className="passport-list-tools">
+              <label className="passport-search">
+                <span>{t('passports.search')}</span>
+                <input type="search" value={term} onChange={(event) => setTerm(event.target.value)} placeholder={t('passports.searchPlaceholder')} />
+              </label>
+              <span className="tool-meta passport-count">{t('passports.count', { count: shown.length })}</span>
+              <button type="button" onClick={() => setSelected(new Set(shown.map((passport) => passport.code)))}>{t('passports.selectAll')}</button>
+              <button type="button" onClick={() => setSelected(new Set())}>{t('passports.selectNone')}</button>
+            </div>
+
+            <ul className="passport-grid">
+              {shown.map((passport) => (
+                <li key={passport.code} className={`tool-card passport-animal${selected.has(passport.code) ? ' is-selected' : ''}`}>
+                  <div className="passport-animal-picture">
+                    {passport.photo
+                      ? <img src={passport.photo} alt="" loading="lazy" />
+                      : <SpeciesTile name={passport.species_name} />}
+                  </div>
+                  <label className="passport-animal-pick">
+                    <input
+                      type="checkbox"
+                      checked={selected.has(passport.code)}
+                      onChange={() => toggle(passport.code)}
+                      aria-label={t('passports.select', { name: displayName(t, passport) })}
+                    />
+                  </label>
+                  <div className="passport-animal-body">
+                    <Link to={`/passports/${passport.code}`} className="tool-card-link passport-animal-name">{displayName(t, passport)}</Link>
+                    {passport.genetics && <span className="passport-animal-genes">{passport.genetics}</span>}
+                    <div className="tool-meta">
+                      <span>{sexLabel(t, passport.sex)}</span>
+                      {passport.species_name && <span>{getSpeciesLabel(t, passport.species_name)}</span>}
+                      {!passport.is_public && <span className="tool-badge">{t('passports.private')}</span>}
+                    </div>
+                    <span className="tool-badge passport-animal-fed" data-tone={passport.last_fed ? 'moss' : 'amber'}>{lastFedLabel(t, passport.last_fed)}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            {/* After the list, and stuck to the bottom: opening its fields then never moves the cards being ticked. */}
+            <form className={`tool-form passport-batch${picking ? ' is-open' : ''}`} data-tone="teal" onSubmit={submitLog} noValidate>
+              <div className="passport-batch-head">
+                <h2>{t('passports.logTitle', { count: selected.size })}</h2>
+                <p>{t('passports.logHint')}</p>
+              </div>
+              {picking && <EntryFields values={entry} onChange={setEntry} allowWeight={false} />}
               {logError && <p className="tool-error" role="alert">{logError}</p>}
               {logged > 0 && <p className="tool-success" role="status">{t('passports.logSaved', { count: logged })}</p>}
               <div className="tool-actions">
                 <button type="submit" disabled={saving}>{saving ? t('passports.saving') : t('passports.addEntry')}</button>
               </div>
             </form>
-
-            <div className="passport-list-tools">
-              <label className="passport-search">
-                <span>{t('passports.search')}</span>
-                <input type="search" value={term} onChange={(event) => setTerm(event.target.value)} placeholder={t('passports.searchPlaceholder')} />
-              </label>
-              <span className="tool-meta">{t('passports.count', { count: shown.length })}</span>
-              <button type="button" onClick={() => setSelected(new Set(shown.map((passport) => passport.code)))}>{t('passports.selectAll')}</button>
-              <button type="button" onClick={() => setSelected(new Set())}>{t('passports.selectNone')}</button>
-            </div>
-
-            <ul className="tool-list passport-rows">
-              {shown.map((passport) => (
-                <li key={passport.code} className={`tool-card passport-row${selected.has(passport.code) ? ' is-selected' : ''}`}>
-                  <input
-                    type="checkbox"
-                    checked={selected.has(passport.code)}
-                    onChange={() => toggle(passport.code)}
-                    aria-label={t('passports.select', { name: displayName(t, passport) })}
-                  />
-                  {passport.photo ? <img src={passport.photo} alt="" className="passport-row-photo" loading="lazy" /> : <span className="passport-row-photo" aria-hidden="true" />}
-                  <div className="passport-row-body">
-                    <Link to={`/passports/${passport.code}`} className="passport-row-name">{displayName(t, passport)}</Link>
-                    <div className="tool-meta">
-                      <span>{sexLabel(t, passport.sex)}</span>
-                      {passport.species_name && <span>{getSpeciesLabel(t, passport.species_name)}</span>}
-                      {passport.genetics && <span>{passport.genetics}</span>}
-                      {!passport.is_public && <span className="tool-badge">{t('passports.private')}</span>}
-                    </div>
-                  </div>
-                  <span className="passport-row-fed">{lastFedLabel(t, passport.last_fed)}</span>
-                </li>
-              ))}
-            </ul>
           </>
         )}
       </div>

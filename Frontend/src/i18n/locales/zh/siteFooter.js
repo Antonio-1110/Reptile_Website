@@ -7,5 +7,5 @@ export default {
   legal: "關於",
   browse: "瀏覽刊登",
   post: "刊登動物或用品",
-  passports: "動物護照",
+  passports: "個體身分證",
 };

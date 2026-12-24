@@ -33,6 +33,9 @@ import { formatMoney, getHeadlinePrice } from '../../utils/auctionFormat';
 import { errorText } from '../../utils/errorState';
 import { buildMarketplaceUrl } from '../../utils/marketplaceSearch';
 import { Link } from 'react-router';
+import { SpeciesTile } from '../../components/art/ReptileArt';
+import SceneArt from '../../components/art/SceneArt';
+import { speciesTone } from '../../components/art/speciesArt';
 import { rememberViewed } from '../../utils/recentlyViewed';
 import useFeature from '../../hooks/useFeature';
 
@@ -89,7 +92,7 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
         <div className="listing-detail-missing-inner">
           <EmptyState
             tone={notFound ? 'empty' : 'error'}
-            icon={notFound ? '🔍' : undefined}
+            art="chameleon"
             title={notFound ? t('listingDetail.notFound') : t('listingDetail.loadError')}
             actions={(
               <>
@@ -202,7 +205,9 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                   <img className="listing-detail-hero-image" src={selectedImage} alt={listing.title} />
                 </button>
               ) : (
-                <div className="listing-detail-hero-empty" aria-hidden="true">{isEquipment ? '🧰' : '🦎'}</div>
+                isEquipment
+                  ? <div className="listing-detail-hero-empty listing-detail-hero-empty--equipment" data-tone="amber" aria-hidden="true"><SceneArt scene="shop" /></div>
+                  : <SpeciesTile name={listing.species} className="listing-detail-hero-empty" />
               )}
             </div>
 
@@ -222,35 +227,36 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
             )}
           </section>
 
-          <aside className="listing-detail-card listing-detail-summary">
-            <div className="listing-detail-summary-top">
-              <span className={`listing-detail-kicker${showAuction ? ' listing-detail-kicker--auction' : ` listing-detail-kicker--${listing.status}`}`}>
-                {showAuction ? t('auctions.detail.kicker') : t(
-                  listing.isRehoming && listing.status === 'available' ? 'rehoming.upForAdoption'
-                    : listing.isRehoming && listing.status === 'sold' ? 'rehoming.adopted'
-                      : listing.status === 'available' ? 'listingDetail.forSale' : `listingStatus.${listing.status}`,
-                )}
-              </span>
-              <div className="listing-detail-summary-actions">
-                {/* The seller's rating (not the listing's), worded like their page so the two always agree. */}
-                <Link to={sellerPagePath(listing.sellerId)} className="listing-detail-rating" title={t('listingDetail.sellerRating')}>
-                  {listing.reviewCount > 0
-                    ? t('sellerProfile.rating', { rating: listing.rating.toFixed(1), count: listing.reviewCount })
-                    : t('sellerProfile.noReviews')}
-                </Link>
+          <aside className={`listing-detail-card listing-detail-summary${showAuction ? ' listing-detail-summary--auction' : ''}`}>
+            <div className="listing-detail-head" data-tone={isEquipment ? 'amber' : speciesTone(listing.species)}>
+              <div className="listing-detail-summary-top">
+                <span className={`listing-detail-kicker${showAuction ? ' listing-detail-kicker--auction' : ` listing-detail-kicker--${listing.status}`}`}>
+                  {showAuction ? t('auctions.detail.kicker') : t(
+                    listing.isRehoming && listing.status === 'available' ? 'rehoming.upForAdoption'
+                      : listing.isRehoming && listing.status === 'sold' ? 'rehoming.adopted'
+                        : listing.status === 'available' ? 'listingDetail.forSale' : `listingStatus.${listing.status}`,
+                  )}
+                </span>
                 <FavoriteButton listingId={listingId} category={category} initial={listing.isFavorite} />
-                <button
-                  type="button"
-                  onClick={handleReportListing}
-                  disabled={reportLoading || reported}
-                  className={`listing-detail-report${reported ? ' is-reported' : ''}`}
-                >
-                  {reported ? t('listingDetail.reported') : t('listingDetail.report')}
-                </button>
-                {reportOpen && (
-                  <ReportDialog title={t('reportDialog.listingTitle')} onSubmit={submitReport} onClose={() => setReportOpen(false)} />
+              </div>
+              <h1 className="listing-detail-title">{listing.title}</h1>
+              <div className="listing-detail-subtitle">
+                {isEquipment ? (
+                  <>{equipmentType} · {equipmentCondition}</>
+                ) : (
+                  <>
+                    {listing.speciesId
+                      ? <Link to={`/species/${listing.speciesId}`} className="listing-detail-species-link">{getSpeciesLabel(t, listing.species)}</Link>
+                      : getSpeciesLabel(t, listing.species)}
+                    {listing.lifeStage && <> · {t(`createListing.lifeStages.${listing.lifeStage}`)}</>}
+                  </>
                 )}
               </div>
+              {listing.genes.length > 0 && (
+                <div className="listing-detail-genes">
+                  {listing.genes.map((gene) => <span key={gene} className="listing-detail-gene">{gene}</span>)}
+                </div>
+              )}
             </div>
 
             {listing.isHidden && <p className="listing-detail-alert" role="status">{t('listingDetail.hiddenNotice')}</p>}
@@ -268,26 +274,6 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                 {listing.permitStatus === 'rejected' && listing.permitNote && <> {t('speciesReview.reason', { note: listing.permitNote })}</>}
               </p>
             )}
-            <h1 className="listing-detail-title">{listing.title}</h1>
-            <div className="listing-detail-subtitle">
-              {isEquipment ? (
-                <>{equipmentType} · {equipmentCondition}</>
-              ) : (
-                <>
-                  {listing.speciesId
-                    ? <Link to={`/species/${listing.speciesId}`} className="listing-detail-species-link">{getSpeciesLabel(t, listing.species)}</Link>
-                    : getSpeciesLabel(t, listing.species)}
-                  {listing.lifeStage && <> · {t(`createListing.lifeStages.${listing.lifeStage}`)}</>}
-                </>
-              )}
-            </div>
-
-            {listing.genes.length > 0 && (
-              <div className="listing-detail-genes">
-                {listing.genes.map((gene) => <span key={gene} className="listing-detail-gene">{gene}</span>)}
-              </div>
-            )}
-
             {auctionState.error && (
               <p className="listing-detail-alert" role="alert">
                 {errorText(t, auctionState.error)}{' '}
@@ -387,12 +373,12 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                     </p>
                   ) : (
                     <>
-                      {listing.sellerLineChat && <MessageOnLineButton listingId={listingId} category={category} />}
                       <ContactSellerPanel listingId={listingId} category={category} onToast={showToast} />
                       {/* Offers are for priced sales; a rehoming is free and the seller picks an adopter from inquiries. */}
                       {!listing.isOwn && !listing.isRehoming && listing.status === 'available' && (
                         <MakeOfferPanel listing={listing} category={category} onToast={showToast} />
                       )}
+                      {listing.sellerLineChat && <MessageOnLineButton listingId={listingId} category={category} />}
                       {!listing.isOwn && <SafetyTips />}
                     </>
                   )}
@@ -406,30 +392,51 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
               </p>
             )}
 
-            {!listing.isHidden && !listing.speciesReview && !['needed', 'pending', 'rejected'].includes(listing.permitStatus) && listing.status !== 'sold' && listing.status !== 'expired' && (
-              <div className="listing-detail-share-row">
-                <ShareToLineButton
-                  className="listing-detail-share"
-                  listing={{ id: listingId, category, title: listing.title, price: hasPrice ? listing.price : null, location: listing.location, isRehoming: listing.isRehoming }}
-                />
-                <ShareImageButton
-                  className="listing-detail-share"
-                  listing={{
-                    id: listingId, category, title: listing.title, price: hasPrice ? listing.price : null, location: listing.location,
-                    isRehoming: listing.isRehoming, image: listing.image, genes: listing.genes, sexKey: isEquipment || isClutch ? '' : getSexKey(listing.sex),
-                  }}
-                />
+            <div className="listing-detail-seller">
+              <span className="listing-detail-seller-avatar" data-tone="moss" aria-hidden="true">{(listing.seller || '?').slice(0, 1).toUpperCase()}</span>
+              <div className="listing-detail-seller-text">
+                <strong>{listing.seller}</strong>
+                {/* The seller's rating (not the listing's), worded like their page so the two always agree. */}
+                <Link to={sellerPagePath(listing.sellerId)} className="listing-detail-rating" title={t('listingDetail.sellerRating')}>
+                  {listing.reviewCount > 0
+                    ? t('sellerProfile.rating', { rating: listing.rating.toFixed(1), count: listing.reviewCount })
+                    : t('sellerProfile.noReviews')}
+                </Link>
               </div>
-            )}
+              <Link to={sellerPagePath(listing.sellerId)} className="listing-detail-more-link">
+                {t('listingDetail.moreFromSeller')}
+              </Link>
+            </div>
 
-            {!isEquipment && !listing.isOwn && <CompareButton listingId={Number(listingId)} className="listing-detail-compare" />}
-
-            <Link
-              to={sellerPagePath(listing.sellerId)}
-              className="listing-detail-more-link"
-            >
-              {t('listingDetail.moreFromSeller')}
-            </Link>
+            <div className="listing-detail-tools">
+              {!listing.isHidden && !listing.speciesReview && !['needed', 'pending', 'rejected'].includes(listing.permitStatus) && listing.status !== 'sold' && listing.status !== 'expired' && (
+                <>
+                  <ShareToLineButton
+                    className="listing-detail-share"
+                    listing={{ id: listingId, category, title: listing.title, price: hasPrice ? listing.price : null, location: listing.location, isRehoming: listing.isRehoming }}
+                  />
+                  <ShareImageButton
+                    className="listing-detail-share"
+                    listing={{
+                      id: listingId, category, title: listing.title, price: hasPrice ? listing.price : null, location: listing.location,
+                      isRehoming: listing.isRehoming, image: listing.image, genes: listing.genes, sexKey: isEquipment || isClutch ? '' : getSexKey(listing.sex),
+                    }}
+                  />
+                </>
+              )}
+              {!isEquipment && !listing.isOwn && <CompareButton listingId={Number(listingId)} className="listing-detail-compare" />}
+              <button
+                type="button"
+                onClick={handleReportListing}
+                disabled={reportLoading || reported}
+                className={`listing-detail-report${reported ? ' is-reported' : ''}`}
+              >
+                {reported ? t('listingDetail.reported') : t('listingDetail.report')}
+              </button>
+              {reportOpen && (
+                <ReportDialog title={t('reportDialog.listingTitle')} onSubmit={submitReport} onClose={() => setReportOpen(false)} />
+              )}
+            </div>
           </aside>
 
           <div className="listing-detail-content">
@@ -451,41 +458,46 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
               />
             )}
 
-            <section className="listing-detail-card listing-detail-section listing-detail-about">
-              <h2>{t('listingDetail.about')}</h2>
-              <p>{listing.description}</p>
-              {listing.guideNotes && (
-                <div className="listing-detail-care">
-                  <h3>{t('listingDetail.care')}</h3>
-                  <p>{listing.guideNotes}</p>
+            <div className="listing-detail-overview">
+              <section className="listing-detail-card listing-detail-section listing-detail-about">
+                <h2>{t('listingDetail.about')}</h2>
+                <p>{listing.description}</p>
+                {listing.guideNotes && (
+                  <div className="listing-detail-care">
+                    <h3>{t('listingDetail.care')}</h3>
+                    <p>{listing.guideNotes}</p>
+                  </div>
+                )}
+              </section>
+
+              <section className="listing-detail-card listing-detail-section listing-detail-factbox">
+                <h2>{t('listingDetail.quickFacts')}</h2>
+                <dl className="listing-detail-facts-list">
+                  {facts.map(([label, value]) => (
+                    <div key={label} className="listing-detail-fact">
+                      <dt>{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            </div>
+
+            {listing.passport && (
+              <section className="listing-detail-card listing-detail-section listing-detail-passport" data-tone="teal">
+                <div>
+                  <h2>{t('passports.listingLink')}</h2>
+                  <p>
+                    <Link to={`/passports/${listing.passport}`}>{t('passports.listingLinkHint')}</Link>
+                  </p>
                 </div>
-              )}
-            </section>
+                <SceneArt scene="passports" />
+              </section>
+            )}
 
             {!listing.isHidden && !listing.speciesReview && (
               <ListingQuestions listing={listing} category={category} className="listing-detail-card listing-detail-section" />
             )}
-
-            {listing.passport && (
-              <section className="listing-detail-card listing-detail-section">
-                <h2>{t('passports.listingLink')}</h2>
-                <p>
-                  <Link to={`/passports/${listing.passport}`}>{t('passports.listingLinkHint')}</Link>
-                </p>
-              </section>
-            )}
-
-            <section className="listing-detail-card listing-detail-section">
-              <h2>{t('listingDetail.quickFacts')}</h2>
-              <dl className="listing-detail-facts-list">
-                {facts.map(([label, value]) => (
-                  <div key={label} className="listing-detail-fact">
-                    <dt>{label}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
           </div>
         </div>
 

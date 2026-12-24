@@ -41,14 +41,14 @@ describe('VetsPage', () => {
 
     fireEvent.change(screen.getByLabelText('Area'), { target: { value: 'TNN' } });
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('峽灣動物醫院');
+    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('峽灣動物醫院');
   });
 
   it('shows Chinese names and notes in Chinese', async () => {
     await i18n.changeLanguage('zh');
     vi.stubGlobal('fetch', vi.fn(async () => json([clinic()])));
     renderPage();
-    expect(await screen.findByRole('heading', { level: 2 })).toHaveTextContent('牧光特殊寵物專科醫院');
+    expect(await screen.findByRole('heading', { level: 3 })).toHaveTextContent('牧光特殊寵物專科醫院');
     expect(screen.getByText('陸龜、守宮、蛇')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '撥打 02-2592-6590' })).toBeInTheDocument();
   });
@@ -60,7 +60,7 @@ describe('VetsPage', () => {
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     fetchMock.mockImplementation(async () => json([clinic()]));
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByRole('heading', { level: 2 })).toHaveTextContent('Lumos Exotic Animal Clinic');
+    expect(await screen.findByRole('heading', { level: 3 })).toHaveTextContent('Lumos Exotic Animal Clinic');
   });
 });
 

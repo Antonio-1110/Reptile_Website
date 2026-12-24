@@ -6,6 +6,9 @@ import { Link } from 'react-router';
 import { getListingsPage, isLoggedIn } from '../../api/listingsApi';
 import ListingCard from '../../components/listings/ListingCard';
 import ListingGrid from '../../components/listings/ListingGrid';
+import EmptyState from '../../components/ui/EmptyState';
+import PageHero from '../../components/ui/PageHero';
+import SectionHeading from '../../components/ui/SectionHeading';
 import { errorText, toErrorState } from '../../utils/errorState';
 
 const GUIDELINES = ['ask', 'ready', 'free', 'legal'];
@@ -35,32 +38,42 @@ export default function RehomingPage() {
   }, [loadPage]);
 
   return (
-    <div className="tool-page rehoming-page">
-      <div className="tool-page-inner rehoming-page-inner">
-        <h1>{t('rehoming.title')}</h1>
-        <p className="tool-page-lead">{t('rehoming.lead')}</p>
-        <div className="tool-actions">
-          {isLoggedIn()
-            ? <Link to={NEW_REHOMING_PATH} className="tool-primary">{t('rehoming.postAction')}</Link>
+    <div className="tool-page">
+      <div className="tool-page-inner">
+        <PageHero
+          title={t('rehoming.title')}
+          lead={t('rehoming.lead')}
+          scene="rehoming"
+          tone="clay"
+          actions={isLoggedIn()
+            ? <Link to={NEW_REHOMING_PATH}>{t('rehoming.postAction')}</Link>
             : <Link to={`/signin?next=${encodeURIComponent(NEW_REHOMING_PATH)}`}>{t('rehoming.signInToPost')}</Link>}
-        </div>
+        />
 
-        <section className="tool-card" aria-labelledby="rehoming-guidelines">
+        <section className="rehoming-guide" data-tone="amber" aria-labelledby="rehoming-guidelines">
           <h2 id="rehoming-guidelines">{t('rehoming.guidelinesHeading')}</h2>
-          <ul className="rehoming-guidelines">
+          <ul>
             {GUIDELINES.map((key) => <li key={key}>{t(`rehoming.guidelines.${key}`)}</li>)}
           </ul>
         </section>
 
         <section aria-labelledby="rehoming-list">
-          <h2 id="rehoming-list">{t('rehoming.listHeading')}</h2>
+          <SectionHeading id="rehoming-list" title={t('rehoming.listHeading')} />
           {feed.error && (
-            <div className="tool-card">
-              <p className="tool-error" role="alert">{errorText(t, feed.error)}</p>
-              <div className="tool-actions"><button type="button" onClick={() => loadPage(1)}>{t('listings.retry')}</button></div>
-            </div>
+            <EmptyState
+              tone="error"
+              title={errorText(t, feed.error)}
+              actions={<button type="button" onClick={() => loadPage(1)}>{t('listings.retry')}</button>}
+            />
           )}
-          {!feed.loading && !feed.error && feed.listings.length === 0 && <p className="tool-page-lead">{t('rehoming.empty')}</p>}
+          {!feed.loading && !feed.error && feed.listings.length === 0 && (
+            <EmptyState
+              art="lizard"
+              color="clay"
+              title={t('rehoming.empty')}
+              actions={<Link to="/marketplace">{t('siteFooter.browse')}</Link>}
+            />
+          )}
           {feed.listings.length > 0 && (
             <ListingGrid>
               {feed.listings.map((listing) => <ListingCard key={listing.id} animal={listing} />)}

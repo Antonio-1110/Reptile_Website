@@ -5,9 +5,12 @@ import { Link } from "react-router";
 import { getAccountPlans, isLoggedIn } from "../../api/listingsApi";
 import { SUPPORT_EMAIL } from "../../constants/site";
 import useFeature from "../../hooks/useFeature";
+import PageHero from "../../components/ui/PageHero";
+import ReptileArt from "../../components/art/ReptileArt";
 import usePageMeta from "../../hooks/usePageMeta";
 
-const WHY = ["findable", "allowed", "privacy", "free"];
+const WHY = [["findable", "chameleon", "teal"], ["allowed", "snake", "moss"], ["privacy", "turtle", "plum"], ["free", "gecko", "amber"]];
+const PLAN_TONES = { hobbyist: "moss", commercial: "amber", commercial_paid: "teal" };
 const STEPS = ["account", "apply", "list", "inquiries"];
 const FAQ = ["cost", "business", "hobbyist", "contact"];
 
@@ -30,33 +33,33 @@ export default function SellOnReptilianPage() {
 
   return (
     <div className="sell-page">
-      <section className="sell-hero">
-        <div className="sell-inner">
-          <p className="sell-kicker">{t("sellOnReptilian.kicker")}</p>
-          <h1>{t("sellOnReptilian.heading")}</h1>
-          <p className="sell-intro">{t("sellOnReptilian.intro")}</p>
-          <div className="sell-actions">
-            {signedIn ? (
-              <>
-                <Link to={applyLink} className="sell-primary">{t("sellOnReptilian.apply")}</Link>
-                <Link to="/postinput" className="sell-secondary">{t("sellOnReptilian.list")}</Link>
-              </>
-            ) : (
-              <>
-                <Link to="/signin?mode=register&next=/sell" className="sell-primary">{t("sellOnReptilian.register")}</Link>
-                <Link to={applyLink} className="sell-secondary">{t("sellOnReptilian.apply")}</Link>
-              </>
-            )}
-          </div>
-        </div>
-      </section>
+      <div className="sell-inner sell-hero">
+        <PageHero
+          title={t("sellOnReptilian.heading")}
+          lead={t("sellOnReptilian.intro")}
+          scene="shop"
+          tone="amber"
+          actions={signedIn ? (
+            <>
+              <Link to={applyLink}>{t("sellOnReptilian.apply")}</Link>
+              <Link to="/postinput">{t("sellOnReptilian.list")}</Link>
+            </>
+          ) : (
+            <>
+              <Link to="/signin?mode=register&next=/sell">{t("sellOnReptilian.register")}</Link>
+              <Link to={applyLink}>{t("sellOnReptilian.apply")}</Link>
+            </>
+          )}
+        />
+      </div>
 
       <section className="sell-section" aria-labelledby="sell-why">
         <div className="sell-inner">
           <h2 id="sell-why">{t("sellOnReptilian.whyHeading")}</h2>
           <div className="sell-why-grid">
-            {WHY.map((key) => (
+            {WHY.map(([key, art, tone]) => (
               <article key={key} className="sell-card">
+                <span className="sell-card-art" data-tone={tone} aria-hidden="true"><ReptileArt kind={art} /></span>
                 <h3>{t(`sellOnReptilian.why.${key}.title`)}</h3>
                 <p>{t(`sellOnReptilian.why.${key}.body`)}</p>
               </article>
@@ -75,7 +78,7 @@ export default function SellOnReptilianPage() {
           {plans && (
             <div className="sell-plans-grid">
               {plans.map((plan) => (
-                <article key={plan.id} className="sell-card">
+                <article key={plan.id} className="sell-card sell-plan" data-tone={PLAN_TONES[plan.id] ?? "moss"}>
                   <h3>{t(`upgrade.plans.${plan.id}.name`)}</h3>
                   <p className="sell-plan-price">
                     {t(Number(plan.monthly_price) ? "upgrade.price.freeForNow" : "upgrade.price.free")}

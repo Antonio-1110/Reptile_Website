@@ -6,28 +6,6 @@ import { SpeciesTile } from '../../components/art/ReptileArt';
 import { speciesTone } from '../../components/art/speciesArt';
 import { priceText, formatHatchMonth } from './hatchFormat';
 
-// The facts every view of a plan shows: species, stage, hatch month, price, place, line length.
-export function HatchPlanMeta({ plan, showBreeder = true }) {
-  const { t, i18n } = useTranslation();
-  const language = i18n.resolvedLanguage;
-  const price = priceText(t, plan, language);
-  return (
-    <div className="tool-meta">
-      {plan.speciesName && <span>{getSpeciesLabel(t, plan.speciesName)}</span>}
-      <span className="tool-badge">{t(`hatches.status.${plan.status}`)}</span>
-      {plan.expectedHatch && <span>{t('hatches.expected', { date: formatHatchMonth(plan.expectedHatch, language) })}</span>}
-      {price && <span>{price}</span>}
-      <span>{getLocationLabel(t, getLocationKey(plan.location) || plan.location)}</span>
-      {showBreeder && <Link to={`/sellers/${plan.breederId}`}>@{plan.breeder}</Link>}
-      <span>
-        {plan.maxSpots
-          ? t('hatches.queueOf', { count: plan.queueCount, max: plan.maxSpots })
-          : t('hatches.queue', { count: plan.queueCount })}
-      </span>
-    </div>
-  );
-}
-
 const STAGES = ['planned', 'laid', 'hatched'];
 
 // How far along the clutch is: planned, laid, hatched. A closed waitlist shows only its badge.

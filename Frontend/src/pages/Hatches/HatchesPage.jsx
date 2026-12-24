@@ -89,7 +89,7 @@ export default function HatchesPage() {
           {feed.error && (
             <EmptyState tone="error" title={errorText(t, feed.error)} actions={<button type="button" onClick={() => loadPage(1)}>{t('hatches.retry')}</button>} />
           )}
-          {!feed.loading && !feed.error && feed.plans.length === 0 && <EmptyState art="snake" title={t('hatches.empty')} />}
+          {!feed.loading && !feed.error && feed.plans.length === 0 && <EmptyState art="snake" title={t('hatches.empty')} actions={<Link to="/marketplace">{t('navigation.browseMarketplace')}</Link>} />}
           <ul className="tool-list">{feed.plans.map((plan) => <HatchPlanCard key={plan.id} plan={plan} />)}</ul>
           {feed.loading && <p className="tool-page-lead" role="status">{t('hatches.loading')}</p>}
           {!feed.loading && feed.next && (
