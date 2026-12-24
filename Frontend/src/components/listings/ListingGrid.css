@@ -19,12 +19,10 @@
   }
 }
 
-/* Phones: two cards a row, as in shopping apps, so a thumb's scroll shows four or more listings instead of
-   one and a half. The cards draw a compact label at this width (ListingCard.css). */
+/* Phones: one full-size card a row (the user's choice over two compact ones). */
 @media (max-width: 599px) {
   .listing-grid,
-  .listing-grid--featured {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.625rem;
+  .listing-grid:not(.listing-grid--featured) {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

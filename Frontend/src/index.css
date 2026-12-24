@@ -122,17 +122,18 @@
   --font-label: var(--font-heading);
 }
 
-/* Page widths. Every page lines up with the header: content is at most --page-max wide (all of a
-   1440px laptop screen bar the gutters) and centred beyond that. Only pages that are one form or long
-   reading keep a narrower column (--page-narrow), because lines and inputs that stretch across a laptop
-   screen are harder to read and fill in. Pages use the spare width for columns (side-by-side panels,
-   grids of cards) at the breakpoints below rather than by stretching one column.
+/* Page widths. Pages use the whole width of the screen, minus a margin at each side that grows with the screen, and the header's
+   edges line up with them. --page-max only stops lines and grids running absurdly long on a very wide
+   monitor (past a 2560px screen). Only pages that are one form or long reading keep a narrower column
+   (--page-narrow), because inputs and lines stretched across a laptop screen are harder to use; every
+   other page fills the width with columns (side-by-side panels, grids of cards).
    Breakpoints (custom properties can't be used in media queries, so they're listed here):
    phones below 600px, tablets 600–1023px, laptops from 1024px, wide screens from 1440px. */
 :root {
-  --page-max: 1360px;
+  --page-max: 2496px;
   --page-narrow: 760px;
-  --page-gutter: clamp(16px, 3.5vw, 40px);
+  /* Scales with the screen: 16px on phones, about 60px on a 1440px laptop, at most 80px. */
+  --page-gutter: clamp(16px, 4vw, 80px);
   /* The width of a page box that carries the gutters as its own padding. */
   --page-frame: calc(var(--page-max) + 2 * var(--page-gutter));
 }

@@ -8,7 +8,7 @@ import { getSpeciesLabel } from '../../constants/species';
 import usePageMeta from '../../hooks/usePageMeta';
 import { errorText, toErrorState } from '../../utils/errorState';
 import EntryFields from './EntryFields';
-import { displayName, emptyEntry, entryPayload, lastFedLabel, sexNotation } from './passportFormat';
+import { displayName, emptyEntry, entryPayload, lastFedLabel, sexLabel } from './passportFormat';
 
 function matches(passport, term) {
   if (!term) return true;
@@ -121,7 +121,7 @@ export default function MyPassportsPage() {
                   <div className="passport-row-body">
                     <Link to={`/passports/${passport.code}`} className="passport-row-name">{displayName(t, passport)}</Link>
                     <div className="tool-meta">
-                      <span>{sexNotation(passport.sex)}</span>
+                      <span>{sexLabel(t, passport.sex)}</span>
                       {passport.species_name && <span>{getSpeciesLabel(t, passport.species_name)}</span>}
                       {passport.genetics && <span>{passport.genetics}</span>}
                       {!passport.is_public && <span className="tool-badge">{t('passports.private')}</span>}

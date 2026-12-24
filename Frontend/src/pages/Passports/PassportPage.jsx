@@ -14,7 +14,7 @@ import { formatDate, formatDateTime } from '../../utils/auctionFormat';
 import { errorText, toErrorState } from '../../utils/errorState';
 import EntryFields from './EntryFields';
 import QrCode from './QrCode';
-import { ageLabel, displayName, emptyEntry, entryPayload, sexLabel, sexNotation } from './passportFormat';
+import { ageLabel, displayName, emptyEntry, entryPayload, sexLabel } from './passportFormat';
 
 function isoToDate(iso) {
   const [year, month, day] = iso.split('-').map(Number);
@@ -28,7 +28,7 @@ function ParentCard({ label, info, note }) {
       <span className="passport-label">{label}</span>
       {info ? (
         <Link to={`/passports/${info.code}`}>
-          {info.name || info.code} · {sexNotation(info.sex)}{info.genetics ? ` · ${info.genetics}` : ''}
+          {info.name || info.code} · {sexLabel(t, info.sex)}{info.genetics ? ` · ${info.genetics}` : ''}
         </Link>
       ) : <span>{note || t('passports.unknownParent')}</span>}
     </div>
@@ -270,7 +270,7 @@ export default function PassportPage({ code }) {
               {passport.offspring.map((child) => (
                 <li key={child.code}>
                   <Link to={`/passports/${child.code}`}>{child.name || child.code}</Link>
-                  <span className="tool-meta"> {sexNotation(child.sex)}{child.genetics ? ` · ${child.genetics}` : ''}</span>
+                  <span className="tool-meta"> {sexLabel(t, child.sex)}{child.genetics ? ` · ${child.genetics}` : ''}</span>
                 </li>
               ))}
             </ul>

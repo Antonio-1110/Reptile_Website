@@ -8,7 +8,6 @@ export default {
   loadMoreError: "無法載入更多刊登。",
   retry: "重試",
   endCard: {
-    sexHint: "0.0.1 是飼主對未確認性別個體的標記方式",
     location: "飼養箱的最底層",
     price: "無價之寶",
     backToTop: "回到頂端 ↑",
