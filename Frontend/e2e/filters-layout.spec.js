@@ -44,7 +44,10 @@ for (const language of ['en', 'zh']) {
       const sidebar = await page.locator('.filter-sidebar').boundingBox();
       const firstCard = page.locator('.card-container').first();
       await expect(firstCard).toBeInViewport();
-      expect((await firstCard.boundingBox()).x, 'the listings are not beside the filters').toBeGreaterThan(sidebar.x + sidebar.width);
+      // Polled: the feed can re-render its cards right after loading, which detaches the first one
+      // for a moment (boundingBox() is then null).
+      await expect.poll(async () => (await firstCard.boundingBox())?.x ?? 0, { message: 'the listings are not beside the filters' })
+        .toBeGreaterThan(sidebar.x + sidebar.width);
       expect(await pageScrollsSideways(page), 'the page scrolls sideways').toBe(false);
     });
   });

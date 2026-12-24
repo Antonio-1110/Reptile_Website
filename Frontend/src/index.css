@@ -122,7 +122,7 @@
   --font-label: var(--font-heading);
 }
 
-/* Page widths. Pages use the whole width of the screen, minus a gutter at each side, and the header's
+/* Page widths. Pages use the whole width of the screen, minus a margin at each side that grows with the screen, and the header's
    edges line up with them. --page-max only stops lines and grids running absurdly long on a very wide
    monitor (past a 2560px screen). Only pages that are one form or long reading keep a narrower column
    (--page-narrow), because inputs and lines stretched across a laptop screen are harder to use; every
@@ -132,7 +132,8 @@
 :root {
   --page-max: 2496px;
   --page-narrow: 760px;
-  --page-gutter: clamp(16px, 2.5vw, 32px);
+  /* Scales with the screen: 16px on phones, about 60px on a 1440px laptop, at most 80px. */
+  --page-gutter: clamp(16px, 4vw, 80px);
   /* The width of a page box that carries the gutters as its own padding. */
   --page-frame: calc(var(--page-max) + 2 * var(--page-gutter));
 }
