@@ -7,22 +7,103 @@
   white-space: nowrap;
 }
 
-.species-filter-search {
+.species-filter {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Looks like a text field; holds the chosen species as tags with the input after them. */
+.species-filter-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
   width: 100%;
   min-height: 40px;
-  margin-bottom: 6px;
-  padding: 6px 10px;
+  padding: 4px 6px;
   border: 1px solid var(--color-border);
   border-radius: 8px;
   background: var(--color-surface-deep);
+  cursor: text;
+}
+
+.species-filter-box:focus-within {
+  outline: 2px solid var(--color-accent-bright);
+  outline-offset: 1px;
+}
+
+.species-filter-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 2px 2px 2px 8px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.species-filter-tag-remove {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.species-filter-tag-remove:hover { background: color-mix(in srgb, var(--color-on-accent) 20%, transparent); }
+.species-filter-tag-remove:focus-visible { outline: 2px solid var(--color-on-accent); outline-offset: -2px; }
+
+.species-filter-input {
+  flex: 1 1 6em;
+  min-width: 6em;
+  height: 30px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
   color: var(--color-text);
   font: inherit;
   font-size: 0.875rem;
 }
 
-.species-filter-search:focus-visible {
-  outline: 2px solid var(--color-accent-bright);
-  outline-offset: 1px;
+.species-filter-input:focus { outline: none; }
+
+.species-filter-menu {
+  max-height: 14rem;
+  margin: 4px 0 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.species-filter-option {
+  padding: 6px 10px;
+  border-radius: 4px;
+  color: var(--color-text);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.species-filter-option.is-empty { color: var(--color-text-subtle); }
+
+.species-filter-option:hover,
+.species-filter-option.is-active {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .species-filter-note {
@@ -31,14 +112,5 @@
   font-size: 0.8rem;
 }
 
-.species-filter-more {
-  margin-top: 6px;
-  padding: 4px 0;
-  border: 0;
-  background: none;
-  color: var(--color-accent-hover);
-  font: inherit;
-  font-size: 0.85rem;
-  text-decoration: underline;
-  cursor: pointer;
-}
+/* The browser's own clear button would sit among the tags; Backspace and each tag's × do that job. */
+.species-filter-input::-webkit-search-cancel-button { appearance: none; }
