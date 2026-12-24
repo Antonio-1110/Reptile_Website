@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../../i18n';
@@ -25,20 +25,18 @@ function Harness({ onChange = () => {} }) {
 
 describe('speciesOptions', () => {
   it('puts the most-listed species first', () => {
-    expect(names(speciesOptions(t, SPECIES, '', [], false))).toEqual(['Ball Pythons', 'Leopard Geckos', 'Corn Snakes']);
+    expect(names(speciesOptions(t, SPECIES, '', []))).toEqual(['Ball Pythons', 'Leopard Geckos', 'Corn Snakes']);
   });
 
   it('finds species by any of their names, Chinese included', () => {
-    expect(names(speciesOptions(t, SPECIES, '豹紋', [], false))).toEqual(['Leopard Geckos']);
-    expect(names(speciesOptions(t, SPECIES, 'royal', [], false))).toEqual(['Ball Pythons']);
-    expect(names(speciesOptions(t, SPECIES, 'corn-snake', [], false))).toEqual(['Corn Snakes']);
+    expect(names(speciesOptions(t, SPECIES, '豹紋', []))).toEqual(['Leopard Geckos']);
+    expect(names(speciesOptions(t, SPECIES, 'royal', []))).toEqual(['Ball Pythons']);
+    expect(names(speciesOptions(t, SPECIES, 'corn-snake', []))).toEqual(['Corn Snakes']);
   });
 
-  it('shortens a long list but keeps chosen species in it', () => {
-    const list = catalog(20);
-    expect(speciesOptions(t, list, '', [], false)).toHaveLength(8);
-    expect(names(speciesOptions(t, list, '', ['Species 15'], false))).toContain('Species 15');
-    expect(speciesOptions(t, list, '', [], true)).toHaveLength(20);
+  it('leaves out species that are already chosen', () => {
+    expect(names(speciesOptions(t, SPECIES, '', ['Ball Pythons']))).toEqual(['Leopard Geckos', 'Corn Snakes']);
+    expect(speciesOptions(t, catalog(20), '', [])).toHaveLength(20);
   });
 });
 
@@ -48,29 +46,51 @@ describe('SpeciesFilter', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it('lists species with how many are for sale, and toggles several', async () => {
+  const box = () => screen.getByRole('combobox', { name: 'Find a species' });
+
+  async function openSuggestions() {
+    await waitFor(() => expect(screen.queryByText('Loading species…')).not.toBeInTheDocument());
+    fireEvent.focus(box());
+  }
+
+  it('suggests species when the box is focused and adds picked ones as tags', async () => {
     const onChange = vi.fn();
     render(<Harness onChange={onChange} />);
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    await openSuggestions();
 
-    const ball = await screen.findByRole('button', { name: 'Ball Pythons (30)' });
-    fireEvent.click(ball);
-    fireEvent.click(screen.getByRole('button', { name: 'Leopard Geckos (12)' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Ball Pythons (30)' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Leopard Geckos (12)' }));
     expect(onChange).toHaveBeenLastCalledWith(['Ball Pythons', 'Leopard Geckos']);
-    expect(ball).toHaveAttribute('aria-pressed', 'true');
+    // A chosen species becomes a tag and leaves the suggestions.
+    expect(screen.queryByRole('option', { name: 'Ball Pythons (30)' })).not.toBeInTheDocument();
+    expect(box()).toHaveAttribute('placeholder', 'Add another species');
 
-    fireEvent.click(ball);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Ball Pythons' }));
     expect(onChange).toHaveBeenLastCalledWith(['Leopard Geckos']);
   });
 
-  it('narrows the list as you type', async () => {
-    render(<Harness />);
-    await screen.findByRole('button', { name: 'Ball Pythons (30)' });
+  it('narrows the suggestions as you type and picks with the keyboard', async () => {
+    const onChange = vi.fn();
+    render(<Harness onChange={onChange} />);
+    await openSuggestions();
 
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Find a species' }), { target: { value: '豹紋守宮' } });
+    fireEvent.change(box(), { target: { value: '豹紋守宮' } });
+    expect(screen.getByRole('option', { name: 'Leopard Geckos (12)' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Ball Pythons (30)' })).not.toBeInTheDocument();
+    fireEvent.keyDown(box(), { key: 'Enter' });
+    expect(onChange).toHaveBeenLastCalledWith(['Leopard Geckos']);
+    expect(box()).toHaveValue('');
 
-    expect(screen.getByRole('button', { name: 'Leopard Geckos (12)' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Ball Pythons (30)' })).not.toBeInTheDocument();
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Find a species' }), { target: { value: 'zzz' } });
+    fireEvent.keyDown(box(), { key: 'ArrowDown' });
+    fireEvent.keyDown(box(), { key: 'Enter' });
+    expect(onChange).toHaveBeenLastCalledWith(['Leopard Geckos', 'Ball Pythons']);
+
+    // Backspace in an empty box takes off the last tag.
+    fireEvent.keyDown(box(), { key: 'Backspace' });
+    expect(onChange).toHaveBeenLastCalledWith(['Leopard Geckos']);
+
+    fireEvent.change(box(), { target: { value: 'zzz' } });
     expect(screen.getByText('No species by that name.')).toBeInTheDocument();
   });
 
