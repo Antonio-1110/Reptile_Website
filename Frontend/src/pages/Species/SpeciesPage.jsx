@@ -6,6 +6,7 @@ import { getCareSheet, getSpeciesInfo } from '../../api/sellerToolsApi';
 import BackLink from '../../components/ui/BackLink';
 import { getSpeciesLabel } from '../../constants/species';
 import { formatDate } from '../../utils/auctionFormat';
+import { buildMarketplaceUrl } from '../../utils/marketplaceSearch';
 import { errorText, toErrorState } from '../../utils/errorState';
 
 const FACTS = ['temperature', 'humidity', 'lifespan', 'adult_size'];
@@ -56,7 +57,7 @@ export default function SpeciesPage({ speciesId }) {
         <BackLink to="/marketplace">{t('sellerTools.species.back')}</BackLink>
         <h1>{name}</h1>
         <div className="tool-actions">
-          <Link to={`/marketplace?species_name=${encodeURIComponent(species.name)}`}>
+          <Link to={buildMarketplaceUrl('', [{ type: 'species', value: species.name }])}>
             {t('sellerTools.species.forSale', { count: species.listing_count || 0, name })}
           </Link>
           <Link to="/wanted">{t('sellerTools.species.wanted')}</Link>
