@@ -1,38 +1,9 @@
-/* Offers and deals pages (OffersPage, DealPage) and the "Reserve for this buyer" box on Inquiries. */
-.deals-page {
-  min-height: 100vh;
-  color: var(--color-text);
-  background: var(--color-page);
-}
-
-.deals-inner {
-  display: grid;
-  gap: 16px;
-  max-width: var(--page-frame);
-  margin: 0 auto;
-  padding: 24px var(--page-gutter) 48px;
-}
-
-.deals-inner h1 {
-  margin: 0;
-  font-size: 26px;
-  overflow-wrap: anywhere;
-}
-
-.deals-inner h1 a,
-.deals-card h2 a {
-  color: inherit;
-}
-
+/* Offers, deals and the other private records (inquiries and orders import this too), on top of
+   ToolPage.css. */
 .deals-muted {
   margin: 0;
   color: var(--color-text-subtle);
   font-size: 14px;
-}
-
-.deals-note {
-  margin: 12px 0 0;
-  color: var(--color-text-muted);
 }
 
 .deals-error {
@@ -51,152 +22,180 @@
   overflow-wrap: anywhere;
 }
 
+/* Tabs: one rounded track with the chosen tab filled. */
 .deals-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-}
-
-.deals-tab {
-  min-height: 40px;
-  padding: 8px 16px;
+  gap: 4px;
+  justify-self: start;
+  max-width: 100%;
+  padding: 5px;
   border: 1px solid var(--color-border-muted);
-  border-radius: 999px;
-  color: var(--color-text-muted);
+  border-radius: 28px;
   background: var(--color-surface);
-  font-weight: 600;
-  cursor: pointer;
 }
 
-.deals-tab.is-selected {
-  border-color: var(--color-accent);
+.tool-page .deals-tabs .deals-tab {
+  border-color: transparent;
+}
+
+.tool-page .deals-tabs .deals-tab.is-selected {
   color: var(--color-on-accent);
   background: var(--color-accent);
 }
 
-.deals-list,
-.deals-history,
-.deals-messages,
-.deals-ticks {
+/* Cards in columns as the page widens; cards in a row share its height. */
+.record-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 18px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.deals-list {
+.tool-card.needs-action {
+  border-color: var(--tone-mid);
+  box-shadow: 0 0 0 1px var(--tone-mid), var(--shadow-card);
+}
+
+.record-head {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
-  align-items: start;
-  gap: 14px;
-}
-
-/* One deal: the summary across the top, then the meet-up, guarantee, handover and review panels two
-   by two on laptops. */
-@media (min-width: 1024px) {
-  .deals-inner--deal {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
-
-  .deals-inner--deal > :first-child,
-  .deals-inner--deal > .deals-section:first-of-type {
-    grid-column: 1 / -1;
-  }
-}
-
-.deals-card {
-  display: grid;
-  gap: 12px;
-  padding: 18px;
-  border: 1px solid var(--color-border-muted);
-  border-radius: 16px;
-  background: var(--color-surface);
-}
-
-.deals-card.needs-action {
-  border-color: var(--color-accent);
-}
-
-.deals-card h2 {
-  margin: 0;
-  font-size: 18px;
-  overflow-wrap: anywhere;
-}
-
-.deals-card h3 {
-  margin: 0 0 6px;
-  font-size: 15px;
-}
-
-.deals-card p {
-  margin: 0;
-}
-
-.deals-card-head {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 12px;
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: 16px;
   align-items: start;
 }
 
-.deals-card-head:not(:has(.deals-thumb)) {
-  grid-template-columns: 1fr auto;
-}
-
-.deals-thumb {
-  width: 64px;
-  height: 64px;
-  border-radius: 12px;
+.deals-media {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-m);
   object-fit: cover;
 }
 
-.deals-status {
-  padding: 4px 10px;
-  border-radius: 999px;
-  color: var(--color-text-muted);
-  background: var(--color-border-muted);
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
+.record-head-text {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
 }
 
-.deals-status--pending,
-.deals-status--reserved {
-  color: var(--color-on-accent);
-  background: var(--color-accent);
+.tool-card .record-head-text h2 {
+  overflow-wrap: anywhere;
 }
 
-.deals-status--accepted,
-.deals-status--completed {
-  color: var(--color-on-accent);
-  background: var(--color-accent-strong);
+.tool-card .record-head-text h2 a {
+  color: inherit;
+  text-decoration: none;
 }
 
-.deals-offer-amount {
+.tool-card .record-head-text h2 a:not(.tool-card-link):hover {
+  text-decoration: underline;
+}
+
+.record-badges {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  align-items: baseline;
-  font-size: 18px;
-  overflow-wrap: anywhere;
-}
-
-.deals-history {
-  display: grid;
   gap: 6px;
-  font-size: 14px;
 }
 
-.deals-history q {
-  display: block;
-  margin-top: 2px;
-  color: var(--color-text-muted);
+/* The badge that must be seen first: solid, in the card's tone. */
+.tool-badge.record-flag {
+  color: var(--tone-light);
+  background: var(--tone-ink);
+}
+
+.tool-card .record-money {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+
+.record-money strong {
+  font-family: var(--font-heading);
+  font-size: clamp(1.8rem, 1.5rem + 1vw, 2.4rem);
+  line-height: 1.1;
   overflow-wrap: anywhere;
+}
+
+.record-money .record-money-swap {
+  font-size: 1.3rem;
+  line-height: 1.3;
+}
+
+.record-asking {
+  color: var(--color-text-subtle);
+}
+
+.record-asking.is-below {
+  text-decoration: line-through;
 }
 
 .deals-buyer-record {
   color: var(--color-text-muted);
   font-size: 14px;
+}
+
+/* The back-and-forth, as a chat: the viewer's moves on the right. */
+.deals-history,
+.deals-messages {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deals-history li,
+.deals-messages li {
+  display: grid;
+  gap: 2px;
+  max-width: 85%;
+  padding: 9px 14px;
+  border-radius: 4px 16px 16px;
+  background: var(--color-surface-deep);
+  border: 1px solid var(--color-border-muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.deals-history li.is-mine,
+.deals-messages li.is-mine {
+  align-self: flex-end;
+  border-color: transparent;
+  border-radius: 16px 4px 16px 16px;
+  color: var(--tone-moss-ink);
+  background: var(--tone-moss-bg);
+}
+
+.deals-history li.is-mine .deals-muted,
+.deals-messages li.is-mine .deals-muted {
+  color: inherit;
+}
+
+.deals-history q {
+  font-size: 15px;
+}
+
+.deals-history time {
+  font-size: 12px;
+}
+
+.offer-card {
+  grid-auto-rows: max-content;
+  grid-template-rows: none;
+}
+
+.offer-card-foot {
+  display: grid;
+  gap: 10px;
+}
+
+.offer-card-turn {
+  font-weight: 700;
 }
 
 .deals-actions {
@@ -205,236 +204,59 @@
   gap: 8px;
 }
 
-.deals-button {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
+.deals-self-start {
   justify-self: start;
-  min-height: 40px;
-  padding: 8px 16px;
-  border: 1px solid var(--color-accent);
-  border-radius: 10px;
-  color: var(--color-on-accent);
-  background: var(--color-accent);
-  font: inherit;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
 }
 
-.deals-button.is-quiet {
-  border-color: var(--color-border);
-  color: var(--color-text);
-  background: transparent;
-}
-
-.deals-button.is-danger {
+.tool-page button.deals-self-start.is-danger {
   border-color: var(--color-danger-border);
   color: var(--color-danger);
-  background: transparent;
 }
 
-.deals-button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-.deals-button:focus-visible,
-.deals-tab:focus-visible,
-.deals-link-button:focus-visible,
-.deals-form input:focus-visible,
-.deals-form select:focus-visible,
-.deals-form textarea:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
-.deals-link-button {
-  padding: 0;
+.tool-page .deals-link-button {
+  min-height: 44px;
+  padding: 0 6px;
   border: none;
-  color: var(--color-accent);
   background: none;
-  font: inherit;
+  color: inherit;
   text-decoration: underline;
-  cursor: pointer;
 }
 
-.deals-form {
-  display: grid;
-  gap: 10px;
-}
-
-.deals-form label {
-  display: grid;
-  gap: 6px;
-  color: var(--color-text-muted);
+.tool-form.deals-form label {
   font-size: 14px;
 }
 
-.deals-form small {
+.tool-form.deals-form small {
   color: var(--color-text-subtle);
   font-size: 12px;
+  font-weight: 400;
 }
 
-.deals-form input[type="text"],
-.deals-form input[type="number"],
-.deals-form input[type="datetime-local"],
-.deals-form select,
-.deals-form textarea {
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  color: var(--color-text);
-  background: var(--color-surface);
-  font: inherit;
-  color-scheme: dark;
-}
-
-.deals-form .deals-check,
-.deals-check {
+.tool-page .deals-form .deals-check {
   display: flex;
-  gap: 10px;
-  align-items: flex-start;
-}
-
-.deals-check input {
-  width: 1.15rem;
-  height: 1.15rem;
-  margin-top: 0.15rem;
-  accent-color: var(--color-accent);
-}
-
-.deals-checklist,
-.deals-stars {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  border: none;
-}
-
-.deals-stars {
-  display: flex;
-  flex-wrap: wrap;
   gap: 12px;
-}
-
-.deals-stars legend {
-  margin-bottom: 6px;
-  color: var(--color-text-muted);
-  font-size: 14px;
-}
-
-.deals-form .deals-stars label {
-  display: flex;
-  gap: 6px;
   align-items: center;
+  min-height: 44px;
+  font-weight: 400;
 }
 
-.deals-handover-sides {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
-}
-
-.deals-ticks {
-  display: grid;
-  gap: 4px;
-  font-size: 14px;
-}
-
-.deals-ticks .is-ticked span[aria-hidden] {
-  color: var(--color-accent);
-}
-
-.deals-ticks .is-unticked {
-  color: var(--color-text-subtle);
-}
-
-.deals-messages {
-  display: grid;
-  gap: 10px;
-}
-
-.deals-messages li {
-  max-width: 85%;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--color-surface-deep);
-}
-
-.deals-messages li.is-mine {
-  justify-self: end;
-  background: var(--color-surface-muted);
-}
-
-.deals-contact {
-  display: grid;
-  gap: 8px;
-  padding-top: 12px;
-  border-top: 1px solid var(--color-border-muted);
-}
-
-.deals-contact dl {
-  display: grid;
-  gap: 6px;
+.tool-page .deals-form :is(.deals-check, .deals-stars) input {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  min-height: 0;
   margin: 0;
-}
-
-.deals-contact dl > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.deals-contact dt {
-  color: var(--color-text-subtle);
-}
-
-.deals-contact dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.deals-meetup {
-  display: grid;
-  gap: 4px;
-}
-
-.deals-empty {
-  display: grid;
-  gap: 8px;
-  padding: 24px;
-  border: 1px dashed var(--color-border);
-  border-radius: 16px;
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
-.deals-empty a {
-  color: var(--color-accent);
+  accent-color: var(--color-accent-bright);
 }
 
 .deals-reserve {
   display: grid;
-  gap: 8px;
-  margin-top: 12px;
+  gap: 10px;
+  justify-items: start;
 }
 
-@media (max-width: 560px) {
-  .deals-card-head {
-    grid-template-columns: auto 1fr;
-  }
-
-  .deals-card-head .deals-status {
-    grid-column: 1 / -1;
-    justify-self: start;
-  }
-
-  .deals-messages li {
-    max-width: 100%;
-  }
+form.deals-reserve {
+  justify-items: stretch;
 }
 
 .deals-buyer-reviews {
@@ -450,7 +272,24 @@
   overflow-wrap: anywhere;
 }
 
-/* Darker red and amber on the paper look's pale background. */
-.paper-theme .deals-error { color: var(--color-danger); }
-.paper-theme .deals-warning { color: var(--color-warning); }
-.paper-theme .deals-button.is-danger { color: var(--color-danger); }
+@media (max-width: 560px) {
+  .record-head {
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .deals-history li,
+  .deals-messages li {
+    max-width: 94%;
+  }
+
+  .deals-tabs {
+    border-radius: var(--radius-m);
+  }
+
+  /* Small enough that three tabs stay on one row. */
+  .tool-page .deals-tabs .deals-tab {
+    padding: 8px 11px;
+    font-size: 0.875rem;
+  }
+}

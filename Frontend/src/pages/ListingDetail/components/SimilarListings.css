@@ -1,2 +1,2 @@
-.similar-listings { margin-top: 32px; }
-.similar-listings h2 { margin: 0 0 16px; font-size: 1.25rem; }
+.similar-listings { margin-top: 40px; }
+.similar-listings h2 { margin: 0 0 16px; font-family: var(--font-heading); font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.75rem); }

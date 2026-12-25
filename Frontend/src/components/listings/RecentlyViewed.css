@@ -17,7 +17,8 @@
 
 .recently-viewed-heading h2 {
   margin: 0;
-  font-size: 1.25rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.75rem);
 }
 
 .recently-viewed-clear {
@@ -32,7 +33,7 @@
 .recently-viewed-list {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(140px, 160px);
+  grid-auto-columns: minmax(150px, 190px);
   gap: 12px;
   margin: 0;
   padding: 0 0 8px;
@@ -54,7 +55,7 @@
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
-  border-radius: 8px;
+  border-radius: var(--radius-m);
   object-fit: cover;
   background: var(--color-surface-muted);
 }
@@ -67,7 +68,7 @@
 }
 
 .recently-viewed-price {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text-subtle);
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 700;
 }

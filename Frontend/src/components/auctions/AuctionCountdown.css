@@ -19,22 +19,23 @@
   font-size: 0.95rem;
 }
 
+/* Badges sit on photos, so every one has a solid backing under its tint. */
 .auction-countdown--live {
   border-color: var(--color-success-border);
   color: var(--color-success);
-  background: var(--color-success-bg);
+  background: linear-gradient(var(--color-success-bg) 0 0), var(--color-surface);
 }
 
 .auction-countdown--ending {
   border-color: var(--color-warning-border);
   color: var(--color-warning);
-  background: var(--color-warning-bg);
+  background: linear-gradient(var(--color-warning-bg) 0 0), var(--color-surface);
 }
 
 .auction-countdown--upcoming {
-  border-color: var(--color-info-border);
-  color: var(--color-info);
-  background: var(--color-info-bg);
+  border-color: var(--tone-teal-mid);
+  color: var(--tone-teal-ink);
+  background: var(--tone-teal-bg);
 }
 
 .auction-countdown--ended,

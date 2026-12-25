@@ -314,9 +314,8 @@ function buildListingParams({ category = "live_animal", search = "", tags = [], 
     setList("condition", filters.conditions);
   } else {
     // Species and morph tags from the header only mean something for animals.
-    // The header's species tag and the sidebar's species filter both narrow by species (any of them).
-    const speciesNames = [tags.find((tag) => tag.type === "species")?.value, ...(filters.species || [])].filter(Boolean);
-    setList("species_name", [...new Set(speciesNames)]);
+    // Several species tags show listings of any of them.
+    setList("species_name", [...new Set(tags.filter((tag) => tag.type === "species").map((tag) => tag.value))]);
     setList("genes", tags.filter((tag) => tag.type === "morph").map((tag) => tag.value));
     setList("sex", filters.sex);
     setIncludeExclude("life_stage", filters.lifeStages, filters.includeLifeStages);
@@ -340,7 +339,7 @@ export function listingQueryString(query) {
 }
 
 // The reverse of buildListingParams: a stored query string (a saved search) → the marketplace's
-// search text, header tags and sidebar filters, so the search can be opened and edited. Only the
+// search text, header tags (species and morphs) and sidebar filters, so the search can be opened and edited. Only the
 // filters present in the query are returned; the caller fills in the rest.
 const RANGE_FILTERS = [
   ["price", "minPrice", "maxPrice"],
@@ -378,14 +377,10 @@ export function parseListingQuery(queryString) {
     filters[name] = list(exclude ? `${key}_exclude` : key).map(toUiValue).filter(Boolean);
     filters[includeName] = !exclude;
   });
-  // One species opens as the header tag (as the header saves it); several go to the sidebar filter.
-  const speciesNames = list("species_name");
-  const species = speciesNames.length === 1 ? speciesNames[0] : null;
-  if (speciesNames.length > 1) filters.species = speciesNames;
   return {
     search: params.get("search") || "",
     tags: [
-      ...(species ? [{ type: "species", value: species }] : []),
+      ...list("species_name").map((value) => ({ type: "species", value })),
       ...list("genes").map((value) => ({ type: "morph", value })),
     ],
     filters,

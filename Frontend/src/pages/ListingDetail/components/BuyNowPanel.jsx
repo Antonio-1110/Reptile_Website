@@ -1,5 +1,6 @@
 import './ActionPanels.css';
 import { useState } from 'react';
+import { Link, useLocation } from 'react-router';
 import useListingTranslation from '../useListingTranslation';
 import { isLoggedIn } from '../../../api/authApi';
 import { startBuyNow } from '../../../api/auctionsApi';
@@ -13,6 +14,8 @@ export default function BuyNowPanel({ auction, onChanged, onToast, category }) {
   const { t, i18n } = useListingTranslation(category);
   const money = (amount) => formatMoney(amount, auction.currency, i18n.resolvedLanguage);
   const price = money(auction.buyNowPrice);
+  const location = useLocation();
+  const signInPath = `/signin?next=${encodeURIComponent(`${location.pathname}${location.search}`)}`;
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -61,7 +64,7 @@ export default function BuyNowPanel({ auction, onChanged, onToast, category }) {
           <p>{t('auctions.buyNow.explain', { price })}</p>
           {race}
           {!isLoggedIn() ? (
-            <p>{t('auctions.buyNow.signIn')}</p>
+            <Link className="action-panel-secondary action-panel-link" to={signInPath}>{t('auctions.buyNow.signIn')}</Link>
           ) : confirming ? (
             <>
               <p className="action-panel-confirm">{t('auctions.buyNow.confirmPrompt', { price })}</p>

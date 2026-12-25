@@ -8,6 +8,8 @@ import { isLoggedIn } from '../../api/authApi';
 import useNow from '../../hooks/useNow';
 import usePageMeta from '../../hooks/usePageMeta';
 import { Link, useSearchParams } from 'react-router';
+import PageHero from '../../components/ui/PageHero';
+import EmptyState from '../../components/ui/EmptyState';
 
 // "Watching" needs an account, so signed-out visitors don't see it.
 const tabsFor = (signedIn) => (signedIn ? ['live', 'endingSoon', 'watching', 'ended'] : ['live', 'endingSoon', 'ended']);
@@ -97,24 +99,20 @@ export default function AuctionsPage() {
   return (
     <div className="auctions-page">
       <div className="auctions-inner">
-        <header className="auctions-intro">
-          <p className="auctions-kicker">{t('auctions.kicker')}</p>
-          <h1 className="auctions-title">{t('auctions.title')}</h1>
-          <p className="auctions-lead">{t('auctions.intro')}</p>
-          {paymentMode && (
-            <ol className="auctions-steps">
-              {steps.map((step, index) => (
-                <li key={step} className="auctions-step">
-                  <span className="auctions-step-number" aria-hidden="true">{index + 1}</span>
-                  <span>
-                    <strong>{t(`${step}.title`)}</strong>
-                    <span>{t(`${step}.body`)}</span>
-                  </span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </header>
+        <PageHero title={t('auctions.title')} lead={t('auctions.intro')} scene="offers" tone="amber" />
+        {paymentMode && (
+          <ol className="auctions-steps">
+            {steps.map((step, index) => (
+              <li key={step} className="auctions-step" data-tone="amber">
+                <span className="auctions-step-number" aria-hidden="true">{index + 1}</span>
+                <span>
+                  <strong>{t(`${step}.title`)}</strong>
+                  <span>{t(`${step}.body`)}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
 
         <div className="auctions-toolbar">
           <div className="auctions-tabs" role="tablist" aria-label={t('auctions.tabsLabel')}>
@@ -146,11 +144,12 @@ export default function AuctionsPage() {
           )}
 
           {reachedEnd && !hasAuctions && (
-            <div className="auctions-empty">
-              <span aria-hidden="true">🦎</span>
-              <p>{t(emptyKey(tab))}</p>
-              <Link to="/marketplace">{t('navigation.browseMarketplace')}</Link>
-            </div>
+            <EmptyState
+              title={t(emptyKey(tab))}
+              scene="offers"
+              color="amber"
+              actions={<Link to="/marketplace">{t('navigation.browseMarketplace')}</Link>}
+            />
           )}
 
           <div ref={sentinelRef} className="auctions-sentinel" aria-hidden="true" />

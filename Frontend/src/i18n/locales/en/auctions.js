@@ -74,7 +74,7 @@ export default {
     confirm: "Pay {{price}}",
     pending: "Waiting for your {{price}} payment. The animal is yours once your payment arrives, as long as it arrives before anyone else's.",
     pending_equipment: "Waiting for your {{price}} payment. It's yours once your payment arrives, as long as it arrives before anyone else's.",
-    signIn: "Sign in to buy it now.",
+    signIn: "Sign in to buy it now",
     paidToast: "Payment received — the animal is yours!",
     paidToast_equipment: "Payment received — it's yours!",
     pendingToast: "We're waiting for your payment. The first payment to arrive wins.",

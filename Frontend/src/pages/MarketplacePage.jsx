@@ -20,7 +20,7 @@ const initialFilters = {
   locations: [], includeLocations: true, lifeStages: [], includeLifeStages: true,
   minAgeYears: "", maxAgeYears: "", minWeight: "", maxWeight: "",
   diets: [], includeDiets: true, shippingMethods: [], includeShipping: true,
-  equipmentTypes: [], conditions: [], species: [],
+  equipmentTypes: [], conditions: [],
 };
 
 // Start fetching the next page while the user is still this far above the end of the grid.
@@ -253,7 +253,8 @@ export default function MarketplacePage({ searchTerm = "", searchTags = [], onCl
               </div>
             )}
 
-            <div ref={sentinelRef} className="marketplace-sentinel" aria-hidden="true" />
+            {/* data-more-to-come keeps the footer away until the last page is in (Footer.css). */}
+            <div ref={sentinelRef} className="marketplace-sentinel" aria-hidden="true" data-more-to-come={!feed.failedPage && !reachedEnd} />
             {isLoadingMore && (
               <p className="marketplace-status marketplace-status--more" role="status">{t("listings.loadingMore")}</p>
             )}

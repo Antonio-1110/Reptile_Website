@@ -37,7 +37,7 @@ export default {
     sent: "已送出出價。",
     sentToast: "已送出出價，賣家回覆時會通知你。",
     viewOffers: "查看你的出價",
-    signIn: "登入後即可出價。",
+    signIn: "登入後即可出價",
     error: "無法送出出價。",
   },
 
@@ -220,7 +220,7 @@ export default {
     publicHint: "問題和回答都會公開，之後瀏覽的人也能看到。請勿填寫聯絡方式。",
     ask: "提問",
     askError: "無法送出問題。",
-    signIn: "登入後即可提問。",
+    signIn: "登入後即可提問",
     answerLabel: "你的回答",
     answerPlaceholder: "回答給所有瀏覽這則刊登的人",
     answer: "回答",

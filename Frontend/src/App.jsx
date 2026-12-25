@@ -170,7 +170,8 @@ export default function App() {
       />
       <SiteBanner />
       {location.pathname !== "/verify-email" && <EmailVerificationBanner />}
-      <React.Suspense fallback={<div className="page-loading" aria-busy="true" />}>
+      <div className="site-content">
+      <React.Suspense fallback={<div aria-busy="true" />}>
       <Routes>
         <Route path="/posts/:id" element={<WithNumericId render={(id) => <ListingDetailPage listingId={id} />} />} />
         <Route path="/equipment/:id" element={<WithNumericId render={(id) => <ListingDetailPage listingId={id} category="equipment" />} />} />
@@ -231,6 +232,7 @@ export default function App() {
         <Route path="*" element={<HomePage />} />
       </Routes>
       </React.Suspense>
+      </div>
       <Footer />
     </div>
   );

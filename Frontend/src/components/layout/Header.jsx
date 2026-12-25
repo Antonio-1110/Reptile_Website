@@ -9,10 +9,13 @@ import { getSpeciesLabel } from '../../constants/species';
 import { Link, useLocation } from 'react-router';
 import useFeature from '../../hooks/useFeature';
 import useDebouncedValue from '../../hooks/useDebouncedValue';
-import { getSearchSuggestions } from '../../api/listingsApi';
+import { getSearchSuggestions, getSpecies } from '../../api/listingsApi';
 
 // The narrowest search bar worth putting beside the logo and links; below this it gets its own row.
 const MIN_ONE_ROW_SEARCH_WIDTH = 360;
+
+// How many species the empty search box suggests (the ones with the most listings).
+const POPULAR_SPECIES = 8;
 
 // Offered while the suggestion service can't be reached (and in tests without a server).
 const SEARCH_OPTIONS = [
@@ -41,6 +44,14 @@ function Header({ searchTerm = '', setSearchTerm, selectedSearchTags = [], setSe
   const headerRef = useRef(null);
   const brandRef = useRef(null);
   const [oneRow, setOneRow] = useState(false);
+  // The suggestion list: open while the search box has focus; `active` is the option the arrow keys
+  // highlighted (-1: none). Focus stays in the input throughout.
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const inputRef = useRef(null);
+  // Species with the most listings, offered before anything is typed (loaded on first focus).
+  const [popularSpecies, setPopularSpecies] = useState(null);
+  const popularRequested = useRef(false);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -110,8 +121,31 @@ function Header({ searchTerm = '', setSearchTerm, selectedSearchTags = [], setSe
   const localOptions = SEARCH_OPTIONS.filter((option) => (
     [option.value, tagLabel(option)].some((text) => text.toLowerCase().includes(query))
   ));
-  const suggestions = query ? (serverOptions && debouncedQuery === query && serverOptions.length ? serverOptions : localOptions)
-    .filter((option) => !draftTags.some((tag) => tag.value === option.value)) : [];
+  const isChosen = (option) => draftTags.some((tag) => tag.type === option.type && tag.value === option.value);
+  const suggestions = (query
+    ? (serverOptions && debouncedQuery === query && serverOptions.length ? serverOptions : localOptions)
+    : (popularSpecies || [])
+  ).filter((option) => !isChosen(option));
+  const suggestionsVisible = suggestionsOpen && suggestions.length > 0;
+  const activeId = suggestionsVisible && active >= 0 && active < suggestions.length ? `header-search-option-${active}` : undefined;
+  useEffect(() => {
+    if (activeId) document.getElementById(activeId)?.scrollIntoView?.({ block: 'nearest' });
+  }, [activeId]);
+  const openSuggestions = () => {
+    setSuggestionsOpen(true);
+    if (popularRequested.current) return;
+    popularRequested.current = true;
+    getSpecies()
+      .then((list) => setPopularSpecies([...list]
+        .sort((a, b) => (b.listing_count || 0) - (a.listing_count || 0))
+        .slice(0, POPULAR_SPECIES)
+        .map((species) => ({ type: 'species', value: species.name }))))
+      .catch(() => setPopularSpecies(SEARCH_OPTIONS.filter((option) => option.type === 'species')));
+  };
+  const closeSuggestions = () => {
+    setSuggestionsOpen(false);
+    setActive(-1);
+  };
   const commitSearch = () => {
     if (onSearch) onSearch(draftTerm, draftTags);
     else {
@@ -132,13 +166,41 @@ function Header({ searchTerm = '', setSearchTerm, selectedSearchTags = [], setSe
   const selectSuggestion = (option) => {
     setDraftTags([...draftTags, option]);
     setDraftTerm('');
+    setActive(-1);
+  };
+  const removeTag = (tag) => {
+    setDraftTags(draftTags.filter((item) => !(item.type === tag.type && item.value === tag.value)));
+    inputRef.current?.focus();
+  };
+  const handleSearchKeyDown = (event) => {
+    const count = suggestions.length;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      if (!count) return;
+      event.preventDefault(); // keep the caret where it is
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      setSuggestionsOpen(true);
+      // Wraps around at either end; the first press starts from the top (Down) or bottom (Up).
+      setActive((current) => (!suggestionsVisible || current < 0 ? (step > 0 ? 0 : count - 1) : (current + step + count) % count));
+    } else if (event.key === 'Enter' && activeId) {
+      event.preventDefault(); // pick the highlighted tag instead of searching
+      selectSuggestion(suggestions[active]);
+    } else if (event.key === 'Escape' && suggestionsVisible) {
+      event.preventDefault();
+      closeSuggestions();
+    } else if (event.key === 'Backspace' && !draftTerm && draftTags.length) {
+      setDraftTags(draftTags.slice(0, -1));
+    }
   };
 
   return (
     <header ref={headerRef} className={`header${oneRow ? ' header--oneRow' : ''}`}>
       <div ref={brandRef} className="leftSection">
         <Link to="/" className="logo">
-          <img src="/logo.svg" alt="Reptilian" width="153" height="44" />
+          {/* <use> rather than <img>, so the drawing takes its greens from the site look (--logo-mark).
+              ?v= because browsers may still hold the older file, which has no #logo to point at. */}
+          <svg role="img" aria-label="Reptilian" viewBox="263 234 10116 2915" width="153" height="44">
+            <use href="/logo.svg?v=2#logo" />
+          </svg>
         </Link>
         <LanguageSwitcher />
       </div>
@@ -157,22 +219,53 @@ function Header({ searchTerm = '', setSearchTerm, selectedSearchTags = [], setSe
       </button>
 
       <div className="middleSection">
-        <form className="searchForm" onSubmit={(event) => { event.preventDefault(); commitSearch(); }}>
+        <form className="searchForm" onSubmit={(event) => { event.preventDefault(); closeSuggestions(); commitSearch(); }}>
           <div className="searchInputWrapper">
-            <div className="searchTags">
-              {draftTags.map((tag) => (
-                <span key={`${tag.type}-${tag.value}`} className="searchTag">
-                  {tagLabel(tag)}
-                  <button type="button" onClick={() => setDraftTags(draftTags.filter((item) => item.value !== tag.value))} aria-label={t('search.removeTag', { value: tagLabel(tag) })}>x</button>
-                </span>
-              ))}
-              <input type="text" placeholder={t('search.placeholder')} className="searchBar" value={draftTerm} onChange={(event) => setDraftTerm(event.target.value)} autoComplete="off" />
+            {/* Clicking the bar's empty space puts the caret in the input, as in any tag field. */}
+            <div className="searchTags" onClick={(event) => event.target === event.currentTarget && inputRef.current?.focus()}>
+              <div className="searchTagsField" onClick={(event) => event.target === event.currentTarget && inputRef.current?.focus()}>
+                {draftTags.map((tag) => (
+                  <span key={`${tag.type}-${tag.value}`} className={`searchTag searchTag--${tag.type}`}>
+                    <span className="searchTagLabel">{tagLabel(tag)}</span>
+                    <button type="button" onClick={() => removeTag(tag)} aria-label={t('search.removeTag', { value: tagLabel(tag) })}>×</button>
+                  </span>
+                ))}
+                <input
+                  ref={inputRef}
+                  type="text"
+                  placeholder={draftTags.length ? t('searchTags.addMore') : t('search.placeholder')}
+                  className="searchBar"
+                  value={draftTerm}
+                  onChange={(event) => { setDraftTerm(event.target.value); setSuggestionsOpen(true); setActive(-1); }}
+                  onFocus={openSuggestions}
+                  onBlur={closeSuggestions}
+                  onKeyDown={handleSearchKeyDown}
+                  autoComplete="off"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded={suggestionsVisible}
+                  aria-controls="header-search-suggestions"
+                  aria-activedescendant={activeId}
+                />
+              </div>
               <button type="submit" className="searchButton">{submitLabel}</button>
             </div>
-            {suggestions.length > 0 && (
-              <div className="searchSuggestions" role="listbox" aria-label={t('search.suggestions')}>
-                {suggestions.map((option) => (
-                  <button key={`${option.type}-${option.value}`} type="button" role="option" onClick={() => selectSuggestion(option)}>
+            {suggestionsVisible && (
+              // preventDefault keeps focus in the input, so picking a tag doesn't close the list first.
+              <div id="header-search-suggestions" className="searchSuggestions" role="listbox" aria-label={query ? t('search.suggestions') : t('searchTags.popular')} onMouseDown={(event) => event.preventDefault()}>
+                {!query && <p className="searchSuggestionsHeading" aria-hidden="true">{t('searchTags.popular')}</p>}
+                {suggestions.map((option, index) => (
+                  // tabIndex -1: the arrow keys move through the options, so Tab goes on to the button.
+                  <button
+                    key={`${option.type}-${option.value}`}
+                    id={`header-search-option-${index}`}
+                    type="button"
+                    role="option"
+                    tabIndex={-1}
+                    aria-selected={index === active}
+                    className={index === active ? 'is-active' : undefined}
+                    onClick={() => selectSuggestion(option)}
+                  >
                     <span>{tagLabel(option)}</span><small>{t(`search.types.${option.type}`)}</small>
                   </button>
                 ))}

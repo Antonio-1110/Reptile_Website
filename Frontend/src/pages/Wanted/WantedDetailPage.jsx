@@ -1,12 +1,17 @@
 import '../Tools/ToolPage.css';
+import './Wanted.css';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { isLoggedIn } from '../../api/authApi';
 import { getMyListings } from '../../api/listingsApi';
 import { deleteWanted, getWanted, getWantedReplies, replyToWanted, reportWanted, setWantedStatus } from '../../api/sellerToolsApi';
+import { SpeciesTile } from '../../components/art/ReptileArt';
+import { speciesTone } from '../../components/art/speciesArt';
 import ReportDialog from '../../components/trust/ReportDialog';
 import BackLink from '../../components/ui/BackLink';
+import EmptyState from '../../components/ui/EmptyState';
+import SectionHeading from '../../components/ui/SectionHeading';
 import { getLocationKey, getLocationLabel } from '../../constants/locations';
 import { getSpeciesLabel } from '../../constants/species';
 import { formatDate, formatMoney } from '../../utils/auctionFormat';
@@ -99,7 +104,11 @@ export default function WantedDetailPage({ adId }) {
     return (
       <div className="tool-page"><div className="tool-page-inner">
         <BackLink to="/wanted">{t('sellerTools.wanted.back')}</BackLink>
-        <p className="tool-error" role="alert">{error === 'notFound' ? t('sellerTools.wanted.notFound') : errorText(t, error)}</p>
+        <EmptyState
+          tone="error"
+          title={error === 'notFound' ? t('sellerTools.wanted.notFound') : errorText(t, error)}
+          actions={<Link to="/marketplace">{t('navigation.browseMarketplace')}</Link>}
+        />
       </div></div>
     );
   }
@@ -135,64 +144,110 @@ export default function WantedDetailPage({ adId }) {
     setReportMessage(result.detail);
   };
 
+  const language = i18n.resolvedLanguage;
+  const tone = speciesTone(ad.speciesName);
+  const species = ad.speciesName ? getSpeciesLabel(t, ad.speciesName) : t('sellerTools.wanted.anySpecies');
+  const place = getLocationLabel(t, getLocationKey(ad.location) || ad.location);
+  const canReply = !ad.isMine && ad.status === 'open';
+  const hasAside = ad.isMine || canReply || signedIn || Boolean(reportMessage);
+
   return (
     <div className="tool-page">
       <div className="tool-page-inner">
         <BackLink to="/wanted">{t('sellerTools.wanted.back')}</BackLink>
-        <article className="tool-card">
-          <h1>{ad.title}</h1>
-          <div className="tool-meta">
-            {ad.speciesName && <span>{getSpeciesLabel(t, ad.speciesName)}</span>}
-            {ad.budgetMax != null && <span>{t('sellerTools.wanted.budget', { amount: formatMoney(ad.budgetMax, 'TWD', i18n.resolvedLanguage) })}</span>}
-            <span>{getLocationLabel(t, getLocationKey(ad.location) || ad.location)}</span>
-            <span>@{ad.buyer}</span>
-            <span>{formatDate(new Date(ad.createdAt), i18n.resolvedLanguage)}</span>
-            {ad.status === 'closed' && <span className="tool-badge">{t('sellerTools.wanted.closed')}</span>}
+        <header className="wanted-head" data-tone={tone}>
+          <SpeciesTile name={ad.speciesName} />
+          <div>
+            <p className="wanted-head-species">{species}</p>
+            <h1>{ad.title}</h1>
+            <p className="wanted-head-meta">
+              <span>@{ad.buyer}</span>
+              <span>{place}</span>
+              <span>{formatDate(new Date(ad.createdAt), language)}</span>
+              {ad.status === 'closed' && <span className="tool-badge">{t('sellerTools.wanted.closed')}</span>}
+            </p>
           </div>
-          {ad.description && <p style={{ whiteSpace: 'pre-line' }}>{ad.description}</p>}
-        </article>
-
-        {ad.isMine && (
-          <>
-            <div className="tool-actions">
-              <button type="button" onClick={toggleStatus} disabled={busy}>
-                {ad.status === 'open' ? t('sellerTools.wanted.close') : t('sellerTools.wanted.reopen')}
-              </button>
-              <button type="button" onClick={remove} disabled={busy}>{t('sellerTools.wanted.delete')}</button>
-            </div>
-            {actionError && <p className="tool-error" role="alert">{actionError}</p>}
-            <section aria-labelledby="wanted-replies">
-              <h2 id="wanted-replies">{t('sellerTools.wanted.repliesTitle')}</h2>
-              {replies === null && <p role="status">{t('sellerTools.loading')}</p>}
-              {replies?.length === 0 && <p className="tool-page-lead">{t('sellerTools.wanted.noReplies')}</p>}
-              <ul className="tool-list">
-                {replies?.map((reply) => (
-                  <li key={reply.id} className="tool-card">
-                    <div className="tool-meta">
-                      <Link to={`/sellers/${reply.seller_id}`}>@{reply.seller}</Link>
-                      <span>{formatDate(new Date(reply.created_at), i18n.resolvedLanguage)}</span>
-                    </div>
-                    <p style={{ whiteSpace: 'pre-line' }}>{reply.message}</p>
-                    {reply.listing && <p><Link to={reply.listing.path}>{t('sellerTools.wanted.seeListing', { title: reply.listing.title })}</Link></p>}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          </>
-        )}
-
-        {!ad.isMine && ad.status === 'open' && (
-          ad.replied ? <p className="tool-success" role="status">{t('sellerTools.wanted.youReplied')}</p>
-            : signedIn ? <ReplyForm adId={ad.id} onSent={() => setAd({ ...ad, replied: true })} />
-              : <Link to={`/signin?next=${encodeURIComponent(location.pathname)}`}>{t('sellerTools.wanted.signInToReply')}</Link>
-        )}
-
-        {!ad.isMine && signedIn && (
-          <div className="tool-actions">
-            <button type="button" onClick={() => setReporting(true)}>{t('siteExtras.wantedReport.button')}</button>
+          <div className="wanted-head-budget">
+            <p className="wanted-budget">
+              {ad.budgetMax != null
+                ? t('sellerTools.wanted.budget', { amount: formatMoney(ad.budgetMax, 'TWD', language) })
+                : t('wantedBoard.openBudget')}
+            </p>
           </div>
-        )}
-        {reportMessage && <p className="tool-success" role="status">{reportMessage}</p>}
+        </header>
+
+        <div className={hasAside ? 'tool-split' : 'tool-stack'}>
+          <div className="tool-stack">
+            <article className="tool-card wanted-about">
+              {ad.description && <p className="wanted-text">{ad.description}</p>}
+              <dl className="tool-facts">
+                <div><dt>{t('sellerTools.wanted.speciesLabel')}</dt><dd>{species}</dd></div>
+                <div><dt>{t('sellerTools.wanted.locationLabel')}</dt><dd>{place}</dd></div>
+              </dl>
+            </article>
+
+            {ad.isMine && (
+              <section aria-labelledby="wanted-replies">
+                <SectionHeading id="wanted-replies" title={t('sellerTools.wanted.repliesTitle')} count={replies?.length} />
+                {replies === null && <p role="status">{t('sellerTools.loading')}</p>}
+                {replies?.length === 0 && (
+                  <EmptyState scene="wanted" color="amber" title={t('sellerTools.wanted.noReplies')} actions={<Link to="/marketplace">{t('navigation.browseMarketplace')}</Link>} />
+                )}
+                <ul className="wanted-replies">
+                  {replies?.map((reply) => (
+                    <li key={reply.id} className="tool-card">
+                      <div className="wanted-reply-head">
+                        <Link to={`/sellers/${reply.seller_id}`}>@{reply.seller}</Link>
+                        <span className="tool-meta">{formatDate(new Date(reply.created_at), language)}</span>
+                      </div>
+                      <p className="wanted-text">{reply.message}</p>
+                      {reply.listing && (
+                        <Link className="wanted-reply-listing" data-tone={tone} to={reply.listing.path}>{t('sellerTools.wanted.seeListing', { title: reply.listing.title })}</Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
+
+          {hasAside && (
+            <aside className="tool-stack">
+              {ad.isMine && (
+                <div className="tool-card">
+                  <div className="tool-actions wanted-wide">
+                    <button type="button" onClick={toggleStatus} disabled={busy}>
+                      {ad.status === 'open' ? t('sellerTools.wanted.close') : t('sellerTools.wanted.reopen')}
+                    </button>
+                    <button type="button" onClick={remove} disabled={busy}>{t('sellerTools.wanted.delete')}</button>
+                  </div>
+                  {actionError && <p className="tool-error" role="alert">{actionError}</p>}
+                </div>
+              )}
+
+              {canReply && (
+                ad.replied ? <p className="tool-card tool-success" role="status">{t('sellerTools.wanted.youReplied')}</p>
+                  : signedIn ? <ReplyForm adId={ad.id} onSent={() => setAd({ ...ad, replied: true })} />
+                    : (
+                      <div className="tool-card">
+                        <h2>{t('sellerTools.wanted.replyTitle')}</h2>
+                        <p className="tool-page-lead">{t('sellerTools.wanted.replyPrivacy')}</p>
+                        <div className="tool-actions wanted-wide">
+                          <Link className="tool-primary" to={`/signin?next=${encodeURIComponent(location.pathname)}`}>{t('sellerTools.wanted.signInToReply')}</Link>
+                        </div>
+                      </div>
+                    )
+              )}
+
+              {!ad.isMine && signedIn && (
+                <div className="tool-actions">
+                  <button type="button" onClick={() => setReporting(true)}>{t('siteExtras.wantedReport.button')}</button>
+                </div>
+              )}
+              {reportMessage && <p className="tool-success" role="status">{reportMessage}</p>}
+            </aside>
+          )}
+        </div>
         {reporting && (
           <ReportDialog title={t('siteExtras.wantedReport.title', { title: ad.title })} onSubmit={submitReport} onClose={() => setReporting(false)} />
         )}

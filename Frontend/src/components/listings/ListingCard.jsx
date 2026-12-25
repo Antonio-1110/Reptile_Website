@@ -5,6 +5,7 @@ import { getLocationLabel } from '../../constants/locations';
 import { getSexKey, listingPagePath, sellerPagePath } from '../../api/listingsApi';
 import FavoriteButton from './FavoriteButton';
 import { Link } from 'react-router';
+import { SpeciesTile } from '../art/ReptileArt';
 import { formatMoney } from '../../utils/auctionFormat';
 
 // Draws a live animal or (animal.kind === "equipment") a piece of equipment.
@@ -37,7 +38,9 @@ export default function ListingCard({ animal }) {
             decoding="async"
           />
         ) : (
-          <div className="card-image card-image--empty" aria-hidden="true">{isEquipment ? '🧰' : '🦎'}</div>
+          isEquipment
+            ? <div className="card-image card-image--empty" aria-hidden="true">🧰</div>
+            : <SpeciesTile name={animal.species} className="card-image" />
         )}
         {animal.status && animal.status !== 'available' && (
           <span className={`card-status card-status--${animal.status}`}>{statusLabel}</span>

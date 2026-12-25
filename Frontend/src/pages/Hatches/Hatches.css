@@ -1,41 +1,382 @@
-.hatch-parents {
-  margin: 0.25rem 0 0.5rem;
-  font-weight: 600;
+.seller-hatch-plans {
+  margin: 1.5rem 0;
+}
+
+/* A plan's card: its species' colour across the top, then the pair, the stage and the line. */
+.hatch-card {
+  grid-template-rows: auto auto auto auto 1fr;
+  gap: 14px;
+  overflow: hidden;
+  padding-top: 0;
+}
+
+.hatch-card-top {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  margin: 0 calc(-1 * clamp(18px, 1.6vw, 26px));
+  padding: 10px clamp(18px, 1.6vw, 26px);
+  color: var(--tone-ink);
+  background: var(--tone-bg);
+}
+
+.hatch-card-top .species-tile > .reptile-art {
+  width: 100%;
+}
+
+.hatch-card-species {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.875rem;
+}
+
+.hatch-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
   overflow-wrap: anywhere;
+}
+
+.hatch-pair > span:last-child {
+  text-align: right;
+}
+
+.hatch-pair-cross {
+  color: var(--color-text-faint);
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+/* Three steps joined by a line; the ones behind us are filled in. */
+.hatch-stages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-subtle);
+  font-size: 0.8125rem;
+  list-style: none;
+  text-align: center;
+}
+
+.hatch-stages li {
+  position: relative;
+  padding-top: 20px;
+}
+
+.hatch-stages li::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 15px;
+  border: 2px solid var(--color-border);
+  border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%;
+  background: var(--color-surface);
+}
+
+.hatch-stages li + li::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  right: calc(50% + 10px);
+  width: calc(100% - 20px);
+  height: 2px;
+  background: var(--color-border-muted);
+}
+
+.hatch-stages .is-reached::before {
+  border-color: var(--color-accent-bright);
+  background: var(--color-accent-bright);
+}
+
+.hatch-stages .is-reached + .is-reached::after {
+  background: var(--color-accent-bright);
+}
+
+.hatch-stages [aria-current] {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.hatch-card-foot {
+  display: grid;
+  align-content: end;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border-muted);
+}
+
+.hatch-price {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.hatch-line {
+  display: grid;
+  gap: 6px;
+  color: var(--color-text-subtle);
+  font-size: 0.875rem;
+}
+
+.hatch-line-bar {
+  display: block;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-surface-muted);
+}
+
+.hatch-line-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent-bright);
+}
+
+/* A plan's own page: the species' colour, with the two parents as the thing to look at. */
+.hatch-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(18px, 3vw, 48px);
+  padding: clamp(18px, 3vw, 40px);
+  border-radius: var(--radius-l);
+  color: var(--tone-ink);
+  background: var(--tone-bg);
+}
+
+.hatch-head p,
+.hatch-head h1 {
+  margin: 0;
+}
+
+.hatch-head h1 {
+  overflow-wrap: anywhere;
+}
+
+.hatch-head-title {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 24px);
+  min-width: 0;
+}
+
+.hatch-head-title > div {
+  min-width: 0;
+}
+
+.hatch-head-title .species-tile {
+  flex: none;
+  width: clamp(84px, 11vw, 160px);
+  aspect-ratio: 1;
+  background: var(--tone-light);
+}
+
+.hatch-head-species {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.hatch-head-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  font-size: 0.9rem;
+}
+
+.paper-theme .hatch-head-meta a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-weight: 700;
+}
+
+.hatch-parents {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px 14px;
+  margin: 0;
+  text-align: center;
+}
+
+.hatch-parents > div {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  padding: clamp(14px, 1.8vw, 24px);
+  border-radius: var(--radius-m);
+  background: var(--tone-light);
+}
+
+.hatch-parents dt {
+  font-size: 0.875rem;
+}
+
+.hatch-parents dd {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.3rem, 1rem + 1vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.hatch-parents-cross {
+  align-self: center;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+@media (min-width: 640px) {
+  .hatch-parents {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1200px) {
+  .hatch-head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.hatch-about {
+  gap: 22px;
+}
+
+.hatch-about .hatch-stages {
+  font-size: 0.95rem;
+}
+
+.hatch-about .hatch-stages li {
+  padding-top: 34px;
+}
+
+.hatch-about .hatch-stages li::before {
+  left: calc(50% - 10px);
+  width: 20px;
+  height: 25px;
+}
+
+.hatch-about .hatch-stages li + li::after {
+  top: 12px;
+  right: calc(50% + 16px);
+  width: calc(100% - 32px);
+  height: 3px;
+}
+
+.hatch-about .tool-facts,
+.hatch-description {
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border-muted);
+}
+
+.hatch-text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.hatch-aside {
+  gap: 14px;
+}
+
+.hatch-aside .hatch-price {
+  font-size: 1.45rem;
+  line-height: 1.25;
+}
+
+.hatch-join {
+  display: grid;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border-muted);
+}
+
+.hatch-aside > .tool-form {
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border-muted);
+}
+
+.hatch-wide .tool-actions > *,
+.tool-actions.hatch-wide > * {
+  flex: 1;
+}
+
+.hatch-spot {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+/* The breeder's queue: one numbered line-up, first in line at the top. */
+.hatch-lineup {
+  gap: 0;
+  margin: 0;
+  padding-block: 4px;
+  list-style: none;
+}
+
+.hatch-lineup > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 16px;
+  padding-block: 16px;
+}
+
+.hatch-lineup > li + li {
+  border-top: 1px solid var(--color-border-muted);
+}
+
+.hatch-lineup > li > .tool-actions {
+  grid-column: 2;
+}
+
+.hatch-lineup-position {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  min-width: 52px;
+  height: 52px;
+  padding-inline: 8px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: var(--tone-ink);
+  background: var(--tone-bg);
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.hatch-lineup-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
 }
 
 .hatch-queue-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem 1rem;
+  align-items: center;
+  gap: 4px 12px;
 }
 
-.hatch-queue-position {
-  font-weight: 700;
-  min-width: 3.5rem;
-}
+@media (min-width: 768px) {
+  .hatch-lineup > li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
 
-dl.hatch-parents {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
-}
-
-dl.hatch-parents div {
-  display: flex;
-  gap: 0.5rem;
-}
-
-dl.hatch-parents dt {
-  color: var(--color-text-muted);
-  font-weight: 400;
-}
-
-dl.hatch-parents dd {
-  margin: 0;
-}
-
-.seller-hatch-plans {
-  margin: 1.5rem 0;
+  .hatch-lineup > li > .tool-actions {
+    grid-column: 3;
+  }
 }

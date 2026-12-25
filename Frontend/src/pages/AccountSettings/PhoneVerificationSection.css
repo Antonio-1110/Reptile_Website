@@ -21,8 +21,9 @@
 
 .phone-verify-button {
   padding: 0.6rem 1rem;
-  border: 1px solid var(--color-accent, var(--color-accent));
-  border-radius: 0.6rem;
+  border: 1px solid var(--color-accent);
+  min-height: 44px;
+  border-radius: 999px;
   background: transparent;
   color: inherit;
   font-weight: 600;

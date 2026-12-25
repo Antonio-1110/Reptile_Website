@@ -9,9 +9,16 @@ import {
 } from '../../api/hatchesApi';
 import { getMyListings } from '../../api/listingsApi';
 import BackLink from '../../components/ui/BackLink';
+import { SpeciesTile } from '../../components/art/ReptileArt';
+import { speciesTone } from '../../components/art/speciesArt';
+import EmptyState from '../../components/ui/EmptyState';
+import SectionHeading from '../../components/ui/SectionHeading';
+import { getLocationKey, getLocationLabel } from '../../constants/locations';
+import { getSpeciesLabel } from '../../constants/species';
 import { formatDate } from '../../utils/auctionFormat';
 import { errorText, toErrorState } from '../../utils/errorState';
-import { HatchPlanMeta } from './HatchPlanCard';
+import { HatchQueue, HatchStages } from './HatchPlanCard';
+import { formatHatchMonth, priceText } from './hatchFormat';
 
 const STAGES = ['planned', 'laid', 'hatched', 'closed'];
 
@@ -60,7 +67,7 @@ function OfferForm({ spot, listings, onSent, onCancel }) {
 }
 
 // The breeder's view of who is in line, with an offer or a removal for each buyer.
-function Queue({ planId }) {
+function Queue({ planId, tone }) {
   const { t, i18n } = useTranslation();
   const [spots, setSpots] = useState(null);
   const [error, setError] = useState('');
@@ -91,33 +98,40 @@ function Queue({ planId }) {
 
   return (
     <section aria-labelledby="hatch-queue">
-      <h2 id="hatch-queue">{t('hatches.manage.queueTitle')}</h2>
+      <SectionHeading id="hatch-queue" title={t('hatches.manage.queueTitle')} />
       {error && <p className="tool-error" role="alert">{error}</p>}
       {spots === null && !error && <p role="status">{t('hatches.loading')}</p>}
-      {spots?.length === 0 && <p className="tool-page-lead">{t('hatches.manage.queueEmpty')}</p>}
-      <ul className="tool-list">
-        {spots?.map((spot) => (
-          <li key={spot.id} className="tool-card">
-            <div className="hatch-queue-row">
-              {spot.position && <span className="hatch-queue-position">{t('hatches.manage.position', { position: spot.position })}</span>}
-              <span>@{spot.buyer}</span>
-              <span className="tool-meta">{formatDate(new Date(spot.created_at), i18n.resolvedLanguage)}</span>
-              {spot.status === 'offered' && <span className="tool-badge">{t('hatches.manage.offeredBadge')}</span>}
-              {spot.status === 'removed' && <span className="tool-badge">{t('hatches.manage.removedBadge')}</span>}
-            </div>
-            {spot.note && <p style={{ whiteSpace: 'pre-line' }}>{spot.note}</p>}
-            {spot.listing && <p><Link to={spot.listing.path}>{t('hatches.join.seeListing', { title: spot.listing.title })}</Link></p>}
-            {spot.status !== 'removed' && (offering === spot.id
-              ? <OfferForm spot={spot} listings={listings} onCancel={() => setOffering(null)} onSent={(updated) => { replace(updated); setOffering(null); }} />
-              : (
+      {spots?.length === 0 && <EmptyState art="snake" title={t('hatches.manage.queueEmpty')} />}
+      {spots?.length > 0 && (
+        <ul className="tool-card hatch-lineup">
+          {spots.map((spot) => (
+            <li key={spot.id}>
+              <span className="hatch-lineup-position" data-tone={tone}>
+                {spot.position ? t('hatches.manage.position', { position: spot.position }) : <span aria-hidden="true">–</span>}
+              </span>
+              <div className="hatch-lineup-body">
+                <div className="hatch-queue-row">
+                  <strong>@{spot.buyer}</strong>
+                  <span className="tool-meta">{formatDate(new Date(spot.created_at), i18n.resolvedLanguage)}</span>
+                  {spot.status === 'offered' && <span className="tool-badge" data-tone="moss">{t('hatches.manage.offeredBadge')}</span>}
+                  {spot.status === 'removed' && <span className="tool-badge">{t('hatches.manage.removedBadge')}</span>}
+                </div>
+                {spot.note && <p className="hatch-text">{spot.note}</p>}
+                {spot.listing && <p><Link to={spot.listing.path}>{t('hatches.join.seeListing', { title: spot.listing.title })}</Link></p>}
+                {spot.status !== 'removed' && offering === spot.id && (
+                  <OfferForm spot={spot} listings={listings} onCancel={() => setOffering(null)} onSent={(updated) => { replace(updated); setOffering(null); }} />
+                )}
+              </div>
+              {spot.status !== 'removed' && offering !== spot.id && (
                 <div className="tool-actions">
                   <button type="button" onClick={() => setOffering(spot.id)}>{t('hatches.manage.offer')}</button>
                   <button type="button" onClick={() => remove(spot)}>{t('hatches.manage.remove')}</button>
                 </div>
-              ))}
-          </li>
-        ))}
-      </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
@@ -131,7 +145,14 @@ function JoinBox({ plan, onChange }) {
   const spot = plan.mySpot;
 
   if (!isLoggedIn()) {
-    return plan.status === 'closed' ? null : <Link to={`/signin?next=${encodeURIComponent(location.pathname)}`}>{t('hatches.join.signIn')}</Link>;
+    return plan.status === 'closed' ? null : (
+      <div className="hatch-join">
+        <p className="tool-page-lead">{t('hatches.join.privacy')}</p>
+        <div className="tool-actions hatch-wide">
+          <Link className="tool-primary" to={`/signin?next=${encodeURIComponent(location.pathname)}`}>{t('hatches.join.signIn')}</Link>
+        </div>
+      </div>
+    );
   }
   if (spot?.status === 'removed') return <p className="tool-page-lead">{t('hatches.join.removed')}</p>;
 
@@ -164,11 +185,11 @@ function JoinBox({ plan, onChange }) {
 
   if (spot) {
     return (
-      <div className="tool-card">
-        <p className="tool-success" role="status">
+      <div className="hatch-join">
+        <p className="hatch-spot" role="status">
           {spot.status === 'offered' ? t('hatches.join.offered') : t('hatches.yourPlace', { position: spot.position })}
         </p>
-        {spot.offerMessage && <p style={{ whiteSpace: 'pre-line' }}>{spot.offerMessage}</p>}
+        {spot.offerMessage && <p className="hatch-text">{spot.offerMessage}</p>}
         {spot.listing && <p><Link to={spot.listing.path}>{t('hatches.join.seeListing', { title: spot.listing.title })}</Link></p>}
         {spot.note && <p className="tool-page-lead">{spot.note}</p>}
         {error && <p className="tool-error" role="alert">{error}</p>}
@@ -180,7 +201,7 @@ function JoinBox({ plan, onChange }) {
   if (plan.maxSpots && plan.queueCount >= plan.maxSpots) return <p className="tool-page-lead">{t('hatches.join.full')}</p>;
 
   return (
-    <form className="tool-card tool-form" onSubmit={join} noValidate>
+    <form className="tool-form hatch-wide" onSubmit={join} noValidate>
       <h2>{t('hatches.join.title')}</h2>
       <label>
         <span>{t('hatches.join.noteLabel')}</span>
@@ -215,7 +236,11 @@ export default function HatchPlanDetailPage({ planId }) {
     return (
       <div className="tool-page"><div className="tool-page-inner">
         <BackLink to="/hatches">{t('hatches.back')}</BackLink>
-        <p className="tool-error" role="alert">{error === 'notFound' ? t('hatches.notFound') : errorText(t, error)}</p>
+        <EmptyState
+          tone="error"
+          title={error === 'notFound' ? t('hatches.notFound') : errorText(t, error)}
+          actions={<Link to="/hatches">{t('hatches.title')}</Link>}
+        />
       </div></div>
     );
   }
@@ -245,41 +270,73 @@ export default function HatchPlanDetailPage({ planId }) {
     }
   };
 
+  const language = i18n.resolvedLanguage;
+  const tone = speciesTone(plan.speciesName);
+  const price = priceText(t, plan, language);
+  const location = getLocationLabel(t, getLocationKey(plan.location) || plan.location);
+
   return (
     <div className="tool-page">
       <div className="tool-page-inner">
         <BackLink to="/hatches">{t('hatches.back')}</BackLink>
-        <article className="tool-card">
-          <h1>{plan.title}</h1>
+        <header className="hatch-head" data-tone={tone}>
+          <div className="hatch-head-title">
+            <SpeciesTile name={plan.speciesName} />
+            <div>
+              {plan.speciesName && <p className="hatch-head-species">{getSpeciesLabel(t, plan.speciesName)}</p>}
+              <h1>{plan.title}</h1>
+              <p className="hatch-head-meta">
+                <Link to={`/sellers/${plan.breederId}`}>@{plan.breeder}</Link>
+                <span>{formatDate(new Date(plan.createdAt), language)}</span>
+              </p>
+            </div>
+          </div>
           <dl className="hatch-parents">
-            <div><dt>{t('hatches.female')} ♀</dt><dd>{plan.female}</dd></div>
-            <div><dt>{t('hatches.male')} ♂</dt><dd>{plan.male}</dd></div>
+            <div><dt>{t('hatches.female')} <span aria-hidden="true">♀</span></dt><dd>{plan.female}</dd></div>
+            <span className="hatch-parents-cross" aria-hidden="true">×</span>
+            <div><dt>{t('hatches.male')} <span aria-hidden="true">♂</span></dt><dd>{plan.male}</dd></div>
           </dl>
-          <HatchPlanMeta plan={plan} />
-          <p className="tool-meta">{formatDate(new Date(plan.createdAt), i18n.resolvedLanguage)}</p>
-          {plan.description && <p style={{ whiteSpace: 'pre-line' }}>{plan.description}</p>}
-        </article>
+        </header>
 
-        {plan.isMine ? (
-          <>
-            <div className="tool-form">
-              <label>
-                <span>{t('hatches.manage.statusLabel')}</span>
-                <select value={plan.status} onChange={changeStage} disabled={busy} aria-describedby="hatch-stage-hint">
-                  {STAGES.map((stage) => <option key={stage} value={stage}>{t(`hatches.status.${stage}`)}</option>)}
-                </select>
-                <small id="hatch-stage-hint">{t('hatches.manage.statusHint')}</small>
-              </label>
-            </div>
-            <div className="tool-actions">
-              <button type="button" onClick={remove} disabled={busy}>{t('hatches.manage.delete')}</button>
-            </div>
-            {actionError && <p className="tool-error" role="alert">{actionError}</p>}
-            <Queue planId={plan.id} />
-          </>
-        ) : (
-          <JoinBox plan={plan} onChange={setPlan} />
-        )}
+        <div className="tool-split">
+          <div className="tool-stack">
+            <article className="tool-card hatch-about">
+              <HatchStages status={plan.status} />
+              <dl className="tool-facts">
+                {plan.expectedHatch && <div><dt>{t('hatches.form.expectedLabel')}</dt><dd>{formatHatchMonth(plan.expectedHatch, language)}</dd></div>}
+                <div><dt>{t('hatches.form.locationLabel')}</dt><dd>{location}</dd></div>
+                {plan.speciesName && <div><dt>{t('hatches.form.speciesLabel')}</dt><dd>{getSpeciesLabel(t, plan.speciesName)}</dd></div>}
+                {plan.maxSpots > 0 && <div><dt>{t('hatches.form.maxSpotsLabel')}</dt><dd>{plan.maxSpots}</dd></div>}
+              </dl>
+              {plan.description && <p className="hatch-text hatch-description">{plan.description}</p>}
+            </article>
+            {plan.isMine && <Queue planId={plan.id} tone={tone} />}
+          </div>
+
+          <aside className="tool-card hatch-aside">
+            {price && <p className="hatch-price">{price}</p>}
+            <HatchQueue plan={plan} />
+            {plan.isMine ? (
+              <div className="hatch-join">
+                <div className="tool-form">
+                  <label>
+                    <span>{t('hatches.manage.statusLabel')}</span>
+                    <select value={plan.status} onChange={changeStage} disabled={busy} aria-describedby="hatch-stage-hint">
+                      {STAGES.map((stage) => <option key={stage} value={stage}>{t(`hatches.status.${stage}`)}</option>)}
+                    </select>
+                    <small id="hatch-stage-hint">{t('hatches.manage.statusHint')}</small>
+                  </label>
+                </div>
+                <div className="tool-actions">
+                  <button type="button" onClick={remove} disabled={busy}>{t('hatches.manage.delete')}</button>
+                </div>
+                {actionError && <p className="tool-error" role="alert">{actionError}</p>}
+              </div>
+            ) : (
+              <JoinBox plan={plan} onChange={setPlan} />
+            )}
+          </aside>
+        </div>
       </div>
     </div>
   );

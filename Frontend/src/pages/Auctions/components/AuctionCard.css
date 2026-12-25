@@ -5,17 +5,17 @@
   width: 100%;
   overflow: hidden;
   border: 1px solid var(--color-border-muted);
-  border-radius: 1rem;
-  color: inherit;
-  background: var(--color-surface-deep);
+  border-radius: var(--radius-m);
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
   text-decoration: none;
-  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  transition: transform 0.18s, box-shadow 0.18s;
 }
 
 .auction-card:hover {
-  border-color: var(--color-border-muted);
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.24);
-  transform: translateY(-1px);
+  box-shadow: var(--shadow-raised);
+  transform: translateY(-3px);
 }
 
 .auction-card:focus-visible {
@@ -33,14 +33,9 @@
   /* Matches the cover crop tool's aspect ratio (COVER_ASPECT_RATIO in ImageCropModal.jsx). */
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  background: var(--color-surface-deep);
+  background: var(--color-surface-muted);
 }
 
-.auction-card-image--empty {
-  display: grid;
-  place-items: center;
-  font-size: 3rem;
-}
 
 .auction-card-countdown {
   position: absolute;
@@ -58,20 +53,20 @@
 
 .auction-card-title {
   display: -webkit-box;
-  min-height: 2.8em;
+  min-height: 2.5em;
   margin: 0;
   overflow: hidden;
-  color: var(--color-text);
-  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.25;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
 .auction-card-subtitle {
   margin: 0;
-  color: var(--color-text-faint);
+  color: var(--color-text-subtle);
   font-size: 0.8rem;
 }
 
@@ -83,17 +78,16 @@
 }
 
 .auction-card-gene {
-  padding: 0.25rem 0.5rem;
-  border: 1px solid var(--color-success-border);
-  border-radius: 0.45rem;
-  color: var(--color-success);
-  background: var(--color-success-bg);
-  font-size: 0.68rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
   line-height: 1.2;
 }
 
 .auction-card-gene--more {
-  border-color: var(--color-border-muted);
   color: var(--color-text-muted);
   background: transparent;
 }
@@ -110,16 +104,20 @@
 
 .auction-card-price-label {
   margin: 0;
-  color: var(--color-text-faint);
+  color: var(--color-text-subtle);
   font-size: 0.72rem;
 }
 
 .auction-card-price {
   margin: 0.1rem 0 0;
-  color: var(--color-success);
-  font-size: 1.2rem;
-  font-weight: 800;
+  padding: 0 0.15em;
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
   white-space: nowrap;
+  background: linear-gradient(transparent 58%, var(--color-highlight) 58%, var(--color-highlight) 92%, transparent 92%);
 }
 
 .auction-card-bids {
@@ -132,9 +130,9 @@
 
 .auction-card-buy-now {
   margin: -0.2rem 0 0;
-  color: var(--color-info);
-  font-size: 0.78rem;
-  font-weight: 600;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
 }
 
 .auction-card-seller {
@@ -146,13 +144,25 @@
 }
 
 .auction-card-seller span {
-  color: var(--color-text-faint);
+  color: var(--color-text-subtle);
 }
 
 .auction-card-seller strong {
   overflow: hidden;
-  color: var(--color-info);
+  color: var(--color-accent-bright);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.auction-card-image.species-tile {
+  display: grid;
+  border-radius: 0;
+  background: var(--tone-bg);
+}
+
+.auction-card-image.species-tile > .reptile-art { width: 52%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .auction-card:hover { transform: none; }
 }

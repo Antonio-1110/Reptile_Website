@@ -1,9 +1,12 @@
+import '../Tools/ToolPage.css';
 import './AlertsPage.css';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { getAlertsPage, markAllAlertsRead } from '../../api/alertsApi';
 import { isLoggedIn } from '../../api/listingsApi';
+import EmptyState from '../../components/ui/EmptyState';
+import PageHero from '../../components/ui/PageHero';
 import { ALERTS_CHANGED } from '../../components/layout/AccountMenu';
 import usePageMeta from '../../hooks/usePageMeta';
 import { formatDateTime } from '../../utils/auctionFormat';
@@ -40,10 +43,14 @@ export default function AlertsPage() {
 
   if (!isLoggedIn()) {
     return (
-      <div className="alerts-page">
-        <div className="alerts-inner">
-          <h1>{t('alerts.signedOutTitle')}</h1>
-          <Link to={`/signin?next=${encodeURIComponent('/alerts')}`}>{t('auth.signIn')}</Link>
+      <div className="tool-page">
+        <div className="tool-page-inner">
+          <PageHero
+            title={t('alerts.signedOutTitle')}
+            scene="alerts"
+            tone="amber"
+            actions={<Link to={`/signin?next=${encodeURIComponent('/alerts')}`}>{t('auth.signIn')}</Link>}
+          />
         </div>
       </div>
     );
@@ -51,48 +58,51 @@ export default function AlertsPage() {
 
   const { alerts } = feed;
   return (
-    <div className="alerts-page">
-      <div className="alerts-inner">
-        <h1>{t('alerts.title')}</h1>
-        <p className="alerts-subtitle">{t('alerts.subtitle')}</p>
-        <p className="alerts-note">{t('alerts.emailNote')}</p>
+    <div className="tool-page">
+      <div className="tool-page-inner">
+        <PageHero title={t('alerts.title')} lead={t('alerts.subtitle')} scene="alerts" tone="amber">
+          <p className="alerts-note">{t('alerts.emailNote')}</p>
+        </PageHero>
 
         {feed.error && (
-          <p role="alert" className="alerts-error">
-            {errorText(t, feed.error)}{' '}
-            <button type="button" className="alerts-button" onClick={() => load(alerts ? feed.nextPage || 1 : 1)}>{t('listings.retry')}</button>
-          </p>
+          <EmptyState
+            tone="error"
+            title={errorText(t, feed.error)}
+            actions={<button type="button" onClick={() => load(alerts ? feed.nextPage || 1 : 1)}>{t('listings.retry')}</button>}
+          />
         )}
-        {alerts === null && feed.loading && <p className="alerts-status" role="status">{t('alerts.loading')}</p>}
+        {alerts === null && feed.loading && <p role="status">{t('alerts.loading')}</p>}
         {alerts && alerts.length === 0 && (
-          <div className="alerts-empty">
-            <p>{t('alerts.empty')}</p>
-            <Link to="/marketplace">{t('alerts.browse')}</Link>
-          </div>
+          <EmptyState
+            scene="alerts"
+            color="amber"
+            title={t('alerts.empty')}
+            actions={<Link className="empty-state-primary" to="/marketplace">{t('alerts.browse')}</Link>}
+          />
         )}
 
         {alerts && alerts.length > 0 && (
           <ul className="alerts-list">
             {alerts.map((alert) => (
-              <li key={alert.id} className={`alerts-row${alert.isRead ? '' : ' is-new'}`}>
-                <div className="alerts-row-head">
-                  <h2>
-                    {!alert.isRead && <span className="alerts-new">{t('alerts.new')}</span>}
-                    {alert.title}
-                  </h2>
-                  <time dateTime={alert.createdAt.toISOString()}>{formatDateTime(alert.createdAt, language)}</time>
-                </div>
+              <li key={alert.id} className={`tool-card alerts-row${alert.isRead ? '' : ' is-new'}`} data-tone="amber">
+                <h2>
+                  {!alert.isRead && <span className="alerts-new">{t('alerts.new')}</span>}
+                  {alert.title}
+                </h2>
                 <p className="alerts-body">{alert.body}</p>
-                {alert.link && <Link className="alerts-open" to={alert.link}>{t('alerts.open')}</Link>}
+                <div className="alerts-row-foot">
+                  <time dateTime={alert.createdAt.toISOString()}>{formatDateTime(alert.createdAt, language)}</time>
+                  {alert.link && <Link className="tool-card-link alerts-open" to={alert.link}>{t('alerts.open')}</Link>}
+                </div>
               </li>
             ))}
           </ul>
         )}
 
         {alerts && feed.nextPage && !feed.error && (
-          <button type="button" className="alerts-button alerts-more" disabled={feed.loading} onClick={() => load(feed.nextPage)}>
-            {t('alerts.loadMore')}
-          </button>
+          <div className="tool-actions alerts-more">
+            <button type="button" disabled={feed.loading} onClick={() => load(feed.nextPage)}>{t('alerts.loadMore')}</button>
+          </div>
         )}
       </div>
     </div>

@@ -1,3 +1,4 @@
+import "./Tools/ToolPage.css";
 import "./AccountSettingsPage.css";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -125,7 +126,6 @@ function AccountSettingsPage() {
   const header = (
     <div className="account-settings-header">
       <BackLink to="/marketplace">{t("navigation.backToMarketplace")}</BackLink>
-      <p className="account-settings-kicker">{t("navigation.account")}</p>
       <h1 className="account-settings-title">{t("accountSettings.title")}</h1>
     </div>
   );
@@ -164,7 +164,7 @@ function AccountSettingsPage() {
       {header}
 
       <form onSubmit={handleSave} className="account-settings-form">
-        <section className="account-settings-section">
+        <section className="account-settings-section tool-card">
           <h2 className="account-settings-section-title">{t("accountSettings.profileDetails")}</h2>
 
           <div className="account-settings-row">
@@ -211,7 +211,7 @@ function AccountSettingsPage() {
           </div>
         </section>
 
-        <section className="account-settings-section">
+        <section className="account-settings-section tool-card">
           <h2 className="account-settings-section-title">{t("accountSettings.communication")}</h2>
 
           <div className="account-settings-row">
@@ -276,11 +276,11 @@ function AccountSettingsPage() {
           </div>
         </section>
 
-        <section className="account-settings-section">
+        <section className="account-settings-section tool-card">
           <ThemePicker />
         </section>
 
-        <section className="account-settings-section">
+        <section className="account-settings-section tool-card">
           <h2 className="account-settings-section-title">{t("accountSecurity.sectionTitle")}</h2>
 
           <div className="account-settings-field">
@@ -293,7 +293,7 @@ function AccountSettingsPage() {
         </section>
 
         {lineLoginEnabled() && (
-          <section className="account-settings-section">
+          <section className="account-settings-section tool-card">
             <h2 className="account-settings-section-title">{t("lineLogin.sectionTitle")}</h2>
             {profile.line_linked ? (
               <p className="account-settings-plan-limits">{t("lineLogin.linked")}</p>
@@ -318,7 +318,7 @@ function AccountSettingsPage() {
         <InviteSection profile={profile} />
 
         {isCommercial && (
-          <section className="account-settings-section">
+          <section className="account-settings-section tool-card">
             <h2 className="account-settings-section-title">{t("accountSettings.commercialProfile")}</h2>
 
             <label className="account-settings-field">

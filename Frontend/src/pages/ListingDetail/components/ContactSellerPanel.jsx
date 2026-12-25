@@ -3,7 +3,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ContactLines from './ContactLines';
 import { getContactPreview, isLoggedIn, requestSellerContact } from '../../../api/listingsApi';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 
 // "Contact seller" on a fixed-price listing. The seller's details are never shown (that's what
 // scrapers are after); instead the buyer reviews their own details, we pass them on, and the seller
@@ -11,6 +11,7 @@ import { Link } from 'react-router';
 // LINE or another app with those details: videos aren't stored on the site.
 export default function ContactSellerPanel({ listingId, category, onToast }) {
   const { t } = useTranslation();
+  const location = useLocation();
   const [preview, setPreview] = useState(null);
   const [sent, setSent] = useState(false);
   const [wantsVideo, setWantsVideo] = useState(false);
@@ -57,7 +58,10 @@ export default function ContactSellerPanel({ listingId, category, onToast }) {
     onToast(t('listingVideo.askedToast'));
   });
 
-  if (!isLoggedIn()) return <div className="action-panel-hint">{t('listingDetail.loginToContact')}</div>;
+  if (!isLoggedIn()) {
+    const next = encodeURIComponent(`${location.pathname}${location.search}`);
+    return <Link className="action-panel-primary action-panel-link" to={`/signin?next=${next}`}>{t('listingDetail.loginToContact')}</Link>;
+  }
 
   if (!preview) {
     return (

@@ -1,6 +1,9 @@
+import './Tools/ToolPage.css';
 import './MyListingsPage.css';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SpeciesTile } from '../components/art/ReptileArt';
+import PageHero from '../components/ui/PageHero';
 import EmptyState from '../components/ui/EmptyState';
 import Skeleton from '../components/ui/Skeleton';
 import Toast from '../components/ui/Toast';
@@ -122,25 +125,129 @@ export default function MyListingsPage() {
     );
   }
 
-  return (
-    <div className="my-listings-page">
-      <div className="my-listings-inner">
-        <div className="my-listings-header">
-          <div>
-            <h1>{t('navigation.myListings')}</h1>
-            <p>{t('myListings.subtitle')}</p>
-          </div>
-          <div className="my-listings-header-links">
-            {auctionsOn && <Link to="/orders" className="my-listings-orders">{t('myListings.orders')}</Link>}
-            {listings?.length > 0 && <Link to="/my-listings/labels" className="my-listings-labels">{t('expoLabels.open')}</Link>}
-            <Link to="/seller-tools" className="my-listings-labels">{t('sellerToolsPage.menuItem')}</Link>
-            <Link to="/sell" className="my-listings-new">
-              {t('myListings.newListing')}
-            </Link>
+  const renderListing = (listing) => {
+    const key = `${listing.category}-${listing.id}`;
+    const stats = performance?.byKey[key];
+    const photo = listing.thumbnail || listing.image;
+    return (
+      <article key={key} className="my-listings-row tool-card">
+        <div className="my-listings-summary">
+          {photo
+            ? <img className="my-listings-media" src={photo} alt="" loading="lazy" />
+            : <SpeciesTile name={listing.species || listing.title} className="my-listings-media" />}
+          <div className="my-listings-main">
+            <h2>{listing.title}</h2>
+            <p className="my-listings-price">{listing.price == null || listing.price === '' ? '—' : formatMoney(listing.price, 'TWD', i18n.resolvedLanguage)}</p>
+            <div className="my-listings-meta">
+              <span>{t(`myListings.categories.${listing.category}`, { defaultValue: listing.category })}</span>
+              {listing.clutch_summary && (
+                <span>{t('clutch.available', { available: listing.clutch_summary.available, count: listing.clutch_summary.count })}</span>
+              )}
+              {canAuction && auctionsOn && !listing.clutch_summary && runningAuctions.has(key) && (
+                <span className="tool-badge my-listings-auction-running" data-tone="amber">{t('myListings.auctionRunning')}</span>
+              )}
+              {listing.is_hidden && <span className="tool-badge my-listings-badge--danger" title={t('myListings.hiddenHint')}>{t('myListings.hidden')}</span>}
+              {listing.species_review && (
+                <span
+                  className={`tool-badge ${listing.species_review.status === 'rejected' ? 'my-listings-badge--danger' : 'my-listings-badge--warning'}`}
+                  title={t(`speciesReview.${listing.species_review.status}Hint`, { name: listing.species_review.name })}
+                >
+                  {t(`speciesReview.${listing.species_review.status}Badge`)}
+                </span>
+              )}
+              {['needed', 'pending', 'rejected'].includes(listing.permit_status) && (
+                <span className="tool-badge my-listings-badge--warning" title={t(`protectedSpecies.status.${listing.permit_status}`)}>
+                  {t(`protectedSpecies.badge.${listing.permit_status}`)}
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
-        {auctionsOn && canAuction && <AuctionStats />}
+        {listing.needs_renewal && (
+          <div className="my-listings-renewal">
+            <p role="note">{t(listing.status === 'expired' ? 'sellerTools.expiredHint' : 'sellerTools.renewHint')}</p>
+            <button
+              type="button"
+              className="tool-primary my-listings-renew"
+              onClick={() => handleRenew(listing)}
+              disabled={renewingKey === key}
+            >
+              {renewingKey === key ? t('sellerTools.renewing') : t('sellerTools.renew')}
+            </button>
+          </div>
+        )}
+        {stats && (
+          <p className="my-listings-performance">
+            {t('sellerTools.performance', { days: performance.days, views: stats.views, saves: stats.saves, inquiries: stats.inquiries })}
+          </p>
+        )}
+        {salePriceKey === key && (
+          <SalePricePrompt
+            listing={listing}
+            onDone={(saved) => {
+              setSalePriceKey(null);
+              if (saved) setToast({ tone: 'success', message: t('sellerTools.salePrice.saved') });
+            }}
+          />
+        )}
+
+        <div className="my-listings-actions">
+          <label className="my-listings-status-picker">
+            <span>{t('myListings.status')}</span>
+            <select
+              value={listing.status || 'available'}
+              disabled={savingStatusKey === key}
+              onChange={(event) => handleStatusChange(listing, event.target.value)}
+            >
+              {STATUSES.map((status) => <option key={status} value={status}>{t(`listingStatus.${status}`)}</option>)}
+              {listing.status === 'expired' && <option value="expired" disabled>{t('listingStatus.expired')}</option>}
+            </select>
+          </label>
+          <Link to={`/postinput?edit=${listing.id}&category=${listing.category}`} className="my-listings-edit">
+            {t('myListings.edit')}
+          </Link>
+        </div>
+        <div className="my-listings-more">
+          {canAuction && auctionsOn && !listing.clutch_summary && !runningAuctions.has(key) && (
+            <Link to={`/auctions/new?listing=${listing.id}&category=${listing.category}`}>{t('myListings.startAuction')}</Link>
+          )}
+          {listing.category === 'live_animal' && (
+            <Link to={`/passports/new?listing=${listing.id}`}>{t('passports.makeFromListing')}</Link>
+          )}
+          <Link to={`/postinput?copy=${listing.id}&category=${listing.category}`}>{t('siteExtras.copyListing.button')}</Link>
+          <button
+            type="button"
+            onClick={() => handleDelete(listing)}
+            disabled={deletingId === listing.id}
+            className="my-listings-delete"
+          >
+            {deletingId === listing.id ? t('myListings.deleting') : t('myListings.delete')}
+          </button>
+        </div>
+      </article>
+    );
+  };
+
+  return (
+    <div className="my-listings-page tool-page">
+      <div className="tool-page-inner">
+        <PageHero
+          title={t('navigation.myListings')}
+          lead={t('myListings.subtitle')}
+          scene="tools"
+          tone="moss"
+          actions={(
+            <>
+              <Link to="/sell">{t('myListings.newListing')}</Link>
+              {auctionsOn && <Link to="/orders">{t('myListings.orders')}</Link>}
+              {listings?.length > 0 && <Link to="/my-listings/labels">{t('expoLabels.open')}</Link>}
+              <Link to="/seller-tools">{t('sellerToolsPage.menuItem')}</Link>
+            </>
+          )}
+        />
+
+        {auctionsOn && canAuction && <div className="my-listings-auctions" data-tone="amber"><AuctionStats /></div>}
 
         {error && (
           <EmptyState
@@ -153,11 +260,14 @@ export default function MyListingsPage() {
           <div className="my-listings-list">
             <p className="sr-only" role="status">{t('myListings.loading')}</p>
             {[0, 1, 2].map((index) => (
-              <div key={index} className="my-listings-row" aria-hidden="true">
-                <div className="my-listings-skeleton-text">
-                  <Skeleton style={{ width: '5rem', height: '1rem' }} />
-                  <Skeleton style={{ width: '60%', height: '1.25rem' }} />
-                  <Skeleton style={{ width: '4rem', height: '1rem' }} />
+              <div key={index} className="my-listings-row tool-card" aria-hidden="true">
+                <div className="my-listings-summary">
+                  <Skeleton className="my-listings-media" />
+                  <div className="my-listings-main">
+                    <Skeleton style={{ width: '70%', height: '1.25rem' }} />
+                    <Skeleton style={{ width: '6rem', height: '1.5rem' }} />
+                    <Skeleton style={{ width: '5rem', height: '1rem' }} />
+                  </div>
                 </div>
               </div>
             ))}
@@ -165,6 +275,7 @@ export default function MyListingsPage() {
         )}
         {!error && listings && listings.length === 0 && (
           <EmptyState
+            scene="shop"
             title={t('myListings.empty')}
             actions={(
               <>
@@ -179,111 +290,7 @@ export default function MyListingsPage() {
 
         {listings && listings.length > 0 && (
           <div className="my-listings-list">
-            {listings.map((listing) => (
-              <div key={`${listing.category}-${listing.id}`} className="my-listings-row">
-                <div>
-                  <div className="my-listings-row-heading">
-                    <span className="my-listings-category">
-                      {t(`myListings.categories.${listing.category}`, { defaultValue: listing.category })}
-                    </span>
-                    <h2>{listing.title}</h2>
-                    {listing.is_hidden && <span className="my-listings-hidden" title={t('myListings.hiddenHint')}>{t('myListings.hidden')}</span>}
-                    {listing.species_review && (
-                      <span
-                        className={`my-listings-species-review my-listings-species-review--${listing.species_review.status}`}
-                        title={t(`speciesReview.${listing.species_review.status}Hint`, { name: listing.species_review.name })}
-                      >
-                        {t(`speciesReview.${listing.species_review.status}Badge`)}
-                      </span>
-                    )}
-                    {['needed', 'pending', 'rejected'].includes(listing.permit_status) && (
-                      <span className="my-listings-species-review my-listings-species-review--pending" title={t(`protectedSpecies.status.${listing.permit_status}`)}>
-                        {t(`protectedSpecies.badge.${listing.permit_status}`)}
-                      </span>
-                    )}
-                  </div>
-                  <p className="my-listings-price">{listing.price == null || listing.price === '' ? '—' : formatMoney(listing.price, 'TWD', i18n.resolvedLanguage)}</p>
-                  {listing.clutch_summary && (
-                    <p className="my-listings-performance">
-                      {t('clutch.available', { available: listing.clutch_summary.available, count: listing.clutch_summary.count })}
-                    </p>
-                  )}
-                  {listing.needs_renewal && (
-                    <p className="my-listings-renewal" role="note">
-                      {t(listing.status === 'expired' ? 'sellerTools.expiredHint' : 'sellerTools.renewHint')}
-                    </p>
-                  )}
-                  {performance?.byKey[`${listing.category}-${listing.id}`] && (
-                    <p className="my-listings-performance">
-                      {t('sellerTools.performance', {
-                        days: performance.days,
-                        views: performance.byKey[`${listing.category}-${listing.id}`].views,
-                        saves: performance.byKey[`${listing.category}-${listing.id}`].saves,
-                        inquiries: performance.byKey[`${listing.category}-${listing.id}`].inquiries,
-                      })}
-                    </p>
-                  )}
-                  {salePriceKey === `${listing.category}-${listing.id}` && (
-                    <SalePricePrompt
-                      listing={listing}
-                      onDone={(saved) => {
-                        setSalePriceKey(null);
-                        if (saved) setToast({ tone: 'success', message: t('sellerTools.salePrice.saved') });
-                      }}
-                    />
-                  )}
-                </div>
-                <div className="my-listings-actions">
-                  {canAuction && auctionsOn && !listing.clutch_summary && (runningAuctions.has(`${listing.category}-${listing.id}`) ? (
-                    <span className="my-listings-auction-running">{t('myListings.auctionRunning')}</span>
-                  ) : (
-                    <Link to={`/auctions/new?listing=${listing.id}&category=${listing.category}`} className="my-listings-auction">
-                      {t('myListings.startAuction')}
-                    </Link>
-                  ))}
-                  {listing.category === 'live_animal' && (
-                    <Link to={`/passports/new?listing=${listing.id}`} className="my-listings-auction">
-                      {t('passports.makeFromListing')}
-                    </Link>
-                  )}
-                  {listing.needs_renewal && (
-                    <button
-                      type="button"
-                      className="my-listings-renew"
-                      onClick={() => handleRenew(listing)}
-                      disabled={renewingKey === `${listing.category}-${listing.id}`}
-                    >
-                      {renewingKey === `${listing.category}-${listing.id}` ? t('sellerTools.renewing') : t('sellerTools.renew')}
-                    </button>
-                  )}
-                  <label className="my-listings-status-picker">
-                    <span>{t('myListings.status')}</span>
-                    <select
-                      value={listing.status || 'available'}
-                      disabled={savingStatusKey === `${listing.category}-${listing.id}`}
-                      onChange={(event) => handleStatusChange(listing, event.target.value)}
-                    >
-                      {STATUSES.map((status) => <option key={status} value={status}>{t(`listingStatus.${status}`)}</option>)}
-                      {listing.status === 'expired' && <option value="expired" disabled>{t('listingStatus.expired')}</option>}
-                    </select>
-                  </label>
-                  <Link to={`/postinput?edit=${listing.id}&category=${listing.category}`} className="my-listings-edit">
-                    {t('myListings.edit')}
-                  </Link>
-                  <Link to={`/postinput?copy=${listing.id}&category=${listing.category}`} className="my-listings-edit">
-                    {t('siteExtras.copyListing.button')}
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(listing)}
-                    disabled={deletingId === listing.id}
-                    className="my-listings-delete"
-                  >
-                    {deletingId === listing.id ? t('myListings.deleting') : t('myListings.delete')}
-                  </button>
-                </div>
-              </div>
-            ))}
+            {listings.map(renderListing)}
           </div>
         )}
       </div>

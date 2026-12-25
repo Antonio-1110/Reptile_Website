@@ -48,7 +48,7 @@
    stacks as photos → summary → the rest. */
 .listing-detail-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  grid-template-columns: minmax(0, 1fr) minmax(340px, clamp(440px, 28vw, 580px));
   /* The second row takes any leftover height, so a tall summary never opens a gap under the photos. */
   grid-template-rows: auto 1fr;
   grid-template-areas:
@@ -57,26 +57,28 @@
   gap: 24px;
 }
 
-.listing-detail-gallery {
-  grid-area: gallery;
-}
+.listing-detail-gallery { grid-area: gallery; min-width: 0; }
 
 .listing-detail-summary {
   grid-area: summary;
   align-self: start;
+  min-width: 0;
 }
 
 .listing-detail-content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-area: content;
   align-content: start;
   gap: 24px;
+  min-width: 0;
 }
 
-/* Pin the summary on screens tall enough for it. If it still grows past the screen (e.g. the buy-now
-   confirmation opens), it scrolls on its own, so its bottom buttons are never out of reach. */
+/* Pin the summary on screens tall enough for it. If it still grows past the screen (e.g. the contact
+   preview opens), it scrolls on its own, so its bottom buttons are never out of reach. */
 @media (min-width: 901px) and (min-height: 760px) {
-  .listing-detail-summary {
+  /* Not the auction panel: it's taller than most screens, and pinning it would hide its lower half. */
+  .listing-detail-summary:not(.listing-detail-summary--auction) {
     position: sticky;
     /* Clears the sticky site header (about 82px tall; see components/layout/Header.css). */
     top: 98px;
@@ -99,23 +101,23 @@
 
 .listing-detail-card {
   border: 1px solid var(--color-border-muted);
-  border-radius: 24px;
-  background: var(--color-surface-deep);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
 
 /* --- Gallery --- */
-.listing-detail-gallery {
-  padding: 18px;
-}
+.listing-detail-gallery { overflow: hidden; }
 
 .listing-detail-hero-frame {
   overflow: hidden;
-  border: 1px solid var(--color-border-muted);
-  border-radius: 18px;
-  background: var(--color-surface-deep);
+  background: var(--color-surface-muted);
 }
 
 .listing-detail-hero-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: block;
   width: 100%;
   padding: 0;
@@ -124,56 +126,81 @@
   cursor: zoom-in;
 }
 
-/* Stands in for the photo on listings without one (same size as a photo). */
-.listing-detail-hero-empty {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 4 / 3;
-  font-size: 5rem;
+/* The photo is shown whole, so wide screens leave room at its sides: a soft copy of it fills that. */
+.listing-detail-hero-button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -40px;
+  background: var(--photo) center / cover;
+  filter: blur(28px) saturate(1.1);
+  opacity: 0.75;
 }
 
+/* Stands in for the photo on listings without one (same size as a photo). */
+.listing-detail-hero-empty {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: min(68vh, 720px);
+}
+
+.listing-detail-hero-empty.species-tile { border-radius: 0; }
+.listing-detail-hero-empty.species-tile > .reptile-art { width: auto; height: 70%; }
+.listing-detail-hero-empty--equipment { display: grid; place-items: center; background: var(--tone-bg); }
+.listing-detail-hero-empty--equipment > .scene-art { width: 60%; }
+
+/* Whole photo, never taller than the screen: on wide monitors the frame's sides show around it. */
 .listing-detail-hero-image {
   display: block;
   width: 100%;
-  /* Matches the cover crop tool's aspect ratio (COVER_ASPECT_RATIO in ImageCropModal.jsx) and the cards. */
   aspect-ratio: 4 / 3;
-  object-fit: cover;
-  background: var(--color-surface-deep);
+  max-height: min(68vh, 760px);
+  object-fit: contain;
 }
 
 .listing-detail-thumbnails {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   overflow-x: auto;
-  padding-top: 16px;
+  padding: 12px;
 }
 
 .listing-detail-thumbnail {
   flex-shrink: 0;
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--color-border-muted);
-  border-radius: 12px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-s);
   background: transparent;
   cursor: pointer;
 }
 
-.listing-detail-thumbnail.is-selected {
-  border: 2px solid var(--color-info-border);
-}
+.listing-detail-thumbnail.is-selected { border-color: var(--color-text); }
 
 .listing-detail-thumbnail img {
   display: block;
-  width: 110px;
-  height: 82px;
+  width: 104px;
+  height: 78px;
   object-fit: cover;
 }
 
 /* --- Summary panel --- */
 .listing-detail-summary {
   display: grid;
-  gap: 16px;
-  padding: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 0 clamp(16px, 1.6vw, 24px) clamp(16px, 1.6vw, 22px);
+}
+
+/* The species' colour heads the panel, edge to edge. */
+.listing-detail-head {
+  display: grid;
+  gap: 8px;
+  margin: 0 calc(-1 * clamp(16px, 1.6vw, 24px));
+  padding: 16px clamp(16px, 1.6vw, 24px) 18px;
+  border-radius: calc(var(--radius-l) - 1px) calc(var(--radius-l) - 1px) 0 0;
+  color: var(--tone-ink);
+  background: var(--tone-bg);
 }
 
 .listing-detail-summary-top {
@@ -184,107 +211,113 @@
 }
 
 .listing-detail-kicker {
-  color: var(--color-info);
-  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  color: var(--tone-ink);
+  background: var(--tone-light);
+  font-size: 0.875rem;
   font-weight: 700;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-}
-
-.listing-detail-kicker--auction {
-  color: var(--color-success);
 }
 
 .listing-detail-kicker--reserved { color: var(--color-warning); }
 .listing-detail-kicker--sold { color: var(--color-danger); }
 
-.listing-detail-summary-actions {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.listing-detail-rating {
-  color: var(--color-warning);
-  font-size: 14px;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.listing-detail-rating:hover { text-decoration: underline; }
-
-.listing-detail-report {
-  padding: 0;
-  border: none;
-  color: var(--color-text-faint); /* #64748b was 3.1:1 on the panel; this is 6.4:1 */
-  background: transparent;
-  font-size: 12px;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.listing-detail-report:disabled {
-  cursor: default;
-}
-
-.listing-detail-report.is-reported {
-  text-decoration: none;
-}
-
 .listing-detail-title {
   margin: 0;
-  font-size: 34px;
-  line-height: 1.1;
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 1.4rem + 1vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.12;
   overflow-wrap: anywhere;
 }
 
-.listing-detail-subtitle {
-  margin-top: -8px;
-  color: var(--color-text-muted);
-  font-size: 18px;
+html:lang(zh-Hant) .listing-detail-title { font-size: 1.9rem; line-height: 1.25; }
+
+.listing-detail-subtitle { font-size: 1.05rem; }
+
+.listing-detail-species-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 
 .listing-detail-genes {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
 .listing-detail-gene {
-  padding: 8px 10px;
-  border: 1px solid var(--color-border-muted);
+  padding: 4px 11px;
   border-radius: 999px;
-  color: var(--color-info);
-  background: var(--color-surface);
-  font-size: 12px;
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
 }
 
+.listing-detail-head .listing-detail-gene { color: var(--tone-ink); background: var(--tone-light); }
+
 .listing-detail-price {
-  font-size: 42px;
-  font-weight: 800;
+  justify-self: start;
+  margin-top: 8px;
+  font-family: var(--font-heading);
+  font-size: clamp(2.6rem, 2rem + 1.6vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.05;
   font-variant-numeric: tabular-nums;
+  background: linear-gradient(transparent 60%, var(--color-highlight) 60%, var(--color-highlight) 92%, transparent 92%);
+}
+
+.listing-detail-price-was {
+  margin: -8px 0 0;
+  color: var(--color-accent-bright);
+  font-weight: 700;
+}
+
+.listing-detail-price-was s {
+  margin-left: 0.25rem;
+  color: var(--color-text-subtle);
+  font-weight: 400;
 }
 
 .listing-detail-note {
   margin: -4px 0 0;
-  color: var(--color-text-faint);
-  font-size: 14px;
+  color: var(--color-text-subtle);
+  font-size: 0.9rem;
+}
+
+/* "Open to swaps" and what the seller would take. */
+.listing-detail-trades { overflow-wrap: anywhere; }
+.listing-detail-trades strong { color: var(--color-success); }
+
+.listing-detail-trade {
+  margin: 0;
+  font-size: 0.875rem;
 }
 
 .listing-detail-alert {
   margin: 0;
   color: var(--color-warning);
-  font-size: 14px;
+  font-size: 0.9rem;
 }
 
 .listing-detail-retry {
   padding: 2px 10px;
   border: 1px solid var(--color-accent);
   border-radius: 999px;
-  color: var(--color-success);
+  color: var(--color-accent);
   background: transparent;
   cursor: pointer;
 }
+
+/* One filled button leads; the others are outlined or LINE's own. */
+.listing-detail-summary .action-panel-primary,
+.listing-detail-summary .action-panel-secondary { min-height: 48px; padding: 12px 18px; border-radius: 999px; }
+.listing-detail-summary .action-panel-row { gap: 8px; }
+.listing-detail-summary .action-panel-line { margin: 0; min-height: 44px; }
+.listing-detail-summary .safety-tips { margin: 0; border: 0; padding: 4px 2px; }
 
 /* Auction price + countdown */
 .listing-detail-bid-price {
@@ -301,68 +334,128 @@
 }
 
 .listing-detail-bid-price span {
-  color: var(--color-text-faint);
-  font-size: 14px;
+  color: var(--color-text-subtle);
+  font-size: 0.875rem;
 }
 
 .listing-detail-bid-price strong {
-  color: var(--color-success);
-  font-size: 40px;
+  font-family: var(--font-heading);
+  font-size: clamp(2.4rem, 2rem + 1.2vw, 3rem);
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 
 .listing-detail-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: 10px 16px;
   margin: 0;
-}
-
-.listing-detail-stats > div {
-  padding: 10px 12px;
-  border: 1px solid var(--color-border-muted);
-  border-radius: 14px;
-  background: var(--color-surface-deep);
+  padding: 12px 0;
+  border-block: 1px solid var(--color-border-muted);
 }
 
 .listing-detail-stats dt {
-  margin-bottom: 4px;
-  color: var(--color-text-faint);
-  font-size: 12px;
+  color: var(--color-text-subtle);
+  font-size: 0.8125rem;
 }
 
 .listing-detail-stats dd {
-  margin: 0;
-  color: var(--color-text);
-  font-size: 17px;
+  margin: 2px 0 0;
+  font-size: 1.1rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
-.listing-detail-more-link {
-  display: inline-flex;
-  justify-content: center;
+/* Who's selling, then the quiet extras. */
+.listing-detail-seller {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  width: 100%;
-  padding: 14px 16px;
-  border: 1px solid var(--color-border-muted);
-  border-radius: 14px;
-  color: var(--color-info);
-  background: var(--color-surface-deep);
-  font-size: 15px;
+  gap: 10px 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border-muted);
+}
+
+.listing-detail-seller-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--tone-ink);
+  background: var(--tone-bg);
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.listing-detail-seller-text {
+  display: grid;
+  flex: 1 1 130px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.listing-detail-rating {
+  color: var(--color-warning);
+  font-size: 0.875rem;
   font-weight: 700;
   text-decoration: none;
-  box-sizing: border-box;
 }
+
+.listing-detail-rating:hover { text-decoration: underline; }
+
+.listing-detail-more-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.listing-detail-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.listing-detail-tools .listing-detail-share { min-height: 44px; margin: 0; padding: 6px 14px; font-size: 0.875rem; }
+.listing-detail-tools .share-image-button { background: transparent; font-weight: 600; }
+.listing-detail-tools .compare-button-wrap { margin: 0; }
+.listing-detail-tools .compare-button { min-height: 44px; padding: 6px 14px; border-radius: 999px; font-size: 0.875rem; }
+.listing-detail-tools .compare-button-link { font-size: 0.875rem; }
+
+.listing-detail-report {
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 6px;
+  border: none;
+  color: var(--color-text-subtle);
+  background: transparent;
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.listing-detail-report:disabled { cursor: default; }
+.listing-detail-report.is-reported { text-decoration: none; }
 
 .listing-detail-hero-button:focus-visible,
 .listing-detail-thumbnail:focus-visible,
 .listing-detail-more-link:focus-visible,
+.listing-detail-report:focus-visible,
 .listing-detail-retry:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-accent-bright);
   outline-offset: 2px;
 }
+
+/* The frame clips, so the photo's ring sits inside it. */
+.listing-detail-hero-button:focus-visible { outline-offset: -4px; }
 
 /* --- Lightbox --- */
 .listing-detail-lightbox {
@@ -409,74 +502,92 @@
 }
 
 /* --- Left column sections --- */
-.listing-detail-section {
-  padding: 24px;
-}
+.listing-detail-section { padding: clamp(18px, 1.8vw, 28px); }
 
 .listing-detail-section h2 {
-  margin: 0 0 12px;
-  font-size: 24px;
+  margin: 0 0 14px;
+  font-family: var(--font-heading);
+  font-size: 1.45rem;
+  font-weight: 700;
 }
+
+/* The words and the facts side by side when the column has room. */
+.listing-detail-overview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.listing-detail-about { flex: 1.6 1 380px; min-width: 0; }
+.listing-detail-factbox { flex: 1 1 300px; min-width: 0; }
 
 .listing-detail-about p {
+  max-width: 68ch;
   margin: 0;
-  color: var(--color-info);
+  color: var(--color-text-muted);
   line-height: 1.8;
+  overflow-wrap: anywhere;
 }
 
-.listing-detail-care {
-  margin-top: 24px;
-}
+.listing-detail-care { margin-top: 24px; }
 
 .listing-detail-care h3 {
-  margin: 0 0 12px;
-  font-size: 18px;
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
 }
 
 .listing-detail-facts-list {
   display: grid;
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr));
+  gap: 16px 20px;
   margin: 0;
-}
-
-.listing-detail-fact {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.listing-detail-fact:not(:last-child) {
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--color-border-muted);
 }
 
 .listing-detail-fact dt {
-  color: var(--color-text-faint);
+  color: var(--color-text-subtle);
+  font-size: 0.8125rem;
 }
 
 .listing-detail-fact dd {
-  margin: 0;
+  margin: 2px 0 0;
+  font-size: 1.05rem;
   font-weight: 700;
-  text-align: right;
+  overflow-wrap: anywhere;
 }
 
+.listing-detail-passport {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-color: transparent;
+  color: var(--tone-ink);
+  background: var(--tone-bg);
+}
+
+.listing-detail-passport h2 { margin-bottom: 8px; }
+.listing-detail-passport p { margin: 0; }
+.listing-detail-passport > .scene-art { flex: 0 0 clamp(96px, 16vw, 200px); width: clamp(96px, 16vw, 200px); }
+
+.listing-detail-passport a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  color: var(--tone-light);
+  background: var(--tone-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.listing-detail-passport a:focus-visible { outline: 3px solid var(--tone-ink); outline-offset: 3px; }
+
 @media (max-width: 560px) {
-  .listing-detail-inner {
-    padding: 16px 16px 40px;
-  }
-
-  .listing-detail-title {
-    font-size: 28px;
-  }
-
-  .listing-detail-price,
-  .listing-detail-bid-price strong {
-    font-size: 32px;
-  }
-
-  .listing-detail-section {
-    padding: 18px;
-  }
+  .listing-detail-inner { padding: 16px 16px 40px; }
+  .listing-detail-bid-price strong { font-size: 2.2rem; }
 }
 
 .listing-detail-skeleton-hero {
@@ -489,111 +600,7 @@
   gap: 1rem;
 }
 
-.listing-detail-share-row {
-  display: grid;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.listing-detail-share {
-  width: 100%;
-  margin: 0;
-}
-
-.listing-detail-compare {
-  margin-top: 12px;
-}
-
-.listing-detail-price-was {
-  margin: 4px 0 0;
-  color: var(--color-accent-bright);
-  font-weight: 700;
-}
-
-.listing-detail-price-was s {
-  margin-left: 0.25rem;
-  color: var(--color-text-subtle);
-  font-weight: 400;
-}
-
-.listing-detail-trade {
-  font-size: 0.875rem;
-}
-
-/* --- Paper look (see .paper-theme in index.css) ---
-   The summary panel is the listing's big label: condensed title, the price with the same marker stroke
-   as the cards, and the facts as a plain list. Panels lose the heavy rounding and dark fills. */
+/* Over every look (see .paper-theme in index.css). */
 .paper-theme :is(.listing-detail-page, .listing-detail-missing) { color: var(--color-text); background: var(--color-page); }
 .paper-theme .listing-detail-seller-tag { color: var(--color-text-subtle); }
 .paper-theme .listing-detail-seller-tag:hover { color: var(--color-text); }
-.paper-theme .listing-detail-card { border-color: var(--color-border-muted); border-radius: 8px; background: var(--color-surface); }
-.paper-theme :is(.listing-detail-hero-frame, .listing-detail-hero-image) { border-color: var(--color-border-muted); background: var(--color-surface-muted); }
-.paper-theme .listing-detail-hero-frame { border-radius: 4px; }
-.paper-theme .listing-detail-thumbnail { border-color: var(--color-border-muted); border-radius: 4px; }
-.paper-theme .listing-detail-thumbnail.is-selected { border-color: var(--color-text); }
-
-.paper-theme .listing-detail-kicker {
-  color: var(--color-accent);
-  font-size: 0.9rem;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.paper-theme .listing-detail-kicker--reserved { color: var(--color-warning); }
-.paper-theme .listing-detail-kicker--sold { color: var(--color-danger); }
-.paper-theme .listing-detail-rating { color: var(--color-warning); }
-.paper-theme .listing-detail-report { color: var(--color-text-subtle); }
-
-.paper-theme .listing-detail-title {
-  font-family: var(--font-label);
-  font-size: 2.4rem;
-  font-stretch: 72%;
-  font-weight: 800;
-  line-height: 1.02;
-}
-
-html:lang(zh-Hant) .paper-theme .listing-detail-title { font-family: inherit; font-size: 2rem; line-height: 1.2; }
-
-.paper-theme .listing-detail-subtitle { color: var(--color-text-muted); }
-.paper-theme .listing-detail-gene { border-color: var(--color-border-muted); border-radius: 4px; color: var(--color-text-muted); background: var(--color-surface-deep); }
-
-.paper-theme .listing-detail-price {
-  justify-self: start;
-  width: fit-content;
-  padding: 0 0.1em;
-  font-family: var(--font-label);
-  font-stretch: 75%;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  background: linear-gradient(transparent 55%, var(--color-highlight) 55%, var(--color-highlight) 92%, transparent 92%);
-}
-
-.paper-theme :is(.listing-detail-note, .listing-detail-bid-price span, .listing-detail-stats dt, .listing-detail-fact dt) { color: var(--color-text-subtle); }
-.paper-theme .listing-detail-alert { color: var(--color-warning); }
-.paper-theme .listing-detail-retry { border-color: var(--color-accent); color: var(--color-accent); }
-.paper-theme .listing-detail-bid-price strong { color: var(--color-text); }
-.paper-theme .listing-detail-stats > div { border-color: var(--color-border-muted); background: var(--color-surface-deep); }
-.paper-theme .listing-detail-stats dd { color: var(--color-text); }
-.paper-theme .listing-detail-more-link { border-color: var(--color-border); border-radius: 8px; color: var(--color-text); background: transparent; }
-.paper-theme .listing-detail-more-link:hover { background: var(--color-surface-muted); }
-.paper-theme .listing-detail-retry:focus-visible { outline-color: var(--color-accent); }
-.paper-theme .listing-detail-section h2 { font-family: var(--font-label); font-stretch: 75%; font-weight: 800; }
-html:lang(zh-Hant) .paper-theme .listing-detail-section h2 { font-family: inherit; }
-.paper-theme .listing-detail-about p { color: var(--color-text-muted); }
-.paper-theme .listing-detail-fact:not(:last-child) { border-bottom-color: var(--color-border-muted); }
-
-.listing-detail-species-link {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
-
-/* "Open to swaps" and what the seller would take. */
-.listing-detail-trades strong {
-  color: var(--color-success);
-}
-
-.listing-detail-trades {
-  overflow-wrap: anywhere;
-}

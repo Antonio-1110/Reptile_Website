@@ -1,11 +1,17 @@
 import '../Tools/ToolPage.css';
+import './Species.css';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { getCareSheet, getSpeciesInfo } from '../../api/sellerToolsApi';
+import { SpeciesTile } from '../../components/art/ReptileArt';
+import { speciesKind, speciesTone } from '../../components/art/speciesArt';
 import BackLink from '../../components/ui/BackLink';
+import EmptyState from '../../components/ui/EmptyState';
+import SectionHeading from '../../components/ui/SectionHeading';
 import { getSpeciesLabel } from '../../constants/species';
 import { formatDate } from '../../utils/auctionFormat';
+import { buildMarketplaceUrl } from '../../utils/marketplaceSearch';
 import { errorText, toErrorState } from '../../utils/errorState';
 
 const FACTS = ['temperature', 'humidity', 'lifespan', 'adult_size'];
@@ -43,57 +49,86 @@ export default function SpeciesPage({ speciesId }) {
     return (
       <div className="tool-page"><div className="tool-page-inner">
         <BackLink to="/marketplace">{t('sellerTools.species.back')}</BackLink>
-        <p className="tool-error" role="alert">{error === 'notFound' ? t('sellerTools.species.notFound') : errorText(t, error)}</p>
+        <EmptyState
+          tone="error"
+          title={error === 'notFound' ? t('sellerTools.species.notFound') : errorText(t, error)}
+          actions={<Link to="/marketplace">{t('siteFooter.browse')}</Link>}
+        />
       </div></div>
     );
   }
   if (!species) return <div className="tool-page"><div className="tool-page-inner"><p role="status">{t('sellerTools.loading')}</p></div></div>;
 
   const name = getSpeciesLabel(t, species.name);
+  const tone = speciesTone(species.name);
+  const facts = FACTS.filter((field) => text(field));
+  const sections = SECTIONS.filter((field) => text(field));
   return (
     <div className="tool-page">
       <div className="tool-page-inner">
         <BackLink to="/marketplace">{t('sellerTools.species.back')}</BackLink>
-        <h1>{name}</h1>
-        <div className="tool-actions">
-          <Link to={`/marketplace?species_name=${encodeURIComponent(species.name)}`}>
-            {t('sellerTools.species.forSale', { count: species.listing_count || 0, name })}
-          </Link>
-          <Link to="/wanted">{t('sellerTools.species.wanted')}</Link>
-        </div>
+        <header className="species-head" data-tone={tone}>
+          <SpeciesTile name={species.name} tone={tone} className="species-head-art" />
+          <div className="species-head-text">
+            <h1>{name}</h1>
+            {sheet && text('summary') && <p className="species-summary">{text('summary')}</p>}
+            <div className="species-head-actions">
+              <Link to={buildMarketplaceUrl('', [{ type: 'species', value: species.name }])}>
+                {t('sellerTools.species.forSale', { count: species.listing_count || 0, name })}
+              </Link>
+              <Link to="/wanted">{t('sellerTools.species.wanted')}</Link>
+            </div>
+          </div>
+        </header>
 
         {sheet === undefined && <p role="status">{t('sellerTools.loading')}</p>}
         {sheet === null && (
-          <section className="tool-card">
-            <h2>{t('sellerTools.species.careTitle')}</h2>
-            <p>{t('sellerTools.species.noCare')}</p>
+          <section aria-labelledby="care-title">
+            <SectionHeading id="care-title" title={t('sellerTools.species.careTitle')} />
+            <EmptyState
+              art={speciesKind(species.name)}
+              color={tone}
+              actions={(
+                <>
+                  <Link to="/tools/pairing-calculator">{t('pairing.footerLink')}</Link>
+                  <Link to="/vets">{t('vets.footerLink')}</Link>
+                </>
+              )}
+            >
+              {t('sellerTools.species.noCare')}
+            </EmptyState>
           </section>
         )}
         {sheet && (
-          <>
-            {text('summary') && <p className="tool-page-lead" style={{ whiteSpace: 'pre-line' }}>{text('summary')}</p>}
-            <section className="tool-card" aria-labelledby="care-facts">
-              <h2 id="care-facts">{t('sellerTools.species.careTitle')}</h2>
-              <dl className="tool-meta" style={{ display: 'grid', gap: '6px', margin: 0 }}>
-                {FACTS.filter((field) => text(field)).map((field) => (
-                  <div key={field}>
-                    <dt style={{ fontWeight: 600, color: 'var(--color-text)' }}>{t(`sellerTools.species.facts.${field}`)}</dt>
-                    <dd style={{ margin: 0 }}>{text(field)}</dd>
-                  </div>
+          <section aria-labelledby="care-title">
+            <SectionHeading id="care-title" title={t('sellerTools.species.careTitle')} />
+            <div className={facts.length > 0 ? 'tool-split' : 'tool-stack'}>
+              <div className="tool-stack">
+                {sections.map((field) => (
+                  <section key={field} className="tool-card">
+                    <h2>{t(`sellerTools.species.facts.${field}`)}</h2>
+                    <p className="species-prose">{text(field)}</p>
+                  </section>
                 ))}
-              </dl>
-            </section>
-            {SECTIONS.filter((field) => text(field)).map((field) => (
-              <section key={field} className="tool-card">
-                <h2>{t(`sellerTools.species.facts.${field}`)}</h2>
-                <p style={{ whiteSpace: 'pre-line' }}>{text(field)}</p>
-              </section>
-            ))}
-            <p className="tool-meta">
-              {sheet.written_by && <span>{t('sellerTools.species.writtenBy', { name: sheet.written_by })}</span>}
-              <span>{t('sellerTools.species.updated', { date: formatDate(new Date(sheet.updated_at), i18n.resolvedLanguage) })}</span>
-            </p>
-          </>
+                <p className="tool-meta">
+                  {sheet.written_by && <span>{t('sellerTools.species.writtenBy', { name: sheet.written_by })}</span>}
+                  <span>{t('sellerTools.species.updated', { date: formatDate(new Date(sheet.updated_at), i18n.resolvedLanguage) })}</span>
+                </p>
+              </div>
+              {facts.length > 0 && (
+                <aside className="species-aside">
+                  <dl className="species-facts" data-tone={tone}>
+                    {facts.map((field) => (
+                      <div key={field}>
+                        <dt>{t(`sellerTools.species.facts.${field}`)}</dt>
+                        <dd>{text(field)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </aside>
+              )}
+            </div>
+          </section>
         )}
       </div>
     </div>

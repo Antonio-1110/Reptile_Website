@@ -10,14 +10,31 @@ import RecentlyViewed from "../components/listings/RecentlyViewed";
 import "./HomePage.css";
 import { Link } from "react-router";
 import useFeature from "../hooks/useFeature";
+import SceneArt from "../components/art/SceneArt";
+import { listingPagePath } from "../api/listingsApi";
+import { formatMoney } from "../utils/auctionFormat";
 
 // Why sell here rather than in a LINE or Facebook group. The auction point only shows while auctions are on.
 const HOME_POINTS = ["findable", "allowed", "privacy"];
 
+// The pages beside the marketplace: [strings key, path, name's string, colour]. The key is also the drawing.
+const EXPLORE = [
+  ["hatches", "/hatches", "hatches.title", "moss"],
+  ["wanted", "/wanted", "sellerTools.wanted.title", "amber"],
+  ["rehoming", "/rehoming", "rehoming.title", "clay"],
+  ["passports", "/passports", "siteFooter.passports", "teal"],
+  ["pairing", "/tools/pairing-calculator", "pairing.footerLink", "plum"],
+  ["expos", "/expos", "sellerTools.expos.title", "teal"],
+  ["vets", "/vets", "vets.footerLink", "moss"],
+  ["shop", "/sell-on-reptilian", "sellOnReptilian.footerLink", "amber"],
+];
+
+const HERO_PHOTOS = 3;
+
 const pickFeaturedListings = (listings) => [...listings].sort(() => Math.random() - 0.5).slice(0, 6);
 
 export default function HomePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const auctionsOn = useFeature("auctions");
   const points = auctionsOn ? [...HOME_POINTS, "auctions"] : HOME_POINTS;
   const [listings, setListings] = useState([]);
@@ -56,20 +73,33 @@ export default function HomePage() {
   }, []);
 
   const refreshFeatured = () => setFeaturedListings(pickFeaturedListings(listings));
+  // Real animals in the heading once there are enough photos to fill it; the drawing until then.
+  const heroPhotos = listings.filter((listing) => listing.image && listing.price != null && !listing.isRehoming).slice(0, HERO_PHOTOS);
   return (
     <div className="home-page">
-      {/* Animals first: the headline is short and the newest labels follow straight after it, like
-          walking up to an expo table, rather than a stock photo standing in for the listings. */}
-      <section className="home-hero">
+      <section className="home-hero" data-tone="moss">
         <div className="home-hero-inner">
-          <h1>{t("home.heading")}</h1>
-          <div className="home-hero-side">
+          <div className="home-hero-text">
+            <h1>{t("home.heading")}</h1>
             <p>{t(auctionsOn ? "home.introWithAuctions" : "home.intro")}</p>
             <div className="home-hero-actions">
               <Link to="/marketplace" className="home-primary-action">{t("home.browse")}</Link>
               <Link to="/sell" className="home-secondary-action">{t("home.sell")}</Link>
             </div>
           </div>
+          {heroPhotos.length === HERO_PHOTOS ? (
+            <ul className="home-hero-photos" aria-label={t("homeExplore.heroPhotoLabel")}>
+              {heroPhotos.map((listing) => (
+                <li key={listing.id}>
+                  <Link to={listingPagePath(listing.id, "live_animal")}>
+                    <img src={listing.thumbnail || listing.image} alt="" decoding="async" />
+                    <span className="home-hero-photo-title">{listing.title}</span>
+                    <span className="home-hero-photo-price">{formatMoney(listing.price, "TWD", i18n.resolvedLanguage)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : <SceneArt scene="home" className="home-hero-art" />}
         </div>
       </section>
       <section className="home-featured">
@@ -110,6 +140,27 @@ export default function HomePage() {
       </section>
       <RecentlyViewed />
       <StaffPicks />
+      <section className="home-explore" aria-labelledby="home-explore-heading">
+        <div className="home-featured-inner">
+          <div className="home-featured-heading">
+            <div>
+              <h2 id="home-explore-heading">{t("homeExplore.heading")}</h2>
+              <p>{t("homeExplore.intro")}</p>
+            </div>
+          </div>
+          <ul className="home-explore-list">
+            {EXPLORE.map(([key, to, name, tone]) => (
+              <li key={key}>
+                <Link to={to} className="home-explore-card" data-tone={tone}>
+                  <SceneArt scene={key} />
+                  <span className="home-explore-name">{t(name)}</span>
+                  <span className="home-explore-text">{t(`homeExplore.items.${key}`)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
       <section className="home-story">
         <div className="home-story-inner">
           <h2>{t("home.storyHeading")}</h2>

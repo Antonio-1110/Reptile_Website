@@ -14,26 +14,30 @@ describe('getListingsPage: marketplace filters → API query', () => {
   beforeEach(() => mockFetch());
   afterEach(() => vi.unstubAllGlobals());
 
-  it('sends the sidebar species together with the header species tag', async () => {
+  it('sends every species tag (listings of any of them)', async () => {
     const fetchMock = mockFetch();
     await getListingsPage({
-      tags: [{ type: 'species', value: 'Ball Pythons' }],
-      filters: { species: ['Leopard Geckos', 'Ball Pythons'] },
+      tags: [{ type: 'species', value: 'Ball Pythons' }, { type: 'morph', value: 'Pied' }, { type: 'species', value: 'Leopard Geckos' }],
     });
     expect(requestedParams(fetchMock).get('species_name')).toBe('Ball Pythons,Leopard Geckos');
+    expect(requestedParams(fetchMock).get('genes')).toBe('Pied');
   });
 
   it('leaves species out of equipment searches', async () => {
     const fetchMock = mockFetch();
-    await getListingsPage({ category: 'equipment', filters: { species: ['Leopard Geckos'] } });
+    await getListingsPage({ category: 'equipment', tags: [{ type: 'species', value: 'Leopard Geckos' }] });
     expect(requestedParams(fetchMock).has('species_name')).toBe(false);
   });
 
-  it('opens a saved search with one species as the header tag and several in the sidebar', () => {
+  it('opens a saved search with each species as a header tag', () => {
     expect(parseListingQuery('species_name=Ball%20Pythons').tags).toEqual([{ type: 'species', value: 'Ball Pythons' }]);
-    const several = parseListingQuery('species_name=Ball%20Pythons,Leopard%20Geckos');
-    expect(several.tags).toEqual([]);
-    expect(several.filters.species).toEqual(['Ball Pythons', 'Leopard Geckos']);
+    const several = parseListingQuery('species_name=Ball%20Pythons,Leopard%20Geckos&genes=Pied');
+    expect(several.tags).toEqual([
+      { type: 'species', value: 'Ball Pythons' },
+      { type: 'species', value: 'Leopard Geckos' },
+      { type: 'morph', value: 'Pied' },
+    ]);
+    expect(several.filters.species).toBeUndefined();
   });
 
   it('sends only the filters that are set, with backend names and codes', async () => {

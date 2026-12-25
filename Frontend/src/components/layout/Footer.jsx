@@ -5,22 +5,49 @@ import ThemePicker from '../ui/ThemePicker';
 
 export default function Footer() {
   const { t } = useTranslation();
+  const groups = [
+    ['market', [
+      ['/marketplace', t('siteFooter.browse')],
+      ['/sell', t('siteFooter.post')],
+      ['/sell-on-reptilian', t('sellOnReptilian.footerLink')],
+      ['/rehoming', t('rehoming.title')],
+    ]],
+    ['community', [
+      ['/wanted', t('sellerTools.wanted.title')],
+      ['/hatches', t('hatches.title')],
+      ['/expos', t('sellerTools.expos.title')],
+    ]],
+    ['care', [
+      ['/vets', t('vets.footerLink')],
+      ['/tools/pairing-calculator', t('pairing.footerLink')],
+      ['/passports', t('siteFooter.passports')],
+    ]],
+    ['legal', [
+      ['/privacy', t('legal.privacyLink')],
+      ['/terms', t('legal.termsLink')],
+    ]],
+  ];
   return (
     <footer className="site-footer">
-      <span>{t('legal.copyright', { year: new Date().getFullYear() })}</span>
-      <nav aria-label={t('legal.footerNav')}>
-        <Link to="/sell-on-reptilian">{t('sellOnReptilian.footerLink')}</Link>
-        <Link to="/tools/pairing-calculator">{t('pairing.footerLink')}</Link>
-        <Link to="/wanted">{t('sellerTools.wanted.title')}</Link>
-        <Link to="/hatches">{t('hatches.title')}</Link>
-        <Link to="/rehoming">{t('rehoming.title')}</Link>
-        <Link to="/expos">{t('sellerTools.expos.title')}</Link>
-        <Link to="/vets">{t('vets.footerLink')}</Link>
-        <Link to="/privacy">{t('legal.privacyLink')}</Link>
-        <Link to="/terms">{t('legal.termsLink')}</Link>
-      </nav>
-      <div className="site-footer-theme">
-        <ThemePicker compact />
+      <div className="site-footer-inner">
+        <div className="site-footer-brand">
+          <p className="site-footer-name" translate="no">Reptilian</p>
+          <p>{t('siteFooter.tagline')}</p>
+        </div>
+        <nav aria-label={t('siteFooter.navLabel')}>
+          {groups.map(([key, links]) => (
+            <div key={key} className="site-footer-group">
+              <h2>{t(`siteFooter.${key}`)}</h2>
+              <ul>
+                {links.map(([to, label]) => <li key={to}><Link to={to}>{label}</Link></li>)}
+              </ul>
+            </div>
+          ))}
+        </nav>
+        <div className="site-footer-base">
+          <span>{t('legal.copyright', { year: new Date().getFullYear() })}</span>
+          <ThemePicker compact />
+        </div>
       </div>
     </footer>
   );

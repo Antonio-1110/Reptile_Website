@@ -1,89 +1,290 @@
-.pairing-page {
-  max-width: var(--page-frame);
-  margin: 0 auto;
-  padding: 32px var(--page-gutter) 64px;
-  color: var(--color-text);
+.pairing-page .pairing-muted {
+  margin: 0;
+  color: var(--color-text-subtle);
 }
 
-.pairing-page h1 { margin: 0 0 8px; font-size: 1.75rem; }
-
-.pairing-intro, .pairing-muted { color: var(--color-text-muted); }
-
-.pairing-species { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 24px 0; font-weight: 700; }
-
-.pairing-page select {
-  min-height: 40px;
-  padding: 6px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  color: var(--color-text);
-  background: var(--color-surface);
-  font: inherit;
-}
-
-.pairing-parents { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-
-.pairing-parent {
-  padding: 16px;
-  border: 1px solid var(--color-border-muted);
-  border-radius: 12px;
-  background: var(--color-surface);
-}
-
-.pairing-parent h2 { margin: 0 0 12px; font-size: 1.1rem; }
-
-.pairing-genes { display: grid; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
-
-.pairing-genes li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-.pairing-gene-name { min-width: 7em; font-weight: 700; }
-
-.pairing-add { display: flex; flex-wrap: wrap; gap: 8px; }
-
-.pairing-add select { flex: 1 1 160px; }
-
-.pairing-page button {
-  min-height: 40px;
-  padding: 6px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  color: var(--color-text);
-  background: transparent;
-  font: inherit;
-  cursor: pointer;
-}
-
-.pairing-page button:disabled { opacity: 0.5; cursor: default; }
-
-.pairing-page .pairing-remove { min-height: 32px; padding: 2px 10px; }
-
-.pairing-page .pairing-calculate {
-  margin-top: 20px;
-  border-color: var(--color-accent);
-  color: var(--color-on-accent);
-  background: var(--color-accent);
+/* The species picker sits in the heading: it's the first thing to do. */
+.pairing-species {
+  display: grid;
+  gap: 6px;
+  width: min(100%, 360px);
+  margin-top: 6px;
   font-weight: 700;
 }
 
-.pairing-results { margin-top: 32px; }
-
-.pairing-results table { width: 100%; border-collapse: collapse; }
-
-.pairing-results th, .pairing-results td {
-  padding: 10px 8px;
-  border-bottom: 1px solid var(--color-border-muted);
-  text-align: left;
-  vertical-align: top;
+.pairing-page select {
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+  color: var(--color-text);
+  background: var(--color-surface);
+  font: inherit;
 }
 
-.pairing-chance { width: 7em; white-space: nowrap; }
+.pairing-species select {
+  width: 100%;
+}
 
-.pairing-chance small { display: block; color: var(--color-text-subtle); }
+.pairing-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 
-.pairing-look { display: block; font-weight: 700; }
+.pairing-steps li {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  align-items: center;
+  column-gap: 14px;
+}
 
-.pairing-hets { display: block; color: var(--color-text-muted); }
+.tool-page .pairing-steps h2 {
+  margin: 0;
+}
 
-.pairing-note { padding: 10px 12px; border-left: 3px solid var(--color-accent); background: var(--color-surface-muted); }
+.pairing-steps p {
+  grid-column: 1 / -1;
+  color: var(--color-text-muted);
+}
 
-.pairing-error { color: var(--color-danger); }
+.pairing-step-number {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  color: var(--tone-ink);
+  background: var(--tone-bg);
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.pairing-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pairing-picks li {
+  display: grid;
+}
+
+.tool-page .pairing-picks button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+  padding: 14px;
+  border-color: var(--color-border-muted);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  font-weight: 700;
+}
+
+.pairing-picks .species-tile {
+  width: 100%;
+  height: 110px;
+}
+
+.pairing-picks .species-tile > .reptile-art {
+  height: 100%;
+  width: auto;
+}
+
+.pairing-parents {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 18px;
+}
+
+.tool-card.pairing-parent {
+  align-content: start;
+  gap: 14px;
+  padding-top: 0;
+  overflow: hidden;
+}
+
+.pairing-parent-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 calc(-1 * clamp(18px, 1.6vw, 26px));
+  padding: 14px clamp(18px, 1.6vw, 26px);
+  color: var(--tone-ink);
+  background: var(--tone-bg);
+}
+
+.tool-page .pairing-parent-head h2 {
+  margin: 0;
+}
+
+.pairing-symbol {
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+.pairing-genes {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pairing-genes:empty {
+  display: none;
+}
+
+.pairing-genes li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-border-muted);
+}
+
+.pairing-gene-name {
+  flex: 1 1 8em;
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.pairing-page .pairing-remove {
+  min-width: 44px;
+  padding: 0;
+}
+
+.pairing-add {
+  display: flex;
+  gap: 8px;
+}
+
+.pairing-add select {
+  flex: 1;
+  min-width: 0;
+}
+
+.pairing-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+
+.pairing-page .pairing-calculate {
+  min-height: 52px;
+  padding: 12px 34px;
+  font-size: 1.05rem;
+}
+
+.pairing-results {
+  display: grid;
+  gap: 12px;
+}
+
+.pairing-results .section-heading {
+  margin-bottom: 0;
+}
+
+.pairing-results table {
+  width: 100%;
+  overflow: hidden;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.pairing-results th,
+.pairing-results td {
+  padding: 14px clamp(12px, 1.6vw, 26px);
+  border-bottom: 1px solid var(--color-border-muted);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.pairing-results th {
+  color: var(--color-text-subtle);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.pairing-results tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.pairing-chance {
+  width: 1%;
+  min-width: 6.5em;
+  white-space: nowrap;
+}
+
+.pairing-chance strong {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.4rem);
+  line-height: 1.1;
+}
+
+.pairing-chance small {
+  display: block;
+  color: var(--color-text-subtle);
+}
+
+.pairing-look {
+  display: block;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.pairing-hets {
+  display: block;
+  color: var(--color-text-muted);
+}
+
+.pairing-bar {
+  display: block;
+  height: 10px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-surface-muted);
+}
+
+.pairing-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent-bright);
+}
+
+.pairing-note {
+  margin: 0;
+  padding: 12px 18px;
+  border-radius: var(--radius-m);
+  color: var(--tone-ink);
+  background: var(--tone-bg);
+}
+
+@media (max-width: 479px) {
+  .pairing-gene-name {
+    flex-basis: 100%;
+  }
+
+  .pairing-genes select {
+    flex: 1;
+    min-width: 0;
+  }
+}

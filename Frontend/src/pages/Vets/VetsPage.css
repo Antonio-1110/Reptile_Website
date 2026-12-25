@@ -1,27 +1,124 @@
+.vets-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 28px;
+}
+
 .vets-call-first {
+  flex: 1 1 420px;
+  display: flex;
+  align-items: center;
+  min-height: 46px;
   margin: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--color-border);
-  border-left: 4px solid var(--color-accent);
-  border-radius: 10px;
-  background: var(--color-surface);
+  padding: 8px 22px;
+  border-radius: var(--radius-m);
+  color: var(--tone-ink);
+  background: var(--tone-bg);
+  font-weight: 600;
 }
 
-.vets-filter {
-  max-width: 320px;
+.tool-page-inner > .vets-bar > .vets-filter {
+  flex: 0 1 320px;
 }
 
-.tool-card .vets-other-name {
-  margin-top: -4px;
-  color: var(--color-text-muted);
-  font-size: 14px;
+/* Cities flow side by side: each takes as many columns as it has clinics, so a city with one clinic
+   doesn't leave a whole row empty. */
+.vets-cities {
+  --columns: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 14px 18px;
+}
+
+.vets-city {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.vets-city ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .vets-cities { --columns: 2; }
+  .vets-city:not([data-size="1"]) { grid-column: span 2; }
+  .vets-city:not([data-size="1"]) ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 960px) {
+  .vets-cities { --columns: 3; }
+  .vets-city[data-size="3"],
+  .vets-city[data-size="4"] { grid-column: span 3; }
+  .vets-city[data-size="3"] ul,
+  .vets-city[data-size="4"] ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1200px) {
+  .vets-cities { --columns: 4; }
+  .vets-city[data-size="4"] { grid-column: span 4; }
+  .vets-city[data-size="4"] ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.tool-card.vets-clinic {
+  grid-template-rows: auto 1fr auto auto;
+  align-content: stretch;
+  gap: 14px;
+}
+
+.tool-card .vets-other-name,
+.tool-card .vets-address {
+  margin-top: 4px;
+  color: var(--color-text-subtle);
+  font-size: 0.875rem;
+}
+
+.vets-contact {
+  display: grid;
+  gap: 8px;
+}
+
+.tool-card .vets-call {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.paper-theme .tool-card .vets-call {
+  color: var(--color-on-accent);
+}
+
+.vets-contact .tool-actions > a {
+  flex: 1;
 }
 
 .tool-card .vets-checked {
   color: var(--color-text-subtle);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
-.tool-page-lead a {
+.vets-suggest {
+  margin: 8px 0 0;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.vets-suggest a {
   color: var(--color-accent-hover);
+  font-weight: 600;
 }

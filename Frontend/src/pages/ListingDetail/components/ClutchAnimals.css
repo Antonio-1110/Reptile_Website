@@ -6,22 +6,40 @@
 
 .clutch-animals-table {
   width: 100%;
-  border-collapse: collapse;
-  font-size: 15px;
+  border-collapse: separate;
+  border-spacing: 0 8px;
+  font-size: 0.95rem;
 }
 
 .clutch-animals-table th,
 .clutch-animals-table td {
-  padding: 10px 8px;
-  border-bottom: 1px solid var(--color-border-muted);
+  padding: 12px 12px;
   text-align: left;
   vertical-align: middle;
 }
 
+/* Each animal is one rounded row. */
+.clutch-animals-table tbody :is(th, td) { background: var(--color-surface-deep); }
+.clutch-animals-table tbody tr > :first-child { border-radius: var(--radius-m) 0 0 var(--radius-m); }
+.clutch-animals-table tbody tr > :last-child { border-radius: 0 var(--radius-m) var(--radius-m) 0; }
+
 .clutch-animals-table thead th {
+  padding-block: 0;
   color: var(--color-text-subtle);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
+}
+
+.clutch-animals-table th[scope="row"] {
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+}
+
+.clutch-animals-table td:nth-child(4) {
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .clutch-animal--sold th,
@@ -37,22 +55,12 @@
 
 .clutch-animal-status {
   display: inline-block;
-  padding: 2px 8px;
-  border-radius: 4px;
-  color: var(--color-on-accent);
-  background: var(--color-accent);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.clutch-animal-status--reserved {
-  color: var(--color-warning);
-  background: var(--color-warning-bg);
-}
-
-.clutch-animal-status--sold {
-  background: var(--color-danger-strong);
-  color: var(--color-on-accent);
+  padding: 4px 12px;
+  border-radius: 999px;
+  color: var(--tone-ink);
+  background: var(--tone-bg);
+  font-size: 0.8125rem;
+  font-weight: 700;
 }
 
 .clutch-animal-status-select {
@@ -90,8 +98,10 @@
 
   .clutch-animals-table tr {
     display: block;
-    padding: 8px 0;
-    border-bottom: 1px solid var(--color-border-muted);
+    margin-bottom: 10px;
+    padding: 12px 14px;
+    border-radius: var(--radius-m);
+    background: var(--color-surface-deep);
   }
 
   .clutch-animals-table th,
@@ -100,23 +110,26 @@
     gap: 12px;
     justify-content: space-between;
     padding: 4px 0;
-    border-bottom: 0;
+    background: none;
   }
 
-  .clutch-animals-table th[scope="row"] {
-    font-size: 16px;
+  .clutch-animals-table tbody tr > * {
+    border-radius: 0;
   }
 
   .clutch-animals-table td::before {
     content: attr(data-label);
     color: var(--color-text-subtle);
+    font-family: var(--font-body);
     font-size: 13px;
+    font-weight: 400;
   }
 }
 
 /* The animal's passport, under its name. */
 .clutch-animal-passport {
   display: block;
+  font-family: var(--font-body);
   margin-top: 0.2rem;
   font-size: 0.8rem;
   font-weight: 500;

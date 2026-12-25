@@ -113,7 +113,7 @@ export function SellerReviewForm({ profile, onChanged }) {
 
 // The seller's reviews, newest first. `version` changes after the viewer saves or deletes a review,
 // which reloads the first page.
-export function SellerReviewList({ sellerId, totalReviews, version }) {
+export function SellerReviewList({ sellerId, totalReviews, rating, version }) {
   const { t, i18n } = useTranslation();
   const [feed, setFeed] = useState({ reviews: [], count: null, nextPage: 1, loading: true, error: null });
 
@@ -139,6 +139,12 @@ export function SellerReviewList({ sellerId, totalReviews, version }) {
   return (
     <section id="reviews" className="seller-reviews" aria-labelledby="seller-reviews-heading">
       <h2 id="seller-reviews-heading">{t('reviews.heading', { count })}</h2>
+      {count > 0 && rating > 0 && (
+        <p className="review-average" aria-hidden="true">
+          <strong>{Number(rating).toFixed(1)}</strong>
+          <Stars rating={Math.round(rating)} />
+        </p>
+      )}
       {feed.error && <p role="alert" className="review-error">{errorText(t, feed.error)}</p>}
       {feed.loading && feed.reviews.length === 0 && <p className="review-hint">{t('reviews.loading')}</p>}
       {!feed.loading && !feed.error && feed.reviews.length === 0 && <p className="review-hint">{t('reviews.empty')}</p>}

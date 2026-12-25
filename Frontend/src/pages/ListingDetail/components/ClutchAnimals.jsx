@@ -77,7 +77,10 @@ export default function ClutchAnimals({ listing, onListingChange, className = ''
                       {STATUS_OPTIONS.map((status) => <option key={status} value={status}>{t(`listingStatus.${status}`)}</option>)}
                     </select>
                   ) : (
-                    <span className={`clutch-animal-status clutch-animal-status--${animal.status}`}>{t(`listingStatus.${animal.status}`)}</span>
+                    <span
+                      className={`clutch-animal-status clutch-animal-status--${animal.status}`}
+                      data-tone={{ available: 'moss', reserved: 'amber', sold: 'clay' }[animal.status]}
+                    >{t(`listingStatus.${animal.status}`)}</span>
                   )}
                 </td>
               </tr>

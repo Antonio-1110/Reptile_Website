@@ -1,35 +1,121 @@
 .site-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px 20px;
-  padding: 20px 16px;
-  border-top: 1px solid var(--color-border-muted);
-  color: var(--color-text-subtle);
-  background-color: var(--color-page);
-  font-size: 0.875rem;
+  padding: 56px var(--page-gutter) 28px;
+  color: var(--color-on-footer);
+  background-color: var(--color-footer);
+  font-size: 0.95rem;
+}
+
+/* The marketplace loads more as you scroll: until the last listing is in, a footer would only flash
+   past and be pushed away again. The marker is MarketplacePage's. */
+.paper-theme:has([data-more-to-come="true"]) > .site-footer {
+  display: none;
+}
+
+.site-footer-inner {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) minmax(0, 3fr);
+  gap: 40px clamp(32px, 6vw, 120px);
+  max-width: var(--page-max);
+  margin: 0 auto;
+}
+
+.site-footer-brand p {
+  max-width: 30ch;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.site-footer-brand .site-footer-name {
+  margin-bottom: 8px;
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
 }
 
 .site-footer nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 28px 24px;
+}
+
+.site-footer-group h2 {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.site-footer ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .site-footer a {
-  color: var(--color-text-muted);
+  display: inline-block;
+  padding: 5px 0;
+  color: inherit;
+  text-decoration: underline transparent;
+  text-underline-offset: 4px;
+  opacity: 0.85;
 }
 
 .site-footer a:hover,
 .site-footer a:focus-visible {
-  color: var(--color-text);
-  text-decoration: underline;
+  opacity: 1;
+  text-decoration-color: currentcolor;
 }
 
-.site-footer-theme {
-  flex-basis: 100%;
+.site-footer a:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 3px;
+}
+
+.site-footer-base {
+  grid-column: 1 / -1;
   display: flex;
-  justify-content: center;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding-top: 24px;
+  border-top: 1px solid color-mix(in srgb, var(--color-on-footer) 20%, transparent);
+  font-size: 0.875rem;
+}
+
+.site-footer .theme-picker-legend {
+  color: inherit;
+}
+
+.site-footer .theme-picker-option {
+  border-color: color-mix(in srgb, var(--color-on-footer) 30%, transparent);
+  color: var(--color-on-footer);
+  background: transparent;
+}
+
+.site-footer .theme-picker-option:has(input:checked) {
+  border-color: var(--color-on-footer);
+  color: var(--color-footer);
+  background: var(--color-on-footer);
+}
+
+.site-footer .theme-picker-option:has(input:focus-visible) {
+  outline-color: var(--color-on-footer);
+}
+
+@media (max-width: 767px) {
+  .site-footer {
+    padding-top: 40px;
+  }
+
+  .site-footer-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .site-footer nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

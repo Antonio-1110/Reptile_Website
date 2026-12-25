@@ -71,7 +71,7 @@ export default {
     confirm: "支付 {{price}}",
     pending: "等待你的 {{price}} 款項入帳。只要你的款項比其他人先入帳，這隻個體就是你的。",
     pending_equipment: "等待你的 {{price}} 款項入帳。只要你的款項比其他人先入帳，這件物品就是你的。",
-    signIn: "請先登入才能直接購買。",
+    signIn: "請先登入才能直接購買",
     paidToast: "已收到款項，這隻個體是你的了！",
     paidToast_equipment: "已收到款項，這件物品是你的了！",
     pendingToast: "正在等待你的付款，最先入帳者得。",

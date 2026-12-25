@@ -3,8 +3,9 @@
   margin-top: 20px;
   padding: 22px;
   border: 1px solid var(--color-border-muted);
-  border-radius: 18px;
-  background: var(--color-surface-deep);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
   color: var(--color-text-muted);
 }
 
@@ -19,7 +20,8 @@
 .seller-application-status-title {
   margin: 0;
   color: var(--color-text);
-  font-size: 20px;
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
 }
 
 .seller-application-intro,
@@ -58,8 +60,8 @@
   box-sizing: border-box;
   padding: 10px 12px;
   border: 1px solid var(--color-border);
-  border-radius: 10px;
-  background: var(--color-surface);
+  border-radius: var(--radius-s);
+  background: var(--color-surface-deep);
   color: var(--color-text);
   font: inherit;
 }
@@ -85,8 +87,9 @@
 
 .seller-application-submit,
 .seller-application-cancel {
-  padding: 10px 18px;
-  border-radius: 10px;
+  min-height: 44px;
+  padding: 10px 22px;
+  border-radius: 999px;
   font: inherit;
   font-weight: 700;
   cursor: pointer;

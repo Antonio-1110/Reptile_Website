@@ -19,7 +19,7 @@ export default function InviteSection({ profile }) {
   };
 
   return (
-    <section className="account-settings-section" id="invite">
+    <section className="account-settings-section tool-card" id="invite">
       <h2 className="account-settings-section-title">{t("sellerTools.invite.title")}</h2>
       <p className="account-settings-plan-limits">{t("sellerTools.invite.lead")}</p>
       <div className="account-settings-field">
