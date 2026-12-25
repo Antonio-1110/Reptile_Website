@@ -352,6 +352,8 @@ html:lang(zh-Hant) :is(.home-featured-heading h2, .home-story h2) {
 }
 
 .home-compare-head span:last-child {
+  /* Lines up with the text inside the tinted Reptilian cells below. */
+  padding-left: 0.9rem;
   color: var(--color-accent);
 }
 
