@@ -97,7 +97,7 @@
   background: var(--color-border-muted);
 }
 
-/* The Community menu opens under its button from the left, and its button looks like the header links. */
+/* The Explore menu (CommunityMenu) opens under its button from the left, and its button looks like the header links. */
 .communityMenuList { right: auto; left: 0; }
 .communityMenuToggle {
   display: inline-flex;

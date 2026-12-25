@@ -2,7 +2,7 @@ export default {
   navLabel: "Site links",
   tagline: "Taiwan's marketplace for reptiles and the people who keep them.",
   market: "Marketplace",
-  community: "Community",
+  community: "Explore",
   care: "Care and breeding",
   legal: "About",
   browse: "Browse listings",

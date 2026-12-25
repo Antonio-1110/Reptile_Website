@@ -1,6 +1,6 @@
 export default {
   calculators: "Calculators",
-  community: "Community",
+  community: "Explore",
   postListing: "Post a listing",
   backToMarketplace: "Back to marketplace",
   auctions: "Auctions",
