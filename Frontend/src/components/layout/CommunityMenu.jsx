@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 // The pages keepers use together rather than to buy or sell one listing, behind the header's
-// "Community" button. Same disclosure pattern as the account menu: a button and a list of links.
+// "Explore" button. Same disclosure pattern as the account menu: a button and a list of links.
 export default function CommunityMenu() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);

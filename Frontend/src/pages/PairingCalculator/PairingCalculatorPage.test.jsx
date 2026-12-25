@@ -22,13 +22,27 @@ describe("PairingCalculatorPage", () => {
   it("offers only species with genes and shows the odds", async () => {
     render(<MemoryRouter><PairingCalculatorPage /></MemoryRouter>);
     const species = await screen.findByRole("combobox");
+    fireEvent.click(species);
     expect(screen.queryByRole("option", { name: /Corn/ })).toBeNull();
-    fireEvent.change(species, { target: { value: "1" } });
+    fireEvent.click(screen.getByRole("option", { name: "Ball Pythons" }));
+    expect(screen.queryByRole("listbox")).toBeNull();
     const [addToFirst] = screen.getAllByRole("combobox", { name: /Add a gene/ });
     fireEvent.change(addToFirst, { target: { value: "10" } });
     fireEvent.click(screen.getAllByRole("button", { name: "Add" })[0]);
     fireEvent.click(screen.getByRole("button", { name: "Calculate odds" }));
     expect(await screen.findByText("67% het Pied")).toBeTruthy();
     expect(screen.getByText("25%")).toBeTruthy();
+  });
+
+  it("picks a species with the keyboard, and Escape closes the list", async () => {
+    render(<MemoryRouter><PairingCalculatorPage /></MemoryRouter>);
+    const species = await screen.findByRole("combobox", { name: /Choose a species/ });
+    fireEvent.keyDown(species, { key: "ArrowDown" });
+    expect(species.getAttribute("aria-activedescendant")).toBe(screen.getByRole("option").id);
+    fireEvent.keyDown(species, { key: "Escape" });
+    expect(screen.queryByRole("listbox")).toBeNull();
+    fireEvent.keyDown(species, { key: "Enter" });
+    fireEvent.keyDown(species, { key: "Enter" });
+    expect(screen.getByRole("combobox", { name: /Species Ball Pythons/ })).toBeTruthy();
   });
 });

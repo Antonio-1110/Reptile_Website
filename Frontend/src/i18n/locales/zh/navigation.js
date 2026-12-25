@@ -1,6 +1,6 @@
 export default {
   calculators: "計算器",
-  community: "社群",
+  community: "探索",
   postListing: "新增刊登",
   backToMarketplace: "返回市集",
   auctions: "競標",

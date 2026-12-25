@@ -4,13 +4,14 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { calculatePairing, GENE_STATES, getGenes } from "../../api/geneticsApi";
 import { getSpecies } from "../../api/listingsApi";
-import { SpeciesTile } from "../../components/art/ReptileArt";
+import ReptileArt from "../../components/art/ReptileArt";
+import { speciesKind, speciesTone } from "../../components/art/speciesArt";
 import EmptyState from "../../components/ui/EmptyState";
-import PageHero from "../../components/ui/PageHero";
+import "../../components/ui/PageHero.css";
 import SectionHeading from "../../components/ui/SectionHeading";
-import { getSpeciesLabel } from "../../constants/species";
 import usePageMeta from "../../hooks/usePageMeta";
 import { toErrorState, errorText } from "../../utils/errorState";
+import SpeciesPicker from "./SpeciesPicker";
 
 const POSSIBLE_HET_CHANCES = [0.5, 0.66];
 const STEPS = ["species", "genes", "odds"];
@@ -99,6 +100,9 @@ export default function PairingCalculatorPage() {
   }, [species, genes]);
   const speciesGenes = useMemo(() => (genes || []).filter((gene) => String(gene.species) === speciesId), [genes, speciesId]);
 
+  const chosen = speciesWithGenes.find((item) => String(item.id) === speciesId);
+  const parentKind = chosen ? speciesKind(chosen.name) : "snake";
+
   const chooseSpecies = (value) => {
     setSpeciesId(value);
     setParentA([]);
@@ -121,17 +125,16 @@ export default function PairingCalculatorPage() {
   return (
     <main className="tool-page pairing-page">
       <div className="tool-page-inner">
-        <PageHero title={t("pairing.title")} lead={t("pairing.intro")} scene="pairing" tone="moss">
-          {genes && (
-            <label className="pairing-species">
-              <span>{t("pairing.species")}</span>
-              <select value={speciesId} onChange={(event) => chooseSpecies(event.target.value)}>
-                <option value="">{t("pairing.chooseSpecies")}</option>
-                {speciesWithGenes.map((item) => <option key={item.id} value={item.id}>{getSpeciesLabel(t, item.name)}</option>)}
-              </select>
-            </label>
-          )}
-        </PageHero>
+        {/* The two parents stand on either side of the picker, and become the species you choose. */}
+        <header className="page-hero pairing-hero" data-tone={chosen ? speciesTone(chosen.name) : "moss"}>
+          <span className="pairing-hero-parent"><ReptileArt kind={parentKind} /><b aria-hidden="true">♀</b></span>
+          <div className="page-hero-text">
+            <h1>{t("pairing.title")}</h1>
+            <p className="page-hero-lead">{t("pairing.intro")}</p>
+            {genes && <SpeciesPicker species={speciesWithGenes} value={speciesId} onChange={chooseSpecies} />}
+          </div>
+          <span className="pairing-hero-parent"><ReptileArt kind={parentKind} /><b aria-hidden="true">♂</b></span>
+        </header>
         {!genes && !error && <p role="status">{t("pairing.loading")}</p>}
         {!genes && error && <EmptyState tone="error" title={errorText(t, error)} />}
 
@@ -146,22 +149,6 @@ export default function PairingCalculatorPage() {
             ))}
           </ol>
         )}
-        {!speciesId && speciesWithGenes.length > 0 && (
-          <section aria-labelledby="pairing-pick">
-            <SectionHeading id="pairing-pick" title={t("pairingGuide.pick")} />
-            <ul className="pairing-picks">
-              {speciesWithGenes.map((item) => (
-                <li key={item.id}>
-                  <button type="button" onClick={() => chooseSpecies(String(item.id))}>
-                    <SpeciesTile name={item.name} />
-                    <span>{getSpeciesLabel(t, item.name)}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
         {speciesId && (
           <>
             <div className="pairing-parents">

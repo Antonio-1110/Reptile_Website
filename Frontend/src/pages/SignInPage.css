@@ -256,27 +256,27 @@
   }
 }
 
-/* A drawing beside the sign-in card, only where there's room for it next to the two-column form
-   (so it never pushes anything below the fold). */
-.authScene {
+/* Drawings on both sides of the card, which stays in the middle, only where there's room for both. */
+.authSide {
   display: none;
 }
 
-@media (min-width: 1360px) {
-  /* Wrapping makes the row as tall as the card, so the picture matches it instead of the screen. */
-  .authPage { gap: 24px; flex-wrap: wrap; align-content: flex-start; }
-
-  .authScene {
+@media (min-width: 1200px) {
+  .authPage:has(.authSide) {
     display: grid;
-    place-items: center;
-    align-self: stretch;
-    width: clamp(360px, 30vw, 600px);
-    min-height: 460px;
-    padding: 32px;
-    border-radius: var(--radius-l);
-    color: var(--tone-ink);
-    background: var(--tone-bg);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px) minmax(0, 1fr);
+    justify-items: center;
+    align-content: start;
+    align-items: center;
+    padding-top: clamp(24px, 14vh - 70px, 150px);
   }
 
-  .authScene > .scene-art { width: 100%; }
+  .authPage:has(.authSide):has(.googleSignIn) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 820px) minmax(0, 1fr);
+  }
+
+  .authSide {
+    display: block;
+    width: min(82%, 340px);
+  }
 }

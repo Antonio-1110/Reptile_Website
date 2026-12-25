@@ -11,8 +11,8 @@ import "./HomePage.css";
 import { Link } from "react-router";
 import useFeature from "../hooks/useFeature";
 import SceneArt from "../components/art/SceneArt";
-import { listingPagePath } from "../api/listingsApi";
-import { formatMoney } from "../utils/auctionFormat";
+import monitorSmall from "../assets/savannah-monitor-900.webp";
+import monitorLarge from "../assets/savannah-monitor-1800.webp";
 
 // Why sell here rather than in a LINE or Facebook group. The auction point only shows while auctions are on.
 const HOME_POINTS = ["findable", "allowed", "privacy"];
@@ -29,12 +29,10 @@ const EXPLORE = [
   ["shop", "/sell-on-reptilian", "sellOnReptilian.footerLink", "amber"],
 ];
 
-const HERO_PHOTOS = 3;
-
 const pickFeaturedListings = (listings) => [...listings].sort(() => Math.random() - 0.5).slice(0, 6);
 
 export default function HomePage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const auctionsOn = useFeature("auctions");
   const points = auctionsOn ? [...HOME_POINTS, "auctions"] : HOME_POINTS;
   const [listings, setListings] = useState([]);
@@ -73,8 +71,6 @@ export default function HomePage() {
   }, []);
 
   const refreshFeatured = () => setFeaturedListings(pickFeaturedListings(listings));
-  // Real animals in the heading once there are enough photos to fill it; the drawing until then.
-  const heroPhotos = listings.filter((listing) => listing.image && listing.price != null && !listing.isRehoming).slice(0, HERO_PHOTOS);
   return (
     <div className="home-page">
       <section className="home-hero" data-tone="moss">
@@ -87,20 +83,18 @@ export default function HomePage() {
               <Link to="/sell" className="home-secondary-action">{t("home.sell")}</Link>
             </div>
           </div>
-          {heroPhotos.length === HERO_PHOTOS ? (
-            <ul className="home-hero-photos" aria-label={t("homeExplore.heroPhotoLabel")}>
-              {heroPhotos.map((listing) => (
-                <li key={listing.id}>
-                  <Link to={listingPagePath(listing.id, "live_animal")}>
-                    <img src={listing.thumbnail || listing.image} alt="" decoding="async" />
-                    <span className="home-hero-photo-title">{listing.title}</span>
-                    <span className="home-hero-photo-price">{formatMoney(listing.price, "TWD", i18n.resolvedLanguage)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : <SceneArt scene="home" className="home-hero-art" />}
         </div>
+        {/* The site owner's own savannah monitor, where Reptilian started. It stays on the home page. */}
+        <img
+          className="home-hero-photo"
+          src={monitorLarge}
+          srcSet={`${monitorSmall} 900w, ${monitorLarge} 1800w`}
+          sizes="(max-width: 1023px) 100vw, 60vw"
+          width="1800"
+          height="1242"
+          alt={t("homeExplore.monitorAlt")}
+          fetchPriority="high"
+        />
       </section>
       <section className="home-featured">
         <div className="home-featured-inner">
