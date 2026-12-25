@@ -9,9 +9,12 @@
   margin: 0 auto;
 }
 
-/* Colour from edge to edge, with the newest animals (or the site's drawing) beside the words. */
+/* Colour from edge to edge, with the savannah monitor beside the words. */
 .home-hero {
   position: relative;
+  display: grid;
+  align-items: center;
+  min-height: clamp(440px, 34vw, 680px);
   isolation: isolate;
   overflow: hidden;
   padding: clamp(2.5rem, 5vw, 5rem) var(--page-gutter);
@@ -19,31 +22,11 @@
   background: var(--tone-bg);
 }
 
-/* Scales, fading in away from the words. */
-.home-hero::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background:
-    radial-gradient(circle at 50% 0, transparent 26px, var(--tone-mid) 26.5px 27.5px, transparent 28px) 0 0 / 58px 34px,
-    radial-gradient(circle at 50% 0, transparent 26px, var(--tone-mid) 26.5px 27.5px, transparent 28px) 29px 17px / 58px 34px;
-  opacity: 0.55;
-  mask-image: linear-gradient(100deg, transparent 40%, #000);
-}
-
-.home-hero-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-  gap: 2rem clamp(2rem, 5vw, 6rem);
-  align-items: center;
-}
-
 .home-hero h1 {
   max-width: 14ch;
   margin: 0;
   font-family: var(--font-heading);
-  font-size: clamp(2.6rem, 1.5rem + 3.6vw, 5.2rem);
+  font-size: clamp(2.6rem, 1.1rem + 3.1vw, 5.2rem);
   font-weight: 700;
   line-height: 1.02;
   letter-spacing: -0.025em;
@@ -59,89 +42,22 @@ html:lang(zh-Hant) .home-hero h1 {
 }
 
 .home-hero-text > p {
-  max-width: 36rem;
+  max-width: min(36rem, 38vw); /* clear of the photo */
   margin: 1.4rem 0 0;
   font-size: clamp(1.05rem, 1rem + 0.25vw, 1.2rem);
   line-height: 1.6;
 }
 
-.home-hero-art {
-  max-width: 620px;
-  margin: 0 auto;
-}
-
-.home-hero-photos {
-  display: flex;
-  justify-content: center;
-  margin: 0;
-  padding: 1.5rem 0;
-  list-style: none;
-}
-
-.home-hero-photos li {
-  flex: 0 1 270px;
-  min-width: 0;
-  rotate: -5deg;
-}
-
-.home-hero-photos li + li {
-  margin-left: -2.5rem;
-}
-
-.home-hero-photos li:nth-child(2) {
-  z-index: 1;
-  rotate: 1.5deg;
-  translate: 0 -1.25rem;
-}
-
-.home-hero-photos li:nth-child(3) {
-  rotate: 6deg;
-  translate: 0 0.75rem;
-}
-
-.home-hero-photos a {
-  display: grid;
-  gap: 2px;
-  padding: 10px 10px 14px;
-  border-radius: 12px;
-  color: var(--color-text);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-raised);
-  text-decoration: none;
-  transition: transform 0.2s;
-}
-
-.home-hero-photos a:hover {
-  transform: translateY(-6px);
-}
-
-.home-hero-photos a:focus-visible {
-  outline: 3px solid var(--tone-ink);
-  outline-offset: 3px;
-}
-
-.home-hero-photos img {
-  width: 100%;
-  margin-bottom: 8px;
-  border-radius: 6px;
-  aspect-ratio: 1;
+/* The photo fills the far side from edge to edge and melts into the hero's colour under the words. */
+.home-hero-photo {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 60%;
+  height: 100%;
   object-fit: cover;
-  background: var(--color-surface-muted);
-}
-
-.home-hero-photo-title {
-  overflow: hidden;
-  padding: 0 4px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.home-hero-photo-price {
-  padding: 0 4px;
-  font-family: var(--font-heading);
-  font-size: 1.15rem;
-  font-weight: 700;
+  object-position: 60% 40%;
+  mask-image: linear-gradient(90deg, transparent, #000 40%);
 }
 
 .home-explore {
@@ -206,7 +122,6 @@ html:lang(zh-Hant) .home-hero h1 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-hero-photos a:hover,
   .home-explore-card:hover {
     transform: none;
   }
@@ -399,15 +314,6 @@ html:lang(zh-Hant) :is(.home-featured-heading h2, .home-story h2) {
 }
 
 @media (max-width: 800px) {
-  .home-hero {
-    padding: 2.25rem var(--page-gutter) 1.5rem;
-  }
-
-  .home-hero-inner {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
-  }
-
   .home-explore {
     padding-bottom: 3rem;
   }
@@ -466,5 +372,36 @@ html:lang(zh-Hant) :is(.home-featured-heading h2, .home-story h2) {
     margin-bottom: 0.15rem;
     font-size: 0.8rem;
     font-weight: 600;
+  }
+}
+
+@media (max-width: 1023px) {
+  .home-hero {
+    min-height: 0;
+    padding: 2.25rem 0 0;
+  }
+
+  .home-hero-inner {
+    padding: 0 var(--page-gutter);
+  }
+
+  /* Below the words, whole, fading in from the top. */
+  .home-hero-photo {
+    position: static;
+    width: 100%;
+    height: auto;
+    margin-top: -1rem;
+    aspect-ratio: 16 / 9;
+    mask-image: linear-gradient(transparent, #000 30%);
+  }
+
+  .home-hero-text > p {
+    max-width: 36rem;
+  }
+}
+
+@media (max-width: 599px) {
+  .home-hero-photo {
+    aspect-ratio: 4 / 3;
   }
 }
