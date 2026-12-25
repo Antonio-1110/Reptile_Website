@@ -7,6 +7,7 @@ import BuyNowPanel from './components/BuyNowPanel';
 import ClutchAnimals from './components/ClutchAnimals';
 import ContactSellerPanel from './components/ContactSellerPanel';
 import MessageOnLineButton from './components/MessageOnLineButton';
+import HeroPhoto from './components/HeroPhoto';
 import ImageLightbox from './components/ImageLightbox';
 import ListingQuestions from './components/ListingQuestions';
 import MakeOfferPanel from './components/MakeOfferPanel';
@@ -203,22 +204,15 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
 
         <div className="listing-detail-layout">
           <section className="listing-detail-gallery">
-            <div className="listing-detail-hero-frame">
-              {selectedImage ? (
-                <button
-                  type="button"
-                  className="listing-detail-hero-button"
-                  style={{ '--photo': `url(${JSON.stringify(selectedImage)})` }}
-                  onClick={() => setExpandedImage(selectedImage)}
-                >
-                  <img className="listing-detail-hero-image" src={selectedImage} alt={listing.title} />
-                </button>
-              ) : (
-                isEquipment
+            {selectedImage ? (
+              <HeroPhoto src={selectedImage} alt={listing.title} onExpand={() => setExpandedImage(selectedImage)} />
+            ) : (
+              <div className="listing-detail-hero-frame">
+                {isEquipment
                   ? <div className="listing-detail-hero-empty listing-detail-hero-empty--equipment" data-tone="amber" aria-hidden="true"><SceneArt scene="shop" /></div>
-                  : <SpeciesTile name={listing.species} className="listing-detail-hero-empty" />
-              )}
-            </div>
+                  : <SpeciesTile name={listing.species} className="listing-detail-hero-empty" />}
+              </div>
+            )}
 
             {listing.gallery.length > 1 && (
               <div className="listing-detail-thumbnails">

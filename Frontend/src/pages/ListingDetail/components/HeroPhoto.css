@@ -1,0 +1,62 @@
+/* The frame takes the first photo's own shape, so that photo fills it edge to edge, up to the height one
+   screen can show. It can also be stretched taller by the column beside it. */
+.hero-photo {
+  position: relative;
+  display: grid;
+  flex: 1;
+  overflow: hidden;
+  background: var(--color-surface-muted);
+}
+
+/* In the flow in the photo's place: this sets the frame's height, and the photo fits whatever that becomes. */
+.hero-photo::before {
+  content: '';
+  width: 100%;
+  min-height: 180px;
+  max-height: 70vh;
+  aspect-ratio: var(--photo-ratio, 4 / 3);
+}
+
+.hero-photo-button {
+  position: absolute;
+  isolation: isolate;
+  inset: 0;
+  overflow: hidden;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+/* A photo whose shape is too different to fill the frame is shown whole, on a soft copy of itself. */
+.hero-photo-button.is-whole::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -40px;
+  background: var(--photo) center / cover;
+  filter: blur(28px) saturate(1.1);
+  opacity: 0.75;
+}
+
+.hero-photo-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.is-whole > .hero-photo-image { object-fit: contain; }
+
+.hero-photo-button:focus-visible {
+  outline: 2px solid var(--color-accent-bright);
+  outline-offset: -4px; /* the frame clips */
+}
+
+@media (min-width: 901px) {
+  /* What's left of the screen under the header and the back link. */
+  .hero-photo::before {
+    min-height: 320px;
+    max-height: max(360px, calc(100vh - var(--header-height, 82px) - 80px));
+  }
+}
