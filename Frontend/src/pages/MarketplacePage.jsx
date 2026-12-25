@@ -11,6 +11,7 @@ import { DEFAULT_LISTING_SORT, LISTING_SORTS, SEARCH_LISTING_SORT, sortOptionsFo
 import useDebouncedValue from "../hooks/useDebouncedValue";
 import usePageMeta from "../hooks/usePageMeta";
 import { buildMarketplaceUrl, readMarketplaceCategory, withMarketplaceCategory } from "../utils/marketplaceSearch";
+import { rememberMarketplace } from "../utils/marketplaceReturn";
 import { Link, useLocation, useNavigate } from "react-router";
 import BookmarkIcon from "../components/ui/BookmarkIcon";
 
@@ -37,8 +38,8 @@ export default function MarketplacePage({ searchTerm = "", searchTags = [], onCl
   // "live_animal" or "equipment": which kind of listing the whole page shows. It lives in the URL,
   // so a link to the other category (or Back) switches it without remounting the page.
   const category = readMarketplaceCategory(location.search);
-  // ?filters= brings the sidebar back after signing in to save a search (see saveSearch); it then
-  // leaves the URL, which would go stale as the filters change.
+  // ?filters= brings the sidebar back after signing in to save a search (see saveSearch) or from a
+  // listing (see marketplaceReturn); it then leaves the URL, which would go stale as the filters change.
   const [filters, setFilters] = useState(() => {
     const restored = new URLSearchParams(location.search).get("filters");
     return restored ? { ...initialFilters, ...parseListingQuery(restored).filters } : initialFilters;
@@ -64,6 +65,8 @@ export default function MarketplacePage({ searchTerm = "", searchTags = [], onCl
     () => ({ category, search: searchTerm, tags: searchTags, filters: debouncedFilters, ordering: LISTING_SORTS[sort] }),
     [category, searchTerm, searchTags, debouncedFilters, sort],
   );
+
+  useEffect(() => rememberMarketplace(location.search, listingQueryString(query)), [location.search, query]);
 
   // Loads one page for the current query. Responses for an outdated query are dropped, so changing a
   // filter mid-request can't mix old results into the new list.

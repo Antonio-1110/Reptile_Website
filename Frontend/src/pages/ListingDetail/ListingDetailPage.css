@@ -19,97 +19,103 @@
 .listing-detail-inner {
   max-width: var(--page-frame);
   margin: 0 auto;
-  padding: 24px var(--page-gutter) 48px;
+  padding: 0 var(--page-gutter) 48px;
 }
 
+/* A slim strip under the site header that stays while the page scrolls, so the way back is always there.
+   It has its own space rather than floating over the photo or the buttons. */
 .listing-detail-topbar {
+  --topbar-height: 56px;
+  position: sticky;
+  z-index: 10;
+  top: var(--header-height, 82px);
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  margin-bottom: 24px;
+  min-height: var(--topbar-height);
+  margin: 0 calc(-1 * var(--page-gutter)) 8px;
+  padding: 0 var(--page-gutter);
+  background: var(--color-page);
 }
 
 /* The topbar's own spacing places the back link here, next to the seller's name. */
-.listing-detail-topbar .back-link { margin-bottom: 0; }
+.listing-detail-topbar .back-link { flex: none; align-self: center; margin-bottom: 0; background: var(--color-surface); }
 
 .listing-detail-seller-tag {
+  min-width: 0;
+  overflow: hidden;
   color: var(--color-text-faint);
   font-size: 14px;
   text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .listing-detail-seller-tag:hover { color: var(--color-text-muted); text-decoration: underline; }
 
 /* --- Layout ---
-   A long left column (photos, then everything you read) and a summary panel on the right that stays
-   in view while you scroll it, so the two columns never need matching heights. On narrow screens it
-   stacks as photos → summary → the rest. */
+   One solid sheet ruled into parts, with no gaps between them. However short or long a seller's text
+   is, no hole opens in the page: the photo takes up any height the side column needs. Photos and words
+   on the left, the summary and the facts beside them. On narrow screens it stacks: photos, summary,
+   facts, words. */
 .listing-detail-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(340px, clamp(440px, 28vw, 580px));
-  /* The second row takes any leftover height, so a tall summary never opens a gap under the photos. */
-  grid-template-rows: auto 1fr;
+  grid-template-rows: 1fr auto;
   grid-template-areas:
-    "gallery summary"
-    "content summary";
-  gap: 24px;
-}
-
-.listing-detail-gallery { grid-area: gallery; min-width: 0; }
-
-.listing-detail-summary {
-  grid-area: summary;
-  align-self: start;
-  min-width: 0;
-}
-
-.listing-detail-content {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-area: content;
-  align-content: start;
-  gap: 24px;
-  min-width: 0;
-}
-
-/* Pin the summary on screens tall enough for it. If it still grows past the screen (e.g. the contact
-   preview opens), it scrolls on its own, so its bottom buttons are never out of reach. */
-@media (min-width: 901px) and (min-height: 760px) {
-  /* Not the auction panel: it's taller than most screens, and pinning it would hide its lower half. */
-  .listing-detail-summary:not(.listing-detail-summary--auction) {
-    position: sticky;
-    /* Clears the sticky site header (about 82px tall; see components/layout/Header.css). */
-    top: 98px;
-    max-height: calc(100vh - 98px - 16px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-}
-
-@media (max-width: 900px) {
-  .listing-detail-layout {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
-    grid-template-areas:
-      "gallery"
-      "summary"
-      "content";
-  }
-}
-
-.listing-detail-card {
+    "gallery side"
+    "content side";
+  overflow: clip; /* unlike hidden, this keeps position: sticky working inside */
   border: 1px solid var(--color-border-muted);
   border-radius: var(--radius-l);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
 }
 
+.listing-detail-gallery { grid-area: gallery; min-width: 0; }
+.listing-detail-content { grid-area: content; min-width: 0; }
+.listing-detail-summary { grid-area: side; align-self: start; min-width: 0; }
+
+/* The rules between the parts. The left column draws the upright one, as it always runs the full height. */
+.listing-detail-gallery,
+.listing-detail-content { border-right: 1px solid var(--color-border-muted); }
+.listing-detail-section { border-top: 1px solid var(--color-border-muted); }
+
+/* Follows the reader. Taller than the screen, it scrolls until its end shows and stays there. */
+@media (min-width: 901px) {
+  .listing-detail-summary {
+    position: sticky;
+    top: min(var(--header-height, 82px) + 56px, 100vh - var(--side-height, 0px));
+  }
+}
+
+@media (max-width: 900px) {
+  .listing-detail-topbar { --topbar-height: 48px; margin-bottom: 0; }
+
+  .listing-detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas:
+      "gallery"
+      "side"
+      "content";
+  }
+
+  .listing-detail-gallery,
+  .listing-detail-content { border-right: 0; }
+}
+
 /* --- Gallery --- */
-.listing-detail-gallery { overflow: hidden; }
+.listing-detail-gallery {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
 
 .listing-detail-hero-frame {
+  display: grid;
+  flex: 1;
   overflow: hidden;
   background: var(--color-surface-muted);
 }
@@ -118,7 +124,8 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  display: block;
+  display: grid;
+  align-items: center;
   width: 100%;
   padding: 0;
   border: none;
@@ -156,6 +163,25 @@
   aspect-ratio: 4 / 3;
   max-height: min(68vh, 760px);
   object-fit: contain;
+}
+
+/* Beside the side column the frame sets the height: a good share of the screen, or whatever is left over
+   when that's more. The photo is taken out of the flow so its own size can't stretch it further. */
+@media (min-width: 901px) {
+  .listing-detail-hero-frame {
+    position: relative;
+    min-height: min(60vh, 700px, 40vw);
+  }
+
+  .listing-detail-hero-image,
+  .listing-detail-hero-empty {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+  }
 }
 
 .listing-detail-thumbnails {
@@ -198,7 +224,6 @@
   gap: 8px;
   margin: 0 calc(-1 * clamp(16px, 1.6vw, 24px));
   padding: 16px clamp(16px, 1.6vw, 24px) 18px;
-  border-radius: calc(var(--radius-l) - 1px) calc(var(--radius-l) - 1px) 0 0;
   color: var(--tone-ink);
   background: var(--tone-bg);
 }
@@ -511,17 +536,6 @@ html:lang(zh-Hant) .listing-detail-title { font-size: 1.9rem; line-height: 1.25;
   font-weight: 700;
 }
 
-/* The words and the facts side by side when the column has room. */
-.listing-detail-overview {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 24px;
-}
-
-.listing-detail-about { flex: 1.6 1 380px; min-width: 0; }
-.listing-detail-factbox { flex: 1 1 300px; min-width: 0; }
-
 .listing-detail-about p {
   max-width: 68ch;
   margin: 0;
@@ -538,9 +552,15 @@ html:lang(zh-Hant) .listing-detail-title { font-size: 1.9rem; line-height: 1.25;
   font-size: 1.15rem;
 }
 
+/* The facts close the side column, ruled off from edge to edge like the head. */
+.listing-detail-factbox {
+  margin: 4px calc(-1 * clamp(16px, 1.6vw, 24px)) 0;
+  padding: clamp(16px, 1.6vw, 24px) clamp(16px, 1.6vw, 24px) 0;
+}
+
 .listing-detail-facts-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px 20px;
   margin: 0;
 }
@@ -562,7 +582,6 @@ html:lang(zh-Hant) .listing-detail-title { font-size: 1.9rem; line-height: 1.25;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  border-color: transparent;
   color: var(--tone-ink);
   background: var(--tone-bg);
 }
@@ -586,7 +605,7 @@ html:lang(zh-Hant) .listing-detail-title { font-size: 1.9rem; line-height: 1.25;
 .listing-detail-passport a:focus-visible { outline: 3px solid var(--tone-ink); outline-offset: 3px; }
 
 @media (max-width: 560px) {
-  .listing-detail-inner { padding: 16px 16px 40px; }
+  .listing-detail-inner { padding-bottom: 40px; }
   .listing-detail-bid-price strong { font-size: 2.2rem; }
 }
 
@@ -598,6 +617,7 @@ html:lang(zh-Hant) .listing-detail-title { font-size: 1.9rem; line-height: 1.25;
   display: grid;
   align-content: start;
   gap: 1rem;
+  padding: 24px;
 }
 
 /* Over every look (see .paper-theme in index.css). */
