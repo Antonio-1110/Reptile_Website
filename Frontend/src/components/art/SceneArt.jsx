@@ -172,3 +172,29 @@ export default function SceneArt({ scene, className = '' }) {
     </svg>
   );
 }
+
+// A pair of drawings for either side of something centred: the same circle and the same size, with two
+// animals each, so the two sides weigh the same.
+const SIDES = {
+  left: (
+    <>
+      <g transform={at(66, 26, 1.35, 8)}><Gecko /></g>
+      <g transform={at(14, 178, 1.15, -8)}><Snake /></g>
+    </>
+  ),
+  right: (
+    <>
+      <g transform={at(56, 26, 1.35)}><Chameleon /></g>
+      <g transform={at(94, 172, 1.15, 14)}><Turtle /></g>
+    </>
+  ),
+};
+
+export function SideArt({ side, className = '' }) {
+  return (
+    <svg viewBox="0 0 260 330" className={className} data-tone="moss" aria-hidden="true" focusable="false">
+      <circle cx="130" cy="165" r="122" fill="var(--tone-bg)" />
+      {SIDES[side]}
+    </svg>
+  );
+}
