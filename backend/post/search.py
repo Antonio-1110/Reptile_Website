@@ -229,5 +229,5 @@ def suggestions(text):
             if ('gene', entry['name']) in seen:
                 continue
             seen.add(('gene', entry['name']))
-            genes.append({'name': entry['name'], 'matched': entry['label']})
+            genes.append({'name': entry['name'], 'name_zh': entry.get('name_zh', ''), 'matched': entry['label']})
     return {'species': species[:SUGGESTION_LIMIT], 'genes': genes[:SUGGESTION_LIMIT], 'did_you_mean': did_you_mean}

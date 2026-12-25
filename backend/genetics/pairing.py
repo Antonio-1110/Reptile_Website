@@ -15,7 +15,7 @@ from itertools import product
 
 from django.utils.translation import gettext as _
 
-from .models import Gene
+from .models import Gene, display_name, display_notes, display_two_copy_name
 
 NORMAL = ''  # the wild-type copy
 MAX_GENES_PER_PARENT = 8
@@ -48,7 +48,7 @@ def _parent_loci(entries, genes):
         gene = genes[entry['gene']]
         state = entry['state']
         if state not in STATES[gene.inheritance]:
-            raise PairingError(_('"%(state)s" is not a state for %(gene)s.') % {'state': state, 'gene': gene.name})
+            raise PairingError(_('"%(state)s" is not a state for %(gene)s.') % {'state': state, 'gene': display_name(gene)})
         if gene.inheritance == Gene.Inheritance.LINE_BRED:
             line_bred.append(gene)
             continue
@@ -66,7 +66,7 @@ def _parent_loci(entries, genes):
             # Two genes of one allele group: the animal carries one copy of each (Mojave + Lesser).
             first = next(iter(loci[locus]))
             if len(loci[locus]) != 1 or first[1] != NORMAL or (gene.pk, NORMAL) not in options:
-                raise PairingError(_('%(gene)s is a version of the same gene as another one picked; an animal carries at most two.') % {'gene': gene.name})
+                raise PairingError(_('%(gene)s is a version of the same gene as another one picked; an animal carries at most two.') % {'gene': display_name(gene)})
             loci[locus] = {(first[0], gene.pk): Fraction(1)}
         else:
             loci[locus] = options
@@ -90,20 +90,20 @@ def _describe(copies, genes):
     if a == NORMAL or b == NORMAL:
         gene = genes[b if a == NORMAL else a]
         if gene.inheritance == Gene.Inheritance.RECESSIVE:
-            return [], [gene.name]
-        return [gene.name], []
+            return [], [display_name(gene)]
+        return [display_name(gene)], []
     if a == b:
         gene = genes[a]
-        return [gene.two_copy_name], []
+        return [display_two_copy_name(gene)], []
     # Two different alleles of one group: both show (recessive ones only when the other is too).
     first, second = genes[a], genes[b]
     visual, het = [], []
     for gene in (first, second):
-        (het if gene.inheritance == Gene.Inheritance.RECESSIVE else visual).append(gene.name)
+        (het if gene.inheritance == Gene.Inheritance.RECESSIVE else visual).append(display_name(gene))
     if len(visual) == 2:
         # Allelic incomplete dominants with a shared two-copy form (Mojave + Lesser = Blue-eyed Leucistic).
         if first.super_form and first.super_form == second.super_form:
-            return [first.super_form], []
+            return [display_two_copy_name(first)], []
         return [f'{visual[0]} {visual[1]}'], []
     return visual, het
 
@@ -161,6 +161,6 @@ def calculate(species, parent_a, parent_b):
         }
         for visual, group in ranked[:MAX_OUTCOMES]
     ]
-    notes = sorted({gene.notes for gene in genes.values() if gene.notes})
-    line_bred = sorted({gene.name for gene in [*line_a, *line_b]})
+    notes = sorted({note for note in map(display_notes, genes.values()) if note})
+    line_bred = sorted({display_name(gene) for gene in [*line_a, *line_b]})
     return {'outcomes': outcomes, 'more_outcomes': max(0, len(ranked) - MAX_OUTCOMES), 'line_bred': line_bred, 'notes': notes}

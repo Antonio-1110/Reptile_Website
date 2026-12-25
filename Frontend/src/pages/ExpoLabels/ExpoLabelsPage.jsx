@@ -9,6 +9,7 @@ import BackLink from '../../components/ui/BackLink';
 import { getMyListings, listingPagePath } from '../../api/listingsApi';
 import { errorText, toErrorState } from '../../utils/errorState';
 import { formatMoney } from '../../utils/auctionFormat';
+import useGeneNames from '../../hooks/useGeneNames';
 import { LABELS_PER_SHEET, layoutSheets, qrCodePath, sexNotation, sexWordKey } from '../../utils/expoLabels';
 
 // 210 mm at the CSS 96 dpi: the preview shrinks the real-size sheet to fit narrow screens.
@@ -32,6 +33,7 @@ function QrCode({ url, label }) {
 
 function ExpoLabel({ listing, showPrice }) {
   const { t, i18n } = useTranslation();
+  const geneText = useGeneNames();
   const url = `${window.location.origin}${listingPagePath(listing.id, listing.category)}`;
   const isAnimal = listing.category === 'live_animal';
   const genes = isAnimal ? (listing.genes || []) : [];
@@ -41,7 +43,7 @@ function ExpoLabel({ listing, showPrice }) {
     <article className="expo-label">
       <div className="expo-label-text">
         <p className="expo-label-title">{listing.title}</p>
-        {genes.length > 0 && <p className="expo-label-genes">{genes.join(' / ')}</p>}
+        {genes.length > 0 && <p className="expo-label-genes">{genes.map(geneText).join(' / ')}</p>}
         {isAnimal && (
           <p className="expo-label-sex">
             <strong>{sexNotation(listing.sex)}</strong> {t(`expoLabels.sex.${sexWordKey(listing.sex)}`)}

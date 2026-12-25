@@ -12,12 +12,14 @@ import { getSpeciesLabel } from '../../constants/species';
 import useCompareList from '../../hooks/useCompareList';
 import usePageMeta from '../../hooks/usePageMeta';
 import { formatMoney } from '../../utils/auctionFormat';
+import useGeneNames from '../../hooks/useGeneNames';
 import { clearCompare, removeFromCompare } from '../../utils/compareList';
 
 // Side-by-side comparison of up to four animals the buyer picked with "Compare" on their pages. Each
 // is loaded from the public listing API, so it shows exactly what the listing page shows.
 export default function ComparePage() {
   const { t, i18n } = useTranslation();
+  const geneText = useGeneNames();
   const language = i18n.resolvedLanguage;
   const ids = useCompareList();
   const [listings, setListings] = useState({});
@@ -60,7 +62,7 @@ export default function ComparePage() {
     )],
     [t('compare.rows.status'), (item) => t(item.status === 'available' ? 'listingDetail.forSale' : `listingStatus.${item.status}`)],
     [t('createListing.basic.species'), (item) => or(item.species, (value) => getSpeciesLabel(t, value))],
-    [t('compare.rows.morph'), (item) => (item.genes.length ? item.genes.join(' / ') : missing)],
+    [t('compare.rows.morph'), (item) => (item.genes.length ? item.genes.map(geneText).join(' / ') : missing)],
     [t('listingDetail.sex'), (item) => (item.clutch.length ? t('clutch.clutchFactValue', { count: item.clutch.length }) : t(`createListing.sex.${getSexKey(item.sex)}`))],
     [t('createListing.biological.lifeStage'), (item) => or(item.lifeStage, (value) => t(`createListing.lifeStages.${value}`))],
     [t('listingDetail.age'), (item) => or(item.ageYears, (value) => t('listingDetail.ageValue', { value }))],

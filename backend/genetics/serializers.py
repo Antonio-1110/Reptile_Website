@@ -8,7 +8,10 @@ class GeneSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Gene
-        fields = ['id', 'species', 'name', 'inheritance', 'super_form', 'allele_group', 'notes', 'aliases']
+        fields = [
+            'id', 'species', 'name', 'name_zh', 'inheritance', 'super_form', 'super_form_zh', 'allele_group',
+            'notes', 'notes_zh', 'aliases',
+        ]
 
 
 class ParentGeneSerializer(serializers.Serializer):

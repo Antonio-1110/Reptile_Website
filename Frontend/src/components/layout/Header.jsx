@@ -9,6 +9,7 @@ import { getSpeciesLabel } from '../../constants/species';
 import { Link, useLocation } from 'react-router';
 import useFeature from '../../hooks/useFeature';
 import useDebouncedValue from '../../hooks/useDebouncedValue';
+import useGeneNames, { rememberGeneName } from '../../hooks/useGeneNames';
 import { getSearchSuggestions, getSpecies } from '../../api/listingsApi';
 
 // The narrowest search bar worth putting beside the logo and links; below this it gets its own row.
@@ -34,6 +35,7 @@ const SEARCH_OPTIONS = [
 function Header({ searchTerm = '', setSearchTerm, selectedSearchTags = [], setSelectedSearchTags = () => {}, onSearch = null }) {
   const { t } = useTranslation();
   const auctionsOn = useFeature('auctions');
+  const geneText = useGeneNames();
   const location = useLocation();
   const [draftTerm, setDraftTerm] = useState(searchTerm);
   const [draftTags, setDraftTags] = useState(selectedSearchTags);
@@ -94,8 +96,9 @@ function Header({ searchTerm = '', setSearchTerm, selectedSearchTags = [], setSe
     update();
     return () => observer.disconnect();
   }, []);
-  // Species tags keep the backend name as their value but are shown (and matched) in the UI language.
-  const tagLabel = (tag) => (tag.type === 'species' ? getSpeciesLabel(t, tag.value) : tag.value);
+  // Tags keep the backend name as their value but are shown (and matched) in the UI language:
+  // species by their label, morphs by the Chinese name keepers use (粉彩 for Pastel).
+  const tagLabel = (tag) => (tag.type === 'species' ? getSpeciesLabel(t, tag.value) : geneText(tag.value));
   const query = draftTerm.trim().toLowerCase();
   // Species and genes from the server (any name they go by, close spellings too), debounced so
   // typing doesn't send a request per key. null: not loaded, use the built-in list.
@@ -110,6 +113,7 @@ function Header({ searchTerm = '', setSearchTerm, selectedSearchTags = [], setSe
     getSearchSuggestions(debouncedQuery)
       .then((result) => {
         if (cancelled) return;
+        result.genes.forEach((item) => rememberGeneName(item.name, item.name_zh));
         setServerOptions([
           ...result.species.map((item) => ({ type: 'species', value: item.name })),
           ...result.genes.map((item) => ({ type: 'morph', value: item.name })),

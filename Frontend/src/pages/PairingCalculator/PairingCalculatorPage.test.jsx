@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
+import i18n from "../../i18n";
+import { calculatePairing } from "../../api/geneticsApi";
 import PairingCalculatorPage from "./PairingCalculatorPage";
 
 vi.mock("../../api/listingsApi", () => ({
@@ -8,7 +10,7 @@ vi.mock("../../api/listingsApi", () => ({
 }));
 vi.mock("../../api/geneticsApi", async (importOriginal) => ({
   ...(await importOriginal()),
-  getGenes: vi.fn(async () => [{ id: 10, species: 1, name: "Pied", inheritance: "recessive", superForm: "", aliases: [] }]),
+  getGenes: vi.fn(async () => [{ id: 10, species: 1, name: "Pied", nameZh: "派", inheritance: "recessive", superForm: "", superFormZh: "", aliases: [] }]),
   calculatePairing: vi.fn(async () => ({
     outcomes: [
       { chance: 0.25, fraction: "1/4", visual: ["Pied"], het: [] },
@@ -44,5 +46,27 @@ describe("PairingCalculatorPage", () => {
     fireEvent.keyDown(species, { key: "Enter" });
     fireEvent.keyDown(species, { key: "Enter" });
     expect(screen.getByRole("combobox", { name: /Species Ball Pythons/ })).toBeTruthy();
+  });
+
+  it("shows Chinese gene names on the Chinese site and asks again when the language changes", async () => {
+    await i18n.changeLanguage("zh");
+    try {
+      render(<MemoryRouter><PairingCalculatorPage /></MemoryRouter>);
+      fireEvent.click(await screen.findByRole("combobox"));
+      fireEvent.click(screen.getByRole("option", { name: /Ball Pythons|球蟒/ }));
+      const [addToFirst] = screen.getAllByRole("combobox", { name: /加入|Add/ });
+      expect(screen.getAllByRole("option", { name: "派（Pied）" }).length).toBeGreaterThan(0);
+      fireEvent.change(addToFirst, { target: { value: "10" } });
+      fireEvent.click(screen.getAllByRole("button", { name: /^加入$|^Add$/ })[0]);
+      expect(screen.getByText("派", { selector: ".pairing-gene-name" })).toBeTruthy();
+      calculatePairing.mockClear();
+      fireEvent.click(screen.getByRole("button", { name: /計算/ }));
+      await screen.findByText("25%");
+      expect(calculatePairing).toHaveBeenCalledTimes(1);
+      await i18n.changeLanguage("en");
+      await vi.waitFor(() => expect(calculatePairing).toHaveBeenCalledTimes(2));
+    } finally {
+      await i18n.changeLanguage("en");
+    }
   });
 });

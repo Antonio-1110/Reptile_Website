@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import i18n from '../../i18n';
+import { setGeneNames } from '../../hooks/useGeneNames';
 import Header from './Header';
 
 vi.mock('../../api/authApi', async (importOriginal) => ({ ...(await importOriginal()), isLoggedIn: () => false }));
@@ -76,5 +78,25 @@ describe('Header search tags', () => {
     fireEvent.change(box(), { target: { value: 'clown' } });
     fireEvent.submit(box().closest('form'));
     expect(onSearch).toHaveBeenLastCalledWith('clown', []);
+  });
+});
+
+describe('Header morph tags in Chinese', () => {
+  afterEach(async () => {
+    vi.unstubAllGlobals();
+    setGeneNames(null);
+    await i18n.changeLanguage('en');
+  });
+
+  it('shows a morph by the Chinese name keepers use, keeping the English name as its value', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url) => (String(url).includes('/genetics/genes/')
+      ? new Response(JSON.stringify([{ id: 1, species: 2, name: 'Pastel', name_zh: '粉彩', super_form: 'Super Pastel', super_form_zh: '超級粉彩', aliases: [] }]))
+      : Promise.reject(new TypeError('Failed to fetch')))));
+    setGeneNames(null);
+    await i18n.changeLanguage('zh');
+    render(<Header onSearch={() => {}} selectedSearchTags={[{ type: 'morph', value: 'Pastel' }]} />, {
+      wrapper: ({ children }) => <MemoryRouter initialEntries={['/marketplace']}>{children}</MemoryRouter>,
+    });
+    expect(await screen.findByText('粉彩')).toBeInTheDocument();
   });
 });

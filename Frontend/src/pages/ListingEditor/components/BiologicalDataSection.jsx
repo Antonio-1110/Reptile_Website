@@ -4,6 +4,7 @@ import { getGenes } from "../../../api/geneticsApi";
 import "./ListingFormSection.css";
 import "./BiologicalDataSection.css";
 import { LISTING_LIMITS } from "../../../constants/listingLimits";
+import { geneOptionLabel } from "../../../utils/geneNames";
 
 const sexOptions = ["male", "female", "unsexed"];
 const lifeStages = ["hatchling", "juvenile", "subAdult", "adult"];
@@ -11,7 +12,7 @@ const diets = ["live", "frozenThawed", "pellets"];
 
 // `hideSex`: a clutch listing sets each animal's sex in its clutch instead.
 export default function BiologicalDataSection({ formData, onChange, onSexChange, onGeneticsChange, onDietChange, hideSex = false }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   // The species' known genes, offered as one-tap additions so names are spelled the way search
   // and the pairing calculator know them. Typing anything else still works.
   const [knownGenes, setKnownGenes] = useState([]);
@@ -25,7 +26,8 @@ export default function BiologicalDataSection({ formData, onChange, onSexChange,
     return () => { cancelled = true; };
   }, [formData.speciesId]);
   const currentTraits = formData.genetics.split("/").map((trait) => trait.trim().toLowerCase()).filter(Boolean);
-  const suggestedGenes = knownGenes.filter((gene) => !currentTraits.some((trait) => trait.endsWith(gene.name.toLowerCase())));
+  const typed = (gene) => [gene.name, gene.nameZh].filter(Boolean).some((name) => currentTraits.some((trait) => trait.endsWith(name.toLowerCase())));
+  const suggestedGenes = knownGenes.filter((gene) => !typed(gene));
   const addGene = (name) => {
     const value = formData.genetics.trim() ? `${formData.genetics.replace(/\/\s*$/, "")}/${name}` : name;
     handleGeneticsChange({ target: { name: "genetics", value } });
@@ -66,7 +68,7 @@ export default function BiologicalDataSection({ formData, onChange, onSexChange,
           <div className="biological-gene-suggestions">
             <span className="biological-gene-suggestions-label">{t("geneSuggestions.label")}</span>
             {suggestedGenes.slice(0, 16).map((gene) => (
-              <button key={gene.id} type="button" className="biological-gene-suggestion" onClick={() => addGene(gene.name)}>+ {gene.name}</button>
+              <button key={gene.id} type="button" className="biological-gene-suggestion" onClick={() => addGene(gene.name)}>+ {geneOptionLabel(gene, i18n.resolvedLanguage)}</button>
             ))}
           </div>
         )}

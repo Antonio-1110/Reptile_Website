@@ -4,6 +4,7 @@ Listings still type their genes as text ("Pastel/het Pied"); this catalog gives 
 names of those genes, the editor its suggestions, and the pairing calculator its rules.
 """
 from django.db import models
+from django.utils.translation import get_language
 
 from post.models import Species
 
@@ -26,6 +27,11 @@ class Gene(models.Model):
     # share a group: an animal carries at most two of them, one from each parent.
     allele_group = models.CharField(max_length=40, blank=True)
     notes = models.CharField(max_length=300, blank=True, help_text='Shown in the calculator, e.g. a known health issue')
+    # The names Taiwanese keepers use, shown on the Chinese site (and searchable). Blank where the
+    # hobby has no settled Chinese name: the English one is shown instead.
+    name_zh = models.CharField('Chinese name', max_length=60, blank=True)
+    super_form_zh = models.CharField('Chinese two-copy name', max_length=80, blank=True)
+    notes_zh = models.CharField('Chinese notes', max_length=300, blank=True)
 
     class Meta:
         ordering = ['species__name', 'name']
@@ -39,6 +45,30 @@ class Gene(models.Model):
         if self.inheritance == self.Inheritance.INCOMPLETE_DOMINANT:
             return self.super_form or f'Super {self.name}'
         return self.name
+
+
+def _chinese():
+    return (get_language() or '').lower().startswith('zh')
+
+
+def display_name(gene):
+    """The gene's name in the active language (the English name where there is no Chinese one)."""
+    return gene.name_zh if _chinese() and gene.name_zh else gene.name
+
+
+def display_two_copy_name(gene):
+    if gene.inheritance != Gene.Inheritance.INCOMPLETE_DOMINANT:
+        return display_name(gene)
+    if _chinese():
+        if gene.super_form_zh:
+            return gene.super_form_zh
+        if not gene.super_form and gene.name_zh:
+            return f'超級{gene.name_zh}'
+    return gene.two_copy_name
+
+
+def display_notes(gene):
+    return gene.notes_zh if _chinese() and gene.notes_zh else gene.notes
 
 
 class GeneAlias(models.Model):

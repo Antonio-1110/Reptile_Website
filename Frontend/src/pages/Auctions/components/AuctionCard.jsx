@@ -5,12 +5,14 @@ import { getSexKey, listingPagePath } from '../../../api/listingsApi';
 import { getSpeciesLabel } from '../../../constants/species';
 import { formatMoney, getAuctionPhase, getHeadlinePrice } from '../../../utils/auctionFormat';
 import { Link } from 'react-router';
+import useGeneNames from '../../../hooks/useGeneNames';
 import { SpeciesTile } from '../../../components/art/ReptileArt';
 
 const MAX_GENES = 3;
 
 export default function AuctionCard({ auction, now }) {
   const { t, i18n } = useTranslation();
+  const geneText = useGeneNames();
   const { listing } = auction;
   const phase = getAuctionPhase(auction, now);
   const price = getHeadlinePrice(auction, phase);
@@ -40,7 +42,7 @@ export default function AuctionCard({ auction, now }) {
 
         <div className="auction-card-genes">
           {listing.genes.slice(0, MAX_GENES).map((gene) => (
-            <span key={gene} className="auction-card-gene">{gene}</span>
+            <span key={gene} className="auction-card-gene">{geneText(gene)}</span>
           ))}
           {extraGenes > 0 && <span className="auction-card-gene auction-card-gene--more">+{extraGenes}</span>}
         </div>
