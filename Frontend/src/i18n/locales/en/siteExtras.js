@@ -17,7 +17,7 @@ export default {
     title: "Safety tips for buying animals",
     tips: {
       meet: "Meet in person, somewhere public such as an expo or a shop, and see the animal before you pay.",
-      check: "Check it at handover: alert, clear eyes and vent, no mites, and a recent feeding record.",
+      check: "Check it at handover: alert, clear eyes and vent, no mites. Ask when it last ate.",
       transfer: "Never pay a deposit by bank transfer to someone you haven't met. This is how most reptile scams start.",
       records: "Keep the conversation on Reptilian or in writing, so there's a record if something goes wrong.",
       papers: "Protected or CITES species need papers: ask to see the permit before you agree.",

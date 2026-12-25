@@ -15,7 +15,6 @@ export function ageLabel(t, hatchDate, now) {
 
 export function lastFedLabel(t, lastFed, now) {
   const days = daysSince(lastFed, now);
-  if (days === null) return t('passports.neverFed');
   return t('passports.lastFed', { when: days === 0 ? t('passports.today') : t('passports.daysAgo', { count: days }) });
 }
 

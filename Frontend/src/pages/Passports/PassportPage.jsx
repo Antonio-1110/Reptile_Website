@@ -239,9 +239,11 @@ export default function PassportPage({ code }) {
         <p className="passport-pre">{passport.care_notes}</p>
       </section>
     );
-  const log = (
+  // The log is an extra: a visitor never sees an empty one, and the keeper is told it's optional.
+  const log = (passport.is_mine || passport.entries.length > 0) && (
     <section className="tool-card" aria-labelledby="passport-log">
-      <h2 id="passport-log">{t('passports.log')}</h2>
+      <h2 id="passport-log">{passport.is_mine ? t('passports.logOptional') : t('passports.log')}</h2>
+      {passport.entries.length === 0 && <p>{t('passports.logOptionalHint')}</p>}
       <WeightChart entries={passport.entries} />
       {passport.is_mine && (
         <form className="tool-form passport-no-print passport-add" onSubmit={submitEntry} noValidate>
@@ -252,7 +254,7 @@ export default function PassportPage({ code }) {
           </div>
         </form>
       )}
-      {passport.entries.length === 0 ? <p className="tool-page-lead">{t('passports.logEmpty')}</p> : (
+      {passport.entries.length > 0 && (
         <ul className="passport-entries">
           {passport.entries.map((line) => <EntryLine key={line.id} entry={line} language={language} onDelete={removeEntry} />)}
         </ul>
@@ -313,11 +315,11 @@ export default function PassportPage({ code }) {
 
         {passport.is_mine && !passport.is_public && <p className="tool-meta">{t('passports.privateNote')}</p>}
 
-        {/* The keeper gets their tools in a side column; a visitor gets the log beside the family. */}
+        {/* The keeper gets their tools in a side column; a visitor gets the log (or, without one, the rest) beside the family. */}
         {!passport.is_mine ? (
           <div className="tool-columns">
-            <div className="tool-stack">{listing}{family}{care}{offspring}</div>
-            {log}
+            <div className="tool-stack">{listing}{family}{log && care}{log && offspring}</div>
+            {log || <div className="tool-stack">{care}{offspring}</div>}
           </div>
         ) : (
           <div className="tool-split">

@@ -136,7 +136,7 @@ export default function MyPassportsPage() {
                       {passport.species_name && <span>{getSpeciesLabel(t, passport.species_name)}</span>}
                       {!passport.is_public && <span className="tool-badge">{t('passports.private')}</span>}
                     </div>
-                    <span className="tool-badge passport-animal-fed" data-tone={passport.last_fed ? 'moss' : 'amber'}>{lastFedLabel(t, passport.last_fed)}</span>
+                    {passport.last_fed && <span className="tool-badge passport-animal-fed" data-tone="moss">{lastFedLabel(t, passport.last_fed)}</span>}
                   </div>
                 </li>
               ))}

@@ -49,6 +49,18 @@ describe('PassportPage', () => {
     expect(screen.queryByRole('button', { name: 'Make a hand-over link' })).not.toBeInTheDocument();
   });
 
+  it('shows a buyer no log at all when nothing was logged, and tells the keeper it is optional', async () => {
+    stubApi({ 'GET /passports/AAAA2222/': { ...base, entries: [], entry_count: 0 } });
+    const { unmount } = render(<MemoryRouter><PassportPage code="AAAA2222" /></MemoryRouter>);
+    expect(await screen.findByText('Clown female, imported')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /^Log/ })).toBeNull();
+    unmount();
+
+    stubApi({ 'GET /passports/AAAA2222/': { ...base, is_mine: true, entries: [], entry_count: 0 } });
+    render(<MemoryRouter><PassportPage code="AAAA2222" /></MemoryRouter>);
+    expect(await screen.findByRole('heading', { name: 'Log (optional)' })).toBeInTheDocument();
+  });
+
   it('lets the keeper make a hand-over link for the buyer', async () => {
     localStorage.setItem('accessToken', 'a');
     stubApi({
@@ -80,7 +92,8 @@ describe('MyPassportsPage', () => {
     });
     render(<MemoryRouter><MyPassportsPage /></MemoryRouter>);
     const list = await screen.findByRole('list');
-    expect(within(list).getByText('No feedings logged')).toBeInTheDocument();
+    // An animal without a log isn't marked as missing one.
+    expect(within(list).queryByText(/No feedings/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Add to log' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Tick at least one animal first.');
 
