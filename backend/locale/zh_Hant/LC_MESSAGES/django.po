@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:13+0800\n"
+"POT-Creation-Date: 2026-12-25 19:35+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1617,7 +1617,11 @@ msgstr "每隻親代最多選 %(count)s 個基因。"
 msgid "Every gene must belong to the chosen species."
 msgstr "每個基因都必須屬於所選的物種。"
 
-#: genetics/views.py:27 post/serializer.py:419
+#: genetics/serializers.py:27
+msgid "Type the name you would use."
+msgstr "請輸入你會用的名稱。"
+
+#: genetics/views.py:29 post/serializer.py:419
 msgid "Choose a species."
 msgstr "請選擇物種。"
 

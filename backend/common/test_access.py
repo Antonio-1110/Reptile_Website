@@ -74,6 +74,7 @@ ACCESS = {
     'equipment-facets': {'GET': 'public'},
     'gene-list': {'GET': 'public'},
     'gene-detail': {'GET': 'public'},
+    'gene-name-suggestions': {'POST': 'signed_in'},
     'genetics-pairing': {'POST': 'public'},
     'search-suggestions': {'GET': 'public'},
     'species-list': {'GET': 'public'},

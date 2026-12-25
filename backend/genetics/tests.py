@@ -5,7 +5,7 @@ from account.models import Account
 from post.models import LiveAnimalPost, Species
 
 from .lookup import split_genetics
-from .models import Gene, GeneAlias
+from .models import Gene, GeneAlias, GeneNameSuggestion
 
 
 class GeneticsTextTests(APITestCase):
@@ -147,3 +147,47 @@ class SeededChineseNameTests(APITestCase):
         if not names:
             self.skipTest('the test database has no seeded species')
         self.assertEqual((names['Pastel'], names['Clown'], names['GHI']), ('粉彩', '小丑', ''))
+
+
+class GeneNameSuggestionTests(APITestCase):
+    def setUp(self):
+        self.species = Species.objects.create(name='Test Pythons')
+        self.pied = Gene.objects.create(species=self.species, name='Piedq', name_zh='派測', inheritance=Gene.Inheritance.RECESSIVE)
+        self.keeper = Account.objects.create_user(username='keeper', email='k@example.com', password='pass1234')
+        self.url = reverse('gene-name-suggestions', kwargs={'pk': self.pied.pk})
+
+    def test_a_keeper_suggests_a_better_chinese_name(self):
+        self.client.force_authenticate(self.keeper)
+        response = self.client.post(self.url, {'suggested_name': '  白斑 ', 'note': 'Most sellers write this'})
+        self.assertEqual(response.status_code, 201)
+        suggestion = GeneNameSuggestion.objects.get()
+        self.assertEqual((suggestion.suggested_name, suggestion.shown_name, suggestion.account), ('白斑', '派測', self.keeper))
+
+    def test_sending_again_replaces_the_open_suggestion(self):
+        self.client.force_authenticate(self.keeper)
+        self.client.post(self.url, {'suggested_name': '白斑'})
+        self.client.post(self.url, {'suggested_name': '派'})
+        self.assertEqual(list(GeneNameSuggestion.objects.values_list('suggested_name', flat=True)), ['派'])
+
+    def test_an_empty_name_is_refused(self):
+        self.client.force_authenticate(self.keeper)
+        response = self.client.post(self.url, {'suggested_name': '   '})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('suggested_name', response.data)
+
+    def test_signing_in_is_required(self):
+        response = self.client.post(self.url, {'suggested_name': '白斑'})
+        self.assertEqual(response.status_code, 401)
+        self.assertFalse(GeneNameSuggestion.objects.exists())
+
+    def test_staff_can_use_a_suggestion_as_the_gene_name(self):
+        from django.contrib.admin.sites import site
+        from django.test import RequestFactory
+        from .admin import GeneNameSuggestionAdmin
+        suggestion = GeneNameSuggestion.objects.create(gene=self.pied, account=self.keeper, suggested_name='白斑')
+        admin = GeneNameSuggestionAdmin(GeneNameSuggestion, site)
+        admin.message_user = lambda *args, **kwargs: None
+        admin.use_name(RequestFactory().post('/'), GeneNameSuggestion.objects.all())
+        self.pied.refresh_from_db()
+        suggestion.refresh_from_db()
+        self.assertEqual((self.pied.name_zh, suggestion.status), ('白斑', GeneNameSuggestion.Status.USED))

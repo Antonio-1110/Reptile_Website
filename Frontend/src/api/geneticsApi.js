@@ -42,3 +42,11 @@ export const GENE_STATES = {
   dominant: ["single", "super"],
   line_bred: ["visual"],
 };
+
+// A keeper's suggestion for a gene's Chinese name; staff review it in the admin. Signed in only.
+export async function suggestGeneName(geneId, suggestedName, note = "") {
+  return authFetch(`/genetics/genes/${geneId}/name-suggestions/`, {
+    method: "POST",
+    body: JSON.stringify({ suggested_name: suggestedName, note }),
+  });
+}

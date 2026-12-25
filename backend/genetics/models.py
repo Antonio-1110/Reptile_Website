@@ -3,6 +3,7 @@ Structured genetics (issue #49): the genes (morphs) known for each species and h
 Listings still type their genes as text ("Pastel/het Pied"); this catalog gives search the other
 names of those genes, the editor its suggestions, and the pairing calculator its rules.
 """
+from django.conf import settings
 from django.db import models
 from django.utils.translation import get_language
 
@@ -82,3 +83,33 @@ class GeneAlias(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class GeneNameSuggestion(models.Model):
+    """
+    A keeper's suggestion for a gene's Chinese name ("Pied is 派 on most Taiwanese sites"), sent from
+    the site so staff can check the catalog's names against what the hobby really uses.
+    """
+    class Status(models.TextChoices):
+        NEW = 'new', 'New'
+        USED = 'used', 'Name used'
+        DISMISSED = 'dismissed', 'Dismissed'
+
+    gene = models.ForeignKey(Gene, on_delete=models.CASCADE, related_name='name_suggestions')
+    account = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='gene_name_suggestions')
+    # The Chinese name shown when it was sent, so staff see what the keeper was correcting.
+    shown_name = models.CharField(max_length=60, blank=True)
+    suggested_name = models.CharField(max_length=60)
+    note = models.CharField(max_length=300, blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.NEW)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        constraints = [
+            # One open suggestion per keeper and gene: sending again replaces it.
+            models.UniqueConstraint(fields=['gene', 'account'], condition=models.Q(status='new'), name='gene_name_suggestion_one_open'),
+        ]
+
+    def __str__(self):
+        return f'{self.gene.name}: {self.suggested_name}'

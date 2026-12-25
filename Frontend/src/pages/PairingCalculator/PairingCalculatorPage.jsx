@@ -12,6 +12,7 @@ import SectionHeading from "../../components/ui/SectionHeading";
 import usePageMeta from "../../hooks/usePageMeta";
 import { toErrorState, errorText } from "../../utils/errorState";
 import { geneLabel, geneOptionLabel, geneTwoCopyLabel } from "../../utils/geneNames";
+import GeneNameFeedback from "./GeneNameFeedback";
 import SpeciesPicker from "./SpeciesPicker";
 
 const POSSIBLE_HET_CHANCES = [0.5, 0.66];
@@ -205,6 +206,7 @@ export default function PairingCalculatorPage() {
             <p className="pairing-muted">{t("pairing.disclaimer")}</p>
           </section>
         )}
+        {speciesId && <GeneNameFeedback key={speciesId} genes={speciesGenes} />}
       </div>
     </main>
   );
