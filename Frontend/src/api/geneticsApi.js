@@ -1,6 +1,7 @@
 import { authFetch } from "./authApi";
 
-// The gene catalog (backend genetics app): [{ id, species, name, inheritance, superForm, alleleGroup, notes, aliases }].
+// The gene catalog (backend genetics app): [{ id, species, name, nameZh, inheritance, superForm, superFormZh,
+// alleleGroup, notes, notesZh, aliases }]. The *Zh fields are blank where there's no settled Chinese name.
 // Without a species, every species' genes.
 export async function getGenes(speciesId = null) {
   const payload = await authFetch(`/genetics/genes/${speciesId ? `?species=${speciesId}` : ""}`, { method: "GET" });
@@ -8,10 +9,13 @@ export async function getGenes(speciesId = null) {
     id: gene.id,
     species: gene.species,
     name: gene.name,
+    nameZh: gene.name_zh || "",
     inheritance: gene.inheritance,
     superForm: gene.super_form,
+    superFormZh: gene.super_form_zh || "",
     alleleGroup: gene.allele_group,
     notes: gene.notes,
+    notesZh: gene.notes_zh || "",
     aliases: gene.aliases || [],
   }));
 }
@@ -38,3 +42,11 @@ export const GENE_STATES = {
   dominant: ["single", "super"],
   line_bred: ["visual"],
 };
+
+// A keeper's suggestion for a gene's Chinese name; staff review it in the admin. Signed in only.
+export async function suggestGeneName(geneId, suggestedName, note = "") {
+  return authFetch(`/genetics/genes/${geneId}/name-suggestions/`, {
+    method: "POST",
+    body: JSON.stringify({ suggested_name: suggestedName, note }),
+  });
+}

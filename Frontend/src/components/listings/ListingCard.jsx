@@ -7,14 +7,16 @@ import FavoriteButton from './FavoriteButton';
 import { Link } from 'react-router';
 import { SpeciesTile } from '../art/ReptileArt';
 import { formatMoney } from '../../utils/auctionFormat';
+import useGeneNames from '../../hooks/useGeneNames';
 
 // Draws a live animal or (animal.kind === "equipment") a piece of equipment.
 export default function ListingCard({ animal }) {
   const { t, i18n } = useTranslation();
+  const geneText = useGeneNames();
   const locationName = getLocationLabel(t, animal.location);
   const isEquipment = animal.kind === 'equipment';
   const detailHref = listingPagePath(animal.id, isEquipment ? 'equipment' : 'live_animal');
-  const badges = isEquipment ? [t(`createListing.equipment.types.${animal.equipmentCategory}`)] : animal.genes;
+  const badges = isEquipment ? [t(`createListing.equipment.types.${animal.equipmentCategory}`)] : animal.genes.map(geneText);
   // The sex in plain words: keepers' shorthand (1.0 / 0.1 / 0.0.1) confused buyers.
   const sexKey = isEquipment ? null : getSexKey(animal.sex);
   // A rehoming is a free adoption: it reads "Free" instead of NT$0, and "Adopted" once it's gone.

@@ -29,6 +29,7 @@ import ReportDialog from '../../components/trust/ReportDialog';
 import { getLocationLabel } from '../../constants/locations';
 import { getSpeciesLabel } from '../../constants/species';
 import useNow from '../../hooks/useNow';
+import useGeneNames from '../../hooks/useGeneNames';
 import usePageMeta from '../../hooks/usePageMeta';
 import { formatMoney, getHeadlinePrice } from '../../utils/auctionFormat';
 import { errorText } from '../../utils/errorState';
@@ -46,6 +47,7 @@ import useFeature from '../../hooks/useFeature';
 // are only ever shown to the two sides of a paid sale.
 export default function ListingDetailPage({ listingId, category = 'live_animal' }) {
   const { t, i18n } = useListingTranslation(category);
+  const geneText = useGeneNames();
   const auctionsOn = useFeature('auctions');
   const language = i18n.resolvedLanguage;
   const now = useNow();
@@ -264,7 +266,7 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
               </div>
               {listing.genes.length > 0 && (
                 <div className="listing-detail-genes">
-                  {listing.genes.map((gene) => <span key={gene} className="listing-detail-gene">{gene}</span>)}
+                  {listing.genes.map((gene) => <span key={gene} className="listing-detail-gene">{geneText(gene)}</span>)}
                 </div>
               )}
             </div>

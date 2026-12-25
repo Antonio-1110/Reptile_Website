@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import './ClutchAnimals.css';
 import { getSexKey, updateClutchAnimalStatus } from '../../../api/listingsApi';
+import useGeneNames from '../../../hooks/useGeneNames';
 import { formatMoney } from '../../../utils/auctionFormat';
 
 const STATUS_OPTIONS = ['available', 'reserved', 'sold'];
@@ -11,6 +12,7 @@ const STATUS_OPTIONS = ['available', 'reserved', 'sold'];
 // change an animal's status right here (the listing's price and status follow on the server).
 export default function ClutchAnimals({ listing, onListingChange, className = '' }) {
   const { t, i18n } = useTranslation();
+  const geneText = useGeneNames();
   const [savingId, setSavingId] = useState(null);
   const [message, setMessage] = useState(null);
   const animals = listing.clutch;
@@ -59,7 +61,7 @@ export default function ClutchAnimals({ listing, onListingChange, className = ''
                 <td data-label={t('clutch.tableSex')}>{t(`createListing.sex.${getSexKey(animal.sex)}`)}</td>
                 <td data-label={t('clutch.tableMorph')}>
                   {animal.genes.length
-                    ? <span className="clutch-animal-genes">{animal.genes.map((gene) => <span key={gene} className="listing-detail-gene">{gene}</span>)}</span>
+                    ? <span className="clutch-animal-genes">{animal.genes.map((gene) => <span key={gene} className="listing-detail-gene">{geneText(gene)}</span>)}</span>
                     : t('listingDetail.notProvided')}
                 </td>
                 <td data-label={t('clutch.tablePrice')}>

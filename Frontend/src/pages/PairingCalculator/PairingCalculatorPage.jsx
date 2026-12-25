@@ -1,6 +1,6 @@
 import "../Tools/ToolPage.css";
 import "./PairingCalculatorPage.css";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { calculatePairing, GENE_STATES, getGenes } from "../../api/geneticsApi";
 import { getSpecies } from "../../api/listingsApi";
@@ -11,13 +11,16 @@ import "../../components/ui/PageHero.css";
 import SectionHeading from "../../components/ui/SectionHeading";
 import usePageMeta from "../../hooks/usePageMeta";
 import { toErrorState, errorText } from "../../utils/errorState";
+import { geneLabel, geneOptionLabel, geneTwoCopyLabel } from "../../utils/geneNames";
+import GeneNameFeedback from "./GeneNameFeedback";
 import SpeciesPicker from "./SpeciesPicker";
 
 const POSSIBLE_HET_CHANCES = [0.5, 0.66];
 const STEPS = ["species", "genes", "odds"];
 
 function ParentPanel({ label, symbol, tone, genes, parent, onChange }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const language = i18n.resolvedLanguage;
   const [pick, setPick] = useState("");
   const available = genes.filter((gene) => !parent.some((entry) => entry.gene === gene.id));
   const add = () => {
@@ -40,20 +43,21 @@ function ParentPanel({ label, symbol, tone, genes, parent, onChange }) {
         {parent.map((entry, index) => {
           const gene = genes.find((item) => item.id === entry.gene);
           if (!gene) return null;
+          const name = geneLabel(gene, language);
           return (
             <li key={entry.gene}>
-              <span className="pairing-gene-name">{gene.name}</span>
-              <select aria-label={t("pairing.stateFor", { gene: gene.name })} value={entry.state} onChange={(event) => update(index, { state: event.target.value })}>
+              <span className="pairing-gene-name">{name}</span>
+              <select aria-label={t("pairing.stateFor", { gene: name })} value={entry.state} onChange={(event) => update(index, { state: event.target.value })}>
                 {GENE_STATES[gene.inheritance].map((state) => (
-                  <option key={state} value={state}>{t(`pairing.states.${state}`, { superForm: gene.superForm || `Super ${gene.name}` })}</option>
+                  <option key={state} value={state}>{t(`pairing.states.${state}`, { superForm: geneTwoCopyLabel(gene, language) })}</option>
                 ))}
               </select>
               {entry.state === "possible_het" && (
-                <select aria-label={t("pairing.chanceFor", { gene: gene.name })} value={entry.chance} onChange={(event) => update(index, { chance: Number(event.target.value) })}>
+                <select aria-label={t("pairing.chanceFor", { gene: name })} value={entry.chance} onChange={(event) => update(index, { chance: Number(event.target.value) })}>
                   {POSSIBLE_HET_CHANCES.map((chance) => <option key={chance} value={chance}>{Math.round(chance * 100)}%</option>)}
                 </select>
               )}
-              <button type="button" className="pairing-remove" onClick={() => remove(index)} aria-label={t("pairing.remove", { gene: gene.name })}>✕</button>
+              <button type="button" className="pairing-remove" onClick={() => remove(index)} aria-label={t("pairing.remove", { gene: name })}>✕</button>
             </li>
           );
         })}
@@ -61,7 +65,7 @@ function ParentPanel({ label, symbol, tone, genes, parent, onChange }) {
       <div className="pairing-add">
         <select aria-label={t("pairing.addGeneTo", { parent: label })} value={pick} onChange={(event) => setPick(event.target.value)}>
           <option value="">{t("pairing.chooseGene")}</option>
-          {available.map((gene) => <option key={gene.id} value={gene.id}>{gene.name}</option>)}
+          {available.map((gene) => <option key={gene.id} value={gene.id}>{geneOptionLabel(gene, language)}</option>)}
         </select>
         <button type="button" onClick={add} disabled={!pick}>{t("pairing.add")}</button>
       </div>
@@ -75,7 +79,7 @@ function hetText(t, het) {
 }
 
 export default function PairingCalculatorPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   usePageMeta(t("pairing.title"), t("pairing.intro"));
   const [species, setSpecies] = useState(null);
   const [genes, setGenes] = useState(null);
@@ -121,6 +125,15 @@ export default function PairingCalculatorPage() {
       setBusy(false);
     }
   };
+  // The server names the offspring in the page's language, so a language switch asks again.
+  const recalculate = useRef(calculate);
+  recalculate.current = calculate;
+  const shownLanguage = useRef(i18n.resolvedLanguage);
+  useEffect(() => {
+    if (shownLanguage.current === i18n.resolvedLanguage) return;
+    shownLanguage.current = i18n.resolvedLanguage;
+    if (result) recalculate.current();
+  }, [i18n.resolvedLanguage, result]);
 
   return (
     <main className="tool-page pairing-page">
@@ -193,6 +206,7 @@ export default function PairingCalculatorPage() {
             <p className="pairing-muted">{t("pairing.disclaimer")}</p>
           </section>
         )}
+        {speciesId && <GeneNameFeedback key={speciesId} genes={speciesGenes} />}
       </div>
     </main>
   );

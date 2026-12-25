@@ -114,11 +114,16 @@ class LiveAnimalPostFilter(ListingFilter):
         genes = [part.strip() for part in value.split(',') if part.strip()]
         if not genes:
             return queryset
+        from genetics.lookup import chinese_names_for
         own = Q()
         animal = self._clutch_animals(status=ClutchAnimal.Status.AVAILABLE)
         for gene in genes:
-            own &= Q(genetics__icontains=gene)
-            animal = animal.filter(genetics__icontains=gene)
+            # The gene's Chinese names count too: a seller may have typed 粉彩 for Pastel.
+            any_name = Q(genetics__icontains=gene)
+            for name in chinese_names_for(gene):
+                any_name |= Q(genetics__icontains=name)
+            own &= any_name
+            animal = animal.filter(any_name)
         return queryset.filter(own | Exists(animal))
 
 
