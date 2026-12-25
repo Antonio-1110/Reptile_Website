@@ -1,5 +1,4 @@
 export default {
-  pick: "Or start with a species",
   needGene: "Add at least one gene to either parent to see the odds.",
   species: {
     title: "Pick a species",

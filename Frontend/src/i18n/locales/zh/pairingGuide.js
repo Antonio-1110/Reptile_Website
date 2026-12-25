@@ -1,5 +1,4 @@
 export default {
-  pick: "或直接從物種開始",
   needGene: "任一親代加入至少一個基因，即可查看機率。",
   species: {
     title: "選擇物種",
