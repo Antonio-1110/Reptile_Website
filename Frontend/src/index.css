@@ -203,6 +203,20 @@ html:lang(zh-Hant) :is(h1, h2, h3) {
   h3 {
     font-family: var(--font-heading);
     font-weight: 700;
+    /* Even lines, so a heading never ends on one stranded word. */
+    text-wrap: balance;
+  }
+
+  /* The browser default (half the text colour) fails contrast on the paper surfaces; text-faint is
+     checked against every look's surface. */
+  ::placeholder {
+    color: var(--color-text-faint);
+    opacity: 1;
+  }
+
+  /* Paragraphs keep their natural shape but avoid a single word alone on the last line. */
+  p {
+    text-wrap: pretty;
   }
 }
 
@@ -218,4 +232,17 @@ body {
 .site-content {
   min-height: 100vh;
   min-height: 100svh;
+}
+
+/* Drawn icons (components/ui/Icons.jsx) sit on the text baseline like the characters they replaced. */
+.ui-icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: -0.125em;
+}
+
+.star-rating {
+  display: inline-flex;
+  gap: 0.05em;
+  vertical-align: -0.1em;
 }

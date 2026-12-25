@@ -4,6 +4,7 @@ import IncludeExcludeFilter from "./IncludeExcludeFilter";
 import MultiSelectFilter from "./MultiSelectFilter";
 import RangeFilter from "./RangeFilter";
 import CategorySwitch from "../ui/CategorySwitch";
+import { ChevronIcon } from "../ui/Icons";
 import { LOCATION_KEYS } from "../../constants/locations";
 import { EQUIPMENT_CATEGORIES, EQUIPMENT_CONDITIONS } from "../../constants/equipment";
 import { MARKETPLACE_CATEGORIES } from "../../utils/marketplaceSearch";
@@ -12,7 +13,8 @@ import "./FilterSidebar.css";
 
 // The switch at the top picks what the marketplace shows; the filters below follow it.
 // On phones the sidebar sits above the results, so the filters start folded away (with a toggle at
-// the top and another at the bottom) instead of making people scroll past them to reach listings.
+// the top and another at the bottom) instead of making people scroll past them to reach listings, and
+// the switch and the toggle share one row so the first listing shows on the first screen.
 // Wider screens keep them open beside the results; the CSS hides the toggles there.
 // `facets`: per-option counts for the current search and filters (null while unknown).
 export default function FilterSidebar({ category, onCategoryChange, filters, setFilters, facets = null }) {
@@ -53,9 +55,9 @@ export default function FilterSidebar({ category, onCategoryChange, filters, set
         <div className="filter-sidebar-heading">
           <h2>{t("filters.title")}</h2>
           <button type="button" className="filter-toggle" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)}>
-            <span>{t(open ? "filterPanel.hide" : "filterPanel.show")}</span>
+            <span>{t(open ? "filterPanel.hide" : "compactFilters.show")}</span>
             {!open && activeCount > 0 && <span className="filter-toggle-count">{t("filterPanel.activeCount", { count: activeCount })}</span>}
-            <span className="filter-toggle-icon" aria-hidden="true">{open ? "▴" : "▾"}</span>
+            <ChevronIcon up={open} className="filter-toggle-icon" />
           </button>
         </div>
       <CategorySwitch
@@ -110,7 +112,7 @@ export default function FilterSidebar({ category, onCategoryChange, filters, set
       />
       <button type="button" className="filter-toggle filter-toggle--bottom" aria-expanded={open} aria-controls={bodyId} onClick={hideFromBottom}>
         <span>{t("filterPanel.hide")}</span>
-        <span className="filter-toggle-icon" aria-hidden="true">▴</span>
+        <ChevronIcon up className="filter-toggle-icon" />
       </button>
       </div>
       </div>
