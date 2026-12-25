@@ -14,6 +14,7 @@ import SafetyTips from '../../components/trust/SafetyTips';
 import OrderPanel from './components/OrderPanel';
 import SimilarListings from './components/SimilarListings';
 import useListingAuction from './useListingAuction';
+import useStickyOffsets from './useStickyOffsets';
 import AuctionCountdown from '../../components/auctions/AuctionCountdown';
 import BackLink from '../../components/ui/BackLink';
 import EmptyState from '../../components/ui/EmptyState';
@@ -32,7 +33,7 @@ import useGeneNames from '../../hooks/useGeneNames';
 import usePageMeta from '../../hooks/usePageMeta';
 import { formatMoney, getHeadlinePrice } from '../../utils/auctionFormat';
 import { errorText } from '../../utils/errorState';
-import { buildMarketplaceUrl } from '../../utils/marketplaceSearch';
+import { marketplaceReturnUrl } from '../../utils/marketplaceReturn';
 import { Link } from 'react-router';
 import { SpeciesTile } from '../../components/art/ReptileArt';
 import SceneArt from '../../components/art/SceneArt';
@@ -63,6 +64,9 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
   const isEquipment = category === 'equipment';
   const auctionState = useListingAuction(listingId, now, category);
   const { auction, bids, phase, order } = auctionState;
+  const pageRef = useRef(null);
+  const sideRef = useRef(null);
+  useStickyOffsets(pageRef, sideRef, listing !== null && auctionState.loaded);
   usePageMeta(listing?.title, listing?.description);
 
   const showToast = (message, tone = 'success') => {
@@ -115,10 +119,10 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
         <div className="listing-detail-inner">
           <p className="sr-only" role="status">{t('listingDetail.loading')}</p>
           <div className="listing-detail-layout" aria-hidden="true">
-            <section className="listing-detail-card listing-detail-gallery">
+            <section className="listing-detail-gallery">
               <Skeleton className="listing-detail-skeleton-hero" />
             </section>
-            <aside className="listing-detail-card listing-detail-summary listing-detail-skeleton-summary">
+            <aside className="listing-detail-summary listing-detail-skeleton-summary">
               <Skeleton style={{ width: '30%', height: '1rem' }} />
               <Skeleton style={{ width: '85%', height: '2rem' }} />
               <Skeleton style={{ width: '50%', height: '1rem' }} />
@@ -190,17 +194,17 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
   ];
 
   return (
-    <div className="listing-detail-page">
+    <div ref={pageRef} className="listing-detail-page">
       <div className="listing-detail-inner">
         <div className="listing-detail-topbar">
-          <BackLink to={showAuction ? '/auctions' : buildMarketplaceUrl('', [], category)}>
+          <BackLink to={showAuction ? '/auctions' : marketplaceReturnUrl(category)}>
             {showAuction ? t('auctions.detail.back') : t('listingDetail.back')}
           </BackLink>
           <Link to={sellerPagePath(listing.sellerId)} className="listing-detail-seller-tag">{listing.sellerTag || listing.seller}</Link>
         </div>
 
         <div className="listing-detail-layout">
-          <section className="listing-detail-card listing-detail-gallery">
+          <section className="listing-detail-gallery">
             <div className="listing-detail-hero-frame">
               {selectedImage ? (
                 <button
@@ -234,7 +238,8 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
             )}
           </section>
 
-          <aside className={`listing-detail-card listing-detail-summary${showAuction ? ' listing-detail-summary--auction' : ''}`}>
+          {/* What you need to decide and act, beside the photos: it follows the reader down the page. */}
+          <aside ref={sideRef} className="listing-detail-summary">
             <div className="listing-detail-head" data-tone={isEquipment ? 'amber' : speciesTone(listing.species)}>
               <div className="listing-detail-summary-top">
                 <span className={`listing-detail-kicker${showAuction ? ' listing-detail-kicker--auction' : ` listing-detail-kicker--${listing.status}`}`}>
@@ -444,6 +449,18 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                 <ReportDialog title={t('reportDialog.listingTitle')} onSubmit={submitReport} onClose={() => setReportOpen(false)} />
               )}
             </div>
+
+            <section className="listing-detail-section listing-detail-factbox">
+              <h2>{t('listingDetail.quickFacts')}</h2>
+              <dl className="listing-detail-facts-list">
+                {facts.map(([label, value]) => (
+                  <div key={label} className="listing-detail-fact">
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
           </aside>
 
           <div className="listing-detail-content">
@@ -453,7 +470,7 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                 bids={bids}
                 phase={phase}
                 now={now}
-                className="listing-detail-card listing-detail-section"
+                className="listing-detail-section"
               />
             )}
 
@@ -461,37 +478,23 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
               <ClutchAnimals
                 listing={listing}
                 onListingChange={setListing}
-                className="listing-detail-card listing-detail-section"
+                className="listing-detail-section"
               />
             )}
 
-            <div className="listing-detail-overview">
-              <section className="listing-detail-card listing-detail-section listing-detail-about">
-                <h2>{t('listingDetail.about')}</h2>
-                <p>{listing.description}</p>
-                {listing.guideNotes && (
-                  <div className="listing-detail-care">
-                    <h3>{t('listingDetail.care')}</h3>
-                    <p>{listing.guideNotes}</p>
-                  </div>
-                )}
-              </section>
-
-              <section className="listing-detail-card listing-detail-section listing-detail-factbox">
-                <h2>{t('listingDetail.quickFacts')}</h2>
-                <dl className="listing-detail-facts-list">
-                  {facts.map(([label, value]) => (
-                    <div key={label} className="listing-detail-fact">
-                      <dt>{label}</dt>
-                      <dd>{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
-            </div>
+            <section className="listing-detail-section listing-detail-about">
+              <h2>{t('listingDetail.about')}</h2>
+              <p>{listing.description}</p>
+              {listing.guideNotes && (
+                <div className="listing-detail-care">
+                  <h3>{t('listingDetail.care')}</h3>
+                  <p>{listing.guideNotes}</p>
+                </div>
+              )}
+            </section>
 
             {listing.passport && (
-              <section className="listing-detail-card listing-detail-section listing-detail-passport" data-tone="teal">
+              <section className="listing-detail-section listing-detail-passport" data-tone="teal">
                 <div>
                   <h2>{t('passports.listingLink')}</h2>
                   <p>
@@ -503,7 +506,7 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
             )}
 
             {!listing.isHidden && !listing.speciesReview && (
-              <ListingQuestions listing={listing} category={category} className="listing-detail-card listing-detail-section" />
+              <ListingQuestions listing={listing} category={category} className="listing-detail-section" />
             )}
           </div>
         </div>

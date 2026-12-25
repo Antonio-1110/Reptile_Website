@@ -11,6 +11,7 @@ import { DEFAULT_LISTING_SORT, LISTING_SORTS, SEARCH_LISTING_SORT, sortOptionsFo
 import useDebouncedValue from "../hooks/useDebouncedValue";
 import usePageMeta from "../hooks/usePageMeta";
 import { buildMarketplaceUrl, readMarketplaceCategory, withMarketplaceCategory } from "../utils/marketplaceSearch";
+import { rememberMarketplace } from "../utils/marketplaceReturn";
 import { Link, useLocation, useNavigate } from "react-router";
 import BookmarkIcon from "../components/ui/BookmarkIcon";
 
@@ -37,7 +38,18 @@ export default function MarketplacePage({ searchTerm = "", searchTags = [], onCl
   // "live_animal" or "equipment": which kind of listing the whole page shows. It lives in the URL,
   // so a link to the other category (or Back) switches it without remounting the page.
   const category = readMarketplaceCategory(location.search);
-  const [filters, setFilters] = useState(initialFilters);
+  // ?filters= brings the sidebar back after signing in to save a search (see saveSearch) or from a
+  // listing (see marketplaceReturn); it then leaves the URL, which would go stale as the filters change.
+  const [filters, setFilters] = useState(() => {
+    const restored = new URLSearchParams(location.search).get("filters");
+    return restored ? { ...initialFilters, ...parseListingQuery(restored).filters } : initialFilters;
+  });
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (!params.has("filters")) return;
+    params.delete("filters");
+    navigate({ search: params.toString() }, { replace: true });
+  }, [location.search, navigate]);
   const debouncedFilters = useDebouncedValue(filters, 300);
   // null until the visitor picks one: then "Best match" while there's a search term, else the default.
   const [pickedSort, setSort] = useState(null);
@@ -53,6 +65,8 @@ export default function MarketplacePage({ searchTerm = "", searchTags = [], onCl
     () => ({ category, search: searchTerm, tags: searchTags, filters: debouncedFilters, ordering: LISTING_SORTS[sort] }),
     [category, searchTerm, searchTags, debouncedFilters, sort],
   );
+
+  useEffect(() => rememberMarketplace(location.search, listingQueryString(query)), [location.search, query]);
 
   // Loads one page for the current query. Responses for an outdated query are dropped, so changing a
   // filter mid-request can't mix old results into the new list.
@@ -161,6 +175,12 @@ export default function MarketplacePage({ searchTerm = "", searchTags = [], onCl
       setSaveState("empty");
       return;
     }
+    if (!isLoggedIn()) {
+      const params = new URLSearchParams(location.search);
+      params.set("filters", queryString);
+      navigate(`/signin?next=${encodeURIComponent(`/marketplace?${params}`)}`, { state: { signInRequired: true } });
+      return;
+    }
     setSaveState("saving");
     try {
       if (editingSearch) await updateSavedSearch(editingSearch.id, { query: queryString });
@@ -170,11 +190,9 @@ export default function MarketplacePage({ searchTerm = "", searchTags = [], onCl
       setSaveState(error.message);
     }
   };
-  const saveMessage = {
-    empty: t("savedSearches.nothingToSave"),
-    saving: null,
-    saved: null,
-  }[saveState] ?? saveState;
+  const saveMessage = ["saving", "saved"].includes(saveState)
+    ? null
+    : saveState === "empty" ? t("savedSearches.nothingToSave") : saveState;
 
   const changeCategory = (value) => {
     navigate(withMarketplaceCategory(value, location.search), { replace: true });
@@ -203,8 +221,9 @@ export default function MarketplacePage({ searchTerm = "", searchTags = [], onCl
                   </select>
                 </label>
                 {isLoggedIn() && <Link to="/saved" className="marketplace-saved-link">♥ {t("favorites.title")}</Link>}
-                {/* Saved searches (and their email alerts) cover live animals only. */}
-                {isLoggedIn() && category === "live_animal" && (
+                {/* Saved searches (and their email alerts) cover live animals only. Signed-out
+                    visitors see the button too, and sign in when they press it. */}
+                {category === "live_animal" && (
                   <div className="marketplace-save-search">
                     {saveState === "saved" ? (
                       <p role="status">
