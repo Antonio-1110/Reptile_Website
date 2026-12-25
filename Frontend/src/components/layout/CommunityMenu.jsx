@@ -2,6 +2,7 @@ import './AccountMenu.css';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { ChevronIcon } from '../ui/Icons';
 
 // The pages keepers use together rather than to buy or sell one listing, behind the header's
 // "Explore" button. Same disclosure pattern as the account menu: a button and a list of links.
@@ -53,7 +54,7 @@ export default function CommunityMenu() {
         onClick={() => setOpen((value) => !value)}
       >
         {t('navigation.community')}
-        <span aria-hidden="true" className="accountMenuCaret">▾</span>
+        <ChevronIcon className="accountMenuCaret" />
       </button>
       <ul id={listId} className="accountMenuList communityMenuList" hidden={!open}>
         {links.map(([to, label]) => (

@@ -1,2 +1,22 @@
 .similar-listings { margin-top: 40px; }
 .similar-listings h2 { margin: 0 0 16px; font-family: var(--font-heading); font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.75rem); }
+
+/* One row that scrolls sideways, so the suggestions never leave a lone card on a second row and stay
+   short on phones. Each card keeps the marketplace card's width. */
+.similar-listings .listing-grid {
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: minmax(240px, calc((100% - 4 * 1rem) / 5));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+  padding: 4px 2px 12px;
+}
+
+.similar-listings .listing-grid > * { scroll-snap-align: start; }
+
+@media (max-width: 599px) {
+  .similar-listings .listing-grid { grid-auto-columns: 78%; }
+}

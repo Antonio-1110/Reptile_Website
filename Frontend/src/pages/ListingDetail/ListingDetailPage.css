@@ -39,20 +39,8 @@
   background: var(--color-page);
 }
 
-/* The topbar's own spacing places the back link here, next to the seller's name. */
+/* The topbar's own spacing places the back link here. */
 .listing-detail-topbar .back-link { flex: none; align-self: center; margin-bottom: 0; background: var(--color-surface); }
-
-.listing-detail-seller-tag {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--color-text-faint);
-  font-size: 14px;
-  text-decoration: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.listing-detail-seller-tag:hover { color: var(--color-text-muted); text-decoration: underline; }
 
 /* --- Layout ---
    One solid sheet ruled into parts, with no gaps between them. However short or long a seller's text
@@ -601,5 +589,4 @@ html:lang(zh-Hant) .listing-detail-title { font-size: 1.9rem; line-height: 1.25;
 
 /* Over every look (see .paper-theme in index.css). */
 .paper-theme :is(.listing-detail-page, .listing-detail-missing) { color: var(--color-text); background: var(--color-page); }
-.paper-theme .listing-detail-seller-tag { color: var(--color-text-subtle); }
-.paper-theme .listing-detail-seller-tag:hover { color: var(--color-text); }
+.paper-theme 

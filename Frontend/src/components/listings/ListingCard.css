@@ -115,9 +115,9 @@
 }
 
 .card-content {
-  display: grid;
+  display: flex;
   flex: 1;
-  grid-template-rows: auto auto 1fr auto auto;
+  flex-direction: column;
   gap: 0.4rem;
   padding: 0.85rem 0.9rem 0.8rem;
   border-top: 1px solid var(--color-border-muted);
@@ -143,14 +143,13 @@ html:lang(zh-Hant) .card-title {
   font-size: 1.05rem;
 }
 
-/* Genes written the way they are on a cup label, "Pastel / Pied", on at most two lines so the price
-   rows line up across the grid; the full list is in the tooltip. */
+/* Genes written the way they are on a cup label, "Pastel / Pied", on one line (always kept, even when
+   empty) so the price rows line up across the grid; the full list is in the tooltip. */
 .card-genes {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
   overflow: hidden;
-  min-height: 2.7em;
+  min-height: 1.35em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   color: var(--color-text-subtle);
   font-size: 0.85rem;
   line-height: 1.35;
@@ -163,12 +162,9 @@ html:lang(zh-Hant) .card-title {
 
 .card-footer {
   display: flex;
-  /* On a narrow card the sex drops under the price instead of being cut off. */
-  flex-wrap: wrap;
   align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.75rem;
-  align-self: end;
+  /* Pushed to the bottom of the content, so prices line up across a row of cards. */
+  margin-top: auto;
   padding-top: 0.35rem;
 }
 
@@ -185,36 +181,36 @@ html:lang(zh-Hant) .card-title {
   background: linear-gradient(transparent 52%, var(--color-highlight) 52%, var(--color-highlight) 92%, transparent 92%);
 }
 
+.card-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0.25rem 0 0;
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--color-border-muted);
+  font-size: 0.8rem;
+}
+
 .card-sex {
   flex-shrink: 0;
   color: var(--color-text-muted);
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 700;
   text-align: right;
 }
 
 .card-location {
   min-width: 0;
-  margin: 0.25rem 0 0;
-  padding-top: 0.45rem;
-  border-top: 1px dashed var(--color-border-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   color: var(--color-text-subtle);
-  font-size: 0.8rem;
 }
 
 .card-seller-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
   font-size: 0.8rem;
-}
-
-.card-seller-row > span {
-  color: var(--color-text-subtle);
 }
 
 /* Sits above the stretched title link so it stays clickable on its own. */

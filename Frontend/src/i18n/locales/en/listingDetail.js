@@ -9,7 +9,7 @@ export default {
   reservedNote: "Reserved: the seller is holding this for a buyer. You can still get in touch in case it falls through.",
   soldNote: "This has been sold.",
   hiddenNotice: "This listing is hidden while our team reviews reports about it. Only you can see it. If you think this is a mistake, contact support.",
-  report: "⚑ Report",
+  report: "Report",
   reported: "Reported",
   seller: "Seller",
   age: "Age",

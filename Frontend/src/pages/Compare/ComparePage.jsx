@@ -14,6 +14,7 @@ import usePageMeta from '../../hooks/usePageMeta';
 import { formatMoney } from '../../utils/auctionFormat';
 import useGeneNames from '../../hooks/useGeneNames';
 import { clearCompare, removeFromCompare } from '../../utils/compareList';
+import { StarIcon } from '../../components/ui/Icons';
 
 // Side-by-side comparison of up to four animals the buyer picked with "Compare" on their pages. Each
 // is loaded from the public listing API, so it shows exactly what the listing page shows.
@@ -75,7 +76,7 @@ export default function ComparePage() {
     [t('listingDetail.seller'), (item) => (
       <>
         {item.seller}
-        <span className="compare-sub">{item.reviewCount > 0 ? t('sellerProfile.rating', { rating: item.rating.toFixed(1), count: item.reviewCount }) : t('sellerProfile.noReviews')}</span>
+        <span className="compare-sub">{item.reviewCount > 0 ? <><StarIcon /> {t('sellerProfile.rating', { rating: item.rating.toFixed(1), count: item.reviewCount })}</> : t('sellerProfile.noReviews')}</span>
       </>
     )],
   ];

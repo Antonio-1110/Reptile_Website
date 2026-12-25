@@ -29,9 +29,9 @@ export function FlagIcon({ className = '' }) {
   return <Svg className={className}><path d="M5 21V4" /><path d="M5 4h11l-2 4 2 4H5" /></Svg>;
 }
 
-export function HeartIcon({ className = '' }) {
+export function HeartIcon({ filled = true, className = '' }) {
   return (
-    <Svg className={className} fill="currentColor" strokeWidth={1.5}>
+    <Svg className={className} fill={filled ? 'currentColor' : 'none'} strokeWidth={filled ? 1.5 : 2}>
       <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
     </Svg>
   );
@@ -49,5 +49,23 @@ export function StarRating({ rating, className = '' }) {
     <span className={`star-rating ${className}`.trim()} aria-hidden="true">
       {[1, 2, 3, 4, 5].map((n) => <StarIcon key={n} filled={n <= rating} />)}
     </span>
+  );
+}
+
+export function MenuIcon({ className = '' }) {
+  return <Svg className={className}><path d="M4 7h16M4 12h16M4 17h16" /></Svg>;
+}
+
+export function CloseIcon({ className = '' }) {
+  return <Svg className={className}><path d="M6 6l12 12M18 6L6 18" /></Svg>;
+}
+
+// The equipment stand-in when a listing has no photo: a plain toolbox, drawn like the reptile art.
+export function ToolboxIcon({ className = '' }) {
+  return (
+    <Svg className={className} strokeWidth={1.6}>
+      <rect x="3" y="8" width="18" height="11" rx="2" />
+      <path d="M9 8V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18M10 13v2h4v-2" />
+    </Svg>
   );
 }
