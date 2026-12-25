@@ -25,12 +25,26 @@
   line-height: 1.6;
 }
 
-.site-footer-brand .site-footer-name {
-  margin-bottom: 8px;
-  font-family: var(--font-heading);
-  font-size: 1.75rem;
-  font-weight: 700;
-  line-height: 1.1;
+.site-footer-logo {
+  --logo-mark: var(--color-on-footer);
+  --logo-text: var(--color-on-footer);
+  --logo-snow: var(--color-footer);
+
+  display: inline-block;
+  margin-bottom: 12px;
+  border-radius: 6px;
+  line-height: 0;
+}
+
+.site-footer-logo svg {
+  display: block;
+  width: auto;
+  height: 40px;
+}
+
+.site-footer-logo:focus-visible {
+  outline: 2px solid var(--color-on-footer);
+  outline-offset: 4px;
 }
 
 .site-footer nav {

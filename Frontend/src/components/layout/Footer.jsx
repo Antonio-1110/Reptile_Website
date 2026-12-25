@@ -31,7 +31,12 @@ export default function Footer() {
     <footer className="site-footer">
       <div className="site-footer-inner">
         <div className="site-footer-brand">
-          <p className="site-footer-name" translate="no">Reptilian</p>
+          {/* The logo itself, in one light colour: the header's greens would be lost on the dark footer. */}
+          <Link to="/" className="site-footer-logo">
+            <svg role="img" aria-label="Reptilian" viewBox="263 234 10116 2915" width="139" height="40">
+              <use href="/logo.svg?v=2#logo" />
+            </svg>
+          </Link>
           <p>{t('siteFooter.tagline')}</p>
         </div>
         <nav aria-label={t('siteFooter.navLabel')}>

@@ -267,6 +267,8 @@ export default function MarketplacePage({ searchTerm = "", searchTags = [], onCl
 
             {(hasListings || reachedEnd) && (
               <div className={`marketplace-feed${isRefreshing ? " is-refreshing" : ""}`}>
+                {/* Cards title themselves with h3, so the feed needs an h2 between them and the page's h1. */}
+                <h2 className="sr-only">{t("listingCard.resultsHeading")}</h2>
                 <ListingGrid>
                   {feed.listings.map((listing) => <ListingCard key={`${listing.kind || "animal"}-${listing.id}`} animal={listing} />)}
                   {reachedEnd && <EndOfResultsCard empty={feed.count === 0} onClearFilters={clearFilters} />}

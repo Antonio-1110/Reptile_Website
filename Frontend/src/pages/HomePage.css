@@ -285,7 +285,8 @@ html:lang(zh-Hant) .home-hero h1 {
 
 .home-featured-heading {
   display: flex;
-  align-items: end;
+  /* Centred on the heading and its line, so the Shuffle button doesn't sit low beside them. */
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
   margin-bottom: 1.25rem;
@@ -383,9 +384,10 @@ html:lang(zh-Hant) :is(.home-featured-heading h2, .home-story h2) {
 
 /* The Reptilian side carries the moss rule, so the eye lands on it. */
 .home-compare-here {
-  padding-left: 0.9rem;
-  border-left: 3px solid var(--color-accent);
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius-s);
   color: var(--color-text);
+  background: var(--color-surface);
 }
 
 /* The column names already head the table on wide screens; screen readers get them per cell. */
