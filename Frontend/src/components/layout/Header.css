@@ -49,8 +49,10 @@
   outline: 2px solid var(--color-accent-bright);
 }
 
-/* The logo's wordmark is drawn for the dark header (light text); see public/logo.svg. */
-.logo img {
+.logo svg {
+  --logo-mark: var(--color-logo);
+  --logo-text: var(--color-text);
+  --logo-snow: var(--color-surface);
   display: block;
   width: auto;
   height: 44px;
@@ -201,7 +203,7 @@
   .headerMenuToggleLabel { display: none; }
   .headerMenuToggle { padding: 0.5rem 0.9rem; }
   .leftSection { gap: 0.75rem; }
-  .logo img { height: 36px; }
+  .logo svg { height: 36px; }
 }
 
 /* Room for the links next to the logo, with the search bar on its own row. */
@@ -251,12 +253,6 @@
   border-bottom: 1px solid var(--color-border-muted);
   box-shadow: none;
   background-color: var(--color-page);
-}
-
-/* The wordmark is drawn white for the dark header; inverting it (and turning the hue back) gives dark
-   lettering with the mark still green. */
-.paper-theme .logo img {
-  filter: invert(1) hue-rotate(180deg) saturate(0.8);
 }
 
 .paper-theme .searchTags {

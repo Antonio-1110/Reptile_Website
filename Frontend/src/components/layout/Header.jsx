@@ -196,7 +196,11 @@ function Header({ searchTerm = '', setSearchTerm, selectedSearchTags = [], setSe
     <header ref={headerRef} className={`header${oneRow ? ' header--oneRow' : ''}`}>
       <div ref={brandRef} className="leftSection">
         <Link to="/" className="logo">
-          <img src="/logo.svg" alt="Reptilian" width="153" height="44" />
+          {/* <use> rather than <img>, so the drawing takes its greens from the site look (--logo-mark).
+              ?v= because browsers may still hold the older file, which has no #logo to point at. */}
+          <svg role="img" aria-label="Reptilian" viewBox="263 234 10116 2915" width="153" height="44">
+            <use href="/logo.svg?v=2#logo" />
+          </svg>
         </Link>
         <LanguageSwitcher />
       </div>
