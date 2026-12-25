@@ -24,9 +24,36 @@
   --tone-plum-bg: #cfb3ae; --tone-plum-ink: #45232a; --tone-plum-mid: #a9807f; --tone-plum-light: #f8ebe2; --tone-plum-accent: #8a5a14;
 }
 
-:root[data-theme="soft"] { --shadow-tint: 17 24 39; }
-:root[data-theme="stone"] { --shadow-tint: 41 37 36; }
-:root[data-theme="slate"] { --shadow-tint: 15 23 42; }
+/* The other three looks are each one colour harmony, worked out in OKLCH (where equal steps look equal):
+   soft   green, its neighbours olive and aqua, and terracotta/rose from across the wheel
+   stone  terracotta and its warm neighbours, with a small amount of the opposite blue
+   slate  navy and its neighbours teal and violet, with the opposite amber/copper
+   Every tint in a look has the same lightness (bg .872, ink .325, mid .700, light .982), so none shouts over the
+   others. The names are roles: "moss" is a look's main tint, which in slate is blue. */
+:root[data-theme="soft"] {
+  --shadow-tint: 23 30 21;
+  --tone-moss-bg: #c8dcc1; --tone-moss-ink: #273a21; --tone-moss-mid: #89a97f; --tone-moss-light: #f5fbf3; --tone-moss-accent: #b45e4e;
+  --tone-amber-bg: #ddd6b2; --tone-amber-ink: #3c340c; --tone-amber-mid: #ac9f64; --tone-amber-light: #fbf9ef; --tone-amber-accent: #b45e4e;
+  --tone-clay-bg: #edcdc2; --tone-clay-ink: #492b22; --tone-clay-mid: #c49181; --tone-clay-light: #fef7f5; --tone-clay-accent: #578a44;
+  --tone-teal-bg: #c0dcd5; --tone-teal-ink: #1d3a35; --tone-teal-mid: #7baaa0; --tone-teal-light: #f3fbf9; --tone-teal-accent: #b45e4e;
+  --tone-plum-bg: #e4ced9; --tone-plum-ink: #412d38; --tone-plum-mid: #b693a5; --tone-plum-light: #fef7fa; --tone-plum-accent: #578a44;
+}
+:root[data-theme="stone"] {
+  --shadow-tint: 32 27 18;
+  --tone-moss-bg: #d5d8ba; --tone-moss-ink: #353718; --tone-moss-mid: #9fa373; --tone-moss-light: #f9faf1; --tone-moss-accent: #0f85b2;
+  --tone-amber-bg: #e7d2b0; --tone-amber-ink: #443009; --tone-amber-mid: #ba9960; --tone-amber-light: #fef8ef; --tone-amber-accent: #0f85b2;
+  --tone-clay-bg: #f0ccbc; --tone-clay-ink: #4b2a1b; --tone-clay-mid: #c78f77; --tone-clay-light: #fff7f4; --tone-clay-accent: #0f85b2;
+  --tone-teal-bg: #c5d9e2; --tone-teal-ink: #233740; --tone-teal-mid: #84a4b3; --tone-teal-light: #f4fafd; --tone-teal-accent: #9e7112;
+  --tone-plum-bg: #e9cdce; --tone-plum-ink: #452c2e; --tone-plum-mid: #bd9294; --tone-plum-light: #fef7f7; --tone-plum-accent: #0f85b2;
+}
+:root[data-theme="slate"] {
+  --shadow-tint: 23 28 34;
+  --tone-moss-bg: #c3d8e8; --tone-moss-ink: #223745; --tone-moss-mid: #81a3bc; --tone-moss-light: #f4faff; --tone-moss-accent: #aa6926;
+  --tone-amber-bg: #e7d1b4; --tone-amber-ink: #443010; --tone-amber-mid: #bb9867; --tone-amber-light: #fff8f0; --tone-amber-accent: #3b7fbb;
+  --tone-clay-bg: #edcdc0; --tone-clay-ink: #482c1f; --tone-clay-mid: #c2927c; --tone-clay-light: #fff7f4; --tone-clay-accent: #3b7fbb;
+  --tone-teal-bg: #c1dbda; --tone-teal-ink: #1f3939; --tone-teal-mid: #7ea8a7; --tone-teal-light: #f3fbfb; --tone-teal-accent: #aa6926;
+  --tone-plum-bg: #d4d2e7; --tone-plum-ink: #343145; --tone-plum-mid: #9d9abb; --tone-plum-light: #f9f8ff; --tone-plum-accent: #aa6926;
+}
 
 [data-tone="moss"] { --tone-bg: var(--tone-moss-bg); --tone-ink: var(--tone-moss-ink); --tone-mid: var(--tone-moss-mid); --tone-light: var(--tone-moss-light); --tone-accent: var(--tone-moss-accent); --tone-paper: var(--tone-moss-light); --tone-deep: var(--tone-moss-ink); }
 [data-tone="amber"] { --tone-bg: var(--tone-amber-bg); --tone-ink: var(--tone-amber-ink); --tone-mid: var(--tone-amber-mid); --tone-light: var(--tone-amber-light); --tone-accent: var(--tone-amber-accent); --tone-paper: var(--tone-amber-light); --tone-deep: var(--tone-amber-ink); }
