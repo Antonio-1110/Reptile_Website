@@ -8,7 +8,7 @@ export default {
   loadError: "Unable to load your saved searches.",
   deleteError: "Unable to delete this saved search right now.",
   empty: "No saved searches yet. Search or filter the marketplace, then choose “Save this search”.",
-  signedOutTitle: "Log in to see your saved searches",
+  signedOutTitle: "Sign in to see your saved searches",
   filters_one: "{{count}} filter",
   filters_other: "{{count}} filters",
   noFilters: "No filters",

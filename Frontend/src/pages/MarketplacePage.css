@@ -194,7 +194,7 @@ html:lang(zh-Hant) .paper-theme .marketplace-heading {
 .paper-theme .marketplace-save-search [role="status"] { color: var(--color-accent); }
 .paper-theme .marketplace-save-search [role="status"] a,
 .paper-theme .marketplace-save-cancel { color: var(--color-accent); }
-.paper-theme .marketplace-save-search button { border-color: var(--color-border); border-radius: 8px; }
+.paper-theme .marketplace-save-search button { border-color: var(--color-border); border-radius: 999px; }
 .paper-theme .marketplace-save-search button:hover:not(:disabled) { border-color: var(--color-text-subtle); background: var(--color-surface-muted); }
 .paper-theme .marketplace-save-search button:focus-visible { outline-color: var(--color-accent); }
 .paper-theme .marketplace-saved-link { color: var(--color-danger); }

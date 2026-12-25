@@ -28,7 +28,7 @@ export default {
   sellerRating: "Seller rating",
   moreFromSeller: "More listings from this seller",
   contactSeller: "Contact seller",
-  loginToContact: "Log in to contact the seller",
+  loginToContact: "Sign in to contact the seller",
   contactFields: { username: "Username", name: "Display name", phone: "Phone", email: "Email", line: "LINE", instagram: "Instagram", facebook: "Facebook" },
   about: "About this listing",
   care: "Care and logistics",
@@ -48,7 +48,7 @@ export default {
   auctionEndedNoBids_equipment: "An auction on this item ended without any bids.",
   toasts: {
     contactError: "Unable to reach the seller right now.",
-    loginToReport: "Log in to report this listing.",
+    loginToReport: "Sign in to report this listing.",
     reportThanks: "Thanks — we've received your report and our team will review this listing.",
     reportError: "Unable to submit your report right now.",
   },
