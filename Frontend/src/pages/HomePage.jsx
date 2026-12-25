@@ -89,7 +89,7 @@ export default function HomePage() {
           className="home-hero-photo"
           src={monitorLarge}
           srcSet={`${monitorSmall} 900w, ${monitorLarge} 1800w`}
-          sizes="(max-width: 1023px) 100vw, 60vw"
+          sizes="(max-width: 1023px) 100vw, (max-width: 1199px) 60vw, 48vw"
           width="1800"
           height="1242"
           alt={t("homeExplore.monitorAlt")}

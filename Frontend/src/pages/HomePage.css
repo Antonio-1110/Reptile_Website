@@ -48,7 +48,7 @@ html:lang(zh-Hant) .home-hero h1 {
   line-height: 1.6;
 }
 
-/* The photo fills the far side from edge to edge and melts into the hero's colour under the words. */
+/* The photo fills the far side and melts into the hero's colour beside the words. */
 .home-hero-photo {
   position: absolute;
   z-index: -1;
@@ -58,6 +58,15 @@ html:lang(zh-Hant) .home-hero h1 {
   object-fit: cover;
   object-position: 60% 40%;
   mask-image: linear-gradient(90deg, transparent, #000 40%);
+}
+
+/* On wide screens the banner is much flatter than the photo, so the photo's width sets the zoom: narrower
+   shows more of the scene. */
+@media (min-width: 1200px) {
+  .home-hero-photo {
+    width: 48%;
+    mask-image: linear-gradient(90deg, transparent, #000 32%);
+  }
 }
 
 .home-explore {
