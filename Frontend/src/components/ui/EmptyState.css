@@ -42,6 +42,7 @@
 
 .empty-state-title {
   margin: 0;
+  text-wrap: balance;
   color: var(--color-text);
   font-family: var(--font-heading);
   font-size: 1.4rem;
@@ -71,15 +72,29 @@
   border: 1px solid var(--color-border);
   border-radius: 999px;
   color: var(--color-text);
-  background: var(--color-surface-muted);
+  background: transparent;
   font: inherit;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
 }
 
+/* The first action is the page's next step, so it gets the filled main-button look; any others stay
+   outlined. */
+.empty-state-actions > :first-child,
 .empty-state-actions > .empty-state-primary {
   border-color: var(--color-accent);
   color: var(--color-on-accent);
   background: var(--color-accent);
+}
+
+.empty-state-actions > a:hover,
+.empty-state-actions > button:hover {
+  border-color: var(--color-text);
+}
+
+.empty-state-actions > :first-child:hover,
+.empty-state-actions > .empty-state-primary:hover {
+  border-color: var(--color-accent-hover);
+  background: var(--color-accent-hover);
 }
