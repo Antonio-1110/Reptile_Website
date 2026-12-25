@@ -6,6 +6,7 @@
    colour themselves only through these tokens, so a new theme is one more block here.
    Contrast (WCAG AA) in every theme: text, text-muted and text-subtle ≥ 4.5:1 on page, surface and
    surface-muted; text-faint ≥ 4.5:1 on surface; on-accent ≥ 4.5:1 on accent and accent-strong;
+   text, text-muted, accent-strong and logo ≥ 4.5:1 on header;
    accent-bright and the status colours ≥ 4.5:1 on page and surface; border ≥ 3:1 on surface (inputs). */
 :root,
 :root[data-theme="kraft"] {
@@ -19,7 +20,8 @@
   --color-text-muted: #3f352a;
   --color-text-subtle: #4a4034;
   --color-text-faint: #5f5345;
-  --color-logo: #3f5f2e;
+  --color-header: #c6ab7e;
+  --color-logo: #2e481d;
   --color-accent: #3d3127;
   --color-accent-strong: #2a2219;
   --color-accent-bright: #166534;
@@ -31,7 +33,7 @@
   --font-heading: "Newsreader Variable", "Noto Sans TC Variable", ui-serif, Georgia, serif;
   --color-footer: #2a2219;
   --color-on-footer: #f2e7d3;
-  --theme-color: #e6d5b8;
+  --theme-color: #c6ab7e;
 }
 
 :root[data-theme="soft"] {
@@ -45,7 +47,8 @@
   --color-text-muted: #373e35;
   --color-text-subtle: #495147;
   --color-text-faint: #586056;
-  --color-logo: #226837;
+  --color-header: #a1c0a1;
+  --color-logo: #135328;
   --color-accent: #285d36;
   --color-accent-strong: #174223;
   --color-accent-bright: #236436;
@@ -57,7 +60,7 @@
   --font-heading: var(--font-body);
   --color-footer: #1b2318;
   --color-on-footer: #e9efe7;
-  --theme-color: #ebf0e9;
+  --theme-color: #a1c0a1;
 }
 
 :root[data-theme="stone"] {
@@ -71,7 +74,8 @@
   --color-text-muted: #413b32;
   --color-text-subtle: #544e44;
   --color-text-faint: #635d53;
-  --color-logo: #415735;
+  --color-header: #d4bca2;
+  --color-logo: #344a28;
   --color-accent: #703e2e;
   --color-accent-strong: #51291c;
   --color-accent-bright: #1a5772;
@@ -83,7 +87,7 @@
   --font-heading: "Newsreader Variable", "Noto Sans TC Variable", ui-serif, Georgia, serif;
   --color-footer: #261f15;
   --color-on-footer: #f1ece5;
-  --theme-color: #f2eee6;
+  --theme-color: #d4bca2;
 }
 
 :root[data-theme="slate"] {
@@ -97,7 +101,8 @@
   --color-text-muted: #363d43;
   --color-text-subtle: #484f56;
   --color-text-faint: #575f66;
-  --color-logo: #135f5b;
+  --color-header: #9fb9d1;
+  --color-logo: #044f4b;
   --color-accent: #284767;
   --color-accent-strong: #162f48;
   --color-accent-bright: #1f5587;
@@ -109,7 +114,7 @@
   --font-heading: var(--font-body);
   --color-footer: #1a2128;
   --color-on-footer: #e8edf3;
-  --theme-color: #eaeff4;
+  --theme-color: #9fb9d1;
 }
 
 /* Shared by every theme: status colours (dark enough for text on any of the light pages, with tinted

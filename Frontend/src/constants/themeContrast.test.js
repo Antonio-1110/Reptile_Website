@@ -42,6 +42,12 @@ describe.each(["kraft", "soft", "stone", "slate"])("the %s look", (theme) => {
     expect(contrast(tokens["color-on-accent"], tokens["color-accent"])).toBeGreaterThanOrEqual(4.5)
   })
 
+  it("keeps the header readable", () => {
+    for (const text of ["color-text", "color-text-muted", "color-accent-strong", "color-logo"]) {
+      expect(contrast(tokens[text], tokens["color-header"]), text).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
   it.each(["moss", "amber", "clay", "teal", "plum"])("keeps text readable on the %s tint", (tone) => {
     expect(contrast(tokens[`tone-${tone}-ink`], tokens[`tone-${tone}-bg`])).toBeGreaterThanOrEqual(4.5)
   })

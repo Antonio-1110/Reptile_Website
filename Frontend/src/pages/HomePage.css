@@ -14,10 +14,10 @@
   position: relative;
   display: grid;
   align-items: center;
-  min-height: clamp(440px, 34vw, 680px);
+  min-height: clamp(380px, 27vw, 540px);
   isolation: isolate;
   overflow: hidden;
-  padding: clamp(2.5rem, 5vw, 5rem) var(--page-gutter);
+  padding: clamp(2rem, 2.75vw, 3.25rem) var(--page-gutter);
   color: var(--tone-ink);
   background: var(--tone-bg);
 }
@@ -26,7 +26,7 @@
   max-width: 14ch;
   margin: 0;
   font-family: var(--font-heading);
-  font-size: clamp(2.6rem, 1.1rem + 3.1vw, 5.2rem);
+  font-size: clamp(2.5rem, 1.2rem + 2.6vw, 4.5rem);
   font-weight: 700;
   line-height: 1.02;
   letter-spacing: -0.025em;
@@ -43,12 +43,12 @@ html:lang(zh-Hant) .home-hero h1 {
 
 .home-hero-text > p {
   max-width: min(36rem, 38vw); /* clear of the photo */
-  margin: 1.4rem 0 0;
+  margin: 1.1rem 0 0;
   font-size: clamp(1.05rem, 1rem + 0.25vw, 1.2rem);
   line-height: 1.6;
 }
 
-/* The photo fills the far side from edge to edge and melts into the hero's colour under the words. */
+/* The photo fills the far side and melts into the hero's colour beside the words. */
 .home-hero-photo {
   position: absolute;
   z-index: -1;
@@ -58,6 +58,15 @@ html:lang(zh-Hant) .home-hero h1 {
   object-fit: cover;
   object-position: 60% 40%;
   mask-image: linear-gradient(90deg, transparent, #000 40%);
+}
+
+/* On wide screens the banner is much flatter than the photo, so the photo's width sets the zoom: narrower
+   shows more of the scene. */
+@media (min-width: 1200px) {
+  .home-hero-photo {
+    width: 48%;
+    mask-image: linear-gradient(90deg, transparent, #000 32%);
+  }
 }
 
 .home-explore {
@@ -378,7 +387,7 @@ html:lang(zh-Hant) :is(.home-featured-heading h2, .home-story h2) {
 @media (max-width: 1023px) {
   .home-hero {
     min-height: 0;
-    padding: 2.25rem 0 0;
+    padding: 1.75rem 0 0;
   }
 
   .home-hero-inner {
@@ -391,7 +400,7 @@ html:lang(zh-Hant) :is(.home-featured-heading h2, .home-story h2) {
     width: 100%;
     height: auto;
     margin-top: -1rem;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 2 / 1;
     mask-image: linear-gradient(transparent, #000 30%);
   }
 
@@ -402,6 +411,6 @@ html:lang(zh-Hant) :is(.home-featured-heading h2, .home-story h2) {
 
 @media (max-width: 599px) {
   .home-hero-photo {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 3 / 2;
   }
 }
