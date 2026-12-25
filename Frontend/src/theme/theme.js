@@ -35,7 +35,7 @@ export function applyTheme(themeId) {
   const root = document.documentElement;
   root.dataset.theme = theme;
   FONT_LOADERS[theme]?.().catch(() => {});
-  // Phone browsers tint their toolbar with theme-color; follow the page colour.
+  // Phone browsers tint their toolbar with theme-color; follow the header's colour.
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
     const color = getComputedStyle(root).getPropertyValue("--theme-color").trim();

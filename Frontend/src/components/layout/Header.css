@@ -246,13 +246,22 @@
 }
 
 /* --- Paper look (see .paper-theme in index.css) ---
-   A flat strip of paper ruled off from the page, the search box drawn like a label, and squarer corners
+   A flat strip in a deeper shade of the look's paper, so it reads apart from the page, the search box drawn like a label, and squarer corners
    to match the listing labels. Buttons on the moss accent need white text, which the dark look gets
    from --color-text. */
 .paper-theme .header {
-  border-bottom: 1px solid var(--color-border-muted);
   box-shadow: none;
-  background-color: var(--color-page);
+  background-color: var(--color-header);
+}
+
+/* The lighter text greys are only readable on the page's paler paper. */
+.paper-theme .header .language-option { color: var(--color-text-muted); }
+.paper-theme .header .language-option:hover { color: var(--color-text); }
+.paper-theme .header .language-option.is-active { color: var(--color-accent-strong); }
+.paper-theme .header .language-divider { background-color: var(--color-text-muted); }
+
+.paper-theme .headerMenuToggle {
+  background-color: var(--color-surface);
 }
 
 .paper-theme .searchTags {
