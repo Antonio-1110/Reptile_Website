@@ -71,7 +71,14 @@ export default function RehomingPage() {
               art="lizard"
               color="clay"
               title={t('rehoming.empty')}
-              actions={<Link to="/marketplace">{t('siteFooter.browse')}</Link>}
+              actions={(
+                <>
+                  {isLoggedIn()
+                    ? <Link to={NEW_REHOMING_PATH}>{t('rehoming.postAction')}</Link>
+                    : <Link to={`/signin?next=${encodeURIComponent(NEW_REHOMING_PATH)}`}>{t('rehoming.signInToPost')}</Link>}
+                  <Link to="/marketplace">{t('siteFooter.browse')}</Link>
+                </>
+              )}
             />
           )}
           {feed.listings.length > 0 && (

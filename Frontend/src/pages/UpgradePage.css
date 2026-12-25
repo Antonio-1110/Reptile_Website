@@ -102,6 +102,9 @@
   font-weight: 800;
 }
 
+.upgrade-plan-features li.is-missing { color: var(--color-text-subtle); }
+.upgrade-plan-features li.is-missing::before { content: '–' / ''; color: var(--color-text-faint); }
+
 /* Pushes the button to the bottom so buttons line up across plans of different lengths. */
 .upgrade-plan-choose {
   min-height: 46px;

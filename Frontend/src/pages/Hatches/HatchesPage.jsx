@@ -89,7 +89,21 @@ export default function HatchesPage() {
           {feed.error && (
             <EmptyState tone="error" title={errorText(t, feed.error)} actions={<button type="button" onClick={() => loadPage(1)}>{t('hatches.retry')}</button>} />
           )}
-          {!feed.loading && !feed.error && feed.plans.length === 0 && <EmptyState art="snake" title={t('hatches.empty')} actions={<Link to="/marketplace">{t('navigation.browseMarketplace')}</Link>} />}
+          {!feed.loading && !feed.error && feed.plans.length === 0 && (
+            <EmptyState
+              art="snake"
+              title={t('hatches.empty')}
+              actions={(
+                <>
+                  {/* The page's own next step first: a breeder who came to announce a pairing. */}
+                  {signedIn
+                    ? <button type="button" onClick={() => { setShowForm(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>{t('hatches.announce')}</button>
+                    : <Link to={`/signin?next=${encodeURIComponent(location.pathname)}`}>{t('hatches.signInToAnnounce')}</Link>}
+                  <Link to="/marketplace">{t('navigation.browseMarketplace')}</Link>
+                </>
+              )}
+            />
+          )}
           <ul className="tool-list">{feed.plans.map((plan) => <HatchPlanCard key={plan.id} plan={plan} />)}</ul>
           {feed.loading && <p className="tool-page-lead" role="status">{t('hatches.loading')}</p>}
           {!feed.loading && feed.next && (

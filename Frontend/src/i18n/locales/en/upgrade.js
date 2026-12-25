@@ -25,7 +25,7 @@ export default {
     listings: "Up to {{count}} listings",
     photos: "{{count}} photos per listing",
     auctions: "Run auctions",
-    noAuctions: "No auctions",
+    noAuctions: "Auctions: Commercial and Commercial Pro only",
     auctionFeeFree: "0% fee on auction sales for now",
     auctionFee: "{{percent}} fee on auction sales",
   },
