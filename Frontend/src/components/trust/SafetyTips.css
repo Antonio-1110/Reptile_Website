@@ -1,28 +1,86 @@
 .safety-tips {
+  position: relative;
   margin: 12px 0;
-  padding: 10px 14px;
-  border: 1px solid var(--color-border, var(--color-border-muted));
-  border-radius: 10px;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
 }
 
-.safety-tips summary {
-  cursor: pointer;
+.safety-tips-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  color: var(--color-text);
+  background: transparent;
+  font: inherit;
   font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
-.safety-tips summary:focus-visible {
-  outline: 2px solid var(--color-focus-ring, var(--color-accent));
+.safety-tips-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.safety-tips-box {
+  position: absolute;
+  z-index: 5;
+  top: 100%;
+  left: 0;
+  width: min(100%, 25rem);
+  padding: 6px 8px 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+}
+
+.safety-tips-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.safety-tips-close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  color: var(--color-text-subtle);
+  background: transparent;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.safety-tips-close:hover { color: var(--color-text); }
+
+.safety-tips-toggle:focus-visible,
+.safety-tips-close:focus-visible {
+  outline: 2px solid var(--color-accent-bright);
   outline-offset: 2px;
+  border-radius: var(--radius-s);
 }
 
-.safety-tips ul {
+.safety-tips-box ul {
+  margin: 0;
+  padding: 0 8px 0 18px;
   list-style: disc;
-  margin: 8px 0 0;
-  padding-left: 20px;
 }
 
-.safety-tips li + li {
-  margin-top: 4px;
-}
+.safety-tips-box li + li { margin-top: 6px; }
