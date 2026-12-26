@@ -6,7 +6,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
-from . import services
+from . import family, services
 from .models import CODE_ALPHABET, Passport, PassportEntry
 from .serializers import BatchEntrySerializer, ClutchSerializer, PassportEntrySerializer, PassportSerializer
 
@@ -39,6 +39,7 @@ class PassportViewSet(viewsets.ModelViewSet):
         ).annotate(
             claimed_transfers=Count('transfers', filter=Q(transfers__claimed_at__isnull=False), distinct=True),
             last_fed_on=Max('entries__date', filter=Q(entries__kind=PassportEntry.Kind.FED)),
+            last_weighed_on=Max('entries__date', filter=Q(entries__kind=PassportEntry.Kind.WEIGHT)),
         )
         if self.action == 'list':
             return queryset.filter(owner=user).order_by('name', '-created_at') if user.is_authenticated else queryset.none()
@@ -62,6 +63,37 @@ class PassportViewSet(viewsets.ModelViewSet):
         # Codes are printed in capitals, but people type them in however they like.
         self.kwargs[self.lookup_field] = self.kwargs[self.lookup_field].upper()
         return super().get_object()
+
+    @action(detail=True, methods=['get'])
+    def family(self, request, code=None):
+        """The animal's family tree: parents, grandparents and great-grandparents, as far as recorded."""
+        viewer = request.user if request.user.is_authenticated else None
+        return Response(family.family_tree(self.get_object(), viewer))
+
+    @action(detail=False, methods=['get'], permission_classes=[permissions.IsAuthenticated])
+    def relatedness(self, request):
+        """
+        `?a=<code>&b=<code>`: how closely two animals are related, before pairing them. Both must be the
+        keeper's own or public; the answer names only the shared ancestors the keeper may see.
+        """
+        codes = [(request.query_params.get(key) or '').strip().upper() for key in ('a', 'b')]
+        if not all(codes):
+            raise ValidationError({'detail': _('Pick two animals.')})
+        if codes[0] == codes[1]:
+            raise ValidationError({'detail': _('Pick two different animals.')})
+        found = {p.code: p for p in self.get_queryset().filter(code__in=codes)}
+        if len(found) < 2:
+            raise ValidationError({'detail': _("We couldn't find one of those animals.")})
+        a, b = found[codes[0]], found[codes[1]]
+        value = family.kinship(a, b)
+        ancestors, hidden = family.shared_ancestors(a, b, request.user)
+        return Response({
+            'coefficient': round(value, 4),
+            'level': family.level(value),
+            'relation': family.relation(a, b),
+            'shared_ancestors': ancestors,
+            'hidden_ancestors': hidden,
+        })
 
     @action(detail=True, methods=['post'])
     def entries(self, request, code=None):

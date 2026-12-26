@@ -112,6 +112,10 @@ INSTALLED_APPS = [
     'shop',
     'deals',
     'sellertools',
+    'keeping',
+    'lostfound',
+    'boarding',
+    'feeders',
 ]
 
 MIDDLEWARE = [
@@ -369,6 +373,18 @@ HATCH_PLAN_MAX_OPEN = env_int('HATCH_PLAN_MAX_OPEN', 10)
 # Animal passports one account may keep, and how long a hand-over link to a buyer works (passports app).
 PASSPORT_MAX_PER_ACCOUNT = env_int('PASSPORT_MAX_PER_ACCOUNT', 1000)
 PASSPORT_TRANSFER_DAYS = env_int('PASSPORT_TRANSFER_DAYS', 14)
+# Lost and found (lostfound app): open posts per keeper, how long an open post stays on the list, and
+# the most keepers one post alerts (site alerts only, no email).
+LOST_FOUND_MAX_OPEN = env_int('LOST_FOUND_MAX_OPEN', 3)
+LOST_FOUND_LIST_DAYS = env_int('LOST_FOUND_LIST_DAYS', 60)
+LOST_FOUND_MAX_ALERTS = env_int('LOST_FOUND_MAX_ALERTS', 500)
+# Boarding (boarding app): the longest stay one request may ask for, and requests an owner may have waiting.
+BOARDING_MAX_DAYS = env_int('BOARDING_MAX_DAYS', 60)
+BOARDING_MAX_OPEN_REQUESTS = env_int('BOARDING_MAX_OPEN_REQUESTS', 5)
+# Feeder repeat orders (feeders app) a buyer may have running or waiting at a time.
+REPEAT_ORDER_MAX_OPEN = env_int('REPEAT_ORDER_MAX_OPEN', 10)
+# Listings one seller may bring to a single expo for online reservation and pickup (deals app).
+EXPO_PICKUP_MAX_PER_EXPO = env_int('EXPO_PICKUP_MAX_PER_EXPO', 60)
 # Offers and deals (deals app): an offer nobody answers closes after OFFER_EXPIRY_HOURS; a buyer may
 # have OFFER_MAX_OPEN offers waiting; one offer allows OFFER_MAX_MOVES offers and counter-offers. An
 # accepted offer reserves the animal for DEAL_RESERVATION_DAYS (the seller may extend once by as much);

@@ -58,6 +58,9 @@ class Offer(ListingLink):
         SELLER = 'seller', 'Seller'
 
     buyer = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='offers_made')
+    # Expo pickup: the buyer will collect it at this expo (one the seller said they're bringing it to).
+    # Accepting the offer books the hand-over there.
+    pickup_expo = models.ForeignKey('staff.Expo', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
     seller = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='offers_received')
     kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.PRICE)
     # The price on the table now (the last offer or counter-offer). A swap may have none.
@@ -241,3 +244,28 @@ class BuyerReview(models.Model):
             models.CheckConstraint(condition=Q(rating__gte=1, rating__lte=5), name='buyer_review_rating_1_to_5'),
             models.CheckConstraint(condition=~Q(buyer=models.F('seller')), name='no_reviewing_yourself_as_buyer'),
         ]
+
+
+class ExpoPickup(models.Model):
+    """
+    A seller bringing a listing to an expo: buyers see it on the listing and the expo's page, and can
+    reserve it online to collect there (an offer with `pickup_expo`), so they don't arrive to find it
+    sold and the seller doesn't haul animals nobody asked for.
+    """
+    expo = models.ForeignKey('staff.Expo', on_delete=models.CASCADE, related_name='pickups')
+    seller = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='expo_pickups')
+    live_animal_post = models.ForeignKey(LiveAnimalPost, on_delete=models.CASCADE, null=True, blank=True, related_name='expo_pickups')
+    equipment_post = models.ForeignKey(EquipmentPost, on_delete=models.CASCADE, null=True, blank=True, related_name='expo_pickups')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['expo__starts_on', 'id']
+        constraints = [
+            models.CheckConstraint(condition=Q(live_animal_post__isnull=True) ^ Q(equipment_post__isnull=True), name='expo_pickup_one_listing'),
+            models.UniqueConstraint(fields=['expo', 'live_animal_post'], condition=Q(live_animal_post__isnull=False), name='expo_pickup_live_once'),
+            models.UniqueConstraint(fields=['expo', 'equipment_post'], condition=Q(equipment_post__isnull=False), name='expo_pickup_equipment_once'),
+        ]
+
+    @property
+    def post(self):
+        return self.live_animal_post or self.equipment_post

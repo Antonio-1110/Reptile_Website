@@ -8,7 +8,7 @@ from alerts.services import listing_path
 from common.contact_text import reject_contact_details
 
 from . import checklist
-from .models import BuyerReview, Deal, DealMessage, ListingQuestion, Offer
+from .models import BuyerReview, Deal, DealMessage, ExpoPickup, ListingQuestion, Offer
 
 
 def buyer_summary(account):
@@ -22,6 +22,13 @@ def buyer_summary(account):
         'no_shows': stats['no_shows'],
         'completed_deals': Deal.objects.filter(buyer=account, status=Deal.Status.COMPLETED).count(),
     }
+
+
+def expo_summary(expo):
+    if expo is None:
+        return None
+    return {'id': expo.pk, 'name_en': expo.name_en, 'name_zh': expo.name_zh, 'starts_on': expo.starts_on,
+            'ends_on': expo.ends_on, 'venue': expo.venue, 'city': expo.city}
 
 
 def listing_summary(link):
@@ -51,12 +58,13 @@ class OfferSerializer(serializers.ModelSerializer):
     my_side = serializers.SerializerMethodField()
     turn = serializers.SerializerMethodField()
     deal_id = serializers.SerializerMethodField()
+    pickup_expo = serializers.SerializerMethodField()
 
     class Meta:
         model = Offer
         fields = [
             'id', 'kind', 'status', 'amount', 'swap_description', 'last_by', 'turn', 'my_side', 'history',
-            'expires_at', 'created_at', 'updated_at', 'listing', 'buyer', 'seller', 'deal_id',
+            'expires_at', 'created_at', 'updated_at', 'listing', 'buyer', 'seller', 'deal_id', 'pickup_expo',
         ]
         read_only_fields = fields
 
@@ -79,6 +87,9 @@ class OfferSerializer(serializers.ModelSerializer):
     def get_turn(self, offer):
         return offer.turn() if offer.status == Offer.Status.PENDING else None
 
+    def get_pickup_expo(self, offer):
+        return expo_summary(offer.pickup_expo)
+
     def get_deal_id(self, offer):
         deal = getattr(offer, 'deal', None)
         return deal.pk if deal else None
@@ -95,6 +106,7 @@ class OfferCreateSerializer(serializers.Serializer):
                                              validators=[reject_contact_details])
     message = serializers.CharField(max_length=500, required=False, allow_blank=True, default='',
                                     validators=[reject_contact_details])
+    pickup_expo = serializers.IntegerField(required=False, allow_null=True)
 
 
 class OfferMoveSerializer(serializers.Serializer):
@@ -169,11 +181,7 @@ class DealSerializer(serializers.ModelSerializer):
         return checklist.as_list(deal)
 
     def get_meetup_expo(self, deal):
-        expo = deal.meetup_expo
-        if expo is None:
-            return None
-        return {'id': expo.pk, 'name_en': expo.name_en, 'name_zh': expo.name_zh, 'starts_on': expo.starts_on,
-                'ends_on': expo.ends_on, 'venue': expo.venue, 'city': expo.city}
+        return expo_summary(deal.meetup_expo)
 
     def get_meetup_proposed_by_me(self, deal):
         viewer = _viewer(self)
@@ -252,3 +260,39 @@ class BuyerReviewSerializer(serializers.ModelSerializer):
         fields = ['id', 'seller', 'seller_id', 'rating', 'comment', 'no_show', 'created_at', 'updated_at']
         read_only_fields = ['id', 'seller', 'seller_id', 'created_at', 'updated_at']
         extra_kwargs = {'rating': {'min_value': 1, 'max_value': 5}}
+
+
+class ExpoPickupSerializer(serializers.ModelSerializer):
+    """A listing coming to an expo. Written as {expo, listing_type, listing_id}."""
+    expo = serializers.SerializerMethodField()
+    listing = serializers.SerializerMethodField()
+    seller = serializers.CharField(source='seller.username', read_only=True)
+    is_mine = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ExpoPickup
+        fields = ['id', 'expo', 'listing', 'seller', 'is_mine', 'created_at']
+        read_only_fields = fields
+
+    def get_expo(self, pickup):
+        return expo_summary(pickup.expo)
+
+    def get_listing(self, pickup):
+        post = pickup.post
+        return {
+            'type': 'equipment' if pickup.equipment_post_id else 'live_animal',
+            'id': post.pk, 'title': post.title, 'path': listing_path(post),
+            'thumbnail': post.thumbnail or post.image, 'price': str(post.price) if post.price is not None else None,
+            'status': post.status, 'location': post.location,
+            'species_name': getattr(getattr(post, 'species', None), 'name', None),
+        }
+
+    def get_is_mine(self, pickup):
+        viewer = _viewer(self)
+        return bool(viewer and pickup.seller_id == viewer.pk)
+
+
+class ExpoPickupCreateSerializer(serializers.Serializer):
+    expo = serializers.IntegerField()
+    listing_type = serializers.ChoiceField(choices=['live_animal', 'equipment'])
+    listing_id = serializers.IntegerField()
