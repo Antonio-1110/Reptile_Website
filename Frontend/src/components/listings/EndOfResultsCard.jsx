@@ -1,5 +1,6 @@
 import './EndOfResultsCard.css';
 import { useTranslation } from 'react-i18next';
+import ReptileArt from '../art/ReptileArt';
 
 // Easter egg "listing" that closes out the marketplace feed. With `empty` it stands in for the
 // whole grid when nothing matches; otherwise it marks the end of the results.
@@ -13,8 +14,8 @@ export default function EndOfResultsCard({ empty = false, onClearFilters }) {
   return (
     <article className={`end-card end-card--${variant}`}>
       <div className="end-card-scene" aria-hidden="true">
-        <span className="end-card-moon">☾</span>
-        <span className="end-card-gecko">🦎</span>
+        <svg className="end-card-moon" viewBox="0 0 24 24" width="1em" height="1em"><path d="M15 3a8 8 0 1 0 6 13A9 9 0 0 1 15 3z" fill="currentColor" /></svg>
+        <span className="end-card-gecko"><ReptileArt kind="lizard" /></span>
         <span className="end-card-zzz">
           <span>z</span><span>z</span><span>z</span>
         </span>

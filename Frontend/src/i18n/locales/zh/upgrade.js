@@ -25,7 +25,7 @@ export default {
     listings: "最多 {{count}} 則刊登",
     photos: "每則 {{count}} 張照片",
     auctions: "可舉辦拍賣",
-    noAuctions: "無拍賣功能",
+    noAuctions: "拍賣：限商業賣家與商業專業版",
     auctionFeeFree: "拍賣成交目前免手續費（0%）",
     auctionFee: "拍賣成交手續費 {{percent}}",
   },

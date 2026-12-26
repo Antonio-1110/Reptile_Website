@@ -1,46 +1,36 @@
 .language-switcher {
-  width: 4.5rem;
-  flex: 0 0 4.5rem;
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
+  flex: none;
   align-items: center;
-  gap: 2px;
-  font-size: 0.7rem;
-  line-height: 1.1;
-}
-
-.language-switcher button {
-  width: 100%;
-  padding: 1px 3px;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  font-size: inherit;
-  line-height: inherit;
-  white-space: nowrap;
-}
-
-.language-divider {
-  width: 100%;
-  height: 1px;
-  margin: 1px 0;
-  overflow: hidden;
-  color: transparent;
-  background-color: var(--color-text-faint);
-}
-
-.language-option {
-  color: var(--color-text-faint);
-}
-
-.language-option:hover {
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
   color: var(--color-text);
+  background: transparent;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
 }
 
-.language-option.is-active {
-  color: var(--color-accent-bright);
+.language-switcher .ui-icon {
+  font-size: 1.05rem;
+  vertical-align: 0;
 }
 
-.paper-theme .language-option { color: var(--color-text-subtle); }
-.paper-theme .language-option:hover { color: var(--color-text); }
-.paper-theme .language-option.is-active { color: var(--color-accent); font-weight: 700; }
+.language-switcher:hover {
+  border-color: var(--color-text-subtle);
+  background: var(--color-surface);
+}
+
+.language-switcher:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

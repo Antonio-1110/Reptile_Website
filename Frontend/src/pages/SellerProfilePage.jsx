@@ -23,6 +23,7 @@ import { MARKETPLACE_CATEGORIES, readMarketplaceCategory } from '../utils/market
 import ShopShareBox from '../components/shop/ShopShareBox';
 import BreedingAnimalCard from '../components/shop/BreedingAnimalCard';
 import { shopPath } from '../utils/shopLink';
+import { StarIcon } from '../components/ui/Icons';
 
 // A seller's public page, which doubles as their shop page: banner, who they are, their badges and
 // rating, their story and breeding animals, and their listings. No contact details: buyers reach a
@@ -122,7 +123,7 @@ export default function SellerProfilePage({ sellerId = null, username = null }) 
               <div className="seller-badges">
                 <span className="seller-badge seller-badge--rating" data-tone="amber">
                   {profile.totalReviews > 0
-                    ? t('sellerProfile.rating', { rating: profile.rating.toFixed(1), count: profile.totalReviews })
+                    ? <><StarIcon /> {t('sellerProfile.rating', { rating: profile.rating.toFixed(1), count: profile.totalReviews })}</>
                     : t('sellerProfile.noReviews')}
                 </span>
                 {profile.verified && <span className="seller-badge seller-badge--verified">✓ {t('sellerProfile.verified')}</span>}

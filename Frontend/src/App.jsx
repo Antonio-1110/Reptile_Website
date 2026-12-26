@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import Header from "./components/layout/Header";
 import HomePage from "./pages/HomePage";
+import NotFoundPage from "./pages/NotFound/NotFoundPage";
 import MarketplacePage from "./pages/MarketplacePage";
 import ListingEditorPage from "./pages/ListingEditor/ListingEditorPage";
 import AccountSettingsPage from "./pages/AccountSettingsPage";
@@ -84,7 +85,7 @@ function RemountOnQuery({ children }) {
 // (a parent, an offspring) starts from a clean page.
 function WithPassportCode({ render }) {
   const { code } = useParams();
-  if (!/^[0-9A-Za-z]{6,12}$/.test(code)) return <HomePage />;
+  if (!/^[0-9A-Za-z]{6,12}$/.test(code)) return <NotFoundPage />;
   const upper = code.toUpperCase();
   return <React.Fragment key={upper}>{render(upper)}</React.Fragment>;
 }
@@ -94,19 +95,19 @@ function ClaimPassportRoute() {
   return <ClaimPassportPage key={token} token={token} />;
 }
 
-// Numeric ids only; anything else falls through to the home page, as unknown paths do.
+// Numeric ids only; anything else is a page we don't have.
 // Keyed by id so moving between two listings (or sellers) starts from a clean page.
 function WithNumericId({ render }) {
   const { id } = useParams();
-  if (!/^\d+$/.test(id)) return <HomePage />;
+  if (!/^\d+$/.test(id)) return <NotFoundPage />;
   return <React.Fragment key={id}>{render(Number(id))}</React.Fragment>;
 }
 
-// Short shop links: /@name opens that seller's shop page. Any other one-segment path falls through to
-// the home page, as unknown paths do.
+// Short shop links: /@name opens that seller's shop page. Any other one-segment path is a page we
+// don't have.
 function ShopHandleRoute() {
   const { handle } = useParams();
-  if (!handle.startsWith("@") || handle.length < 2) return <HomePage />;
+  if (!handle.startsWith("@") || handle.length < 2) return <NotFoundPage />;
   const username = handle.slice(1);
   return <SellerProfilePage key={username.toLowerCase()} username={username} />;
 }
@@ -173,6 +174,7 @@ export default function App() {
       <div className="site-content">
       <React.Suspense fallback={<div aria-busy="true" />}>
       <Routes>
+        <Route index element={<HomePage />} />
         <Route path="/posts/:id" element={<WithNumericId render={(id) => <ListingDetailPage listingId={id} />} />} />
         <Route path="/equipment/:id" element={<WithNumericId render={(id) => <ListingDetailPage listingId={id} category="equipment" />} />} />
         {/* Shared links (/s/…) are previews served by the backend in production (vercel.json); here they just open the listing. */}
@@ -229,7 +231,7 @@ export default function App() {
         <Route path="/s/shops/:username" element={<ShopShareRedirect />} />
         <Route path="/:handle" element={<ShopHandleRoute />} />
         <Route path="/marketplace" element={<MarketplacePage searchTerm={search.term} searchTags={search.tags} onClearSearch={() => handleHeaderSearch("", [])} />} />
-        <Route path="*" element={<HomePage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
       </React.Suspense>
       </div>

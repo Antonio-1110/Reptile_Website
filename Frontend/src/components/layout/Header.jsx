@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from '../ui/LanguageSwitcher';
 import AccountMenu from './AccountMenu';
 import CommunityMenu from './CommunityMenu';
+import { CloseIcon, MenuIcon } from '../ui/Icons';
 import { isLoggedIn, logout } from '../../api/authApi';
 import { getSpeciesLabel } from '../../constants/species';
 import { Link, useLocation } from 'react-router';
@@ -218,7 +219,7 @@ function Header({ searchTerm = '', setSearchTerm, selectedSearchTags = [], setSe
         aria-label={menuOpen ? t('navigation.closeMenu') : t('navigation.menu')}
         onClick={() => setMenuOpen((open) => !open)}
       >
-        <span aria-hidden="true">{menuOpen ? '✕' : '☰'}</span>
+        {menuOpen ? <CloseIcon /> : <MenuIcon />}
         <span className="headerMenuToggleLabel">{t('navigation.menu')}</span>
       </button>
 

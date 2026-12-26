@@ -194,7 +194,7 @@ html:lang(zh-Hant) .paper-theme .marketplace-heading {
 .paper-theme .marketplace-save-search [role="status"] { color: var(--color-accent); }
 .paper-theme .marketplace-save-search [role="status"] a,
 .paper-theme .marketplace-save-cancel { color: var(--color-accent); }
-.paper-theme .marketplace-save-search button { border-color: var(--color-border); border-radius: 8px; }
+.paper-theme .marketplace-save-search button { border-color: var(--color-border); border-radius: 999px; }
 .paper-theme .marketplace-save-search button:hover:not(:disabled) { border-color: var(--color-text-subtle); background: var(--color-surface-muted); }
 .paper-theme .marketplace-save-search button:focus-visible { outline-color: var(--color-accent); }
 .paper-theme .marketplace-saved-link { color: var(--color-danger); }
@@ -217,3 +217,28 @@ html:lang(zh-Hant) .paper-theme .marketplace-heading {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Phones: the count on one line, then the sort menu and an icon-only save button on the next, so the
+   listings start near the top of the first screen. */
+@media (max-width: 47.99rem) {
+  .marketplace-heading-row { gap: 0.5rem; margin-bottom: 1rem; }
+  .paper-theme .marketplace-heading { font-size: 1.25rem; }
+  html:lang(zh-Hant) .paper-theme .marketplace-heading { font-size: 1.1rem; }
+  .marketplace-heading { flex: 1 1 100%; }
+  .marketplace-heading-actions { flex: 1 1 100%; flex-wrap: nowrap; justify-content: space-between; gap: 0.75rem; }
+  .marketplace-sort { flex: 1; min-width: 0; }
+  .marketplace-sort select { flex: 1; min-width: 0; min-height: 2.75rem; }
+  .marketplace-sort-label { flex: none; }
+  .marketplace-save-search { flex-wrap: nowrap; }
+  .marketplace-save-search button { justify-content: center; min-width: 2.75rem; min-height: 2.75rem; padding: 0; font-size: 1.15rem; }
+  .marketplace-save-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.marketplace-saved-link { display: inline-flex; align-items: center; gap: 0.3rem; }

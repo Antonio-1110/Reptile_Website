@@ -41,6 +41,7 @@ import SceneArt from '../../components/art/SceneArt';
 import { speciesTone } from '../../components/art/speciesArt';
 import { rememberViewed } from '../../utils/recentlyViewed';
 import useFeature from '../../hooks/useFeature';
+import { FlagIcon, StarIcon } from '../../components/ui/Icons';
 
 // The one page for a listing (an animal at /posts/:id, equipment at /equipment/:id), whether it's for
 // sale at a fixed price or being auctioned. While an auction runs (or has ended in a sale) the summary
@@ -173,7 +174,7 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
   const equipmentType = isEquipment && t(`createListing.equipment.types.${listing.equipmentCategory}`);
   const equipmentCondition = isEquipment && t(`createListing.equipment.conditions.${listing.condition}`);
   const facts = [
-    [t('listingDetail.seller'), listing.seller],
+    // No "Seller" here: the seller box right above already names them, with their rating.
     [t('filters.location'), getLocationLabel(t, listing.location)],
     ...(isEquipment ? [
       [t('createListing.equipment.type'), equipmentType],
@@ -201,7 +202,6 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
           <BackLink to={showAuction ? '/auctions' : marketplaceReturnUrl(category)}>
             {showAuction ? t('auctions.detail.back') : t('listingDetail.back')}
           </BackLink>
-          <Link to={sellerPagePath(listing.sellerId)} className="listing-detail-seller-tag">{listing.sellerTag || listing.seller}</Link>
         </div>
 
         <div className="listing-detail-layout">
@@ -405,7 +405,7 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                 {/* The seller's rating (not the listing's), worded like their page so the two always agree. */}
                 <Link to={sellerPagePath(listing.sellerId)} className="listing-detail-rating" title={t('listingDetail.sellerRating')}>
                   {listing.reviewCount > 0
-                    ? t('sellerProfile.rating', { rating: listing.rating.toFixed(1), count: listing.reviewCount })
+                    ? <><StarIcon /> {t('sellerProfile.rating', { rating: listing.rating.toFixed(1), count: listing.reviewCount })}</>
                     : t('sellerProfile.noReviews')}
                 </Link>
               </div>
@@ -437,7 +437,7 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                 disabled={reportLoading || reported}
                 className={`listing-detail-report${reported ? ' is-reported' : ''}`}
               >
-                {reported ? t('listingDetail.reported') : t('listingDetail.report')}
+                {!reported && <FlagIcon />} {reported ? t('listingDetail.reported') : t('listingDetail.report')}
               </button>
               {reportOpen && (
                 <ReportDialog title={t('reportDialog.listingTitle')} onSubmit={submitReport} onClose={() => setReportOpen(false)} />

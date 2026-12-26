@@ -6,6 +6,7 @@ import { getSexKey, listingPagePath, sellerPagePath } from '../../api/listingsAp
 import FavoriteButton from './FavoriteButton';
 import { Link } from 'react-router';
 import { SpeciesTile } from '../art/ReptileArt';
+import { ToolboxIcon } from '../ui/Icons';
 import { formatMoney } from '../../utils/auctionFormat';
 import useGeneNames from '../../hooks/useGeneNames';
 
@@ -24,6 +25,9 @@ export default function ListingCard({ animal }) {
   // A clutch listing: its price is the cheapest animal still for sale, and the count replaces the sex.
   const clutch = isEquipment ? null : animal.clutchSummary;
   const price = formatMoney(animal.price, 'TWD', i18n.resolvedLanguage);
+  const sexText = clutch
+    ? t('clutch.available', { available: clutch.available, count: clutch.count })
+    : isEquipment ? t(`createListing.equipment.conditions.${animal.condition}`) : t(`createListing.sex.${sexKey}`);
 
   return (
     // Not a link itself: the seller link inside would be an <a> within an <a>, which is invalid HTML.
@@ -41,7 +45,7 @@ export default function ListingCard({ animal }) {
           />
         ) : (
           isEquipment
-            ? <div className="card-image card-image--empty" aria-hidden="true">🧰</div>
+            ? <div className="card-image card-image--empty" aria-hidden="true"><ToolboxIcon /></div>
             : <SpeciesTile name={animal.species} className="card-image" />
         )}
         {animal.status && animal.status !== 'available' && (
@@ -73,24 +77,22 @@ export default function ListingCard({ animal }) {
           {animal.isRehoming
             ? <span className="card-price card-price--free" title={t('rehoming.free')}>{t('rehoming.freeShort')}</span>
             : <span className="card-price">{clutch && animal.price != null ? t('clutch.fromPrice', { price }) : price}</span>}
-          {clutch ? (
-            <span className="card-sex">{t('clutch.available', { available: clutch.available, count: clutch.count })}</span>
-          ) : isEquipment ? (
-            <span className="card-sex">{t(`createListing.equipment.conditions.${animal.condition}`)}</span>
-          ) : (
-            <span className="card-sex">{t(`createListing.sex.${sexKey}`)}</span>
-          )}
         </div>
 
         {animal.priceWas && !clutch && !animal.isRehoming && (
           <p className="card-price-drop">{t('priceDrop.cardBadge', { price: formatMoney(animal.priceWas, 'TWD', i18n.resolvedLanguage) })}</p>
         )}
         {animal.sellerAway && <p className="card-away">{t('awayMode.cardBadge')}</p>}
-        <p className="card-location">{locationName}</p>
+        {/* Where and what (sex, condition or clutch count) share a row under the price, so the price
+            sits at the same height on every card in a row however long it is. */}
+        <p className="card-meta">
+          <span className="card-location">{locationName}</span>
+          <span className="card-sex">{sexText}</span>
+        </p>
 
+        {/* The seller's name on its own; a "Seller" label in front of it repeated on every card. */}
         <div className="card-seller-row">
-          <span>{t('listings.seller')}</span>
-          <Link to={sellerPagePath(animal.sellerId)}>
+          <Link to={sellerPagePath(animal.sellerId)} aria-label={t('listingCard.sellerLink', { name: animal.sellerTag || animal.seller })}>
             {animal.sellerTag || animal.seller}
           </Link>
         </div>

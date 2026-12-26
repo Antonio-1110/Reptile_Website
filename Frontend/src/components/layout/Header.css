@@ -284,11 +284,16 @@
   color: var(--color-text);
 }
 
-.paper-theme .searchButton,
+/* The search button belongs to the squared search field; the header's own buttons are pills, the one
+   button shape used across the site's pages. */
+.paper-theme .searchButton {
+  border-radius: 8px;
+}
+
 .paper-theme .headerButton,
 .paper-theme .headerLink,
 .paper-theme .headerMenuToggle {
-  border-radius: 8px;
+  border-radius: 999px;
 }
 
 .paper-theme .searchSuggestions button:hover,

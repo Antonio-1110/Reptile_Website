@@ -9,7 +9,7 @@ export default {
   reservedNote: "已保留：賣家正為某位買家保留這則刊登。若交易未成，你仍可與賣家聯絡。",
   soldNote: "這則刊登已售出。",
   hiddenNotice: "這則刊登因收到檢舉，正在由我們的團隊審核，目前已暫時隱藏，只有你看得到。若你認為有誤，請聯絡客服。",
-  report: "⚑ 檢舉",
+  report: "檢舉",
   reported: "已檢舉",
   seller: "賣家",
   age: "年齡",

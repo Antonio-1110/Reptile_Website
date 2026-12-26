@@ -86,7 +86,8 @@ export default function SellOnReptilianPage() {
                   <ul>
                     <li>{t("upgrade.features.listings", { count: plan.max_post_count })}</li>
                     <li>{t("upgrade.features.photos", { count: plan.max_images_per_post })}</li>
-                    {auctionsOn && <li>{t(plan.can_start_auction ? "upgrade.features.auctions" : "upgrade.features.noAuctions")}</li>}
+                    {/* A feature the plan lacks gets a dash, not the tick the included ones have. */}
+                    {auctionsOn && <li className={plan.can_start_auction ? undefined : "is-missing"}>{t(plan.can_start_auction ? "upgrade.features.auctions" : "upgrade.features.noAuctions")}</li>}
                   </ul>
                 </article>
               ))}

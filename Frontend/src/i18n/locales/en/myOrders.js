@@ -1,7 +1,7 @@
 export default {
   title: "My orders",
   subtitle: "Everything you've bought or sold at auction. Open an order to pay, hand over or confirm.",
-  signedOutTitle: "Log in to see your orders",
+  signedOutTitle: "Sign in to see your orders",
   tabsLabel: "Which orders",
   tabs: { all: "All", buyer: "Buying", seller: "Selling" },
   loading: "Loading your orders…",

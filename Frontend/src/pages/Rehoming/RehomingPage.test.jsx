@@ -29,7 +29,10 @@ describe('RehomingPage', () => {
     vi.stubGlobal('fetch', vi.fn(async () => page([])));
     renderPage();
     expect(await screen.findByText('No animals are waiting for a new home right now.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Sign in to rehome an animal' })).toHaveAttribute('href', '/signin?next=%2Fpostinput%3Frehoming%3D1');
+    // Once in the page header and again as the empty list's next step.
+    const signInLinks = screen.getAllByRole('link', { name: 'Sign in to rehome an animal' });
+    expect(signInLinks).toHaveLength(2);
+    signInLinks.forEach((link) => expect(link).toHaveAttribute('href', '/signin?next=%2Fpostinput%3Frehoming%3D1'));
   });
 
   it('opens the listing form as a rehoming for signed-in owners', async () => {

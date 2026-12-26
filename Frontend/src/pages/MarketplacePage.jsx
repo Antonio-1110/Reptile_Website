@@ -14,6 +14,7 @@ import { buildMarketplaceUrl, readMarketplaceCategory, withMarketplaceCategory }
 import { rememberMarketplace } from "../utils/marketplaceReturn";
 import { Link, useLocation, useNavigate } from "react-router";
 import BookmarkIcon from "../components/ui/BookmarkIcon";
+import { HeartIcon } from "../components/ui/Icons";
 
 const initialFilters = {
   minPrice: "", maxPrice: "", minSize: "", maxSize: "",
@@ -215,12 +216,12 @@ export default function MarketplacePage({ searchTerm = "", searchTags = [], onCl
               </h1>
               <div className="marketplace-heading-actions">
                 <label className="marketplace-sort">
-                  <span>{t("listingSort.label")}</span>
+                  <span className="marketplace-sort-label">{t("listingSort.label")}</span>
                   <select value={sort} onChange={(event) => setSort(event.target.value)}>
                     {sortOptionsFor(hasSearchText).map((key) => <option key={key} value={key}>{t(`listingSort.${key}`)}</option>)}
                   </select>
                 </label>
-                {isLoggedIn() && <Link to="/saved" className="marketplace-saved-link">♥ {t("favorites.title")}</Link>}
+                {isLoggedIn() && <Link to="/saved" className="marketplace-saved-link"><HeartIcon /> {t("favorites.title")}</Link>}
                 {/* Signed-out visitors see the button too, and sign in when they press it. */}
                 <div className="marketplace-save-search">
                   {saveState === "saved" ? (
@@ -233,7 +234,8 @@ export default function MarketplacePage({ searchTerm = "", searchTags = [], onCl
                       {editingSearch && <Link to="/saved-searches" className="marketplace-save-cancel">{t("savedSearches.cancel")}</Link>}
                       <button type="button" onClick={saveSearch} disabled={saveState === "saving"}>
                         <BookmarkIcon />
-                        {t(editingSearch ? "savedSearches.update" : "savedSearches.save")}
+                        {/* Icon only on phones, where the label would wrap the row. */}
+                        <span className="marketplace-save-label">{t(editingSearch ? "savedSearches.update" : "savedSearches.save")}</span>
                       </button>
                     </>
                   )}
@@ -262,6 +264,8 @@ export default function MarketplacePage({ searchTerm = "", searchTags = [], onCl
 
             {(hasListings || reachedEnd) && (
               <div className={`marketplace-feed${isRefreshing ? " is-refreshing" : ""}`}>
+                {/* Cards title themselves with h3, so the feed needs an h2 between them and the page's h1. */}
+                <h2 className="sr-only">{t("listingCard.resultsHeading")}</h2>
                 <ListingGrid>
                   {feed.listings.map((listing) => <ListingCard key={`${listing.kind || "animal"}-${listing.id}`} animal={listing} />)}
                   {reachedEnd && <EndOfResultsCard empty={feed.count === 0} onClearFilters={clearFilters} />}

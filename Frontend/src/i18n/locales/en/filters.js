@@ -13,7 +13,7 @@ export default {
   allLocations: "All locations",
   priceRange: "Price range",
   size: "Size (cm)",
-  postedTime: "Time Posted (days)",
+  postedTime: "Time posted (days)",
   days: "{{count}} days",
   chooseLocations: "Choose locations",
   include: "Include",

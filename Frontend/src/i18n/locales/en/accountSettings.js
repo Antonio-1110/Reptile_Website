@@ -22,7 +22,7 @@ export default {
   save: "Save settings",
   saved: "Account settings saved.",
   saving: "Saving…",
-  email: "Login email (private)",
+  email: "Sign-in email (private)",
   contactEmail: "Contact email",
   instagram: "Instagram",
   facebook: "Facebook",

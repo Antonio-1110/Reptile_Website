@@ -1,7 +1,7 @@
 export default {
   title: "Inquiries",
   subtitle: "Buyers who sent you their details, and sellers you've asked about a listing.",
-  signedOutTitle: "Log in to see your inquiries",
+  signedOutTitle: "Sign in to see your inquiries",
   tabsLabel: "Which inquiries",
   tabs: { seller: "Received", buyer: "Sent" },
   loading: "Loading your inquiries…",

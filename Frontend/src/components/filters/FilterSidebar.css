@@ -58,8 +58,8 @@
     gap: 6px;
     min-height: 44px;
     padding: 0 12px;
-    border: 1px solid var(--color-border-muted);
-    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
     background: var(--color-surface);
     color: var(--color-text);
     font: inherit;
@@ -79,6 +79,30 @@
   .filter-toggle--bottom { align-self: stretch; justify-content: center; }
 
   .filter-sidebar:not(.is-open) .filter-sidebar-body { display: none; }
+
+  /* One row: the Live animals / Equipment switch, then the Filters button. The "Filter listings"
+     heading and the switch's label stay for screen readers only. */
+  .filter-sidebar-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px 10px;
+  }
+
+  .filter-sidebar-heading { display: contents; }
+  .filter-sidebar-heading h2,
+  .filter-sidebar .filter-category-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .filter-category { grid-column: 1; grid-row: 1; }
+  .filter-sidebar-heading .filter-toggle { grid-column: 2; grid-row: 1; }
+  .filter-sidebar-body { grid-column: 1 / -1; }
 }
 /* Matches the FilterSection headings. */
 .filter-category-label { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
@@ -106,6 +130,7 @@
 html:lang(zh-Hant) .paper-theme .filter-sidebar-content h2 { font-family: inherit; font-size: 1.1rem; }
 
 @media (max-width: 767px) {
-  .paper-theme .filter-sidebar { padding: 0 0 1rem; border-right: 0; border-bottom: 1px solid var(--color-border-muted); }
+  .paper-theme .filter-sidebar { padding: 0; border-right: 0; border-bottom: 0; }
+  .paper-theme .filter-sidebar.is-open { padding-bottom: 1rem; border-bottom: 1px solid var(--color-border-muted); }
   .paper-theme .filter-toggle { background: var(--color-surface); }
 }

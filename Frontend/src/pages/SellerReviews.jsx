@@ -5,11 +5,12 @@ import { deleteSellerReview, getSellerReviews, isLoggedIn, saveSellerReview } fr
 import { formatDateTime } from '../utils/auctionFormat';
 import { errorText, toErrorState } from '../utils/errorState';
 import { Link } from 'react-router';
+import { StarIcon, StarRating } from '../components/ui/Icons';
 
 const STARS = [1, 2, 3, 4, 5];
 
 function Stars({ rating }) {
-  return <span className="review-stars" aria-hidden="true">{'★'.repeat(rating)}{'☆'.repeat(5 - rating)}</span>;
+  return <StarRating rating={rating} className="review-stars" />;
 }
 
 // The "rate this seller" panel, shown next to the seller's profile. The API decides who may review:
@@ -82,7 +83,7 @@ export function SellerReviewForm({ profile, onChanged }) {
                 checked={draft.rating === value}
                 onChange={() => setDraft((current) => ({ ...current, rating: value }))}
               />
-              <span aria-hidden="true">★</span>
+              <StarIcon />
               <span className="review-sr">{t('reviews.stars', { count: value })}</span>
             </label>
           ))}

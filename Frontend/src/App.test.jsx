@@ -62,9 +62,18 @@ describe('App routing', () => {
     expect(screen.getByText('listing equipment 3')).toBeInTheDocument();
   });
 
-  it('shows the home page for unknown paths and non-numeric ids', () => {
+  it('shows the not-found page for non-numeric ids', () => {
     renderAt('/sellers/abc');
-    expect(screen.getByText('home page')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: "We couldn't find that page" })).toBeInTheDocument();
+    expect(screen.queryByText('home page')).not.toBeInTheDocument();
+  });
+
+  it('shows the not-found page for a mistyped address instead of the home page', () => {
+    renderAt('/vet');
+    expect(screen.getByRole('heading', { name: "We couldn't find that page" })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Browse the marketplace' })).toHaveAttribute('href', '/marketplace');
+    renderAt('/no/such/page');
+    expect(screen.getAllByRole('heading', { name: "We couldn't find that page" }).length).toBeGreaterThan(0);
   });
 
   it('sends a signed-out visitor to sign in and back to the page they asked for', () => {

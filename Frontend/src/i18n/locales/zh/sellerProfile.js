@@ -5,7 +5,7 @@ export default {
   verified: "已驗證賣家",
   commercial: "商業賣家",
   hobbyist: "個人玩家",
-  rating_other: "★ {{rating}} · {{count}} 則評價",
+  rating_other: "{{rating}} · {{count}} 則評價",
   noReviews: "尚無評價",
   memberSince: "{{date}} 加入",
   listingsHeading: "刊登列表",

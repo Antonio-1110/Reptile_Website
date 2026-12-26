@@ -1,5 +1,5 @@
 .filter-section { margin: 0; }
-.filter-section h4 { margin: 0 0 8px; font-size: 14px; }
+.filter-section h3 { margin: 0 0 8px; font-family: inherit; font-size: 14px; }
 
 .filter-controls {
   display: flex;

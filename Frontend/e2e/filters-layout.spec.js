@@ -5,8 +5,8 @@ import { expect, test } from '@playwright/test';
 // screens keep them open beside the results. Unit tests have no layout engine, so it's checked here.
 
 const TEXT = {
-  en: { show: 'Show filters', hide: 'Hide filters', male: 'Male' },
-  zh: { show: '顯示篩選條件', hide: '收合篩選條件', male: '公' },
+  en: { show: /^Filters/, hide: 'Hide filters', male: 'Male' },
+  zh: { show: /^篩選/, hide: '收合篩選條件', male: '公' },
 };
 
 async function openMarketplace(page, language, viewport) {

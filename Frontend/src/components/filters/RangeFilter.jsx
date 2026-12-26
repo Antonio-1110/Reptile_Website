@@ -15,7 +15,7 @@ export default function RangeFilter({
   formatWithCommas = false,
 }) {
   const { t } = useTranslation();
-  // The inputs only show placeholders ("0", "100"), so they need their own names.
+  // Each box has a visible Min / Max label; the full name ("Minimum age (years)") is for screen readers.
   const label = t(title);
   const valuePattern = allowDecimal ? /^\d*(\.\d?)?$/ : /^\d*$/;
   const handleInputChange = (value, onChange) => {
@@ -35,39 +35,43 @@ export default function RangeFilter({
     const clampedValue = Math.min(rangeMax, Math.max(rangeMin, numericValue));
     onChange(clampedValue);
   };
-  const minPlaceholderText = String(rangeMin);
-  const maxPlaceholderText = String(rangeMax);
 
   return (
     <FilterSection title={title}>
       <div className="range-filter">
         <div className="range-filter-inputs">
-          <input
-            type="text"
-            inputMode={allowDecimal ? "decimal" : "numeric"}
-            min={rangeMin}
-            max={rangeMax}
-            step={step}
-            value={displayValue(min)}
-            placeholder={minPlaceholderText}
-            aria-label={t("filters.rangeMin", { label })}
-            onChange={(event) => handleInputChange(event.target.value, onMinChange)}
-            onKeyDown={handleKeyDown}
-            onBlur={(event) => clampValue(event.target.value, onMinChange)}
-          />
-          <input
-            type="text"
-            inputMode={allowDecimal ? "decimal" : "numeric"}
-            min={rangeMin}
-            max={rangeMax}
-            step={step}
-            value={displayValue(max)}
-            placeholder={maxPlaceholderText}
-            aria-label={t("filters.rangeMax", { label })}
-            onChange={(event) => handleInputChange(event.target.value, onMaxChange)}
-            onKeyDown={handleKeyDown}
-            onBlur={(event) => clampValue(event.target.value, onMaxChange)}
-          />
+          <label className="range-filter-field">
+            <span className="range-filter-label" aria-hidden="true">{t("compactFilters.min")}</span>
+            <input
+              type="text"
+              inputMode={allowDecimal ? "decimal" : "numeric"}
+              min={rangeMin}
+              max={rangeMax}
+              step={step}
+              value={displayValue(min)}
+              placeholder={t("compactFilters.any")}
+              aria-label={t("filters.rangeMin", { label })}
+              onChange={(event) => handleInputChange(event.target.value, onMinChange)}
+              onKeyDown={handleKeyDown}
+              onBlur={(event) => clampValue(event.target.value, onMinChange)}
+            />
+          </label>
+          <label className="range-filter-field">
+            <span className="range-filter-label" aria-hidden="true">{t("compactFilters.max")}</span>
+            <input
+              type="text"
+              inputMode={allowDecimal ? "decimal" : "numeric"}
+              min={rangeMin}
+              max={rangeMax}
+              step={step}
+              value={displayValue(max)}
+              placeholder={t("compactFilters.any")}
+              aria-label={t("filters.rangeMax", { label })}
+              onChange={(event) => handleInputChange(event.target.value, onMaxChange)}
+              onKeyDown={handleKeyDown}
+              onBlur={(event) => clampValue(event.target.value, onMaxChange)}
+            />
+          </label>
         </div>
       </div>
     </FilterSection>

@@ -1,5 +1,5 @@
 export default {
-  signedOutTitle: "Log in to manage your listings",
+  signedOutTitle: "Sign in to manage your listings",
   subtitle: "Update or remove listings you've published.",
   hidden: "Hidden",
   hiddenHint: "Hidden while our team reviews reports about it",

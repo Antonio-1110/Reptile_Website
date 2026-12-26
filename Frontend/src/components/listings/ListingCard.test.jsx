@@ -20,7 +20,7 @@ describe('ListingCard', () => {
     expect(screen.queryByText('0.1')).not.toBeInTheDocument();
     expect(screen.getByText(/Taipei City/)).toBeInTheDocument();
     expect(screen.getAllByRole('link').some((link) => link.getAttribute('href') === '/posts/12')).toBe(true);
-    expect(screen.getByRole('link', { name: 'apex_exotics' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Seller: apex_exotics' })).toBeInTheDocument();
   });
 
   it('shows the small copy of the cover photo when the listing has one', () => {

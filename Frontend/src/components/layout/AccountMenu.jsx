@@ -7,6 +7,7 @@ import { getMe } from '../../api/authApi';
 import { getWaitingInquiryCount } from '../../api/listingsApi';
 import { DEALS_CHANGED, getDealSummary } from '../../api/dealsApi';
 import useFeature from '../../hooks/useFeature';
+import { ChevronIcon } from '../ui/Icons';
 
 // Fired by the Inquiries page after the seller marks one replied, so the count here drops at once.
 export const INQUIRIES_CHANGED = 'reptilian:inquiries-changed';
@@ -130,7 +131,7 @@ export default function AccountMenu({ onSignOut }) {
             </span>
           </span>
         )}
-        <span aria-hidden="true" className="accountMenuCaret">▾</span>
+        <ChevronIcon className="accountMenuCaret" />
       </button>
       <ul id={listId} className="accountMenuList" hidden={!open}>
         {links.map(([to, label]) => (

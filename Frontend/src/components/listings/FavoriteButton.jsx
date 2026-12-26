@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 import { isLoggedIn, setFavorite } from '../../api/listingsApi';
+import { HeartIcon } from '../ui/Icons';
 
 // The heart that saves a listing. Signed-out visitors are sent to sign in and come back. The change
 // shows at once and is undone if the request fails.
@@ -46,7 +47,7 @@ export default function FavoriteButton({ listingId, category = 'live_animal', in
       disabled={busy}
       onClick={toggle}
     >
-      <span aria-hidden="true">{saved ? '♥' : '♡'}</span>
+      <HeartIcon filled={saved} />
     </button>
   );
 }

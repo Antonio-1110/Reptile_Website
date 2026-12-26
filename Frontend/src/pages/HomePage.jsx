@@ -29,6 +29,11 @@ const EXPLORE = [
   ["shop", "/sell-on-reptilian", "sellOnReptilian.footerLink", "amber"],
 ];
 
+// The first three lead as large cards: what a new buyer is most likely to want next. The rest sit in
+// one compact row, so the section doesn't put eight equal choices in front of people at once.
+const EXPLORE_MAIN = EXPLORE.slice(0, 3);
+const EXPLORE_MORE = EXPLORE.slice(3);
+
 const pickFeaturedListings = (listings) => [...listings].sort(() => Math.random() - 0.5).slice(0, 6);
 
 export default function HomePage() {
@@ -143,12 +148,24 @@ export default function HomePage() {
             </div>
           </div>
           <ul className="home-explore-list">
-            {EXPLORE.map(([key, to, name, tone]) => (
+            {EXPLORE_MAIN.map(([key, to, name, tone]) => (
               <li key={key}>
                 <Link to={to} className="home-explore-card" data-tone={tone}>
                   <SceneArt scene={key} />
                   <span className="home-explore-name">{t(name)}</span>
                   <span className="home-explore-text">{t(`homeExplore.items.${key}`)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <h3 className="home-explore-more-heading">{t("homeExploreMore.heading")}</h3>
+          <ul className="home-explore-more">
+            {EXPLORE_MORE.map(([key, to, name, tone]) => (
+              <li key={key}>
+                <Link to={to} className="home-explore-mini" data-tone={tone}>
+                  <span className="home-explore-mini-art"><SceneArt scene={key} /></span>
+                  <span className="home-explore-mini-name">{t(name)}</span>
+                  <span className="home-explore-mini-text">{t(`homeExplore.items.${key}`)}</span>
                 </Link>
               </li>
             ))}

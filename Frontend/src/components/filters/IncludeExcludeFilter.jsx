@@ -4,6 +4,7 @@ import FilterSection from "./FilterSection";
 import OptionCount from "./OptionCount";
 import { emptyOptionClass } from "./optionCountClass";
 import "./IncludeExcludeFilter.css";
+import { ChevronIcon } from "../ui/Icons";
 
 export default function IncludeExcludeFilter({
   title,
@@ -53,7 +54,7 @@ export default function IncludeExcludeFilter({
           aria-controls={popoverId}
         >
           {includeLabel}
-          <span aria-hidden="true">{isOpen ? "▲" : "▼"}</span>
+          <ChevronIcon up={isOpen} />
         </button>
 
         {isOpen && (
