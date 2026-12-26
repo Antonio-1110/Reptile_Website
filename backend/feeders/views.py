@@ -72,7 +72,7 @@ class RepeatOrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixin
     def _move(self, request, name):
         who, allowed, target = MOVES[name]
         with transaction.atomic():
-            order = self.get_queryset().select_for_update().get(pk=self.get_object().pk)
+            order = self.get_queryset().select_for_update(of=('self',)).get(pk=self.get_object().pk)
             is_seller = order.seller_id == request.user.id
             if who == 'seller' and not is_seller:
                 raise PermissionDenied(_('Only the seller can do this.'))
