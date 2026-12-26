@@ -540,26 +540,28 @@ class SavedSearchSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = SavedSearch
-        fields = ['id', 'name', 'query', 'created_at']
+        fields = ['id', 'name', 'listing_type', 'query', 'created_at']
         read_only_fields = ['id', 'created_at']
-
-    def validate_query(self, value):
-        from .search_alerts import normalize_query
-        try:
-            return normalize_query(value)
-        except ValueError as error:
-            raise serializers.ValidationError(
-                _('This search has filters that can\'t be saved: %(names)s.') % {'names': ', '.join(error.args[0])}
-            )
 
     def validate(self, attrs):
         from django.conf import settings
         from django.http import QueryDict
+        from .search_alerts import normalize_query
         account = self.context['request'].user
         if self.instance is None and SavedSearch.objects.filter(account=account).count() >= settings.SAVED_SEARCH_LIMIT:
             raise serializers.ValidationError({
                 'detail': _('You can keep up to %(count)s saved searches. Delete one to save another.') % {'count': settings.SAVED_SEARCH_LIMIT},
             })
+        # Animals and equipment have different filters, so changing either field checks the two together.
+        if 'query' in attrs or 'listing_type' in attrs:
+            query = attrs['query'] if 'query' in attrs else self.instance.query
+            listing_type = attrs.get('listing_type') or getattr(self.instance, 'listing_type', SavedSearch.ListingType.LIVE_ANIMAL)
+            try:
+                attrs['query'] = normalize_query(query, listing_type)
+            except ValueError as error:
+                raise serializers.ValidationError({
+                    'query': _('This search has filters that can\'t be saved: %(names)s.') % {'names': ', '.join(error.args[0])},
+                })
         # A blank name falls back to the search text. An edit that only changes the query (PATCH
         # without `name`) keeps the name the user gave it.
         if (self.instance is None or 'name' in attrs) and not attrs.get('name'):

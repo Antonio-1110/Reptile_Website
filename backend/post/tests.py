@@ -1504,6 +1504,46 @@ class SavedSearchTests(APITestCase):
 		call_command('send_search_alerts', stdout=io.StringIO())
 		self.assertFalse(Alert.objects.exists())
 
+	def test_equipment_searches_take_equipment_filters_only(self):
+		response = self.save('category=heating&condition=2&search=lamp', listing_type='equipment')
+		self.assertEqual(response.status_code, 201, response.data)
+		self.assertEqual((response.data['listing_type'], response.data['name']), ('equipment', 'lamp'))
+		self.assertEqual(self.save('sex=1.0', listing_type='equipment').status_code, 400)
+		self.assertEqual(self.save('category=heating').status_code, 400)  # an animal search, the default
+		self.assertEqual(self.save('search=lamp', listing_type='furniture').status_code, 400)
+
+		detail = reverse('saved-search-detail', args=[response.data['id']])
+		# Switching only the type would leave filters the other half of the marketplace doesn't have.
+		self.assertEqual(self.client.patch(detail, {'listing_type': 'live_animal'}, format='json').status_code, 400)
+		changed = self.client.patch(detail, {'listing_type': 'live_animal', 'query': 'sex=1.0'}, format='json')
+		self.assertEqual((changed.status_code, changed.data['listing_type']), (200, 'live_animal'))
+
+	@override_settings(FRONTEND_URL='https://reptiles.example')
+	def test_equipment_searches_alert_to_new_equipment(self):
+		EquipmentPost.objects.all().delete()
+		saved = SavedSearch.objects.get(pk=self.save('category=heating&search=lamp', listing_type='equipment').data['id'])
+		SavedSearch.objects.filter(pk=saved.pk).update(last_alerted_at=self.timezone.now() - self.timedelta(seconds=1))
+
+		def gear(title, account=None, **fields):
+			return EquipmentPost.objects.create(
+				account=account or self.seller, title=title, description='d', contact_info='{}', **{'category': 'heating', **fields},
+			)
+		match = gear('Basking lamp', price=500)
+		gear('Lamp shelf', category='enclosure')
+		gear('Hidden lamp', is_hidden=True)
+		gear('Sold lamp', status='sold')
+		gear('My own lamp', account=self.user)
+		self.listing('Python with a lamp', self.pythons)
+
+		from django.core.management import call_command
+		call_command('send_search_alerts', stdout=io.StringIO())
+		alert = Alert.objects.get()
+		body = alert.text['en']['body']
+		self.assertEqual((alert.account, alert.link), (self.user, f'/marketplace?saved={saved.pk}'))
+		self.assertIn(f'https://reptiles.example/equipment/{match.id}', body)
+		for other in ('Lamp shelf', 'Hidden lamp', 'Sold lamp', 'My own lamp', 'Python with a lamp'):
+			self.assertNotIn(other, body)
+
 
 @override_settings(ADMINS=[('Staff', 'staff@example.com')], FRONTEND_URL='https://reptiles.example')
 class SpeciesReviewTests(APITestCase):

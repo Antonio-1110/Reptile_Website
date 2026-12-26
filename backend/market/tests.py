@@ -296,3 +296,9 @@ class BackfillTests(TestCase):
         self.assertTrue(all(events(post).values_list('backfilled', flat=True)))
         self.assertEqual(events(post, 'listed').get().happened_at, post.created_at)
         self.assertEqual(SearchDemand.objects.filter(kind='saved').count(), 1)
+
+    def test_a_saved_equipment_search_is_demand_for_equipment(self):
+        SavedSearch.objects.create(account=make_account('keeper'), name='Heat', listing_type='equipment',
+                                   query='category=heating', last_alerted_at=timezone.now())
+        condition = SearchDemand.objects.get(kind='saved', rollup=False).condition
+        self.assertEqual((condition.listing_type, condition.filters), ('equipment', {'category': ['heating']}))

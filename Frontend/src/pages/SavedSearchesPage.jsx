@@ -117,6 +117,7 @@ export default function SavedSearchesPage() {
                       <h2>{search.name}</h2>
                     )}
                     <p>
+                      <span className="saved-searches-count">{t(`filters.categories.${search.category}`)}</span>
                       <span className="saved-searches-count">{filters > 0 ? t('savedSearches.filters', { count: filters }) : t('savedSearches.noFilters')}</span>
                       <span>{t('savedSearches.since', { date: formatDateTime(search.createdAt, i18n.resolvedLanguage) })}</span>
                     </p>
