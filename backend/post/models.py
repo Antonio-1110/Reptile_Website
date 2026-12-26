@@ -466,11 +466,17 @@ class Favorite(models.Model):
 
 class SavedSearch(models.Model):
     """
-    A marketplace search a user asked to be emailed about. `query` is the listing API's query string
-    (the sidebar filters and search, e.g. "search=pied&sex=1.0"); `manage.py send_search_alerts` emails
-    new matches since `last_alerted_at`.
+    A marketplace search a user asked to be told about. `listing_type` is the half of the marketplace it
+    searches, and `query` is that listing API's query string (the sidebar filters and search, e.g.
+    "search=pied&sex=1.0"); `manage.py send_search_alerts` alerts them to new matches since
+    `last_alerted_at`.
     """
+    class ListingType(models.TextChoices):
+        LIVE_ANIMAL = 'live_animal', 'Live animal'
+        EQUIPMENT = 'equipment', 'Equipment'
+
     account = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='saved_searches')
+    listing_type = models.CharField(max_length=20, choices=ListingType.choices, default=ListingType.LIVE_ANIMAL)
     name = models.CharField(max_length=100)
     query = models.CharField(max_length=1000)
     last_alerted_at = models.DateTimeField()
