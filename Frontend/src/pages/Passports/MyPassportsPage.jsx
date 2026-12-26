@@ -10,7 +10,9 @@ import PageHero from '../../components/ui/PageHero';
 import { getSpeciesLabel } from '../../constants/species';
 import usePageMeta from '../../hooks/usePageMeta';
 import { errorText, toErrorState } from '../../utils/errorState';
+import { dueBadges } from './careDue';
 import EntryFields from './EntryFields';
+import PairingCheck from './PairingCheck';
 import { displayName, emptyEntry, entryPayload, lastFedLabel, sexLabel } from './passportFormat';
 
 function matches(passport, term) {
@@ -70,6 +72,7 @@ export default function MyPassportsPage() {
   };
 
   const picking = selected.size > 0;
+  const today = todayIso();
 
   return (
     <div className="tool-page">
@@ -137,10 +140,13 @@ export default function MyPassportsPage() {
                       {!passport.is_public && <span className="tool-badge">{t('passports.private')}</span>}
                     </div>
                     {passport.last_fed && <span className="tool-badge passport-animal-fed" data-tone="moss">{lastFedLabel(t, passport.last_fed)}</span>}
+                    {dueBadges(t, passport, today).map((badge) => <span key={badge} className="tool-badge passport-animal-fed" data-tone="amber">{badge}</span>)}
                   </div>
                 </li>
               ))}
             </ul>
+
+            <PairingCheck passports={passports} />
 
             {/* After the list, and stuck to the bottom: opening its fields then never moves the cards being ticked. */}
             <form className={`tool-form passport-batch${picking ? ' is-open' : ''}`} data-tone="teal" onSubmit={submitLog} noValidate>

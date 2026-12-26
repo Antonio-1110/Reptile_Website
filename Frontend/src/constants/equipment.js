@@ -7,6 +7,7 @@ export const EQUIPMENT_CATEGORIES = [
   "climate",
   "substrateDecor",
   "transport",
+  "feeders",
   "other",
 ];
 
