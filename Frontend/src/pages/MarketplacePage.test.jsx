@@ -64,9 +64,26 @@ describe('Saving a search', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('has no button for equipment, which searches cannot be saved for', async () => {
-    renderAt('/marketplace?category=equipment');
-    await screen.findByRole('heading', { level: 1 });
-    expect(screen.queryByRole('button', { name: 'Save this search' })).not.toBeInTheDocument();
+  it('saves an equipment search as one', async () => {
+    localStorage.setItem('accessToken', 'a');
+    renderAt(`/marketplace?category=equipment&filters=${encodeURIComponent('category=heating&condition=2')}`);
+    await waitFor(() => expect(screen.getByLabelText('url').textContent).toBe('?category=equipment'));
+    fireEvent.click(screen.getByRole('button', { name: 'Save this search' }));
+    await screen.findByRole('link', { name: 'Manage saved searches' });
+    const [, { body }] = fetch.mock.calls.find(([url, options]) => url.endsWith('/saved-searches/') && options.method === 'POST');
+    expect(JSON.parse(body)).toEqual({ query: 'category=heating&condition=2', name: '', listing_type: 'equipment' });
+  });
+
+  it('opens a saved equipment search on the equipment side, with its filters', async () => {
+    localStorage.setItem('accessToken', 'a');
+    const saved = { id: 4, name: 'Heat', listing_type: 'equipment', query: 'category=heating&search=lamp', created_at: '2026-12-26T00:00:00Z' };
+    fetch.mockImplementation(async (url) => new Response(JSON.stringify({ results: String(url).includes('/saved-searches/') ? [saved] : [], count: 0, next: null }), { status: 200 }));
+    renderAt('/marketplace?saved=4');
+    await waitFor(() => expect(screen.getByLabelText('url').textContent).toBe('?category=equipment&search=lamp'));
+    expect(await screen.findByRole('button', { name: 'Update saved search' })).toBeInTheDocument();
+    await waitFor(() => {
+      const { searchParams } = fetch.mock.calls.map(([url]) => new URL(url)).filter((url) => url.pathname.endsWith('/posts/equipment/')).at(-1);
+      expect(searchParams.get('category')).toBe('heating');
+    });
   });
 });

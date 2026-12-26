@@ -224,7 +224,7 @@ def record_search(request, kind, results):
 @best_effort
 def record_saved_search(saved_search, when=None):
     """A saved search is demand too, and a stronger sign: they asked to be told about new matches."""
-    condition = searches.condition_from_query(ListingType.LIVE_ANIMAL, QueryDict(saved_search.query))
+    condition = searches.condition_from_query(saved_search.listing_type, QueryDict(saved_search.query))
     if condition is None:
         return
     _add_demand(

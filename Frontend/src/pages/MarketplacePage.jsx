@@ -163,7 +163,7 @@ export default function MarketplacePage({ searchTerm = "", searchTags = [], onCl
         const { search, tags, filters: savedFilters } = parseListingQuery(saved.query);
         setFilters({ ...initialFilters, ...savedFilters });
         setEditingSearch({ id: saved.id, name: saved.name });
-        navigate(buildMarketplaceUrl(search, tags), { replace: true });
+        navigate(buildMarketplaceUrl(search, tags, saved.category), { replace: true });
       })
       .catch((error) => !cancelled && setSaveState(error.message));
     return () => { cancelled = true; };
@@ -184,8 +184,8 @@ export default function MarketplacePage({ searchTerm = "", searchTags = [], onCl
     }
     setSaveState("saving");
     try {
-      if (editingSearch) await updateSavedSearch(editingSearch.id, { query: queryString });
-      else await createSavedSearch(queryString, searchTerm.trim());
+      if (editingSearch) await updateSavedSearch(editingSearch.id, { query: queryString, category });
+      else await createSavedSearch(queryString, searchTerm.trim(), category);
       setSaveState("saved");
     } catch (error) {
       setSaveState(error.message);
@@ -222,32 +222,29 @@ export default function MarketplacePage({ searchTerm = "", searchTags = [], onCl
                   </select>
                 </label>
                 {isLoggedIn() && <Link to="/saved" className="marketplace-saved-link"><HeartIcon /> {t("favorites.title")}</Link>}
-                {/* Saved searches (and their email alerts) cover live animals only. Signed-out
-                    visitors see the button too, and sign in when they press it. */}
-                {category === "live_animal" && (
-                  <div className="marketplace-save-search">
-                    {saveState === "saved" ? (
-                      <p role="status">
-                        {t(editingSearch ? "savedSearches.updated" : "savedSearches.savedNote")}{" "}
-                        <Link to="/saved-searches">{t("savedSearches.manage")}</Link>
-                      </p>
-                    ) : (
-                      <>
-                        {editingSearch && <Link to="/saved-searches" className="marketplace-save-cancel">{t("savedSearches.cancel")}</Link>}
-                        <button type="button" onClick={saveSearch} disabled={saveState === "saving"}>
-                          <BookmarkIcon />
-                          {/* Icon only on phones, where the label would wrap the row. */}
-                          <span className="marketplace-save-label">{t(editingSearch ? "savedSearches.update" : "savedSearches.save")}</span>
-                        </button>
-                      </>
-                    )}
-                    {/* Floats under the button, so a message doesn't push the listings down. */}
-                    {saveMessage && <p role="alert" className="marketplace-save-message">{saveMessage}</p>}
-                  </div>
-                )}
+                {/* Signed-out visitors see the button too, and sign in when they press it. */}
+                <div className="marketplace-save-search">
+                  {saveState === "saved" ? (
+                    <p role="status">
+                      {t(editingSearch ? "savedSearches.updated" : "savedSearches.savedNote")}{" "}
+                      <Link to="/saved-searches">{t("savedSearches.manage")}</Link>
+                    </p>
+                  ) : (
+                    <>
+                      {editingSearch && <Link to="/saved-searches" className="marketplace-save-cancel">{t("savedSearches.cancel")}</Link>}
+                      <button type="button" onClick={saveSearch} disabled={saveState === "saving"}>
+                        <BookmarkIcon />
+                        {/* Icon only on phones, where the label would wrap the row. */}
+                        <span className="marketplace-save-label">{t(editingSearch ? "savedSearches.update" : "savedSearches.save")}</span>
+                      </button>
+                    </>
+                  )}
+                  {/* Floats under the button, so a message doesn't push the listings down. */}
+                  {saveMessage && <p role="alert" className="marketplace-save-message">{saveMessage}</p>}
+                </div>
               </div>
             </div>
-            {editingSearch && category === "live_animal" && (
+            {editingSearch && (
               <p className="marketplace-editing-note" role="status">{t("savedSearches.editing", { name: editingSearch.name })}</p>
             )}
             {didYouMean && (
