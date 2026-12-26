@@ -87,6 +87,7 @@ export default {
       climate: "Thermostats & monitoring",
       substrateDecor: "Substrate & decor",
       transport: "Carriers & transport",
+      feeders: "Feeders (live & frozen food)",
       other: "Other",
     },
     conditions: { 2: "New", 1: "Used", 0: "Not working (for parts)" },

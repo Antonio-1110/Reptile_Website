@@ -5,12 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { isLoggedIn } from '../../../api/listingsApi';
 import { makeOffer } from '../../../api/dealsApi';
+import { expoName } from '../../../utils/expoName';
 
 // "Make an offer" (and "Propose a swap" when the seller takes trades) on a fixed-price listing. The
 // offer reaches the seller without anyone's contact details; those are shared on the deal page only
 // once the seller accepts. For a clutch, the buyer picks which animal.
-export default function MakeOfferPanel({ listing, category, onToast }) {
-  const { t } = useTranslation();
+export default function MakeOfferPanel({ listing, category, onToast, pickupExpos = [] }) {
+  const { t, i18n } = useTranslation();
   const location = useLocation();
   const animals = listing.clutch.filter((animal) => animal.status === 'available');
   const [open, setOpen] = useState(false);
@@ -22,6 +23,7 @@ export default function MakeOfferPanel({ listing, category, onToast }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
+  const [pickupExpo, setPickupExpo] = useState('');
 
   if (!isLoggedIn()) {
     const next = encodeURIComponent(`${location.pathname}${location.search}`);
@@ -56,7 +58,7 @@ export default function MakeOfferPanel({ listing, category, onToast }) {
     try {
       await makeOffer({
         listingType: category, listingId: listing.id, clutchAnimal: animal ? Number(animal) : null,
-        kind, amount, swapDescription: kind === 'swap' ? swap : '', message,
+        kind, amount, swapDescription: kind === 'swap' ? swap : '', message, pickupExpo: pickupExpo ? Number(pickupExpo) : null,
       });
       setSent(true);
       onToast(t('deals.offer.sentToast'));
@@ -93,6 +95,18 @@ export default function MakeOfferPanel({ listing, category, onToast }) {
         <span>{kind === 'swap' ? t('deals.offer.cashLabel') : t('deals.offer.amountLabel')}</span>
         <input type="number" min="0" step="1" inputMode="numeric" value={amount} onChange={(event) => setAmount(event.target.value)} required={kind === 'price'} />
       </label>
+      {/* Expo pickup: the seller said they're bringing this; accepting books the hand-over there. */}
+      {pickupExpos.length > 0 && (
+        <label className="make-offer-field">
+          <span>{t('expoPickup.collectLabel')}</span>
+          <select value={pickupExpo} onChange={(event) => setPickupExpo(event.target.value)}>
+            <option value="">{t('expoPickup.arrangeLater')}</option>
+            {pickupExpos.map((expo) => (
+              <option key={expo.id} value={expo.id}>{t('expoPickup.collectAt', { expo: expoName(expo, i18n.resolvedLanguage) })}</option>
+            ))}
+          </select>
+        </label>
+      )}
       <label className="make-offer-field">
         <span>{t('deals.offer.messageLabel')}</span>
         <textarea value={message} maxLength={500} rows={2} onChange={(event) => setMessage(event.target.value)} />

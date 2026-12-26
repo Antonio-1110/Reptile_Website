@@ -121,7 +121,26 @@ def _move(by, amount, message):
 
 # --- Offers -----------------------------------------------------------------------------------------
 
-def make_offer(buyer, post, *, clutch_animal_id=None, kind=Offer.Kind.PRICE, amount=None, swap_description='', message=''):
+def upcoming_expos():
+    from staff.models import Expo
+    today = timezone.localdate()
+    return Expo.objects.filter(is_published=True).filter(Q(ends_on__gte=today) | Q(ends_on__isnull=True, starts_on__gte=today))
+
+
+def pickup_expo_for(post, expo_id):
+    """The expo a buyer picked to collect at: upcoming, and one the seller is bringing this listing to."""
+    if not expo_id:
+        return None
+    from .models import ExpoPickup
+    field = 'equipment_post' if isinstance(post, EquipmentPost) else 'live_animal_post'
+    pickup = ExpoPickup.objects.filter(expo_id=expo_id, expo__in=upcoming_expos(), **{field: post}).select_related('expo').first()
+    if pickup is None:
+        raise ValidationError({'pickup_expo': [_("The seller isn't bringing this to that expo.")]})
+    return pickup.expo
+
+
+def make_offer(buyer, post, *, clutch_animal_id=None, kind=Offer.Kind.PRICE, amount=None, swap_description='', message='',
+               pickup_expo_id=None):
     if kind not in Offer.Kind.values:
         raise ValidationError({'kind': [_('Choose a price offer or a swap.')]})
     amount = _money(amount)
@@ -134,6 +153,7 @@ def make_offer(buyer, post, *, clutch_animal_id=None, kind=Offer.Kind.PRICE, amo
             raise ValidationError({'swap_description': [_('Say what you would swap.')]})
     if isinstance(post, LiveAnimalPost) and post.is_rehoming:
         raise ValidationError({'detail': _('Rehoming animals are free. Send an inquiry instead.')})
+    pickup_expo = pickup_expo_for(post, pickup_expo_id)
     with transaction.atomic():
         post = _lock_listing(post)
         animal = _check_item(post, clutch_animal_id)
@@ -146,7 +166,7 @@ def make_offer(buyer, post, *, clutch_animal_id=None, kind=Offer.Kind.PRICE, amo
         if mine.count() >= settings.OFFER_MAX_OPEN:
             raise ValidationError({'detail': _('You can have %(count)s offers waiting at a time. Withdraw one first.') % {'count': settings.OFFER_MAX_OPEN}})
         offer = Offer.objects.create(
-            buyer=buyer, seller=post.account, kind=kind, amount=amount,
+            buyer=buyer, seller=post.account, kind=kind, amount=amount, pickup_expo=pickup_expo,
             swap_description=swap_description.strip(), history=[_move(Offer.Side.BUYER, amount, message.strip())],
             expires_at=timezone.now() + timedelta(hours=settings.OFFER_EXPIRY_HOURS), **link_fields(post, animal),
         )
@@ -213,6 +233,11 @@ def respond(offer, account, action, *, amount=None, message=''):
         if action == 'accept':
             deal = _start_deal(post, offer.clutch_animal, offer.buyer, price=offer.amount,
                                swap_description=offer.swap_description, offer=offer)
+            if offer.pickup_expo_id:
+                # Both already agreed where: the buyer asked to collect at the expo, the seller accepted.
+                deal.meetup_expo_id, deal.meetup_proposed_by_id = offer.pickup_expo_id, offer.buyer_id
+                deal.meetup_confirmed_at = timezone.now()
+                deal.save(update_fields=['meetup_expo', 'meetup_proposed_by', 'meetup_confirmed_at'])
     other = offer.buyer if side == Offer.Side.SELLER else offer.seller
     username, title = account.username, offer.title
     texts = {

@@ -1,0 +1,15 @@
+export default {
+  title: "照顧提醒",
+  hint: "從你最後記錄的餵食或量體重開始算，到期時會在站內通知你一次。",
+  feed: "餵食",
+  weigh: "量體重",
+  off: "不提醒",
+  everyDays_one: "每天",
+  everyDays_other: "每 {{count}} 天",
+  nextFeed: "下次餵食",
+  nextWeigh: "下次量體重",
+  save: "儲存提醒",
+  saved: "提醒已儲存。",
+  feedDue: "該餵食了",
+  weighDue: "該量體重了",
+};

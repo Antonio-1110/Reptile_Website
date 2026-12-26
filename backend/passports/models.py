@@ -9,6 +9,7 @@ once, and the list doubles as their own "who ate when" tracker, which is why the
 """
 import secrets
 
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 from account.models import Account
@@ -64,6 +65,17 @@ class Passport(models.Model):
     )
     # Off: only the keeper can open the page (a breeder's holdbacks, say).
     is_public = models.BooleanField(default=True)
+    # Care reminders: the keeper's own rhythm for this animal. Blank = no reminder. The site counts
+    # from the last logged meal or weighing, so a breeder who logs as they go is reminded only when
+    # an animal is really due.
+    feed_every_days = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(60)],
+    )
+    weigh_every_days = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(180)],
+    )
+    # The day the keeper was last reminded about this animal, so one due date gives one reminder.
+    reminded_on = models.DateField(null=True, blank=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

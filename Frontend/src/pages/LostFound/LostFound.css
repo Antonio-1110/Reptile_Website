@@ -1,0 +1,163 @@
+/* Lost and found: the city board and one post's page. */
+.lost-found-card {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.lost-found-picture,
+.lost-found-sheet-picture {
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  aspect-ratio: 1;
+  background: var(--color-surface-muted, var(--color-surface));
+}
+
+.lost-found-picture img,
+.lost-found-sheet-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lost-found-body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  justify-items: start;
+}
+
+.lost-found-body h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.lost-found-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lost-found-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.lost-found-filters select,
+.lost-found-watch-form select {
+  min-height: 44px;
+}
+
+.lost-found-kind {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lost-found-kind legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.lost-found-watching {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lost-found-watching li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+}
+
+.lost-found-watching button {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.lost-found-watch-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lost-found-watch-form select {
+  flex: 1 1 160px;
+}
+
+.lost-found-tips {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.lost-found-sheet {
+  display: grid;
+  gap: 20px;
+}
+
+.lost-found-sheet h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  overflow-wrap: anywhere;
+}
+
+.lost-found-sheet-picture {
+  aspect-ratio: 4 / 3;
+}
+
+@media (min-width: 1024px) {
+  .lost-found-sheet {
+    grid-template-columns: minmax(240px, 2fr) minmax(0, 3fr);
+    align-items: start;
+  }
+}
+
+.lost-found-text {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.lost-found-replies {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lost-found-photo {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+  font-weight: 600;
+}
+
+.lost-found-picture > :not(img),
+.lost-found-sheet-picture > :not(img) {
+  width: 100%;
+  height: 100%;
+}

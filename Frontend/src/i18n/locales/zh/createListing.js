@@ -81,6 +81,7 @@ export default {
       climate: "溫控器與溫濕度計",
       substrateDecor: "底材與造景",
       transport: "外出盒與運輸",
+      feeders: "飼料（活餌與冷凍餌）",
       other: "其他",
     },
     conditions: { 2: "全新", 1: "二手", 0: "故障（零件用）" },

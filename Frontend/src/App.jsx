@@ -54,6 +54,16 @@ const PassportFormPage = React.lazy(() => import("./pages/Passports/PassportForm
 const ClaimPassportPage = React.lazy(() => import("./pages/Passports/ClaimPassportPage"));
 const SellerToolsPage = React.lazy(() => import("./pages/SellerTools/SellerToolsPage"));
 const ComparePage = React.lazy(() => import("./pages/Compare/ComparePage"));
+const QuizPage = React.lazy(() => import("./pages/Keeping/QuizPage"));
+const MorphGalleryPage = React.lazy(() => import("./pages/Keeping/MorphGalleryPage"));
+const MorphPage = React.lazy(() => import("./pages/Keeping/MorphPage"));
+const LostFoundPage = React.lazy(() => import("./pages/LostFound/LostFoundPage"));
+const LostFoundDetailPage = React.lazy(() => import("./pages/LostFound/LostFoundDetailPage"));
+const BoardingPage = React.lazy(() => import("./pages/Boarding/BoardingPage"));
+const BoardingOfferPage = React.lazy(() => import("./pages/Boarding/BoardingOfferPage"));
+const FeedersPage = React.lazy(() => import("./pages/Feeders/FeedersPage"));
+const RepeatOrdersPage = React.lazy(() => import("./pages/Feeders/RepeatOrdersPage"));
+const ExpoPage = React.lazy(() => import("./pages/Expos/ExpoPage"));
 import useFeature from "./hooks/useFeature";
 import { buildMarketplaceUrl, readMarketplaceCategory, readMarketplaceSearch } from "./utils/marketplaceSearch";
 
@@ -227,6 +237,16 @@ export default function App() {
         <Route path="/my-shop" element={<RequireSignIn><ShopEditorPage /></RequireSignIn>} />
         <Route path="/seller-tools" element={<RequireSignIn><SellerToolsPage /></RequireSignIn>} />
         <Route path="/compare" element={<ComparePage />} />
+        <Route path="/which-reptile" element={<QuizPage />} />
+        <Route path="/morphs" element={<MorphGalleryPage />} />
+        <Route path="/morphs/:id" element={<WithNumericId render={(id) => <MorphPage key={id} geneId={id} />} />} />
+        <Route path="/lost-found" element={<LostFoundPage />} />
+        <Route path="/lost-found/:id" element={<WithNumericId render={(id) => <LostFoundDetailPage key={id} postId={id} />} />} />
+        <Route path="/boarding" element={<BoardingPage />} />
+        <Route path="/boarding/:id" element={<WithNumericId render={(id) => <BoardingOfferPage key={id} offerId={id} />} />} />
+        <Route path="/feeders" element={<FeedersPage />} />
+        <Route path="/repeat-orders" element={<RequireSignIn><RepeatOrdersPage /></RequireSignIn>} />
+        <Route path="/expos/:id" element={<WithNumericId render={(id) => <ExpoPage key={id} expoId={id} />} />} />
         {/* Shop link previews (/s/shops/…) are served by the backend in production; here they open the shop. */}
         <Route path="/s/shops/:username" element={<ShopShareRedirect />} />
         <Route path="/:handle" element={<ShopHandleRoute />} />
