@@ -1,114 +1,125 @@
 import './AccountMenu.css';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation } from 'react-router';
-import { getUnreadAlertCount } from '../../api/alertsApi';
+import { Link } from 'react-router';
 import { getMe } from '../../api/authApi';
-import { getWaitingInquiryCount } from '../../api/listingsApi';
-import { DEALS_CHANGED, getDealSummary } from '../../api/dealsApi';
 import useFeature from '../../hooks/useFeature';
 import { ChevronIcon } from '../ui/Icons';
 
-// Fired by the Inquiries page after the seller marks one replied, so the count here drops at once.
-export const INQUIRIES_CHANGED = 'reptilian:inquiries-changed';
-// Fired by the Alerts page once it has marked the alerts read.
-export const ALERTS_CHANGED = 'reptilian:alerts-changed';
-
-// Everything that belongs to the signed-in user, behind one "My account" button so the header keeps
-// only a few links. A disclosure (button + list of links) rather than an ARIA menu: the items are
-// ordinary links, so Tab moves through them and screen readers announce them as links.
-export default function AccountMenu({ onSignOut }) {
-  const { t } = useTranslation();
-  const auctionsOn = useFeature('auctions');
-  const [open, setOpen] = useState(false);
-  const containerRef = useRef(null);
-  const buttonRef = useRef(null);
-  const listId = useId();
-  const { pathname } = useLocation();
-  const [waiting, setWaiting] = useState(0);
-  const [unreadAlerts, setUnreadAlerts] = useState(0);
-  // Offers waiting on the user's answer plus reserved deals (deals app).
-  const [dealsWaiting, setDealsWaiting] = useState(0);
+// Staff get a link to the staff page; the server refuses everyone else whatever the menu shows.
+function useIsStaff() {
   const [isStaff, setIsStaff] = useState(false);
-
-  // Staff get a link to the staff page; the server refuses everyone else whatever the menu shows.
   useEffect(() => {
     let active = true;
     getMe().then((me) => active && setIsStaff(Boolean(me.is_staff))).catch(() => {});
     return () => { active = false; };
   }, []);
+  return isStaff;
+}
 
-  // Inquiries (#91) and most alerts (#59) reach users only on the site, so the menu shows how many are
-  // waiting. Small count queries per page change; a failure just leaves a badge as it was.
-  useEffect(() => {
-    let active = true;
-    const refreshInquiries = () => getWaitingInquiryCount()
-      .then((count) => active && setWaiting(count))
-      .catch(() => {});
-    const refreshAlerts = () => getUnreadAlertCount()
-      .then((count) => active && setUnreadAlerts(count))
-      .catch(() => {});
-    const refreshDeals = () => getDealSummary()
-      .then((summary) => active && setDealsWaiting(summary.total))
-      .catch(() => {});
-    refreshInquiries();
-    refreshAlerts();
-    refreshDeals();
-    window.addEventListener(INQUIRIES_CHANGED, refreshInquiries);
-    window.addEventListener(ALERTS_CHANGED, refreshAlerts);
-    window.addEventListener(DEALS_CHANGED, refreshDeals);
-    return () => {
-      active = false;
-      window.removeEventListener(INQUIRIES_CHANGED, refreshInquiries);
-      window.removeEventListener(ALERTS_CHANGED, refreshAlerts);
-      window.removeEventListener(DEALS_CHANGED, refreshDeals);
-    };
-  }, [pathname]);
+function CountBadge({ count, label }) {
+  if (!count) return null;
+  return (
+    <span className="accountMenuBadge">
+      <span aria-hidden="true">{count}</span>
+      <span className="accountMenuSr">{label}</span>
+    </span>
+  );
+}
+
+// The signed-in user's pages, grouped by what they are doing: buying, selling, keeping their animals.
+// Shared by the header's "My account" panel and the phone's My account page.
+export function AccountLinkGroups({ counts, onPick, onSignOut }) {
+  const { t } = useTranslation();
+  const auctionsOn = useFeature('auctions');
+  const isStaff = useIsStaff();
+  const badges = {
+    '/inquiries': [counts.inquiries, t('inquiries.waitingCount', { count: counts.inquiries })],
+    '/offers': [counts.deals, t('deals.waitingCount', { count: counts.deals })],
+    '/alerts': [counts.alerts, t('alerts.unreadCount', { count: counts.alerts })],
+  };
+  // Orders only come from auctions and buy now, so the page goes with the auctions switch.
+  const groups = [
+    ['buying', [
+      ['/saved', t('accountMenu.savedListings')],
+      ['/saved-searches', t('savedSearches.title')],
+      ['/following', t('sellerTools.following.title')],
+      ['/offers', t('deals.title')],
+      ['/repeat-orders', t('repeatOrders.title')],
+      auctionsOn && ['/orders', t('myOrders.title')],
+    ]],
+    ['selling', [
+      ['/my-listings', t('navigation.myListings')],
+      ['/inquiries', t('inquiries.title')],
+      ['/my-shop', t('shop.menuItem')],
+      ['/seller-tools', t('sellerToolsPage.menuItem')],
+    ]],
+    ['keeping', [
+      ['/passports', t('passports.menu')],
+      ['/alerts', t('alerts.title')],
+      ['/settings', t('accountSettings.title')],
+      isStaff && ['/staff', t('staff.title')],
+    ]],
+  ];
+
+  return (
+    <div className="accountGroups">
+      {groups.map(([key, links]) => (
+        <section key={key} className="accountGroup" aria-labelledby={`account-group-${key}`}>
+          <h2 id={`account-group-${key}`} className="accountGroupHeading">{t(`navBar.account.${key}`)}</h2>
+          <ul>
+            {links.filter(Boolean).map(([to, label]) => (
+              <li key={to}>
+                <Link to={to} className="accountMenuItem" onClick={onPick}>
+                  {label}
+                  {badges[to] && <CountBadge count={badges[to][0]} label={badges[to][1]} />}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <div className="accountGroupFooter">
+        <button type="button" className="accountMenuItem" onClick={onSignOut}>{t('navigation.signOut')}</button>
+      </div>
+    </div>
+  );
+}
+
+// Everything that belongs to the signed-in user, behind one "My account" button. A disclosure (button
+// + panel of links) rather than an ARIA menu: the items are ordinary links, so Tab moves through them
+// and screen readers announce them as links.
+export default function AccountMenu({ onSignOut, counts = { inquiries: 0, alerts: 0, deals: 0 } }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef(null);
+  const buttonRef = useRef(null);
+  const panelId = useId();
 
   useEffect(() => {
     if (!open) return undefined;
     const closeOnEscape = (event) => {
       if (event.key !== 'Escape') return;
-      // The header's own menu (narrow screens) also closes on Escape; this one goes first.
       event.stopPropagation();
       setOpen(false);
       buttonRef.current?.focus();
     };
-    const closeOnOutsideClick = (event) => {
-      if (!containerRef.current?.contains(event.target)) setOpen(false);
-    };
-    // Focus leaving the menu (Tab past the last item) closes it, like a click elsewhere.
-    const closeOnFocusOut = (event) => {
+    // A click elsewhere, or focus leaving the panel (Tab past the last item), closes it.
+    const closeOutside = (event) => {
       if (!containerRef.current?.contains(event.target)) setOpen(false);
     };
     document.addEventListener('keydown', closeOnEscape, true);
-    document.addEventListener('pointerdown', closeOnOutsideClick);
-    document.addEventListener('focusin', closeOnFocusOut);
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
     return () => {
       document.removeEventListener('keydown', closeOnEscape, true);
-      document.removeEventListener('pointerdown', closeOnOutsideClick);
-      document.removeEventListener('focusin', closeOnFocusOut);
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('focusin', closeOutside);
     };
   }, [open]);
 
-  // Orders only come from auctions and buy now, so the page goes with the auctions switch.
-  const links = [
-    ['/alerts', t('alerts.title')],
-    ['/my-listings', t('navigation.myListings')],
-    ['/my-shop', t('shop.menuItem')],
-    ['/seller-tools', t('sellerToolsPage.menuItem')],
-    ['/passports', t('passports.menu')],
-    auctionsOn && ['/orders', t('myOrders.title')],
-    ['/inquiries', t('inquiries.title')],
-    ['/offers', t('deals.title')],
-    ['/repeat-orders', t('repeatOrders.title')],
-    ['/saved', t('accountMenu.savedListings')],
-    ['/saved-searches', t('savedSearches.title')],
-    ['/following', t('sellerTools.following.title')],
-    ['/settings', t('accountSettings.title')],
-    isStaff && ['/staff', t('staff.title')],
-  ].filter(Boolean);
-
+  // Alerts have the header's bell; this button counts what waits on the user's answer.
+  const waiting = counts.inquiries + counts.deals;
   return (
     <div ref={containerRef} className={`accountMenu${open ? ' is-open' : ''}`}>
       <button
@@ -116,55 +127,22 @@ export default function AccountMenu({ onSignOut }) {
         type="button"
         className="accountMenuToggle"
         aria-expanded={open}
-        aria-controls={listId}
+        aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
       >
         {t('accountMenu.toggle')}
-        {waiting + unreadAlerts + dealsWaiting > 0 && (
-          <span className="accountMenuBadge">
-            <span aria-hidden="true">{waiting + unreadAlerts + dealsWaiting}</span>
-            <span className="accountMenuSr">
-              {[
-                waiting > 0 && t('inquiries.waitingCount', { count: waiting }),
-                unreadAlerts > 0 && t('alerts.unreadCount', { count: unreadAlerts }),
-                dealsWaiting > 0 && t('deals.waitingCount', { count: dealsWaiting }),
-              ].filter(Boolean).join(', ')}
-            </span>
-          </span>
-        )}
+        <CountBadge
+          count={waiting}
+          label={[
+            counts.inquiries > 0 && t('inquiries.waitingCount', { count: counts.inquiries }),
+            counts.deals > 0 && t('deals.waitingCount', { count: counts.deals }),
+          ].filter(Boolean).join(', ')}
+        />
         <ChevronIcon className="accountMenuCaret" />
       </button>
-      <ul id={listId} className="accountMenuList" hidden={!open}>
-        {links.map(([to, label]) => (
-          <li key={to}>
-            <Link to={to} className="accountMenuItem" onClick={() => setOpen(false)}>
-              {label}
-              {to === '/inquiries' && waiting > 0 && (
-                <span className="accountMenuBadge">
-                  <span aria-hidden="true">{waiting}</span>
-                  <span className="accountMenuSr">{t('inquiries.waitingCount', { count: waiting })}</span>
-                </span>
-              )}
-              {to === '/offers' && dealsWaiting > 0 && (
-                <span className="accountMenuBadge">
-                  <span aria-hidden="true">{dealsWaiting}</span>
-                  <span className="accountMenuSr">{t('deals.waitingCount', { count: dealsWaiting })}</span>
-                </span>
-              )}
-              {to === '/alerts' && unreadAlerts > 0 && (
-                <span className="accountMenuBadge">
-                  <span aria-hidden="true">{unreadAlerts}</span>
-                  <span className="accountMenuSr">{t('alerts.unreadCount', { count: unreadAlerts })}</span>
-                </span>
-              )}
-            </Link>
-          </li>
-        ))}
-        <li className="accountMenuDivider" aria-hidden="true" />
-        <li>
-          <button type="button" className="accountMenuItem" onClick={onSignOut}>{t('navigation.signOut')}</button>
-        </li>
-      </ul>
+      <div id={panelId} className="accountMenuList" hidden={!open}>
+        {open && <AccountLinkGroups counts={counts} onPick={() => setOpen(false)} onSignOut={onSignOut} />}
+      </div>
     </div>
   );
 }

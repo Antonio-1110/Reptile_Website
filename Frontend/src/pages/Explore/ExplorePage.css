@@ -1,0 +1,35 @@
+.explore-page { display: flex; flex-direction: column; gap: 1.5rem; }
+
+.explore-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Two tiles a row on phones, as the listing grids are. */
+@media (max-width: 599px) {
+  .explore-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+}
+
+.explore-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-m, 12px);
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card, none);
+  text-decoration: none;
+}
+
+.explore-tile:hover { border-color: var(--color-border); color: var(--color-text); }
+.explore-tile:focus-visible { outline: 2px solid var(--color-accent-bright); outline-offset: 2px; }
+.explore-tile strong { font-size: 1rem; }
+.explore-tile span { color: var(--color-text-subtle); font-size: 0.8125rem; line-height: 1.45; }

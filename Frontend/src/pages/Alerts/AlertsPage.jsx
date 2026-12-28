@@ -7,7 +7,7 @@ import { getAlertsPage, markAllAlertsRead } from '../../api/alertsApi';
 import { isLoggedIn } from '../../api/listingsApi';
 import EmptyState from '../../components/ui/EmptyState';
 import PageHero from '../../components/ui/PageHero';
-import { ALERTS_CHANGED } from '../../components/layout/AccountMenu';
+import { ALERTS_CHANGED } from '../../hooks/useNavCounts';
 import usePageMeta from '../../hooks/usePageMeta';
 import { formatDateTime } from '../../utils/auctionFormat';
 import { errorText, toErrorState } from '../../utils/errorState';

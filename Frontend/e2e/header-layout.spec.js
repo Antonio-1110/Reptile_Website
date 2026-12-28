@@ -24,7 +24,8 @@ async function measureHeader(page) {
       brand: box('.leftSection'),
       search: box('.searchForm'),
       nav: box('.rightSection'),
-      menuButton: box('.headerMenuToggle'),
+      strip: box('.categoryStrip'),
+      tabBar: box('.tabBar'),
       pageWidth: document.documentElement.scrollWidth,
       viewportWidth: window.innerWidth,
     };
@@ -42,7 +43,7 @@ async function openAt(page, width, path = '/marketplace') {
 
 function expectNoCollisions(m) {
   expect(m.pageWidth, 'the page scrolls sideways').toBeLessThanOrEqual(m.viewportWidth);
-  for (const [name, part] of Object.entries({ brand: m.brand, search: m.search, nav: m.nav, menuButton: m.menuButton })) {
+  for (const [name, part] of Object.entries({ brand: m.brand, search: m.search, nav: m.nav })) {
     if (!part) continue;
     expect(part.right, `${name} runs past the header`).toBeLessThanOrEqual(m.header.right + 1);
     expect(part.left, `${name} runs past the header`).toBeGreaterThanOrEqual(m.header.left - 1);
@@ -58,42 +59,43 @@ for (const language of ['en', 'zh']) {
   test.describe(`header layout (${language})`, () => {
     test.beforeEach(async ({ page }) => { await useLanguage(page, language); });
 
-    // A 1440px laptop is the most common desktop; signed out, everything fits on one row there.
-    test('signed out, a laptop-width header is one row', async ({ page }) => {
+    // Laptops: logo, search and the account's buttons on one row, every section in the row under it.
+    test('signed out, a laptop header is one row with the sections under it', async ({ page }) => {
       // Off the marketplace the search button reads 前往市集 / "Marketplace", which is wider.
-      for (const [width, path] of [[1280, '/marketplace'], [1440, '/marketplace'], [1920, '/marketplace'], [1280, '/'], [1440, '/auctions']]) {
+      for (const [width, path] of [[1024, '/marketplace'], [1280, '/marketplace'], [1440, '/marketplace'], [1920, '/marketplace'], [1280, '/'], [1440, '/auctions']]) {
         await openAt(page, width, path);
         const m = await measureHeader(page);
         expectNoCollisions(m);
-        expect(m.nav, `links hidden at ${width}px`).not.toBeNull();
         expect(sameRow(m.search, m.logo), `search bar wrapped under the logo at ${width}px on ${path}`).toBe(true);
-        expect(sameRow(m.nav, m.logo), `links wrapped at ${width}px`).toBe(true);
+        expect(sameRow(m.nav, m.logo), `buttons wrapped at ${width}px`).toBe(true);
         expect(m.header.height, `header too tall at ${width}px`).toBeLessThan(100);
+        expect(m.strip?.top, `no section row under the header at ${width}px`).toBeGreaterThanOrEqual(m.header.bottom - 1);
+        expect(m.tabBar, `phone tab bar showing at ${width}px`).toBeNull();
       }
     });
 
-    test('signed in, the header never collides and is one row on a wide screen', async ({ page, request }) => {
+    test('signed in, the header is one row on a laptop', async ({ page, request }) => {
       await signInWithApi(page, request, 'apex_exotics');
-      for (const width of [1180, 1280, 1440, 1600, 1920]) {
+      for (const width of [1024, 1280, 1440, 1920]) {
         await openAt(page, width);
-        await expect(page.locator('.rightSection .headerLink').first()).toBeVisible();
+        await expect(page.locator('.accountMenuToggle')).toBeVisible();
         const m = await measureHeader(page);
         expectNoCollisions(m);
-        expect(sameRow(m.nav, m.logo), `links wrapped at ${width}px`).toBe(true);
-        if (width >= 1600) expect(sameRow(m.search, m.logo), `search bar wrapped at ${width}px`).toBe(true);
+        expect(sameRow(m.nav, m.logo), `buttons wrapped at ${width}px`).toBe(true);
+        expect(sameRow(m.search, m.logo), `search bar wrapped at ${width}px`).toBe(true);
       }
     });
 
-    test('on narrow screens the links move into the menu and nothing overflows', async ({ page }) => {
-      for (const width of [375, 768, 1024]) {
+    test('on phones and tablets the tab bar takes over and nothing overflows', async ({ page }) => {
+      for (const width of [375, 768]) {
         await openAt(page, width);
         const m = await measureHeader(page);
         expectNoCollisions(m);
-        expect(m.nav, `links showing outside the menu at ${width}px`).toBeNull();
-        expect(m.menuButton, `no menu button at ${width}px`).not.toBeNull();
-        expect(sameRow(m.menuButton, m.logo), `menu button wrapped at ${width}px`).toBe(true);
-        await page.locator('.headerMenuToggle').click();
-        await expect(page.locator('#header-menu .headerLink').first()).toBeVisible();
+        expect(m.tabBar, `no tab bar at ${width}px`).not.toBeNull();
+        expect(m.tabBar.bottom).toBeCloseTo(900, 0);
+        if (width < 600) expect(m.strip, 'section row showing on a phone').toBeNull();
+        await page.locator('.tabBarLink--explore').click();
+        await expect(page).toHaveURL(/\/explore$/);
       }
     });
   });

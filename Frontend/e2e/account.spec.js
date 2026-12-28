@@ -62,7 +62,7 @@ test.describe('on a phone, in Chinese', () => {
     for (const path of ['/', '/marketplace', '/auctions']) {
       await page.goto(path);
       await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hant');
-      await expect(page.getByRole('button', { name: '選單' })).toBeVisible();
+      await expect(page.getByRole('navigation', { name: '主要' })).toBeVisible();
       await expect(page.locator('main, #root').first()).not.toBeEmpty();
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, `${path} scrolls sideways`).toBeLessThanOrEqual(0);

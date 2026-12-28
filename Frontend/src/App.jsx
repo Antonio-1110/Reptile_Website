@@ -39,6 +39,8 @@ import { isLoggedIn } from "./api/authApi";
 const PairingCalculatorPage = React.lazy(() => import("./pages/PairingCalculator/PairingCalculatorPage"));
 const StaffPage = React.lazy(() => import("./pages/Staff/StaffPage"));
 const WantedPage = React.lazy(() => import("./pages/Wanted/WantedPage"));
+const ExplorePage = React.lazy(() => import("./pages/Explore/ExplorePage"));
+const AccountPage = React.lazy(() => import("./pages/Account/AccountPage"));
 const WantedDetailPage = React.lazy(() => import("./pages/Wanted/WantedDetailPage"));
 const HatchesPage = React.lazy(() => import("./pages/Hatches/HatchesPage"));
 const HatchPlanDetailPage = React.lazy(() => import("./pages/Hatches/HatchPlanDetailPage"));
@@ -247,6 +249,8 @@ export default function App() {
         <Route path="/feeders" element={<FeedersPage />} />
         <Route path="/repeat-orders" element={<RequireSignIn><RepeatOrdersPage /></RequireSignIn>} />
         <Route path="/expos/:id" element={<WithNumericId render={(id) => <ExpoPage key={id} expoId={id} />} />} />
+        <Route path="/explore" element={<ExplorePage />} />
+        <Route path="/account" element={<RequireSignIn><AccountPage /></RequireSignIn>} />
         {/* Shop link previews (/s/shops/…) are served by the backend in production; here they open the shop. */}
         <Route path="/s/shops/:username" element={<ShopShareRedirect />} />
         <Route path="/:handle" element={<ShopHandleRoute />} />
