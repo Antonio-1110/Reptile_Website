@@ -15,7 +15,9 @@ import { getSpeciesLabel } from '../../constants/species';
 import usePageMeta from '../../hooks/usePageMeta';
 import { formatDate, formatDateTime } from '../../utils/auctionFormat';
 import { errorText, toErrorState } from '../../utils/errorState';
+import CareReminders from './CareReminders';
 import EntryFields from './EntryFields';
+import FamilyTree from './FamilyTree';
 import WeightChart from './WeightChart';
 import QrCode from './QrCode';
 import { ageLabel, displayName, emptyEntry, entryPayload, sexLabel } from './passportFormat';
@@ -231,6 +233,7 @@ export default function PassportPage({ code }) {
         </div>
         <span className="passport-tree-child" aria-hidden="true">{name}</span>
       </div>
+      {(passport.sire_info || passport.dam_info) && <FamilyTree code={passport.code} />}
     </section>
   );
   const care = passport.care_notes && (
@@ -326,6 +329,7 @@ export default function PassportPage({ code }) {
             <div className="tool-stack">{family}{care}{log}{offspring}</div>
             <aside className="tool-stack">
               {listing}
+              <CareReminders passport={passport} onSaved={(updated) => setPassport({ ...passport, ...updated, entries: passport.entries })} />
               <HandOver passport={passport} onChange={setPassport} />
               <section className="tool-card passport-no-print" aria-labelledby="passport-qr">
                 <h2 id="passport-qr">{t('passports.qrTitle')}</h2>

@@ -11,6 +11,10 @@ import HeroPhoto from './components/HeroPhoto';
 import ImageLightbox from './components/ImageLightbox';
 import ListingQuestions from './components/ListingQuestions';
 import MakeOfferPanel from './components/MakeOfferPanel';
+import ExpoPickupSection from './components/ExpoPickupSection';
+import RepeatOrderPanel from './components/RepeatOrderPanel';
+import SetupCost from '../../components/keeping/SetupCost';
+import { getExpoPickups } from '../../api/keeperToolsApi';
 import SafetyTips from '../../components/trust/SafetyTips';
 import OrderPanel from './components/OrderPanel';
 import SimilarListings from './components/SimilarListings';
@@ -62,6 +66,8 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
   const [reportOpen, setReportOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const [expandedImage, setExpandedImage] = useState(null);
+  const [pickups, setPickups] = useState([]);
+  const [pickupsVersion, setPickupsVersion] = useState(0);
   const toastTimerRef = useRef(null);
   const isEquipment = category === 'equipment';
   const auctionState = useListingAuction(listingId, now, category);
@@ -86,6 +92,15 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
       setSelectedImage(loadedListing.image);
     }).catch((error) => setLoadError(error.status === 404 ? 'notFound' : 'failed'));
   }, [listingId, category, loadAttempt]);
+
+  // Expos the seller is bringing this to: buyers can reserve it to collect there.
+  useEffect(() => {
+    let active = true;
+    getExpoPickups({ listingType: category, listingId })
+      .then((rows) => active && setPickups(rows))
+      .catch(() => active && setPickups([]));
+    return () => { active = false; };
+  }, [listingId, category, pickupsVersion]);
 
   const retryLoad = () => {
     setLoadError(null);
@@ -382,7 +397,7 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                       <ContactSellerPanel listingId={listingId} category={category} onToast={showToast} />
                       {/* Offers are for priced sales; a rehoming is free and the seller picks an adopter from inquiries. */}
                       {!listing.isOwn && !listing.isRehoming && listing.status === 'available' && (
-                        <MakeOfferPanel listing={listing} category={category} onToast={showToast} />
+                        <MakeOfferPanel listing={listing} category={category} onToast={showToast} pickupExpos={pickups.map((pickup) => pickup.expo)} />
                       )}
                       {listing.sellerLineChat && <MessageOnLineButton listingId={listingId} category={category} />}
                       {!listing.isOwn && <SafetyTips />}
@@ -486,6 +501,26 @@ export default function ListingDetailPage({ listingId, category = 'live_animal' 
                 </div>
               )}
             </section>
+
+            <ExpoPickupSection
+              listing={listing}
+              category={category}
+              pickups={pickups}
+              onChange={() => setPickupsVersion((version) => version + 1)}
+              className="listing-detail-section"
+            />
+
+            {isEquipment && listing.equipmentCategory === 'feeders' && !listing.isOwn && !['sold', 'expired'].includes(listing.status) && (
+              <RepeatOrderPanel listing={listing} className="listing-detail-section" />
+            )}
+
+            {!isEquipment && listing.speciesId && !listing.isRehoming && (
+              <SetupCost
+                speciesId={listing.speciesId}
+                animalPrice={hasPrice && !isClutch ? listing.price : null}
+                className="listing-detail-section"
+              />
+            )}
 
             {listing.passport && (
               <section className="listing-detail-section listing-detail-passport" data-tone="teal">

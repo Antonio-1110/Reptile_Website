@@ -19,9 +19,10 @@ from authentication.permissions import HasVerifiedEmail
 from staff.models import Expo
 
 from . import services
-from .models import BuyerReview, Deal, ListingQuestion, Offer
+from .models import BuyerReview, Deal, ExpoPickup, ListingQuestion, Offer
 from .serializers import (
-    AnswerSerializer, BuyerReviewSerializer, DealMessageSerializer, DealSerializer, HandoverSerializer,
+    AnswerSerializer, BuyerReviewSerializer, DealMessageSerializer, DealSerializer, ExpoPickupCreateSerializer,
+    ExpoPickupSerializer, HandoverSerializer,
     MeetupSerializer, OfferCreateSerializer, OfferMoveSerializer, OfferSerializer, QuestionSerializer,
     ReserveSerializer, buyer_summary,
 )
@@ -51,7 +52,7 @@ class OfferViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
     def get_queryset(self):
         user = self.request.user
         queryset = Offer.objects.filter(Q(buyer=user) | Q(seller=user)).select_related(
-            'buyer', 'seller', 'deal', *LINK_RELATED,
+            'buyer', 'seller', 'deal', 'pickup_expo', *LINK_RELATED,
         )
         role = self.request.query_params.get('role')
         if role == 'buyer':
@@ -81,6 +82,7 @@ class OfferViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
         offer = services.make_offer(
             request.user, post, clutch_animal_id=values.get('clutch_animal'), kind=values['kind'],
             amount=values.get('amount'), swap_description=values['swap_description'], message=values['message'],
+            pickup_expo_id=values.get('pickup_expo'),
         )
         return Response(self.get_serializer(offer).data, status=status.HTTP_201_CREATED)
 
@@ -342,3 +344,57 @@ class BuyerReviewsView(APIView):
         if not deleted:
             raise ValidationError({'detail': _("You haven't reviewed this buyer.")})
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ExpoPickupViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, mixins.DestroyModelMixin, viewsets.GenericViewSet):
+    """
+    `/api/v1/expo-pickups/`: listings sellers are bringing to upcoming expos (`?expo=<id>`, or
+    `?listing_type=&listing_id=` for one listing). A seller adds one of their own listings (POST
+    {expo, listing_type, listing_id}) and takes it off again (DELETE).
+    """
+    serializer_class = ExpoPickupSerializer
+    pagination_class = None
+
+    def get_permissions(self):
+        if self.action == 'list':
+            return [permissions.AllowAny()]
+        return [permissions.IsAuthenticated(), HasVerifiedEmail()]
+
+    def get_queryset(self):
+        if self.action == 'destroy':
+            return ExpoPickup.objects.filter(seller=self.request.user)
+        queryset = ExpoPickup.objects.filter(
+            expo__in=services.upcoming_expos(), seller__is_active=True,
+        ).filter(
+            Q(live_animal_post__isnull=False, live_animal_post__is_hidden=False, live_animal_post__species__isnull=False)
+            | Q(equipment_post__isnull=False, equipment_post__is_hidden=False)
+        ).exclude(
+            Q(live_animal_post__status__in=['sold', 'expired']) | Q(equipment_post__status__in=['sold', 'expired'])
+        ).select_related('expo', 'seller', 'live_animal_post__species', 'equipment_post')
+        params = self.request.query_params
+        if params.get('expo', '').isdigit():
+            queryset = queryset.filter(expo_id=params['expo'])
+        if params.get('listing_id', '').isdigit():
+            field = 'equipment_post_id' if params.get('listing_type') == 'equipment' else 'live_animal_post_id'
+            queryset = queryset.filter(**{field: params['listing_id']})
+        if params.get('mine') == '1' and self.request.user.is_authenticated:
+            queryset = queryset.filter(seller=self.request.user)
+        return queryset[:300]
+
+    def create(self, request):
+        data = ExpoPickupCreateSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        values = data.validated_data
+        post = services.find_listing(values['listing_type'], values['listing_id'], request.user)
+        if post.account_id != request.user.pk:
+            raise PermissionDenied(_('Only the seller can do this.'))
+        if post.status in ('sold', 'expired'):
+            raise ValidationError({'detail': _('This listing is no longer for sale.')})
+        expo = services.upcoming_expos().filter(pk=values['expo']).first()
+        if expo is None:
+            raise ValidationError({'expo': [_('Pick an upcoming expo from the calendar.')]})
+        field = 'equipment_post' if values['listing_type'] == 'equipment' else 'live_animal_post'
+        if ExpoPickup.objects.filter(expo=expo, seller=request.user).count() >= settings.EXPO_PICKUP_MAX_PER_EXPO:
+            raise ValidationError({'detail': _('You can bring up to %(count)s listings to one expo.') % {'count': settings.EXPO_PICKUP_MAX_PER_EXPO}})
+        pickup, _created = ExpoPickup.objects.get_or_create(expo=expo, seller=request.user, **{field: post})
+        return Response(self.get_serializer(pickup).data, status=status.HTTP_201_CREATED)

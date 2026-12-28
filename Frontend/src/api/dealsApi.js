@@ -41,7 +41,7 @@ export const getOffers = ({ role = "", status = "" } = {}) => {
   return authFetch(`/offers/${query ? `?${query}` : ""}`, { method: "GET" });
 };
 
-export const makeOffer = ({ listingType, listingId, clutchAnimal = null, kind = "price", amount = null, swapDescription = "", message = "" }) =>
+export const makeOffer = ({ listingType, listingId, clutchAnimal = null, kind = "price", amount = null, swapDescription = "", message = "", pickupExpo = null }) =>
   authFetch("/offers/", json({
     listing_type: listingType,
     listing_id: listingId,
@@ -50,6 +50,7 @@ export const makeOffer = ({ listingType, listingId, clutchAnimal = null, kind = 
     amount: amount === "" ? null : amount,
     swap_description: swapDescription.trim(),
     message: message.trim(),
+    pickup_expo: pickupExpo,
   })).then(changed);
 
 export const answerOffer = (id, action, { amount = null, message = "" } = {}) =>

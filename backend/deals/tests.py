@@ -390,3 +390,51 @@ class BuyerReviewTests(DealTestCase):
         self.assertIn(response.status_code, (200, 201), response.data)
         self.assertTrue(Review.objects.filter(reviewer=inquiry_free_buyer).exists())
         self.assertFalse(BuyerReview.objects.exists())
+
+
+class ExpoPickupTests(DealTestCase):
+    def setUp(self):
+        super().setUp()
+        self.expo = Expo.objects.create(name_en='Taichung Reptile Expo', starts_on=timezone.localdate() + timedelta(days=12))
+
+    def bring(self, user=None, expo=None):
+        self.as_user(user or self.seller)
+        return self.client.post('/api/v1/expo-pickups/', {
+            'expo': (expo or self.expo).pk, 'listing_type': 'live_animal', 'listing_id': self.listing.pk,
+        }, format='json')
+
+    def test_a_seller_brings_a_listing_and_buyers_see_it_without_contact_details(self):
+        self.assertEqual(self.bring().status_code, 201)
+        self.as_user(None)
+        response = self.client.get('/api/v1/expo-pickups/', {'expo': self.expo.pk})
+        self.assertEqual([row['listing']['title'] for row in response.data], ['Tangerine gecko'])
+        self.assertEqual(private_keys_in(response.data), [])
+        for secret in SELLER_SECRETS:
+            self.assertNotIn(secret, json.dumps(response.data, default=str))
+
+    def test_only_the_seller_brings_their_listing_and_only_to_upcoming_expos(self):
+        self.assertEqual(self.bring(user=self.buyer).status_code, 403)
+        past = Expo.objects.create(name_en='Old expo', starts_on=timezone.localdate() - timedelta(days=30))
+        self.assertEqual(self.bring(expo=past).status_code, 400)
+
+    def test_an_accepted_pickup_offer_books_the_hand_over_at_the_expo(self):
+        self.bring()
+        response = self.offer(amount='3000', pickup_expo=self.expo.pk)
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(response.data['pickup_expo']['id'], self.expo.pk)
+        self.as_user(self.seller)
+        deal_id = self.client.post(f'/api/v1/offers/{response.data["id"]}/accept/', {}, format='json').data['deal_id']
+        deal = Deal.objects.get(pk=deal_id)
+        self.assertEqual(deal.meetup_expo, self.expo)
+        self.assertIsNotNone(deal.meetup_confirmed_at)
+
+    def test_buyers_cant_pick_an_expo_the_seller_isnt_bringing_it_to(self):
+        response = self.offer(amount='3000', pickup_expo=self.expo.pk)
+        self.assertEqual(response.status_code, 400)
+
+    def test_the_seller_takes_it_off_again(self):
+        pickup_id = self.bring().data['id']
+        self.as_user(self.buyer)
+        self.assertEqual(self.client.delete(f'/api/v1/expo-pickups/{pickup_id}/').status_code, 404)
+        self.as_user(self.seller)
+        self.assertEqual(self.client.delete(f'/api/v1/expo-pickups/{pickup_id}/').status_code, 204)

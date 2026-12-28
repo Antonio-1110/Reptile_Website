@@ -1,0 +1,56 @@
+.setup-cost-lead,
+.setup-cost-note {
+  margin: 0 0 12px;
+  color: var(--color-text-muted);
+}
+
+.setup-cost-note {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+}
+
+.setup-cost-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.setup-cost-table th,
+.setup-cost-table td {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border-muted);
+  text-align: left;
+  vertical-align: top;
+}
+
+.setup-cost-table th {
+  font-weight: 500;
+}
+
+.setup-cost-table td {
+  padding-left: 16px;
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.setup-cost-table tfoot th,
+.setup-cost-table tfoot td {
+  border-bottom: 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.setup-cost-shop {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-accent-hover);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+@media (max-width: 599px) {
+  .setup-cost-table td {
+    white-space: normal;
+  }
+}

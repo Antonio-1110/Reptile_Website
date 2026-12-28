@@ -11,7 +11,7 @@ describe('CommunityMenu', () => {
     fireEvent.click(button);
     expect(button).toHaveAttribute('aria-expanded', 'true');
     const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
-    expect(hrefs).toEqual(['/wanted', '/hatches', '/rehoming', '/expos', '/vets', '/tools/pairing-calculator']);
+    expect(hrefs).toEqual(['/wanted', '/hatches', '/rehoming', '/expos', '/vets', '/tools/pairing-calculator', '/which-reptile', '/morphs', '/lost-found', '/boarding', '/feeders']);
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(button).toHaveAttribute('aria-expanded', 'false');
   });

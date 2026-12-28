@@ -6,7 +6,7 @@ from common.contact_text import NoContactTextMixin
 
 from post.models import ClutchAnimal, LiveAnimalPost, Species
 
-from . import services
+from . import reminders, services
 from .models import Passport, PassportEntry
 
 # The page shows this many log lines; older ones are rarely what a buyer wants to see.
@@ -106,6 +106,9 @@ class PassportSerializer(NoContactTextMixin, serializers.ModelSerializer):
     entry_count = serializers.SerializerMethodField()
     offspring = serializers.SerializerMethodField()
     open_transfer = serializers.SerializerMethodField()
+    # When the next meal or weighing is due, from the keeper's reminder rhythm (null when unset).
+    feed_due = serializers.SerializerMethodField()
+    weigh_due = serializers.SerializerMethodField()
 
     class Meta:
         model = Passport
@@ -114,6 +117,7 @@ class PassportSerializer(NoContactTextMixin, serializers.ModelSerializer):
             'sire', 'dam', 'sire_info', 'dam_info', 'sire_note', 'dam_note', 'origin_note', 'care_notes',
             'photo', 'listing', 'clutch_animal', 'listing_info', 'is_public', 'i_bred_this', 'bred_by', 'is_mine', 'keepers',
             'last_fed', 'entries', 'entry_count', 'offspring', 'open_transfer', 'created_at', 'updated_at',
+            'feed_every_days', 'weigh_every_days', 'feed_due', 'weigh_due',
         ]
         read_only_fields = ['code', 'photo', 'created_at', 'updated_at']
 
@@ -163,6 +167,22 @@ class PassportSerializer(NoContactTextMixin, serializers.ModelSerializer):
             return passport.last_fed_on
         entry = passport.entries.filter(kind=PassportEntry.Kind.FED).order_by('-date').first()
         return entry.date if entry else None
+
+    def _keeper_only(self, passport, value):
+        # The keeper's own routine: no business of the public page.
+        return value if self.get_is_mine(passport) else None
+
+    def get_feed_due(self, passport):
+        return self._keeper_only(passport, reminders.feed_due(passport))
+
+    def get_weigh_due(self, passport):
+        return self._keeper_only(passport, reminders.weigh_due(passport))
+
+    def to_representation(self, passport):
+        data = super().to_representation(passport)
+        if not self.get_is_mine(passport):
+            data['feed_every_days'] = data['weigh_every_days'] = None
+        return data
 
     def get_entries(self, passport):
         if not self._detail:

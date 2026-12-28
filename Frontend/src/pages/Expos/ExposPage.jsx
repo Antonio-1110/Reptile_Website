@@ -86,13 +86,16 @@ export default function ExposPage() {
                 <DateBlock date={expo.starts_on} language={i18n.resolvedLanguage} />
                 <div className="expo-body">
                   <span className="tool-badge" data-tone={TONES[index % TONES.length]}>{countdown(expo.starts_on, i18n.resolvedLanguage)}</span>
-                  <h2>{language === 'zh' ? expo.name_zh : expo.name_en}</h2>
+                  <h2><Link to={`/expos/${expo.id}`}>{language === 'zh' ? expo.name_zh : expo.name_en}</Link></h2>
                   <p className="expo-when">{dateRange(expo.starts_on, expo.ends_on, i18n.resolvedLanguage)}</p>
                   <p className="expo-where">
                     {expo.venue && <span>{expo.venue}</span>}
                     {expo.city && <span>{getLocationLabel(t, getLocationKey(expo.city) || expo.city)}</span>}
                   </p>
-                  {expo.url && <p className="tool-actions"><a href={expo.url} target="_blank" rel="noopener noreferrer">{t('sellerTools.expos.organiser')}</a></p>}
+                  <p className="tool-actions">
+                    <Link to={`/expos/${expo.id}`}>{t('expoPage.seePickups')}</Link>
+                    {expo.url && <a href={expo.url} target="_blank" rel="noopener noreferrer">{t('sellerTools.expos.organiser')}</a>}
+                  </p>
                 </div>
               </li>
             ))}

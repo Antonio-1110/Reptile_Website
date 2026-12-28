@@ -1,0 +1,33 @@
+export default {
+  title: "配對檢查",
+  hint: "配對前先看看兩隻個體的血緣有多近，依據身分證上記錄的親代。",
+  sire: "公",
+  dam: "母",
+  choose: "選擇個體",
+  pickBoth: "請選擇一公一母。",
+  check: "檢查",
+  checking: "檢查中…",
+  coefficient: "子代近親係數 {{percent}}%",
+  shared: "共同祖先：",
+  listSeparator: "、",
+  hidden_one: "另有 {{count}} 隻的身分證未公開",
+  hidden_other: "另有 {{count}} 隻的身分證未公開",
+  basis: "只根據在 Reptilian 上記錄的親代。親代未記錄的個體，實際血緣可能更近。",
+  levels: {
+    too_close: "血緣太近",
+    close: "血緣相近",
+    some: "遠親",
+    ok: "沒有找到共同祖先",
+  },
+  relations: {
+    parent: "親子",
+    full_siblings: "同父同母手足",
+    half_siblings: "同父或同母的手足",
+  },
+  advice: {
+    too_close: "這樣配對會提高子代虛弱或畸形的風險，請換一隻配對。",
+    close: "相當於半手足。除非是刻意固定性狀，多數繁殖者會避免。",
+    some: "相當於表親。偶爾一次通常沒問題，但要記錄好血統。",
+    ok: "記錄中的家族沒有關聯。",
+  },
+};

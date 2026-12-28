@@ -199,6 +199,38 @@ ACCESS = {
     'seller-away': {'GET': 'signed_in', 'PUT': 'signed_in'},
     'seller-sales': {'GET': 'signed_in'},
     'seller-sales-download': {'GET': 'signed_in'},
+    'keeping-profile-list': {'GET': 'public'},
+    'keeping-profile-detail': {'GET': 'public'},
+    'keeping-quiz': {'POST': 'public'},
+    'passport-family': {'GET': 'public'},
+    'passport-relatedness': {'GET': 'signed_in'},
+    'lost-found-list': {'GET': 'public', 'POST': 'signed_in'},
+    'lost-found-detail': {'GET': 'public', 'PUT': 'owner', 'PATCH': 'owner', 'DELETE': 'owner'},
+    'lost-found-mine': {'GET': 'signed_in'},
+    'lost-found-photo': {'POST': 'owner', 'DELETE': 'owner'},
+    'lost-found-replies': {'GET': 'owner', 'POST': 'not_owner'},
+    'lost-found-share': {'POST': 'owner'},
+    'lost-found-report': {'POST': 'not_owner'},
+    'lost-found-watches': {'GET': 'signed_in', 'PUT': 'signed_in'},
+    'boarding-offer-list': {'GET': 'public', 'POST': 'signed_in'},
+    'boarding-offer-detail': {'GET': 'public', 'PUT': 'owner', 'PATCH': 'owner', 'DELETE': 'owner'},
+    'boarding-offer-mine': {'GET': 'signed_in'},
+    'boarding-offer-report': {'POST': 'not_owner'},
+    'boarding-request-list': {'GET': 'signed_in', 'POST': 'signed_in'},
+    'boarding-request-detail': {'GET': 'party'},
+    'boarding-request-accept': {'POST': 'party'},
+    'boarding-request-decline': {'POST': 'party'},
+    'boarding-request-cancel': {'POST': 'party'},
+    'repeat-order-list': {'GET': 'signed_in', 'POST': 'signed_in'},
+    'repeat-order-detail': {'GET': 'party'},
+    'repeat-order-accept': {'POST': 'party'},
+    'repeat-order-decline': {'POST': 'party'},
+    'repeat-order-pause': {'POST': 'party'},
+    'repeat-order-resume': {'POST': 'party'},
+    'repeat-order-cancel': {'POST': 'party'},
+    'repeat-order-skip': {'POST': 'party'},
+    'expo-pickup-list': {'GET': 'public', 'POST': 'signed_in'},
+    'expo-pickup-detail': {'DELETE': 'owner'},
 }
 
 # Sign-in, registration and token endpoints are public by design; authentication/tests.py covers them.
@@ -295,6 +327,26 @@ class AccessFixtures(APITestCase):
             passport=self.passport, kind='fed', date=timezone.localdate(), recorded_by=self.owner,
         )
 
+        # Lost and found, boarding, feeder repeat orders and expo pickups.
+        from lostfound.models import LostFoundPost, LostFoundReply
+        self.lost_found = LostFoundPost.objects.create(account=self.owner, kind='lost', animal='Corn snake', city='TPE',
+                                                       happened_on=timezone.localdate())
+        self.lost_found_reply = LostFoundReply.objects.create(post=self.lost_found, account=self.buyer, message='Seen it')
+        from boarding.models import BoardingOffer, BoardingRequest
+        self.boarding_offer = BoardingOffer.objects.create(account=self.owner, city='TPE', animal_groups=['snakes'])
+        self.boarding_request = BoardingRequest.objects.create(
+            offer=self.boarding_offer, owner=self.buyer, animals='Two geckos',
+            start_date=timezone.localdate() + timedelta(days=3), end_date=timezone.localdate() + timedelta(days=6),
+        )
+        from feeders.models import RepeatOrder
+        feeders = EquipmentPost.objects.create(account=self.owner, title='Crickets', category='feeders', contact_info='{}')
+        self.repeat_order = RepeatOrder.objects.create(buyer=self.buyer, seller=self.owner, equipment_post=feeders,
+                                                       title='Crickets', quantity='100', every_days=14, next_due=timezone.localdate())
+        from staff.models import Expo
+        from deals.models import ExpoPickup
+        expo = Expo.objects.create(name_en='Taipei Expo', starts_on=timezone.localdate() + timedelta(days=10))
+        self.expo_pickup = ExpoPickup.objects.create(expo=expo, seller=self.owner, live_animal_post=self.live_post)
+
         # An offer, a reservation and a public question, for the deals routes.
         from deals.models import Deal, ListingQuestion, Offer
         self.offer = Offer.objects.create(
@@ -371,6 +423,19 @@ class AccessFixtures(APITestCase):
             return self.owner
         if name.startswith('saved-reply-'):
             return self.saved_reply
+        if name.startswith('keeping-'):
+            from keeping.models import KeepingProfile
+            return KeepingProfile.objects.order_by('pk').first().species
+        if name.startswith('lost-found-'):
+            return self.lost_found
+        if name.startswith('boarding-offer-'):
+            return self.boarding_offer
+        if name.startswith('boarding-request-'):
+            return self.boarding_request
+        if name.startswith('repeat-order-'):
+            return self.repeat_order
+        if name.startswith('expo-pickup-'):
+            return self.expo_pickup
         if name.startswith('gene-'):
             # The gene catalog is seeded by a migration.
             return Gene.objects.order_by('pk').first()
@@ -384,6 +449,8 @@ class AccessFixtures(APITestCase):
             kwargs['code'] = self.object_for(name).code
         if '<entry_id>' in path:
             kwargs['entry_id'] = self.passport_entry.pk
+        if '<reply_id>' in path:
+            kwargs['reply_id'] = self.lost_found_reply.pk
         # Staff routes name a listing type, money kind or action in the path too.
         if '<str:username>' in path:
             kwargs['username'] = self.object_for(name).username

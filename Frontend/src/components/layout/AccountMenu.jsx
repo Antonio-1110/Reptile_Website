@@ -101,6 +101,7 @@ export default function AccountMenu({ onSignOut }) {
     auctionsOn && ['/orders', t('myOrders.title')],
     ['/inquiries', t('inquiries.title')],
     ['/offers', t('deals.title')],
+    ['/repeat-orders', t('repeatOrders.title')],
     ['/saved', t('accountMenu.savedListings')],
     ['/saved-searches', t('savedSearches.title')],
     ['/following', t('sellerTools.following.title')],

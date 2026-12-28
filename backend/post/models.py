@@ -223,6 +223,9 @@ class EquipmentPost(BasePost):
         CLIMATE = 'climate', 'Thermostats & monitoring'
         SUBSTRATE_DECOR = 'substrateDecor', 'Substrate & decor'
         TRANSPORT = 'transport', 'Carriers & transport'
+        # Live insects, frozen rodents and prepared diets: sold like equipment, and the one category
+        # buyers can set up repeat orders for (feeders app).
+        FEEDERS = 'feeders', 'Feeders (live & frozen food)'
         OTHER = 'other', 'Other'
 
     condition = models.IntegerField(choices=ConditionChoices.choices, default=ConditionChoices.USED)

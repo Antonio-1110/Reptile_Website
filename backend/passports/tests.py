@@ -344,3 +344,97 @@ class PassportClutchListingTests(PassportTestCase):
         response = self.client.patch(f'/api/v1/posts/live-animals/{self.post.pk}/', {'clutch': animals}, format='json')
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(response.data['clutch'][0]['passport'], passport.code)
+
+
+class CareReminderTests(PassportTestCase):
+    def test_keepers_are_reminded_once_when_an_animal_is_due(self):
+        from .reminders import send_reminders
+        today = timezone.localdate()
+        due = self.passport(name='BP-01', feed_every_days=7)
+        PassportEntry.objects.create(passport=due, kind='fed', date=today - timedelta(days=8), recorded_by=self.breeder)
+        fresh = self.passport(name='BP-02', feed_every_days=7)
+        PassportEntry.objects.create(passport=fresh, kind='fed', date=today - timedelta(days=2), recorded_by=self.breeder)
+        self.passport(name='BP-03')  # no reminder set
+
+        self.assertEqual(send_reminders(today), 1)
+        alert = Alert.objects.get(account=self.breeder)
+        self.assertIn('BP-01', alert.text['en']['body'])
+        self.assertNotIn('BP-02', alert.text['en']['body'])
+        # Same due date: no second reminder tomorrow.
+        self.assertEqual(send_reminders(today + timedelta(days=1)), 0)
+        # Logged a meal, then due again a week later: reminded again.
+        PassportEntry.objects.create(passport=due, kind='fed', date=today, recorded_by=self.breeder)
+        self.assertEqual(send_reminders(today + timedelta(days=7)), 1)
+
+    def test_the_keeper_sees_due_dates_and_the_public_does_not(self):
+        passport = self.passport(weigh_every_days=30, is_public=True)
+        PassportEntry.objects.create(passport=passport, kind='weight', weight_grams=Decimal('120'),
+                                     date=timezone.localdate() - timedelta(days=10), recorded_by=self.breeder)
+        self.client.force_authenticate(self.breeder)
+        data = self.client.get(f'/api/v1/passports/{passport.code}/').data
+        self.assertEqual(data['weigh_due'], timezone.localdate() + timedelta(days=20))
+        self.assertEqual(data['weigh_every_days'], 30)
+        self.client.force_authenticate(None)
+        data = self.client.get(f'/api/v1/passports/{passport.code}/').data
+        self.assertIsNone(data['weigh_due'])
+        self.assertIsNone(data['weigh_every_days'])
+
+    def test_the_keeper_sets_a_rhythm_within_limits(self):
+        passport = self.passport()
+        self.client.force_authenticate(self.breeder)
+        url = f'/api/v1/passports/{passport.code}/'
+        self.assertEqual(self.client.patch(url, {'feed_every_days': 10}, format='json').status_code, 200)
+        self.assertEqual(self.client.patch(url, {'feed_every_days': 0}, format='json').status_code, 400)
+
+
+class FamilyTreeTests(PassportTestCase):
+    def setUp(self):
+        super().setUp()
+        self.grandsire = self.passport(name='GS', sex='1.0')
+        self.granddam = self.passport(name='GD', sex='0.1')
+        self.sire = self.passport(name='Sire', sex='1.0', sire=self.grandsire, dam=self.granddam)
+        self.dam = self.passport(name='Dam', sex='0.1', dam_note='Pastel female, imported')
+        self.brother = self.passport(name='Brother', sex='1.0', sire=self.sire, dam=self.dam)
+        self.sister = self.passport(name='Sister', sex='0.1', sire=self.sire, dam=self.dam)
+
+    def test_the_tree_shows_grandparents_and_text_notes(self):
+        tree = self.client.get(f'/api/v1/passports/{self.brother.code}/family/').data
+        self.assertEqual(tree['sire']['name'], 'Sire')
+        self.assertEqual(tree['sire']['sire']['name'], 'GS')
+        self.assertEqual(tree['dam']['sire'], None)
+        self.assertEqual(tree['dam']['name'], 'Dam')
+
+    def test_private_ancestors_are_shown_as_private(self):
+        Passport.objects.filter(pk=self.grandsire.pk).update(is_public=False)
+        tree = self.client.get(f'/api/v1/passports/{self.brother.code}/family/').data
+        self.assertEqual(tree['sire']['sire'], {'private': True})
+
+    def relatedness(self, a, b):
+        self.client.force_authenticate(self.breeder)
+        return self.client.get('/api/v1/passports/relatedness/', {'a': a.code, 'b': b.code}).data
+
+    def test_full_siblings_are_too_close(self):
+        result = self.relatedness(self.brother, self.sister)
+        self.assertEqual((result['coefficient'], result['level'], result['relation']), (0.25, 'too_close', 'full_siblings'))
+        self.assertIn('Sire', [a['name'] for a in result['shared_ancestors']])
+
+    def test_parent_and_offspring_are_too_close(self):
+        result = self.relatedness(self.sister, self.sire)
+        self.assertEqual((result['coefficient'], result['relation']), (0.25, 'parent'))
+
+    def test_half_siblings_and_unrelated_animals(self):
+        half = self.passport(name='Half', sex='0.1', sire=self.sire)
+        self.assertEqual(self.relatedness(self.brother, half)['coefficient'], 0.125)
+        stranger = self.passport(name='New', sex='0.1')
+        result = self.relatedness(self.brother, stranger)
+        self.assertEqual((result['coefficient'], result['level']), (0, 'ok'))
+
+    def test_aunt_and_nephew_through_shared_grandparents(self):
+        aunt = self.passport(name='Aunt', sex='0.1', sire=self.grandsire, dam=self.granddam)
+        self.assertEqual(self.relatedness(self.brother, aunt)['coefficient'], 0.125)
+
+    def test_someone_elses_private_animal_cant_be_checked(self):
+        private = self.passport(owner=self.stranger, is_public=False)
+        self.client.force_authenticate(self.breeder)
+        response = self.client.get('/api/v1/passports/relatedness/', {'a': self.brother.code, 'b': private.code})
+        self.assertEqual(response.status_code, 400)

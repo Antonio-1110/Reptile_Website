@@ -102,3 +102,47 @@
 .tool-list.expo-list {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
 }
+
+/* One expo's page: listings coming to it. */
+.expo-pickup {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.expo-pickup-picture {
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  aspect-ratio: 1;
+  background: var(--color-surface-muted);
+}
+
+.expo-pickup-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.expo-pickup-body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  justify-items: start;
+}
+
+.expo-pickup-body h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.expo-body h2 a {
+  color: inherit;
+}
+
+.expo-pickup-picture > :not(img) {
+  width: 100%;
+  height: 100%;
+}

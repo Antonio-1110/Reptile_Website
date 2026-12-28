@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 19:35+0800\n"
+"POT-Creation-Date: 2026-12-27 00:56+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -25,7 +25,8 @@ msgstr "你不能封鎖自己。"
 msgid "You can't report yourself."
 msgstr "你不能檢舉自己。"
 
-#: account/blocks.py:67 wanted/views.py:114
+#: account/blocks.py:67 boarding/views.py:73 lostfound/views.py:143
+#: wanted/views.py:114
 msgid "Thanks — we've received your report and our team will look into it."
 msgstr "謝謝,我們已收到你的檢舉,團隊會盡快處理。"
 
@@ -850,8 +851,8 @@ msgid ""
 "didn't pay for."
 msgstr "你無法透過競標購買：賣家回報了 %(count)s 次你得標卻未付款的競標。"
 
-#: auction/orders.py:309 deals/services.py:259 deals/views.py:281
-#: post/views.py:562 post/views.py:571
+#: auction/orders.py:309 deals/services.py:284 deals/views.py:283
+#: deals/views.py:390 feeders/views.py:78 post/views.py:562 post/views.py:571
 msgid "Only the seller can do this."
 msgstr "只有賣家可以執行這個動作。"
 
@@ -1199,6 +1200,89 @@ msgstr "你的密碼已變更，現在可以用新密碼登入。"
 msgid "Your password has been changed. Other devices have been signed out."
 msgstr "你的密碼已變更，其他裝置已登出。"
 
+#: boarding/serializers.py:45
+msgid "You already have a boarding offer. Edit that one instead."
+msgstr "你已經有一則寄養服務，請編輯那一則。"
+
+#: boarding/serializers.py:81
+msgid "You can't send a request to your own offer."
+msgstr "不能向自己的寄養服務送出請求。"
+
+#: boarding/serializers.py:83
+msgid "This sitter isn't taking requests right now."
+msgstr "這位保姆目前不接受請求。"
+
+#: boarding/serializers.py:85 feeders/serializers.py:56
+msgid "Pick a date from today on."
+msgstr "請選擇今天或之後的日期。"
+
+#: boarding/serializers.py:87
+msgid "The last day must be on or after the first."
+msgstr "最後一天必須在第一天當天或之後。"
+
+#: boarding/serializers.py:89
+#, python-format
+msgid "A stay can be at most %(days)s days."
+msgstr "一次寄養最多 %(days)s 天。"
+
+#: boarding/serializers.py:92
+msgid "You already have a request waiting with this sitter."
+msgstr "你已經有一個請求在等這位保姆回覆。"
+
+#: boarding/serializers.py:94
+#, python-format
+msgid "You can have %(count)s requests waiting at a time."
+msgstr "同時最多可以有 %(count)s 個等待回覆的請求。"
+
+#: boarding/views.py:71
+msgid "You can't report your own offer."
+msgstr "不能檢舉自己的寄養服務。"
+
+#: boarding/views.py:99
+msgid "You can't send a request to this sitter."
+msgstr "你無法向這位保姆送出請求。"
+
+#: boarding/views.py:103
+#, python-format
+msgid "%(name)s asked you to look after their animals"
+msgstr "%(name)s 想請你幫忙照顧他們的寵物"
+
+#: boarding/views.py:104
+#, python-format
+msgid "%(start)s to %(end)s. Accept or decline on your boarding page."
+msgstr "%(start)s 至 %(end)s。請到寄養頁面接受或婉拒。"
+
+#: boarding/views.py:111
+msgid "Only the sitter can do this."
+msgstr "只有保姆可以這麼做。"
+
+#: boarding/views.py:111
+msgid "Only the owner can do this."
+msgstr "只有飼主可以這麼做。"
+
+#: boarding/views.py:114
+msgid "This request has already been answered."
+msgstr "這個請求已經回覆過了。"
+
+#: boarding/views.py:120
+#, python-format
+msgid "%(name)s accepted your boarding request"
+msgstr "%(name)s 接受了你的寄養請求"
+
+#: boarding/views.py:121
+msgid "You can now see each other's contact details."
+msgstr "你們現在可以看到彼此的聯絡方式。"
+
+#: boarding/views.py:122
+#, python-format
+msgid "%(name)s declined your boarding request"
+msgstr "%(name)s 婉拒了你的寄養請求"
+
+#: boarding/views.py:123
+#, python-format
+msgid "%(name)s cancelled the boarding request"
+msgstr "%(name)s 取消了寄養請求"
+
 #: common/contact_text.py:110
 msgid ""
 "Remove the phone number, email, LINE ID or social link. Buyers contact you "
@@ -1276,7 +1360,7 @@ msgstr "已測試，功能正常"
 msgid "All parts and accessories included"
 msgstr "所有零件與配件齊全"
 
-#: deals/serializers.py:236
+#: deals/serializers.py:244
 msgid "Write your question first."
 msgstr "請先輸入你的問題。"
 
@@ -1320,276 +1404,367 @@ msgstr "這則刊登正在競標中，請改為參加競標。"
 msgid "Enter a price in NT$."
 msgstr "請輸入新台幣金額。"
 
-#: deals/services.py:126
+#: deals/services.py:138
+msgid "The seller isn't bringing this to that expo."
+msgstr "賣家沒有要把這則刊登帶去那場展覽。"
+
+#: deals/services.py:145
 msgid "Choose a price offer or a swap."
 msgstr "請選擇出價或交換。"
 
-#: deals/services.py:129 deals/services.py:201
+#: deals/services.py:148 deals/services.py:221
 msgid "Enter the price you would pay."
 msgstr "請輸入你願意支付的價格。"
 
-#: deals/services.py:132
+#: deals/services.py:151
 msgid "This seller isn't taking swaps for this listing."
 msgstr "賣家這則刊登不接受交換。"
 
-#: deals/services.py:134
+#: deals/services.py:153
 msgid "Say what you would swap."
 msgstr "請說明你想拿什麼來交換。"
 
-#: deals/services.py:136
+#: deals/services.py:155
 msgid "Rehoming animals are free. Send an inquiry instead."
 msgstr "送養的動物是免費的，請改為送出詢問。"
 
-#: deals/services.py:145
+#: deals/services.py:165
 msgid ""
 "You already have an offer waiting on this. Change it from your offers page."
 msgstr "你對這則刊登已有一個等待回覆的出價，請到出價頁面修改。"
 
-#: deals/services.py:147
+#: deals/services.py:167
 #, python-format
 msgid "You can have %(count)s offers waiting at a time. Withdraw one first."
 msgstr "你同時最多只能有 %(count)s 個等待回覆的出價，請先撤回一個。"
 
-#: deals/services.py:155
+#: deals/services.py:175
 #, python-format
 msgid "%(buyer)s made you an offer"
 msgstr "%(buyer)s 向你出價"
 
-#: deals/services.py:166
+#: deals/services.py:186
 msgid "This offer is no longer open."
 msgstr "這個出價已經結束。"
 
-#: deals/services.py:175 deals/services.py:276 deals/services.py:440
+#: deals/services.py:195 deals/services.py:301 deals/services.py:465
 msgid "Only the buyer and seller can do this."
 msgstr "只有買家和賣家可以執行這個動作。"
 
-#: deals/services.py:186
+#: deals/services.py:206
 msgid "This listing has been deleted."
 msgstr "這則刊登已被刪除。"
 
-#: deals/services.py:192
+#: deals/services.py:212
 msgid "Only the buyer can withdraw an offer."
 msgstr "只有買家可以撤回出價。"
 
-#: deals/services.py:195
+#: deals/services.py:215
 msgid "It's the other side's turn to answer."
 msgstr "現在輪到對方回覆。"
 
-#: deals/services.py:203
+#: deals/services.py:223
 msgid ""
 "You've gone back and forth a lot. Accept or decline this one, or talk it "
 "over in an inquiry."
 msgstr "你們已經來回議價很多次了。請接受或拒絕這次出價，或透過詢問討論。"
 
-#: deals/services.py:209 staff/views.py:270 staff/views.py:345
+#: deals/services.py:229 staff/views.py:270 staff/views.py:345
 #: staff/views.py:477
 msgid "Unknown action."
 msgstr "未知的操作。"
 
-#: deals/services.py:219
+#: deals/services.py:244
 #, python-format
 msgid "%(name)s accepted the offer"
 msgstr "%(name)s 接受了出價"
 
-#: deals/services.py:219 deals/services.py:268
+#: deals/services.py:244 deals/services.py:293
 #, python-format
 msgid "%(title)s is reserved. Plan the hand-over on the deal page."
 msgstr "%(title)s 已保留，請到交易頁面安排交付。"
 
-#: deals/services.py:220
+#: deals/services.py:245
 #, python-format
 msgid "%(name)s declined the offer"
 msgstr "%(name)s 拒絕了出價"
 
-#: deals/services.py:221
+#: deals/services.py:246
 #, python-format
 msgid "%(name)s made a counter-offer"
 msgstr "%(name)s 提出了還價"
 
-#: deals/services.py:222
+#: deals/services.py:247
 #, python-format
 msgid "%(name)s withdrew their offer"
 msgstr "%(name)s 撤回了出價"
 
-#: deals/services.py:237
+#: deals/services.py:262
 msgid "This is already reserved for someone else."
 msgstr "這已經保留給其他人了。"
 
-#: deals/services.py:267
+#: deals/services.py:292
 #, python-format
 msgid "%(name)s reserved something for you"
 msgstr "%(name)s 為你保留了一則刊登"
 
-#: deals/services.py:281 deals/services.py:429 deals/services.py:442
+#: deals/services.py:306 deals/services.py:454 deals/services.py:467
 msgid "This deal is no longer open."
 msgstr "這筆交易已經結束。"
 
-#: deals/services.py:308
+#: deals/services.py:333
 msgid "Only the seller can extend the reservation."
 msgstr "只有賣家可以延長保留期限。"
 
-#: deals/services.py:310
+#: deals/services.py:335
 msgid "A reservation can be extended once."
 msgstr "保留期限只能延長一次。"
 
-#: deals/services.py:314
+#: deals/services.py:339
 #, python-format
 msgid "%(name)s extended the reservation"
 msgstr "%(name)s 延長了保留期限"
 
-#: deals/services.py:320
+#: deals/services.py:345
 msgid "Choose why you are cancelling."
 msgstr "請選擇取消的原因。"
 
-#: deals/services.py:324
+#: deals/services.py:349
 #, python-format
 msgid "%(name)s cancelled the deal"
 msgstr "%(name)s 取消了交易"
 
-#: deals/services.py:331
+#: deals/services.py:356
 msgid "Say where to meet, or pick an expo."
 msgstr "請說明面交地點，或選擇一個展覽。"
 
-#: deals/services.py:333
+#: deals/services.py:358
 msgid "Pick a day and time."
 msgstr "請選擇日期和時間。"
 
-#: deals/services.py:335
+#: deals/services.py:360
 msgid "Pick a time in the future."
 msgstr "請選擇未來的時間。"
 
-#: deals/services.py:341
+#: deals/services.py:366
 #, python-format
 msgid "%(name)s suggested a meet-up"
 msgstr "%(name)s 提議了面交時間地點"
 
-#: deals/services.py:349
+#: deals/services.py:374
 msgid "No meet-up has been suggested yet."
 msgstr "還沒有人提議面交時間地點。"
 
-#: deals/services.py:351
+#: deals/services.py:376
 msgid "The other side has to confirm the meet-up you suggested."
 msgstr "你提議的面交需要由對方確認。"
 
-#: deals/services.py:354
+#: deals/services.py:379
 #, python-format
 msgid "%(name)s confirmed the meet-up"
 msgstr "%(name)s 確認了面交"
 
-#: deals/services.py:365
+#: deals/services.py:390
 #, python-format
 msgid "Choose between 0 and %(count)s days."
 msgstr "請選擇 0 到 %(count)s 天。"
 
-#: deals/services.py:369
+#: deals/services.py:394
 msgid "Only the seller can set the health guarantee."
 msgstr "只有賣家可以設定健康保證。"
 
-#: deals/services.py:371
+#: deals/services.py:396
 msgid ""
 "The buyer has already confirmed the hand-over, so the guarantee can't change."
 msgstr "買家已確認交付，健康保證無法再修改。"
 
-#: deals/services.py:392
+#: deals/services.py:417
 #, python-format
 msgid "Handed over: %(title)s"
 msgstr "已交付：%(title)s"
 
-#: deals/services.py:393
+#: deals/services.py:418
 msgid ""
 "Thanks for using the checklist. You can leave a review on the deal page."
 msgstr "感謝使用交付檢查清單，你可以在交易頁面留下評價。"
 
-#: deals/services.py:396
+#: deals/services.py:421
 #, python-format
 msgid "%(name)s confirmed the hand-over"
 msgstr "%(name)s 確認了交付"
 
-#: deals/services.py:397
+#: deals/services.py:422
 msgid "Tick the checklist on the deal page to finish."
 msgstr "請到交易頁面勾選檢查清單以完成交易。"
 
-#: deals/services.py:416
+#: deals/services.py:441
 #, python-format
 msgid "%(title)s has been sold"
 msgstr "%(title)s 已售出"
 
-#: deals/services.py:417
+#: deals/services.py:442
 msgid "Your offer has been closed."
 msgstr "你的出價已結束。"
 
-#: deals/services.py:427
+#: deals/services.py:452
 msgid "Only the seller can edit the care notes."
 msgstr "只有賣家可以編輯飼養筆記。"
 
-#: deals/services.py:438
+#: deals/services.py:463
 msgid "Write a message first."
 msgstr "請先輸入訊息。"
 
-#: deals/services.py:445
+#: deals/services.py:470
 #, python-format
 msgid "%(name)s sent an update"
 msgstr "%(name)s 傳來近況"
 
-#: deals/services.py:447
+#: deals/services.py:472
 #, python-format
 msgid "New message from %(name)s"
 msgstr "%(name)s 傳來新訊息"
 
-#: deals/services.py:474
+#: deals/services.py:499
 #, python-format
 msgid "The reservation ran out: %(title)s"
 msgstr "保留期限已過：%(title)s"
 
-#: deals/services.py:475
+#: deals/services.py:500
 msgid "It's back on sale."
 msgstr "已重新開放購買。"
 
-#: deals/services.py:499
+#: deals/services.py:524
 msgid "Choose one of the inquiries you received."
 msgstr "請從你收到的詢問中選擇一則。"
 
-#: deals/views.py:187
+#: deals/views.py:189
 msgid "Pick an expo from the calendar."
 msgstr "請從展覽行事曆中選擇。"
 
-#: deals/views.py:265
+#: deals/views.py:267
 msgid "You can't ask a question on your own listing."
 msgstr "你不能在自己的刊登上提問。"
 
-#: deals/views.py:267 post/views.py:178 post/views.py:236
+#: deals/views.py:269 post/views.py:178 post/views.py:236
 msgid "You can't contact this seller."
 msgstr "你無法聯絡這位賣家。"
 
-#: deals/views.py:270
+#: deals/views.py:272
 msgid "You've asked a lot of questions today. Try again tomorrow."
 msgstr "你今天已經問了很多問題，請明天再試。"
 
-#: deals/views.py:275
+#: deals/views.py:277
 #, python-format
 msgid "%(name)s asked a question"
 msgstr "%(name)s 提出了問題"
 
-#: deals/views.py:294
+#: deals/views.py:296
 msgid "The seller answered your question"
 msgstr "賣家回答了你的問題"
 
-#: deals/views.py:331
+#: deals/views.py:333
 msgid "You can't review yourself."
 msgstr "你不能評價自己。"
 
-#: deals/views.py:333
+#: deals/views.py:335
 msgid "You can review a buyer after a deal with them."
 msgstr "與買家交易後才能評價這位買家。"
 
-#: deals/views.py:343
+#: deals/views.py:345
 msgid "You haven't reviewed this buyer."
 msgstr "你還沒有評價這位買家。"
+
+#: deals/views.py:392 feeders/serializers.py:67
+msgid "This listing is no longer for sale."
+msgstr "這則刊登已經不再販售。"
+
+#: deals/views.py:395
+msgid "Pick an upcoming expo from the calendar."
+msgstr "請從展覽行事曆選擇一場即將舉辦的展覽。"
+
+#: deals/views.py:398
+#, python-format
+msgid "You can bring up to %(count)s listings to one expo."
+msgstr "每場展覽最多可以帶 %(count)s 則刊登。"
 
 #: features/switches.py:13
 msgid ""
 "Auctions: starting auctions, deposits, bids, buy now and the seller bond."
 msgstr "競標：發起競標、保證金、出價、直接購買與賣家保證金。"
+
+#: feeders/serializers.py:63
+msgid "Repeat orders are for feeder listings."
+msgstr "定期訂購只適用於飼料類刊登。"
+
+#: feeders/serializers.py:65
+msgid "You can't order from your own listing."
+msgstr "不能訂購自己的刊登。"
+
+#: feeders/serializers.py:70
+msgid "You already have a repeat order for this listing."
+msgstr "你已經有這則刊登的定期訂購。"
+
+#: feeders/serializers.py:72
+#, python-format
+msgid "You can have %(count)s repeat orders at a time."
+msgstr "同時最多可以有 %(count)s 筆定期訂購。"
+
+#: feeders/services.py:29
+msgid "Your repeat order is due today"
+msgstr "你的定期訂購今天到期"
+
+#: feeders/services.py:29 feeders/services.py:32
+#, python-format
+msgid "%(quantity)s from %(title)s."
+msgstr "%(title)s：%(quantity)s。"
+
+#: feeders/services.py:32
+#, python-format
+msgid "Repeat order for %(buyer)s is due today"
+msgstr "%(buyer)s 的定期訂購今天到期"
+
+#: feeders/views.py:33
+#, python-format
+msgid "%(name)s accepted your repeat order"
+msgstr "%(name)s 接受了你的定期訂購"
+
+#: feeders/views.py:34
+#, python-format
+msgid "%(name)s declined your repeat order"
+msgstr "%(name)s 婉拒了你的定期訂購"
+
+#: feeders/views.py:35
+#, python-format
+msgid "%(name)s paused a repeat order"
+msgstr "%(name)s 暫停了一筆定期訂購"
+
+#: feeders/views.py:36
+#, python-format
+msgid "%(name)s restarted a repeat order"
+msgstr "%(name)s 恢復了一筆定期訂購"
+
+#: feeders/views.py:37
+#, python-format
+msgid "%(name)s cancelled a repeat order"
+msgstr "%(name)s 取消了一筆定期訂購"
+
+#: feeders/views.py:38
+#, python-format
+msgid "%(name)s skipped the next delivery"
+msgstr "%(name)s 跳過了下一次出貨"
+
+#: feeders/views.py:65
+msgid "You can't order from this seller."
+msgstr "你無法向這位賣家訂購。"
+
+#: feeders/views.py:69
+#, python-format
+msgid "%(name)s asked for a repeat order"
+msgstr "%(name)s 想要定期訂購"
+
+#: feeders/views.py:80
+msgid "This repeat order can't do that now."
+msgstr "這筆定期訂購目前無法這麼做。"
 
 #: genetics/pairing.py:51
 #, python-format
@@ -1700,9 +1875,112 @@ msgstr "%(breeder)s 有一隻寶寶要留給你"
 msgid "You were taken off a hatch waitlist"
 msgstr "你已被移出一個孵化候補名單"
 
-#: passports/serializers.py:18
+#: lostfound/serializers.py:61 passports/serializers.py:18
 msgid "This date can't be in the future."
 msgstr "日期不能是未來。"
+
+#: lostfound/serializers.py:71
+#, python-format
+msgid ""
+"You can have %(count)s open lost and found posts at a time. Close one first."
+msgstr "同時最多可以有 %(count)s 則協尋中的貼文，請先結束一則。"
+
+#: lostfound/views.py:87
+msgid "Choose a photo."
+msgstr "請選擇一張照片。"
+
+#: lostfound/views.py:97
+msgid "Only the person who posted this can read the replies."
+msgstr "只有發文的人可以看回覆。"
+
+#: lostfound/views.py:101
+msgid "You can't reply to your own post."
+msgstr "不能回覆自己的貼文。"
+
+#: lostfound/views.py:103
+msgid "This post is closed."
+msgstr "這則貼文已經結束。"
+
+#: lostfound/views.py:105
+msgid "You can't reply to this keeper."
+msgstr "你無法回覆這位飼主。"
+
+#: lostfound/views.py:112
+msgid "You have already replied to this post."
+msgstr "你已經回覆過這則貼文了。"
+
+#: lostfound/views.py:115
+#, python-format
+msgid "%(name)s replied about %(animal)s"
+msgstr "%(name)s 回覆了關於 %(animal)s 的貼文"
+
+#: lostfound/views.py:116
+msgid "Read the reply and decide whether to swap contact details."
+msgstr "看看回覆內容，再決定要不要交換聯絡方式。"
+
+#: lostfound/views.py:125
+msgid "Only the person who posted this can do this."
+msgstr "只有發文的人可以這麼做。"
+
+#: lostfound/views.py:132
+#, python-format
+msgid "%(name)s shared their contact details"
+msgstr "%(name)s 分享了聯絡方式"
+
+#: lostfound/views.py:133
+#, python-format
+msgid "About %(animal)s. Open the post to see how to reach them."
+msgstr "關於 %(animal)s。打開貼文查看聯絡方式。"
+
+#: lostfound/views.py:141
+msgid "You can't report your own post."
+msgstr "不能檢舉自己的貼文。"
+
+#: lostfound/views.py:155
+#, python-format
+msgid "Lost reptile near you: %(animal)s"
+msgstr "你附近有走失的爬蟲：%(animal)s"
+
+#: lostfound/views.py:157
+#, python-format
+msgid "Reptile found near you: %(animal)s"
+msgstr "你附近有人撿到爬蟲：%(animal)s"
+
+#: lostfound/views.py:158
+#, python-format
+msgid "Posted in %(city)s. Keep an eye out and reply if you can help."
+msgstr "發文地點：%(city)s。請多留意，能幫忙的話請回覆。"
+
+#: lostfound/views.py:172
+msgid "Pick cities from the list."
+msgstr "請從清單選擇縣市。"
+
+#: passports/reminders.py:88
+#, python-format
+msgid "%(name)s: feeding"
+msgstr "%(name)s：餵食"
+
+#: passports/reminders.py:90
+#, python-format
+msgid "%(name)s: weighing"
+msgstr "%(name)s：量體重"
+
+#: passports/reminders.py:92
+#, python-format
+msgid "%(name)s: feeding and weighing"
+msgstr "%(name)s：餵食和量體重"
+
+#: passports/reminders.py:95
+#, python-format
+msgid "and %(count)s more"
+msgid_plural "and %(count)s more"
+msgstr[0] "還有 %(count)s 隻"
+
+#: passports/reminders.py:96
+#, python-format
+msgid "%(count)s animal is due for care"
+msgid_plural "%(count)s animals are due for care"
+msgstr[0] "%(count)s 隻個體該照顧了"
 
 #: passports/serializers.py:39
 msgid "Enter the weight in grams."
@@ -1712,31 +1990,31 @@ msgstr "請輸入體重（公克）。"
 msgid "Log weights one animal at a time."
 msgstr "體重請逐隻記錄。"
 
-#: passports/serializers.py:204 passports/serializers.py:278
+#: passports/serializers.py:224 passports/serializers.py:298
 msgid "Pick one of your own animals as a parent."
 msgstr "請從你自己的個體中選擇親代。"
 
-#: passports/serializers.py:206
+#: passports/serializers.py:226
 msgid "An animal can't be its own parent."
 msgstr "個體不能是自己的親代。"
 
-#: passports/serializers.py:208 passports/serializers.py:280
+#: passports/serializers.py:228 passports/serializers.py:300
 msgid "The sire must be a male or unsexed animal."
 msgstr "父本必須是公的或未辨別性別的個體。"
 
-#: passports/serializers.py:208 passports/serializers.py:280
+#: passports/serializers.py:228 passports/serializers.py:300
 msgid "The dam must be a female or unsexed animal."
 msgstr "母本必須是母的或未辨別性別的個體。"
 
-#: passports/serializers.py:221
+#: passports/serializers.py:241
 msgid "Pick one of your own listings."
 msgstr "請選擇一則你自己的刊登。"
 
-#: passports/serializers.py:226
+#: passports/serializers.py:246
 msgid "The sire and dam must be different animals."
 msgstr "父本與母本必須是不同的個體。"
 
-#: passports/serializers.py:232
+#: passports/serializers.py:252
 msgid "Pick one of the animals in the chosen listing."
 msgstr "請從選定的刊登中挑選一隻動物。"
 
@@ -1784,17 +2062,29 @@ msgid ""
 "sell it on."
 msgstr "之後可以繼續記錄餵食與蛻皮。日後轉售時，身分證會跟著個體一起轉移。"
 
-#: passports/views.py:58
+#: passports/views.py:59
 msgid "Sign in to see your animals."
 msgstr "請先登入以查看你的個體。"
 
-#: passports/views.py:79
+#: passports/views.py:81
+msgid "Pick two animals."
+msgstr "請選擇兩隻個體。"
+
+#: passports/views.py:83
+msgid "Pick two different animals."
+msgstr "請選擇兩隻不同的個體。"
+
+#: passports/views.py:86
+msgid "We couldn't find one of those animals."
+msgstr "找不到其中一隻個體。"
+
+#: passports/views.py:111
 msgid ""
 "You can only delete lines you wrote. The breeder's and earlier keepers' "
 "records stay."
 msgstr "你只能刪除自己寫的紀錄，繁殖者與前任飼主的紀錄會保留。"
 
-#: passports/views.py:115
+#: passports/views.py:147
 msgid "This hand-over link is incomplete."
 msgstr "此轉移連結不完整。"
 
@@ -1938,22 +2228,22 @@ msgid ""
 "marketplace."
 msgstr "「%(title)s」的許可文件未通過確認，刊登會繼續暫停在市集顯示。"
 
-#: post/search_alerts.py:75
+#: post/search_alerts.py:86
 #, python-format
 msgid "New listings match your saved search \"%(name)s\":"
 msgstr "有新刊登符合你儲存的搜尋「%(name)s」："
 
-#: post/search_alerts.py:76
+#: post/search_alerts.py:87
 #, python-format
 msgid "…and %(more)s more."
 msgstr "……還有另外 %(more)s 則。"
 
-#: post/search_alerts.py:77
+#: post/search_alerts.py:88
 #, python-format
 msgid "Manage your saved searches: %(url)s"
 msgstr "管理你儲存的搜尋：%(url)s"
 
-#: post/search_alerts.py:79
+#: post/search_alerts.py:90
 #, python-format
 msgid "%(count)s new listing for \"%(name)s\""
 msgid_plural "%(count)s new listings for \"%(name)s\""
@@ -2069,18 +2359,18 @@ msgstr "「%(name)s」未被接受為物種（%(note)s）。請從清單中選�
 msgid "\"%(name)s\" isn't accepted as a species. Choose one from the list."
 msgstr "「%(name)s」未被接受為物種。請從清單中選擇。"
 
-#: post/serializer.py:552
-#, python-format
-msgid "This search has filters that can't be saved: %(names)s."
-msgstr "這個搜尋包含無法儲存的篩選條件：%(names)s。"
-
-#: post/serializer.py:561
+#: post/serializer.py:553
 #, python-format
 msgid ""
 "You can keep up to %(count)s saved searches. Delete one to save another."
 msgstr "你最多可儲存 %(count)s 個搜尋。請先刪除一個再儲存新的。"
 
-#: post/serializer.py:567
+#: post/serializer.py:563
+#, python-format
+msgid "This search has filters that can't be saved: %(names)s."
+msgstr "這個搜尋包含無法儲存的篩選條件：%(names)s。"
+
+#: post/serializer.py:569
 msgid "Marketplace search"
 msgstr "市集搜尋"
 

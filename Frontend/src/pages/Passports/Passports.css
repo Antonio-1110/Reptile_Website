@@ -738,3 +738,93 @@
     display: none;
   }
 }
+
+/* Grandparents and great-grandparents, sire's side first, under the parents. Columns on tablets and
+   up; on phones each generation is a short grid of its own. */
+.family-tree {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border-muted);
+}
+
+.family-tree-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+}
+
+.family-tree-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.family-generation {
+  display: grid;
+  gap: 8px;
+}
+
+.family-generation h4 {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.family-generation-nodes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.family-node {
+  display: grid;
+  gap: 2px;
+  align-content: center;
+  min-height: 64px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-s);
+  background: var(--color-surface-deep);
+  overflow-wrap: anywhere;
+}
+
+.family-node.is-unknown {
+  color: var(--color-text-subtle);
+  border-style: dashed;
+}
+
+.paper-theme .tool-card a.family-node {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.family-node.is-linked:hover {
+  border-color: var(--color-accent-bright);
+}
+
+@media (min-width: 600px) {
+  .family-tree-columns {
+    grid-template-columns: repeat(var(--generations), minmax(0, 1fr));
+  }
+
+  .family-generation-nodes {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(var(--slots), minmax(64px, 1fr));
+    height: 100%;
+  }
+
+  .family-generation {
+    grid-template-rows: auto 1fr;
+  }
+}
+
+.pairing-check-result {
+  margin-top: 6px;
+}
+
+.pairing-check-result h3 {
+  margin: 0;
+}

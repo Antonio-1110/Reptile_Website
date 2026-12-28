@@ -1,0 +1,56 @@
+/* Boarding (寄養): sitter offers, the request form and the requests list. */
+.boarding-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.boarding-card,
+.boarding-request {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.boarding-card h3,
+.boarding-request h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.boarding-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.boarding-filters {
+  justify-content: flex-start;
+}
+
+.boarding-filters select {
+  flex: 0 1 220px;
+}
+
+.boarding-check {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+}
+
+.boarding-check input {
+  width: 20px;
+  height: 20px;
+}
+
+.boarding-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  overflow-wrap: anywhere;
+}
+
+.boarding-preview {
+  grid-template-columns: minmax(0, 1fr);
+}

@@ -41,6 +41,11 @@ export default function CommunityMenu() {
     ['/expos', t('sellerTools.expos.title')],
     ['/vets', t('vets.footerLink')],
     ['/tools/pairing-calculator', t('pairing.footerLink')],
+    ['/which-reptile', t('quiz.title')],
+    ['/morphs', t('morphs.title')],
+    ['/lost-found', t('lostFound.title')],
+    ['/boarding', t('boarding.title')],
+    ['/feeders', t('feeders.title')],
   ];
 
   return (
