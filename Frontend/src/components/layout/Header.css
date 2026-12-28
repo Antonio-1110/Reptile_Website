@@ -1,25 +1,35 @@
-/* Three layouts, because the signed-in links need ~770px (more in English than in Chinese):
-   - narrow (the default): logo + menu button on top, search below, links in a drop-down menu;
-   - from 1180px: logo + links on top, search below;
-   - all on one row (.header--oneRow) whenever the logo, the links and a usable search bar fit side by
-     side. Header.jsx measures that, because how wide the links are depends on the language and on
-     being signed in: a fixed breakpoint sized for the longest case pushed the search bar to a second
-     row on ordinary laptops even when signed out.
-   Before, the links slid under the search bar on anything narrower than a wide desktop. */
+/* The header is two bars that stay on screen together (.siteHeader): the logo row and the category row
+   (CategoryStrip.css). The logo row has two layouts:
+   - phones and tablets: logo, language and the bell on top, the search bar below; posting, the
+     account and signing in are in the tab bar at the bottom of the screen (TabBar.css);
+   - laptops (1024px+): one row, with the search bar taking the space between the logo and the
+     account's buttons. Those buttons are few and short, so they fit beside a full search bar in
+     both languages without measuring anything. */
+.siteHeader {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 5%);
+}
+
 .header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
-    "brand toggle"
+    "brand nav"
     "search search";
   align-items: center;
   padding: 0.75rem 1rem;
-  box-shadow: 0 2px 4px rgb(0 0 0 / 5%);
   gap: 0.75rem 1rem;
-  position: sticky;
-  top: 0;
-  z-index: 1000;
   background-color: var(--color-surface);
+}
+
+@media (min-width: 1024px) {
+  .header {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "brand search nav";
+    gap: 20px;
+  }
 }
 
 /* --- Left Section (Logo) --- */
@@ -112,51 +122,49 @@
   box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
-/* --- Menu button (narrow screens only) --- */
-.headerMenuToggle {
-  grid-area: toggle;
-  display: inline-flex;
+/* --- Right Section: the user's own buttons --- */
+.rightSection {
+  grid-area: nav;
+  display: flex;
+  justify-content: flex-end;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--color-border);
+  gap: 12px;
+}
+
+@media (max-width: 1023px) {
+  .headerWideOnly { display: none !important; }
+}
+
+.headerIconLink {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   border-radius: 999px;
   color: var(--color-text);
-  background: var(--color-surface-muted);
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
+  font-size: 1.375rem;
+  text-decoration: none;
 }
 
-.headerMenuToggle:hover { border-color: var(--color-accent-bright); }
-.headerMenuToggle:focus-visible { outline: 2px solid var(--color-accent-bright); outline-offset: 2px; }
+.headerIconLink:hover { background-color: var(--color-surface-muted); color: var(--color-text); }
+.headerIconLink:focus-visible { outline: 2px solid var(--color-accent-bright); outline-offset: 2px; }
 
-/* --- Right Section (links): a drop-down panel under the header on narrow screens --- */
-.rightSection {
-  display: none;
-  grid-area: nav;
-}
-
-.rightSection.is-open {
+.headerIconBadge {
   position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.25rem;
-  padding: 0.5rem 1rem 1rem;
-  border-top: 1px solid var(--color-border-muted);
-  background-color: var(--color-surface);
-  box-shadow: 0 12px 24px var(--color-overlay);
-}
-
-.rightSection.is-open .headerLink,
-.rightSection.is-open .headerButton {
-  width: 100%;
-  text-align: left;
+  top: 3px;
+  right: 1px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  color: var(--color-surface);
+  background: var(--color-text);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
 }
 
 .headerLink,
@@ -172,12 +180,9 @@
 }
 
 .headerLink {
-  text-decoration: none;
-}
-
-.headerLink {
   color: var(--color-text);
   background-color: transparent;
+  text-decoration: none;
 }
 
 .headerLink:hover {
@@ -198,45 +203,10 @@
   transform: translateY(-1px);
 }
 
-/* Phones: the logo and language switcher need the room, so the menu button shows just its icon. */
+/* Phones: the logo, the language switch and the bell share the top row. */
 @media (max-width: 479px) {
-  .headerMenuToggleLabel { display: none; }
-  .headerMenuToggle { padding: 0.5rem 0.9rem; }
   .leftSection { gap: 0.75rem; }
   .logo svg { height: 36px; }
-}
-
-/* Room for the links next to the logo, with the search bar on its own row. */
-@media (min-width: 1180px) {
-  .header {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas:
-      "brand nav"
-      "search search";
-    padding: 1rem 2rem;
-    gap: 0.75rem 20px;
-  }
-
-  .headerMenuToggle { display: none; }
-
-  .rightSection {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 15px;
-    flex-shrink: 0;
-    /* Keeps the links' box as wide as the links, which is what Header.jsx measures. */
-    justify-self: end;
-  }
-}
-
-/* Everything on one row: logo and links take the width they need and the search bar gets the rest. */
-@media (min-width: 1180px) {
-  .header.header--oneRow {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "brand search nav";
-    gap: 20px;
-  }
 }
 
 /* The logo and the account button line up with the page's content edges (--page-max in index.css), so
@@ -249,8 +219,8 @@
    A flat strip in a deeper shade of the look's paper, so it reads apart from the page, the search box drawn like a label, and squarer corners
    to match the listing labels. Buttons on the moss accent need white text, which the dark look gets
    from --color-text. */
+.paper-theme .siteHeader { box-shadow: none; }
 .paper-theme .header {
-  box-shadow: none;
   background-color: var(--color-header);
 }
 
@@ -259,10 +229,6 @@
 .paper-theme .header .language-option:hover { color: var(--color-text); }
 .paper-theme .header .language-option.is-active { color: var(--color-accent-strong); }
 .paper-theme .header .language-divider { background-color: var(--color-text-muted); }
-
-.paper-theme .headerMenuToggle {
-  background-color: var(--color-surface);
-}
 
 .paper-theme .searchTags {
   border-color: var(--color-border);
@@ -291,8 +257,7 @@
 }
 
 .paper-theme .headerButton,
-.paper-theme .headerLink,
-.paper-theme .headerMenuToggle {
+.paper-theme .headerLink {
   border-radius: 999px;
 }
 

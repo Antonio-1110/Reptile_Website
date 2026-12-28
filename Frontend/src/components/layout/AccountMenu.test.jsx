@@ -1,30 +1,29 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
-import AccountMenu, { ALERTS_CHANGED, INQUIRIES_CHANGED } from './AccountMenu';
+import AccountMenu from './AccountMenu';
 import { setFeatures } from '../../hooks/useFeature';
-import { getWaitingInquiryCount } from '../../api/listingsApi';
-import { getUnreadAlertCount } from '../../api/alertsApi';
 
-vi.mock('../../api/listingsApi', () => ({ getWaitingInquiryCount: vi.fn(() => Promise.resolve(0)) }));
-vi.mock('../../api/alertsApi', () => ({ getUnreadAlertCount: vi.fn(() => Promise.resolve(0)) }));
-vi.mock('../../api/dealsApi', () => ({ DEALS_CHANGED: 'deals-changed', getDealSummary: vi.fn(() => Promise.resolve({ total: 0 })) }));
+vi.mock('../../api/authApi', async (importOriginal) => ({ ...(await importOriginal()), getMe: vi.fn(() => Promise.resolve({ is_staff: false })) }));
 
+const NONE = { inquiries: 0, alerts: 0, deals: 0 };
 const openMenu = () => fireEvent.click(screen.getByRole('button', { name: /My account/ }));
+const hrefsIn = (heading) => within(screen.getByRole('region', { name: heading })).getAllByRole('link').map((link) => link.getAttribute('href'));
 
 describe('AccountMenu', () => {
-  it('keeps the account pages behind one button', () => {
-    render(<AccountMenu onSignOut={() => {}} />, { wrapper: MemoryRouter });
+  it('groups the account pages by buying, selling and keeping, behind one button', () => {
+    render(<AccountMenu onSignOut={() => {}} counts={NONE} />, { wrapper: MemoryRouter });
     expect(screen.queryByRole('link', { name: 'My listings' })).not.toBeInTheDocument();
     openMenu();
     expect(screen.getByRole('button', { name: /My account/ })).toHaveAttribute('aria-expanded', 'true');
-    const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
-    expect(hrefs).toEqual(['/alerts', '/my-listings', '/my-shop', '/seller-tools', '/passports', '/orders', '/inquiries', '/offers', '/repeat-orders', '/saved', '/saved-searches', '/following', '/settings']);
+    expect(hrefsIn('Buying')).toEqual(['/saved', '/saved-searches', '/following', '/offers', '/repeat-orders', '/orders']);
+    expect(hrefsIn('Selling')).toEqual(['/my-listings', '/inquiries', '/my-shop', '/seller-tools']);
+    expect(hrefsIn('Animals and account')).toEqual(['/passports', '/alerts', '/settings']);
   });
 
   it('leaves out My orders while auctions are switched off', () => {
     setFeatures({ auctions: false });
-    render(<AccountMenu onSignOut={() => {}} />, { wrapper: MemoryRouter });
+    render(<AccountMenu onSignOut={() => {}} counts={NONE} />, { wrapper: MemoryRouter });
     openMenu();
     expect(screen.queryByRole('link', { name: 'My orders' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'My listings' })).toBeInTheDocument();
@@ -32,14 +31,14 @@ describe('AccountMenu', () => {
 
   it('signs out from the menu', () => {
     const onSignOut = vi.fn();
-    render(<AccountMenu onSignOut={onSignOut} />, { wrapper: MemoryRouter });
+    render(<AccountMenu onSignOut={onSignOut} counts={NONE} />, { wrapper: MemoryRouter });
     openMenu();
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     expect(onSignOut).toHaveBeenCalled();
   });
 
   it('closes on Escape and after picking a page', () => {
-    render(<AccountMenu onSignOut={() => {}} />, { wrapper: MemoryRouter });
+    render(<AccountMenu onSignOut={() => {}} counts={NONE} />, { wrapper: MemoryRouter });
     openMenu();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('link', { name: 'My orders' })).not.toBeInTheDocument();
@@ -48,34 +47,17 @@ describe('AccountMenu', () => {
     expect(screen.queryByRole('link', { name: 'My orders' })).not.toBeInTheDocument();
   });
 
-  it('shows how many inquiries are waiting for a reply, and updates when one is marked replied', async () => {
-    getWaitingInquiryCount.mockResolvedValueOnce(2).mockResolvedValueOnce(1);
-    render(<AccountMenu onSignOut={() => {}} />, { wrapper: MemoryRouter });
-    expect(await screen.findByRole('button', { name: /My account.*2 inquiries waiting for your reply/ })).toBeInTheDocument();
+  it('counts inquiries and offers waiting on the user, and leaves alerts to the bell', () => {
+    render(<AccountMenu onSignOut={() => {}} counts={{ inquiries: 2, alerts: 5, deals: 1 }} />, { wrapper: MemoryRouter });
+    const toggle = screen.getByRole('button', { name: /My account.*2 inquiries waiting for your reply/ });
+    expect(toggle).toHaveTextContent('3');
     openMenu();
     expect(screen.getByRole('link', { name: /Inquiries.*2 inquiries waiting/ })).toHaveAttribute('href', '/inquiries');
-
-    window.dispatchEvent(new Event(INQUIRIES_CHANGED));
-    expect(await screen.findByRole('link', { name: /Inquiries.*1 inquiry waiting for your reply/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Alerts.*5 unread alerts/ })).toHaveAttribute('href', '/alerts');
   });
 
-  it('adds unread alerts to the count, and drops them once the Alerts page has read them', async () => {
-    getWaitingInquiryCount.mockResolvedValue(1);
-    getUnreadAlertCount.mockResolvedValueOnce(3).mockResolvedValueOnce(0);
-    render(<AccountMenu onSignOut={() => {}} />, { wrapper: MemoryRouter });
-    const toggle = await screen.findByRole('button', { name: /1 inquiry waiting.*3 unread alerts/ });
-    expect(toggle).toHaveTextContent('4');
-    openMenu();
-    expect(screen.getByRole('link', { name: /Alerts.*3 unread alerts/ })).toHaveAttribute('href', '/alerts');
-
-    window.dispatchEvent(new Event(ALERTS_CHANGED));
-    expect(await screen.findByRole('link', { name: 'Alerts' })).toBeInTheDocument();
-    getWaitingInquiryCount.mockResolvedValue(0);
-  });
-
-  it('shows no badge when nothing is waiting', async () => {
-    render(<AccountMenu onSignOut={() => {}} />, { wrapper: MemoryRouter });
-    await vi.waitFor(() => expect(getWaitingInquiryCount).toHaveBeenCalled());
+  it('shows no badge when nothing is waiting', () => {
+    render(<AccountMenu onSignOut={() => {}} counts={{ ...NONE, alerts: 4 }} />, { wrapper: MemoryRouter });
     expect(screen.getByRole('button', { name: /My account/ }).textContent).not.toMatch(/\d/);
   });
 });

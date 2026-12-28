@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { API, DEMO_PASSWORD, signInWithApi, useEnglish } from './helpers';
 
 // Price drops on saved listings reach the buyer as a site alert (issue #59), shown with a count on
-// "My account" until the Alerts page has been opened.
+// the header's bell until the Alerts page has been opened.
 async function token(request, username) {
   const response = await request.post(`${API}/auth/login/`, { data: { username, password: DEMO_PASSWORD } });
   expect(response.ok()).toBe(true);
@@ -26,15 +26,14 @@ test('a price drop on a saved listing shows up as an alert', async ({ page, requ
   await useEnglish(page);
   await signInWithApi(page, request, buyer);
   await page.goto('/marketplace');
-  const menu = page.getByRole('button', { name: /My account.*unread alert/ });
-  await expect(menu).toBeVisible();
-  await menu.click();
-  await page.getByRole('link', { name: /^Alerts/ }).click();
+  const bell = page.locator('.header').getByRole('link', { name: /Alerts.*unread alert/ });
+  await expect(bell).toBeVisible();
+  await bell.click();
   await expect(page).toHaveURL(/\/alerts$/);
   await expect(page.getByRole('heading', { name: `New Price drop: ${listing.title}` })).toBeVisible();
 
   // Opening the page read them, so the count is gone; the alert links back to the listing.
-  await expect(page.getByRole('button', { name: /My account.*unread alert/ })).toHaveCount(0);
+  await expect(page.locator('.header').getByRole('link', { name: /unread alert/ })).toHaveCount(0);
   await page.getByRole('link', { name: 'Open' }).first().click();
   await expect(page).toHaveURL(new RegExp(`/posts/${listing.id}$`));
 });

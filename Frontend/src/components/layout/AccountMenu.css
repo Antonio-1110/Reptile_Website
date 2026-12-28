@@ -97,33 +97,15 @@
   background: var(--color-border-muted);
 }
 
-/* The Explore menu (CommunityMenu) opens under its button from the left, and its button looks like the header links. */
-.communityMenuList { right: auto; left: 0; }
-.communityMenuToggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  border: 0;
-  font: inherit;
-  cursor: pointer;
-}
+/* The groups (buying, selling, keeping) side by side in the header's panel, stacked on the phone's
+   My account page (pages/Account). */
+.accountMenuList { min-width: 0; width: max-content; max-width: calc(100vw - 2rem); padding: 1rem; }
+.accountMenuList .accountGroups { display: grid; grid-template-columns: repeat(3, minmax(10rem, auto)); gap: 0.5rem 1.25rem; }
+.accountMenuList .accountGroupFooter { grid-column: 1 / -1; }
 
-/* Inside the header's drop-down (narrow screens) the list opens in place, indented under its button. */
-@media (max-width: 1179px) {
-  .accountMenuToggle { width: 100%; justify-content: space-between; }
-  .accountMenuList {
-    position: static;
-    min-width: 0;
-    margin-top: 0.25rem;
-    padding: 0 0 0 1rem;
-    border: 0;
-    box-shadow: none;
-    background: transparent;
-    max-height: none;
-    overflow: visible;
-  }
-}
+.accountGroup ul { margin: 0; padding: 0; list-style: none; }
+.accountGroupHeading { margin: 0 0 0.25rem; padding: 0 0.85rem; color: var(--color-text-subtle); font-size: 0.8125rem; font-weight: 700; }
+.accountGroupFooter { margin-top: 0.25rem; padding-top: 0.35rem; border-top: 1px solid var(--color-border-muted); }
 
-@media (max-width: 1179px) {
-  .communityMenuToggle { width: 100%; justify-content: space-between; }
-}
+/* On the dark button the count is a light pill. */
+.accountMenuToggle .accountMenuBadge { color: var(--color-accent); background: var(--color-on-accent); }

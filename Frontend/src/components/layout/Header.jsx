@@ -3,18 +3,16 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from '../ui/LanguageSwitcher';
 import AccountMenu from './AccountMenu';
-import CommunityMenu from './CommunityMenu';
-import { CloseIcon, MenuIcon } from '../ui/Icons';
+import CategoryStrip from './CategoryStrip';
+import TabBar from './TabBar';
+import { BellIcon } from '../ui/Icons';
 import { isLoggedIn, logout } from '../../api/authApi';
 import { getSpeciesLabel } from '../../constants/species';
 import { Link, useLocation } from 'react-router';
-import useFeature from '../../hooks/useFeature';
+import useNavCounts from '../../hooks/useNavCounts';
 import useDebouncedValue from '../../hooks/useDebouncedValue';
 import useGeneNames, { rememberGeneName } from '../../hooks/useGeneNames';
 import { getSearchSuggestions, getSpecies } from '../../api/listingsApi';
-
-// The narrowest search bar worth putting beside the logo and links; below this it gets its own row.
-const MIN_ONE_ROW_SEARCH_WIDTH = 360;
 
 // How many species the empty search box suggests (the ones with the most listings).
 const POPULAR_SPECIES = 8;
@@ -35,18 +33,12 @@ const SEARCH_OPTIONS = [
 
 function Header({ searchTerm = '', setSearchTerm, selectedSearchTags = [], setSelectedSearchTags = () => {}, onSearch = null }) {
   const { t } = useTranslation();
-  const auctionsOn = useFeature('auctions');
+  const signedIn = isLoggedIn();
+  const counts = useNavCounts(signedIn);
   const geneText = useGeneNames();
   const location = useLocation();
   const [draftTerm, setDraftTerm] = useState(searchTerm);
   const [draftTags, setDraftTags] = useState(selectedSearchTags);
-  // On narrow screens the links live in a drop-down menu (see Header.css); wide screens ignore this.
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef(null);
-  const menuButtonRef = useRef(null);
-  const headerRef = useRef(null);
-  const brandRef = useRef(null);
-  const [oneRow, setOneRow] = useState(false);
   // The suggestion list: open while the search box has focus; `active` is the option the arrow keys
   // highlighted (-1: none). Focus stays in the input throughout.
   const [suggestionsOpen, setSuggestionsOpen] = useState(false);
@@ -56,47 +48,6 @@ function Header({ searchTerm = '', setSearchTerm, selectedSearchTags = [], setSe
   const [popularSpecies, setPopularSpecies] = useState(null);
   const popularRequested = useRef(false);
 
-  useEffect(() => {
-    if (!menuOpen) return undefined;
-    const closeOnEscape = (event) => {
-      if (event.key !== 'Escape') return;
-      setMenuOpen(false);
-      menuButtonRef.current?.focus();
-    };
-    const closeOnOutsideClick = (event) => {
-      if (!menuRef.current?.contains(event.target) && !menuButtonRef.current?.contains(event.target)) setMenuOpen(false);
-    };
-    document.addEventListener('keydown', closeOnEscape);
-    document.addEventListener('pointerdown', closeOnOutsideClick);
-    return () => {
-      document.removeEventListener('keydown', closeOnEscape);
-      document.removeEventListener('pointerdown', closeOnOutsideClick);
-    };
-  }, [menuOpen]);
-  // One row when the logo, the links and a usable search bar fit side by side (see Header.css). The
-  // logo's and the links' boxes are as wide as their content in every wide layout, so switching
-  // layouts doesn't change what is measured here.
-  useEffect(() => {
-    const header = headerRef.current;
-    if (!header || typeof ResizeObserver === 'undefined') return undefined;
-    const update = () => {
-      const nav = menuRef.current;
-      const navWidth = nav?.getBoundingClientRect().width ?? 0;
-      if (!navWidth) {
-        setOneRow(false); // links are in the drop-down menu
-        return;
-      }
-      const style = getComputedStyle(header);
-      const available = header.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-      const brandWidth = brandRef.current.getBoundingClientRect().width;
-      const gap = parseFloat(style.columnGap) || 0;
-      setOneRow(brandWidth + navWidth + MIN_ONE_ROW_SEARCH_WIDTH + 2 * gap <= available);
-    };
-    const observer = new ResizeObserver(update);
-    [header, brandRef.current, menuRef.current].forEach((element) => element && observer.observe(element));
-    update();
-    return () => observer.disconnect();
-  }, []);
   // Tags keep the backend name as their value but are shown (and matched) in the UI language:
   // species by their label, morphs by the Chinese name keepers use (粉彩 for Pastel).
   const tagLabel = (tag) => (tag.type === 'species' ? getSpeciesLabel(t, tag.value) : geneText(tag.value));
@@ -198,8 +149,10 @@ function Header({ searchTerm = '', setSearchTerm, selectedSearchTags = [], setSe
   };
 
   return (
-    <header ref={headerRef} className={`header${oneRow ? ' header--oneRow' : ''}`}>
-      <div ref={brandRef} className="leftSection">
+    <>
+    <div className="siteHeader">
+    <header className="header">
+      <div className="leftSection">
         <Link to="/" className="logo">
           {/* <use> rather than <img>, so the drawing takes its greens from the site look (--logo-mark).
               ?v= because browsers may still hold the older file, which has no #logo to point at. */}
@@ -209,19 +162,6 @@ function Header({ searchTerm = '', setSearchTerm, selectedSearchTags = [], setSe
         </Link>
         <LanguageSwitcher />
       </div>
-
-      <button
-        ref={menuButtonRef}
-        type="button"
-        className="headerMenuToggle"
-        aria-expanded={menuOpen}
-        aria-controls="header-menu"
-        aria-label={menuOpen ? t('navigation.closeMenu') : t('navigation.menu')}
-        onClick={() => setMenuOpen((open) => !open)}
-      >
-        {menuOpen ? <CloseIcon /> : <MenuIcon />}
-        <span className="headerMenuToggleLabel">{t('navigation.menu')}</span>
-      </button>
 
       <div className="middleSection">
         <form className="searchForm" onSubmit={(event) => { event.preventDefault(); closeSuggestions(); commitSearch(); }}>
@@ -280,25 +220,24 @@ function Header({ searchTerm = '', setSearchTerm, selectedSearchTags = [], setSe
         </form>
       </div>
 
-      <nav id="header-menu" ref={menuRef} className={`rightSection${menuOpen ? ' is-open' : ''}`}
-        // Links navigate without a page load, so the open menu has to be closed by hand.
-        onClick={(event) => event.target.closest('a') && setMenuOpen(false)}
-      >
-        {auctionsOn && <Link to="/auctions" className="headerLink">{t('navigation.auctions')}</Link>}
-        <CommunityMenu />
-        {isLoggedIn() ? (
-          <>
-            <Link to="/sell" className="headerLink headerPostLink">{t('navigation.postListing')}</Link>
-            <AccountMenu onSignOut={handleSignOut} />
-          </>
-        ) : (
-          <>
-            <Link to="/sell" className="headerLink headerPostLink">{t('navigation.postListing')}</Link>
-            <Link to={signInHref} className="headerButton">{t('navigation.signIn')}</Link>
-          </>
+      {/* Not a <nav>: the site's sections are in the category row below, and these are the user's own. */}
+      <div className="rightSection">
+        {signedIn && (
+          <Link to="/alerts" className="headerIconLink" aria-label={counts.alerts ? `${t('alerts.title')}, ${t('alerts.unreadCount', { count: counts.alerts })}` : t('alerts.title')}>
+            <BellIcon />
+            {counts.alerts > 0 && <span className="headerIconBadge" aria-hidden="true">{counts.alerts}</span>}
+          </Link>
         )}
-      </nav>
+        <Link to="/sell" className="headerLink headerPostLink headerWideOnly">{t('navigation.postListing')}</Link>
+        {signedIn
+          ? <div className="headerWideOnly"><AccountMenu onSignOut={handleSignOut} counts={counts} /></div>
+          : <Link to={signInHref} className="headerButton headerWideOnly">{t('navigation.signIn')}</Link>}
+      </div>
     </header>
+    <CategoryStrip />
+    </div>
+    <TabBar signedIn={signedIn} signInHref={signInHref} waiting={counts.inquiries + counts.deals} />
+    </>
   );
 }
 

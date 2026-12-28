@@ -1,0 +1,18 @@
+.account-page .accountGroups { display: flex; flex-direction: column; gap: 1.25rem; }
+.account-page .accountGroup ul {
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-m, 12px);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.account-page .accountGroup li + li { border-top: 1px solid var(--color-border-muted); }
+.account-page .accountMenuItem { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 1rem; border-radius: 0; box-sizing: border-box; }
+.account-page .accountGroupHeading { padding: 0 0.25rem 0.35rem; }
+.account-page .accountGroupFooter { border: 0; }
+/* Two selectors deep, so the tool pages' own button style doesn't square it off. */
+.tool-page .account-page .accountGroupFooter button.accountMenuItem {
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-m, 12px);
+  background: var(--color-surface);
+  color: var(--color-text);
+}

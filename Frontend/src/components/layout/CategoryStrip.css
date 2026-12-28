@@ -1,0 +1,63 @@
+/* One row under the logo row, in a lighter shade than the header so the two read as one bar. */
+.categoryStrip {
+  border-top: 1px solid color-mix(in srgb, var(--color-border) 35%, transparent);
+  background: color-mix(in srgb, var(--color-header, var(--color-surface)) 55%, var(--color-surface));
+}
+
+.categoryStripInner {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px max(var(--page-gutter), calc((100% - var(--page-max)) / 2));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.categoryStripInner::-webkit-scrollbar { display: none; }
+
+/* Links cut off at an edge fade out there, so the row reads as one that scrolls. */
+.categoryStripInner.has-more-end { mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); }
+.categoryStripInner.has-more-start { mask-image: linear-gradient(to left, #000 calc(100% - 56px), transparent); }
+.categoryStripInner.has-more-start.has-more-end { mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent); }
+
+.categoryStripGroup {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A thin rule between the groups instead of headings, so the row stays one line. */
+.categoryStripGroup + .categoryStripGroup {
+  margin-left: 6px;
+  padding-left: 10px;
+  border-left: 1px solid var(--color-border);
+}
+
+.categoryStripLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--color-text);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.categoryStripLink:hover { color: var(--color-text); background: var(--color-surface); }
+.categoryStripLink:focus-visible { outline: 2px solid var(--color-accent-bright); outline-offset: -2px; }
+
+.categoryStripLink[aria-current="page"] {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  font-weight: 700;
+}
+
+@media (max-width: 599px) {
+  .categoryStrip { display: none; }
+}

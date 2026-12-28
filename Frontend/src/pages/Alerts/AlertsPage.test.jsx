@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import AlertsPage from './AlertsPage';
 import { getAlertsPage, markAllAlertsRead } from '../../api/alertsApi';
-import { ALERTS_CHANGED } from '../../components/layout/AccountMenu';
+import { ALERTS_CHANGED } from '../../hooks/useNavCounts';
 
 vi.mock('../../api/alertsApi', () => ({ getAlertsPage: vi.fn(), markAllAlertsRead: vi.fn(() => Promise.resolve({})), getUnreadAlertCount: vi.fn() }));
 vi.mock('../../api/listingsApi', async (importOriginal) => ({ ...(await importOriginal()), isLoggedIn: () => true }));

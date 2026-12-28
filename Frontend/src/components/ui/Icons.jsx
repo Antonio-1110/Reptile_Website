@@ -69,3 +69,28 @@ export function ToolboxIcon({ className = '' }) {
     </Svg>
   );
 }
+
+// Header and phone tab bar icons (components/layout).
+export function BellIcon({ className = '' }) {
+  return <Svg className={className} strokeWidth={1.8}><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 21h4" /></Svg>;
+}
+
+export function HomeIcon({ className = '' }) {
+  return <Svg className={className} strokeWidth={1.8}><path d="M4 11l8-7 8 7v9H4z" /><path d="M10 20v-6h4v6" /></Svg>;
+}
+
+export function MarketIcon({ className = '' }) {
+  return <Svg className={className} strokeWidth={1.8}><path d="M4 9h16l-1 11H5z" /><path d="M8 9V7a4 4 0 0 1 8 0v2" /></Svg>;
+}
+
+export function PlusIcon({ className = '' }) {
+  return <Svg className={className}><path d="M12 5v14M5 12h14" /></Svg>;
+}
+
+export function CompassIcon({ className = '' }) {
+  return <Svg className={className} strokeWidth={1.8}><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></Svg>;
+}
+
+export function PersonIcon({ className = '' }) {
+  return <Svg className={className} strokeWidth={1.8}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></Svg>;
+}
