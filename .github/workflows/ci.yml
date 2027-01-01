@@ -21,7 +21,7 @@ jobs:
       backend: ${{ steps.areas.outputs.backend }}
       frontend: ${{ steps.areas.outputs.frontend }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2
       - id: areas
@@ -91,9 +91,9 @@ jobs:
       - if: needs.changes.outputs.backend == 'false'
         working-directory: .
         run: echo 'This pull request changes nothing under backend/, so the backend tests are skipped.'
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: needs.changes.outputs.backend != 'false'
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: needs.changes.outputs.backend != 'false'
         with:
           python-version: '3.11'
@@ -139,8 +139,8 @@ jobs:
       DJANGO_S3_BUCKET: ci-example-bucket
       DJANGO_S3_REGION: ap-northeast-1
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version-file: .python-version
           cache: pip
@@ -178,9 +178,9 @@ jobs:
       - if: needs.changes.outputs.frontend == 'false'
         working-directory: .
         run: echo 'This pull request changes nothing under Frontend/, so the frontend tests are skipped.'
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: needs.changes.outputs.frontend != 'false'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: needs.changes.outputs.frontend != 'false'
         with:
           node-version: '22'
@@ -208,14 +208,14 @@ jobs:
       run:
         working-directory: Frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
           cache: pip
           cache-dependency-path: backend/requirements.txt
       - run: pip install -r ../backend/requirements.txt
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -225,7 +225,7 @@ jobs:
       - run: npm run e2e
         env:
           PYTHON: python
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
